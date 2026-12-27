@@ -1,6 +1,6 @@
 # The ending round, testing PC
 
-**Status, 14:16: done: D; A's pictures and log; C's first part. Running: A (creatures, then chests) and C (two places together, second round). One fault found, see below. Next: E, B.**
+**Status, 14:24: done: D; A's pictures, log and creatures; C's first part. Running: A's chests and C (two places together, second round). Next: E, B.**
 
 **PC:** DESKTOP-9HF0M4U, 27 December 2026. **Commit under test: `claude/story-ending` 26c81302** (2.82.0 and 0.21.0); 86467059, named later, has the same game code. This PC takes A, B, C, D and E. No spoilers in here.
 
@@ -17,7 +17,12 @@
 - The pale puff in the middle of some pictures comes from the pack; this morning's pictures have it too.
 - **Log:** 1678 errors, against 1683 this morning. From our mods only "Missing entity icon settings", harmless. No crash.
 
-**Creatures and chests:** running.
+**The pack's own creatures: PASSED at the new places, two other lines to look at.** `-Dhollowcrown.wastecheck=true ... :hollowcrown:runPackShotsClient -Pviews=hollowcrown/tools/waste-check-view.txt -Pwait=9999999 -Prd=12`, in an ordinary new world with 260 mods.
+- 44 of 44 kinds of monster are installed. 48 of 48 companies stood up whole, died once and stayed gone; the barrow's stayed down on a visit, as it should. The three new places have all of theirs. The Cistern's levers, water and gate are right with the pack too.
+- `FAIL 47 of 48 stood free and stayed where they were put`: an older place, not one of the new. `roofless-hall` (company 12): `not free: legendary_monsters:dune_sentinel at -1613, 94, 1130, in a block, health 8479 of 8479`. It lived and fell as it should; the pack's own creature is probably larger than the room at that spot.
+- `FAIL the water heals slowly: 1.0 after five seconds, from a half` (the Steam Terraces, not new): in the pack the hunter was quite healed after five seconds. Whether the water does that or another mod of the pack was not looked into.
+
+**Chests:** a second look is running (the first looked in the wrong list and says nothing about the mod).
 
 ## C. Two connected hunters (running), 8469db28
 Two games joined over the network, Hollow Crown and the pack's quest book with them, light game (stand-ins for the pack's creatures).
