@@ -154,3 +154,8 @@ The picture tool: grass and leaves have their colour again, and one that runs ou
 - **s1, too dark:** its light, fog and sky lifted (drawn pictures only so far, not seen in a game).
 - **c1, black patches in the dome that looked like holes:** now two blues (drawn pictures only so far).
 - **a1, 18 fps once:** the lowest single reading; at the picture moments it ran at 36 to 79 fps. Cause not found; watch it in the next a1 game.
+
+## Self-test over all 25 gates (16:37 to 17:12, five parts, code 0f9a332)
+- Parts 2 to 6: 991, 1,025, 1,037, 1,036 and 1,035 checks passed. One check failed, in parts 5 and 6: the camp's fire. The camp test stood on what earlier checks had left there; it now clears its own ground. Part 5 again on ca5b82a: 1,037 passed, 0 failed. Part 6 (s1 s2 s3 s5 s6) has not been run again.
+- "Kept in memory", "faults" and "a creature below the line is brought back" passed for all 25.
+- Still to do on the final code (after the melee classes are in): all five parts again, the client self-test, one gate fight, the whole pack.
