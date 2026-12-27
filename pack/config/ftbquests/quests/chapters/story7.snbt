@@ -1,0 +1,43 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "story7"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "minecraft:white_tulip" }
+	id: "2F36045821C9E37B"
+	order_index: 5
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:white_tulip" }
+			id: "1D0C320D5447FE11"
+			invisible: true
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "46E2D16F71CF32F0", type: "command", command: "/system reward @p 100", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "00DF1BDC9AE5CAB4", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:white_tulip" } }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["1D0C320D5447FE11" ]
+			icon: { count: 1, id: "minecraft:white_tulip" }
+			id: "648A174FC727EBB8"
+			invisible: true
+			shape: "hexagon"
+			size: 2.0d
+			rewards: [
+				{ id: "6FFCCEF04A7BF14D", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "5501BB140E58D0E0", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:white_tulip" } }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+	]
+}

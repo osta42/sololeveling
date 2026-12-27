@@ -1,0 +1,57 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "story4"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "minecraft:oxeye_daisy" }
+	id: "7E47998A8828DA0E"
+	order_index: 2
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:campfire" }
+			id: "3BACB6918040155A"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "6C7C6C7D2697A4EE", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "31F7998A15AC9D15", type: "advancement", advancement: "solo_leveling:milestone/camp_secured", criterion: "", icon: { count: 1, id: "minecraft:campfire" } }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["3BACB6918040155A" ]
+			icon: { count: 1, id: "minecraft:oxeye_daisy" }
+			id: "05C5DF2244A60035"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "4420FC743818AD37", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "04C8B507DB9BDE8D", type: "item", item: { count: 2, id: "solo_leveling:mana_vial_supreme" } }
+			]
+			tasks: [
+				{ id: "2550106FCBA2E6A4", type: "advancement", advancement: "solo_leveling:milestone/land_100", criterion: "", icon: { count: 1, id: "minecraft:oxeye_daisy" } }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["05C5DF2244A60035" ]
+			icon: { count: 1, id: "minecraft:iron_bars" }
+			id: "25AFEA3EBBD9A239"
+			shape: "hexagon"
+			size: 2.0d
+			rewards: [
+				{ id: "27F39DD0CFB4B672", type: "command", command: "/system reward @p 40", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2C3127EC419F11B5", type: "advancement", advancement: "solo_leveling:milestone/citadel_warden", criterion: "", icon: { count: 1, id: "minecraft:iron_bars" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+	]
+}

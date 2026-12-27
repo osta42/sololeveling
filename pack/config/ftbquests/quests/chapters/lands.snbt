@@ -5,7 +5,7 @@
 	group: "2E46FFD50059AC12"
 	icon: { count: 1, id: "minecraft:cherry_sapling" }
 	id: "5FA2F2EA55168C10"
-	order_index: 12
+	order_index: 16
 	quest_links: [ ]
 	quests: [
 		{

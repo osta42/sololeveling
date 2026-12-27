@@ -71,7 +71,7 @@ public final class LoreShots {
          this.records("questions-full" + at, window, p -> LoreStage.full(p), '?', 0);
       }
       this.views.add(new View("notes", 1600, 900, 3, 0, false, LoreStage::none, () -> {
-         LoreHud.onNote(new Net.LoreNote(Lore.number("f01"), 24, 121));
+         LoreHud.onNote(new Net.LoreNote(Lore.number("f01"), 24, 124));
          LoreHud.onHeld(new Net.LoreHeld("Maro", Lore.number("l03"), true));
       }));
       this.views.add(new View("placed", 1600, 900, 3, 0, false, LoreStage::placed, () -> {
@@ -127,7 +127,7 @@ public final class LoreShots {
       }
       Reading.set(Reading.SIZE, 0);
       mc.setScreen(null);
-      this.check("all 121 pieces fit their pages in all three sizes at " + mc.getWindow().getGuiScaledWidth() + " x " + mc.getWindow().getGuiScaledHeight() + " (at most " + most + " pages)", fits);
+      this.check("all 124 pieces fit their pages in all three sizes at " + mc.getWindow().getGuiScaledWidth() + " x " + mc.getWindow().getGuiScaledHeight() + " (at most " + most + " pages)", fits);
    }
 
    @SubscribeEvent

@@ -1,0 +1,102 @@
+{
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "story1"
+	group: "796016E72337CC72"
+	icon: { count: 1, id: "minecraft:bell" }
+	id: "403EC343DFFE511A"
+	order_index: 0
+	quest_links: [ ]
+	quests: [
+		{
+			icon: { count: 1, id: "minecraft:bell" }
+			id: "0A7E0D18ACB827BA"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "280BD5F1627E5388", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "67641D5E803E716C", type: "item", item: { count: 16, id: "minecraft:bread" } }
+			]
+			tasks: [
+				{ id: "4FF91B8672D1BFFB", type: "advancement", advancement: "solo_leveling:milestone/awake", criterion: "", icon: { count: 1, id: "minecraft:bell" } }
+			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0A7E0D18ACB827BA" ]
+			icon: { count: 1, id: "minecraft:golden_sword" }
+			id: "16A17CC85CAF2701"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "04BB1BBDA0CDDBBB", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "4B52BB6C241363D4", type: "advancement", advancement: "solo_leveling:milestone/level_10", criterion: "", icon: { count: 1, id: "minecraft:golden_sword" } }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["16A17CC85CAF2701" ]
+			icon: { count: 1, id: "minecraft:dead_bush" }
+			id: "75C4CC6D1187AEAE"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "2BB54252A2A3869F", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "7F0F0DC3BD33D71B", type: "advancement", advancement: "solo_leveling:milestone/land_10", criterion: "", icon: { count: 1, id: "minecraft:dead_bush" } }
+			]
+			x: 5.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["75C4CC6D1187AEAE" ]
+			icon: { count: 1, id: "minecraft:mossy_stone_bricks" }
+			id: "0058A59947A5EED5"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "390F3911BC068554", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "65F1651FC9AE256B", type: "advancement", advancement: "solo_leveling:milestone/raid_cleared", criterion: "", icon: { count: 1, id: "minecraft:mossy_stone_bricks" } }
+			]
+			x: 7.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["0058A59947A5EED5" ]
+			icon: { count: 1, id: "minecraft:written_book" }
+			id: "7A6DA28B4BC2A926"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "02B0DA1C8270D3C2", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "5A26CFB2EBFCFC88", type: "advancement", advancement: "solo_leveling:milestone/lore_1", criterion: "", icon: { count: 1, id: "minecraft:written_book" } }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["7A6DA28B4BC2A926" ]
+			icon: { count: 1, id: "minecraft:ender_eye" }
+			id: "03695F9118483550"
+			shape: "hexagon"
+			size: 2.0d
+			rewards: [
+				{ id: "65888EE4E4D85F16", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "6E1A36319B96EA6E", type: "advancement", advancement: "solo_leveling:milestone/gate_cleared", criterion: "", icon: { count: 1, id: "minecraft:ender_eye" } }
+			]
+			x: 12.5d
+			y: 0.0d
+		}
+	]
+}

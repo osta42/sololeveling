@@ -69,12 +69,13 @@ public class GenQuests {
          "title", percent == 100 ? "A whole level" : percent + "% of a level", "icon", "{ count: 1, id: \"minecraft:experience_bottle\" }"));
    }
 
-   static final String STORY = "hunters_path", ASH = "the_ash", READING = "reading_room", HUNTER = "the_hunter", SIDE = "side_books";
+   static final String STORY = "hunters_path", WORLD = "the_world", READING = "reading_room", HUNTER = "the_hunter", SIDE = "side_books";
 
    // ---------------------------------------------------------------- quests and chapters
 
    static final class Quest {
-      final String key, title, subtitle;
+      final String key;
+      String title, subtitle;
       List<String> text;
       final List<Task> tasks = new ArrayList<>();
       final List<Reward> rewards = new ArrayList<>();
@@ -146,7 +147,8 @@ public class GenQuests {
    }
 
    static final class Chapter {
-      final String file, title, subtitle, icon;
+      final String file, subtitle, icon;
+      String title;
       String group = SIDE;
       final List<Quest> quests = new ArrayList<>();
 
@@ -206,10 +208,10 @@ public class GenQuests {
 
       // ================================================================ the story: docs/STORY.md
 
-      Chapter c = new Chapter("awakening", "I. The Bell", "Somebody is ringing. You can hear it.", "minecraft:bell").group(STORY);
+      Chapter c = new Chapter("awakening", "First Steps", "Somebody is ringing. You can hear it.", "minecraft:iron_sword").group(HUNTER);
       c.add(beat(new Quest("aw_start", "A Bell in the Night", "Read me first",
          "&lNothing in this book is required.&r It is a trail to follow when you want one. Do the pages in any order, skip what bores you, and live how you like: anything you do early still counts.",
-         "The first six chapters are the story. &lThe Hunter&r explains your powers, and the &lSide Books&r are for everything else.",
+         "&lThe Story&r at the top is one long trail from here to the bell. Everything below it is there for when you want it.",
          "Press &lK&r for the System. Every page you finish pays a share of the level you are on, so nothing gets worthless by waiting.",
          "Six-sided pages are the story, diamonds are things to read, gears are dares. Everything else is simply something to do."))
          .task(milestone("awake")).icon("minecraft:bell").pay(10).reward(give("minecraft:bread", 16)).at(0, 0));
@@ -243,7 +245,7 @@ public class GenQuests {
          .task(check()).icon("minecraft:red_bed").pay(10).at(8, 2.5));
       book.add(c);
 
-      c = new Chapter("crown", "II. The Sickening Road", "The land gets worse the closer you get to the bell.", "minecraft:compass").group(STORY);
+      c = new Chapter("crown", "", "", "minecraft:compass");
       c.add(beat(new Quest("cr_land10", "The Fallows", "Reach land level 10",
          "Nobody sows here any more.",
          "",
@@ -289,7 +291,7 @@ public class GenQuests {
          .task(milestone("level_50")).icon("minecraft:diamond_sword").pay(15).reward(give("solo_leveling:reward_box", 1)).at(10, 2.5));
       book.add(c);
 
-      c = new Chapter("kingswake", "III. Kingswake", "A wake was held here for a king. He did not die, so it never ended.", "minecraft:candle").group(STORY);
+      c = new Chapter("kingswake", "Fires and Lintels", "A wake was held here for a king. He did not die, so it never ended.", "minecraft:campfire").group(WORLD);
       c.add(beat(new Quest("kw_camp", "The First Fire", "Secure a camp",
          "They came for a funeral.",
          "",
@@ -339,7 +341,7 @@ public class GenQuests {
          .task(milestone("lore_house_3")).icon("minecraft:chiseled_stone_bricks").pay(15).at(10.25, 5));
       book.add(c);
 
-      c = new Chapter("spire", "IV. The Infirmary", "Under the castle is a hospital. It has one patient.", "minecraft:iron_door").group(STORY);
+      c = new Chapter("spire", "The Infirmary", "Under the castle is a hospital. It has one patient.", "minecraft:iron_door").group(WORLD);
       c.add(beat(new Quest("sp_enter", "Going Down", "Clear floor 1",
          "They are still waiting to be called.",
          "",
@@ -377,7 +379,7 @@ public class GenQuests {
          .task(milestone("solo_surgeon")).icon("minecraft:netherite_axe").pay(100).reward(give("solo_leveling:skill_rune", 2)).at(5, 13.5));
       book.add(c);
 
-      c = new Chapter("patient", "V. The Patient", "He never asked to live forever.", "minecraft:amethyst_cluster").group(STORY);
+      c = new Chapter("patient", "The Patient", "He never asked to live forever.", "minecraft:amethyst_cluster").group(WORLD);
       floor(c, 11, "The Cold Store", "minecraft:blue_ice", "One of them turns its head.");
       floor(c, 12, "The Frozen Reservoir", "minecraft:packed_ice", "The lights under the ice are still on.");
       floor(c, 13, "The Marrow Quarry", "minecraft:bone_block", "You walk in through the jaw.");
@@ -409,10 +411,10 @@ public class GenQuests {
       book.add(c);
 
       // owner, 2026-12-24: "And then it just turns into a regular forever world after the ending"
-      c = new Chapter("forever", "VI. The Forever World", "The story is done. Stay as long as you like.", "minecraft:grass_block").group(STORY);
+      c = new Chapter("forever", "The Forever World", "The story is done. Stay as long as you like.", "minecraft:grass_block").group(SIDE);
       c.add(beat(new Quest("fw_open", "No More Bells", "Finish the story, or don't",
          "From here on this is simply your world. Nothing closes and nothing resets: farms, gates, dungeons, the Citadel's empty halls and every floor of the descent stay open. Replayed floors pay about a quarter.",
-         "What follows is a list of ideas for a rainy day, in no order at all."))
+         "&lThe Forever World&r, the last of the side books, is a list of ideas for a rainy day, in no order at all."))
          .hidden().task(milestone("spire_20")).icon("minecraft:white_tulip").pay(25).at(5, 0));
       c.add(new Quest("fw_build", "Something That Lasts", "Build something you are proud of, then tick this", "A town, a bridge, a silly statue. In the Halemark hardly anything strong will ever bother it.")
          .task(check()).icon("minecraft:bricks").optional().pay(25).at(0, 2.5));
@@ -445,7 +447,7 @@ public class GenQuests {
 
       // ================================================================ the hunter
 
-      c = new Chapter("gates", "Gates, Raids and Ranks", "What the System sends you, and how it ranks you.", "minecraft:ender_eye").group(HUNTER);
+      c = new Chapter("gates", "Gates, Raids and Ranks", "What the System sends you, and how it ranks you.", "minecraft:ender_eye").group(WORLD);
       c.add(new Quest("ga_gate", "Timed Gates", "Clear a gate", "From level 10 a gate opens near you every half hour or so. Step in, survive the waves, beat the Gate Lord. Ignore it and it goes away, or breaks open.")
          .task(milestone("gate_cleared")).icon("minecraft:ender_eye").pay(10).at(0, 0));
       c.add(new Quest("ga_gates10", "Regular Custom", "Clear 10 gates", "Red gates are rarer, longer and richer.")
@@ -557,7 +559,11 @@ public class GenQuests {
       book.add(c);
       book.addAll(sideBooks());
       voice(book);
-      built(book);
+      book = deal(book);
+      if (!everything) {
+         built(book);
+      }
+      line(book);
       return book;
    }
 
@@ -628,7 +634,7 @@ public class GenQuests {
    static void voice(List<Chapter> book) {
       Map<String, Quest> pages = new LinkedHashMap<>();
       book.forEach(c -> c.quests.forEach(quest -> pages.put(quest.key, quest)));
-      for (String heading : List.of("## I. The Bell", "## II. The Sickening Road", "## III. Kingswake", "## IV. The Infirmary")) {
+      for (String heading : List.of("## I. First Steps", "## II. The lands", "## III. Fires", "## IV. The Infirmary")) {
          for (String[] row : rows(heading)) {
             say(pages, first(row[0], "`([a-z]+_\\w+)`"), first(row[1], "^\\*(.+)\\*"));
          }
@@ -637,6 +643,136 @@ public class GenQuests {
       say(pages, "sp_pages1", "I did say it was a long night.");
       say(pages, "sp_pages2", "The last one is addressed to you.");
       say(pages, "fw_open", "Round finished.");
+   }
+
+   /** The seven acts (QUESTBOOK.md, "THE STORY"): pages of today moved over with their words, and new ones. */
+   static final List<String> ACTS = List.of("I", "II", "III", "IV", "V", "VI", "VII");
+
+   private static final Map<String, String> STORY_ICONS = map("st_page", "minecraft:written_book", "st_gate", "minecraft:ender_eye", "st_sealed", "minecraft:crying_obsidian",
+      "st_lords3", "minecraft:black_candle", "st_lords6", "minecraft:black_candle", "st_cortege", "minecraft:soul_lantern", "st_captain", "minecraft:iron_helmet",
+      "st_barrow", "minecraft:moss_block", "st_floor1", "minecraft:light_blue_bed", "st_floor5", "minecraft:white_bed", "st_floor10", "minecraft:red_bed",
+      "st_floor15", "minecraft:purple_bed", "st_floor19", "minecraft:gray_bed", "st_floor20", "minecraft:white_tulip", "st_kneel", "minecraft:white_carpet");
+
+   /** Deals the pages out: the acts take theirs, what stays closes up its rows, and the chapters go into the book's order. */
+   static List<Chapter> deal(List<Chapter> book) {
+      Map<String, Chapter> files = new LinkedHashMap<>();
+      Map<String, Quest> pages = new LinkedHashMap<>();
+      book.forEach(c -> files.put(c.file, c));
+      book.forEach(c -> c.quests.forEach(quest -> pages.put(quest.key, quest)));
+      List<Chapter> dealt = new ArrayList<>();
+      for (String n : ACTS) {
+         String heading = "## Act " + n + ". ";
+         String title = null, about = null;
+         for (int i = 0; i < script.size(); i++) {
+            if (script.get(i).startsWith(heading)) {
+               title = first(script.get(i), "^## (Act .+) \\(`");
+               about = script.get(i + 1);
+            }
+         }
+         Chapter act = new Chapter("story" + (ACTS.indexOf(n) + 1), title, first(about, "^\\*(.+?)\\* Icon"), first(about, "Icon `([\\w:]+)`")).group(STORY);
+         for (String[] row : rows(heading)) {
+            String key = first(row[0], "`(\\w+)`");
+            if (!row[1].contains(" · ")) {
+               continue;   // the words of the pages that come from chapters not built yet, further down
+            }
+            String[] name = row[1].split(" · ", 2);
+            Quest quest = pages.get(key);
+            if (quest == null) {
+               String[] told = wordsOf(key);
+               String[] text = (told == null ? row[2] : told[1]).split("(?<=\\*) / ", 2);
+               quest = new Quest(key, name[0], name[1], first(text[0], "^\\*(.+)\\*$"), "", marks(text[1])).story(1).pay(told == null ? 10 : Integer.parseInt(told[3]))
+                  .icon(told == null ? STORY_ICONS.get(key) : told[2].replace("`", ""));
+               for (String task : row[3].split(", ")) {
+                  quest.task(milestone(task.replace("`", "")));
+               }
+               NEW.add(key);
+            } else {
+               quest.title = name[0];
+               quest.subtitle = name[1];
+               for (Chapter c : book) {
+                  c.quests.remove(quest);
+               }
+               if (quest.after.contains("sp_20")) {
+                  quest.after.clear();
+               }
+            }
+            if (row.length > 3 && !row[row.length - 1].isEmpty()) {
+               List<String> more = new ArrayList<>(quest.text);
+               more.add("");
+               more.add(marks(row[row.length - 1]));
+               quest.text = more;
+            }
+            quest.optional = false;
+            act.quests.add(beat(quest));
+         }
+         dealt.add(act);
+      }
+      Chapter steps = files.get("awakening"), road = files.get("crown"), fires = files.get("kingswake"), forever = files.get("forever");
+      steps.quests.addAll(road.quests);
+      steps.quests.sort(java.util.Comparator.comparingInt(quest -> FIRST_STEPS.indexOf(quest.key)));
+      for (int i = 0; i < steps.quests.size(); i++) {
+         Quest quest = steps.quests.get(i).at(i % 4 * 2.5, i / 4 * 2.5);
+         quest.shape = null;   // six sides are the story's
+         quest.size = 0;
+      }
+      for (int i = 0; i < fires.quests.size(); i++) {
+         fires.quests.get(i).at(i * 2.5, 0);
+      }
+      forever.quests.forEach(quest -> quest.at(quest.x, quest.y - 2.5));
+      for (String file : ORDER) {
+         dealt.add(files.remove(file));
+      }
+      files.remove("crown");
+      if (!files.isEmpty()) {
+         throw new IllegalStateException("no place in the book for " + files.keySet());
+      }
+      for (Chapter c : dealt) {   // a line only between two pages of one chapter
+         c.quests.forEach(quest -> quest.after.removeIf(key -> c.quests.stream().noneMatch(other -> other.key.equals(key))));
+      }
+      return dealt;
+   }
+
+   static final List<String> FIRST_STEPS = List.of("aw_level5", "aw_stats", "aw_skill", "aw_rank_d", "aw_daily", "aw_streak", "aw_home", "cr_hunt", "cr_nether", "cr_level50", "cr_end");
+   /** The chapters after the acts. */
+   static final List<String> ORDER = List.of("kingswake", "spire", "patient", "gates", "reading", "questions", "awakening", "jobs", "arms", "endgame",
+      "lands", "exploring", "dragonkind", "smithing", "work", "cooking", "forever");
+
+   private static String[] wordsOf(String key) {
+      for (String[] row : rows("## Act VII. ")) {
+         if (row[0].equals("`" + key + "`") && !row[1].contains(" · ")) {
+            return row;
+         }
+      }
+      return null;
+   }
+
+   /** Each act is one line of the pages that are there; what is not built leaves no hole, not even in the acts' numbers, and the last page names the next act. */
+   static void line(List<Chapter> book) {
+      for (int n = 0; n < book.size() && book.get(n).group.equals(STORY); n++) {
+         book.get(n).title = book.get(n).title.replaceFirst("^Act \\w+", "Act " + ACTS.get(n));
+      }
+      for (int n = 0; n < book.size() && book.get(n).group.equals(STORY); n++) {
+         Chapter act = book.get(n);
+         String before = null;
+         for (int i = 0; i < act.quests.size(); i++) {
+            Quest quest = act.quests.get(i).at(i * 2.5, 0);
+            quest.after.clear();
+            if (before != null) {
+               quest.after(before);
+            }
+            if (!quest.key.equals("lo_seventh")) {
+               before = quest.key;   // a riddle that may stay open for ever holds nobody up
+            }
+         }
+         Quest last = act.quests.getLast();
+         last.size = 2.0;
+         if (book.get(n + 1).group.equals(STORY)) {
+            List<String> text = new ArrayList<>(last.text);
+            text.add("");
+            text.add("&7→ " + book.get(n + 1).title);
+            last.text = text;
+         }
+      }
    }
 
    private static void say(Map<String, Quest> pages, String key, String line) {
@@ -735,23 +871,23 @@ public class GenQuests {
       "re_ash", "minecraft:gray_dye", "re_ash_all", "minecraft:soul_lantern", "re_house", "minecraft:lectern", "re_house_all", "minecraft:chiseled_bookshelf",
       "re_floors", "minecraft:written_book", "re_town", "minecraft:oak_sign", "re_fifty", "minecraft:bookshelf", "re_all", "minecraft:enchanted_book");
 
-/** The milestones of the questions that nobody could answer yet, as one of their pieces lies nowhere. */
-static List<String> openQuestions() {
-   try {
-      Path lore = Path.of("src/main/resources/data/solo_leveling/lore");
-      java.util.Set<String> missing = new java.util.HashSet<>();
-      java.util.regex.Pattern.compile("\"id\": \"(\\w+)\"[^}]*\"built\": false").matcher(Files.readString(lore.resolve("pieces.json"))).results().forEach(m -> missing.add(m.group(1)));
-      List<String> open = new ArrayList<>();
-      java.util.regex.Pattern.compile("\"n\": (\\d+), \"pieces\": \\[([^]]*)]").matcher(Files.readString(lore.resolve("questions.json"))).results()
-         .filter(m -> java.util.Arrays.stream(m.group(2).replace("\"", "").split(", ")).filter(id -> !(m.group(1).equals("4") && id.equals("v24")))   // asked without its last witness until the cistern stands, as in Lore
-               .anyMatch(missing::contains)).forEach(m -> open.add("milestone/lore_q" + m.group(1)));
-      return open;
-   } catch (IOException e) {
-      throw new java.io.UncheckedIOException(e);
+   /** The milestones of the questions that nobody could answer yet, as one of their pieces lies nowhere. */
+   static List<String> openQuestions() {
+      try {
+         Path lore = Path.of("src/main/resources/data/solo_leveling/lore");
+         java.util.Set<String> missing = new java.util.HashSet<>();
+         java.util.regex.Pattern.compile("\"id\": \"(\\w+)\"[^}]*\"built\": false").matcher(Files.readString(lore.resolve("pieces.json"))).results().forEach(m -> missing.add(m.group(1)));
+         List<String> open = new ArrayList<>();
+         java.util.regex.Pattern.compile("\"n\": (\\d+), \"pieces\": \\[([^]]*)]").matcher(Files.readString(lore.resolve("questions.json"))).results()
+            .filter(m -> java.util.Arrays.stream(m.group(2).replace("\"", "").split(", ")).filter(id -> !(m.group(1).equals("4") && id.equals("v24")))   // asked without its last witness until the cistern stands, as in Lore
+                  .anyMatch(missing::contains)).forEach(m -> open.add("milestone/lore_q" + m.group(1)));
+         return open;
+      } catch (IOException e) {
+         throw new java.io.UncheckedIOException(e);
+      }
    }
-}
 
-/** Takes out every page whose milestone the mod does not have yet, and every question with a piece still missing: what is not built cannot be asked for. */
+   /** Takes out every page whose milestone the mod does not have yet, and every question with a piece still missing: what is not built cannot be asked for. */
    static void built(List<Chapter> book) {
       List<String> open = openQuestions();
       for (Chapter c : book) {
@@ -1165,7 +1301,7 @@ static List<String> openQuestions() {
                         default -> n[0].equals("solo_leveling") ? Files.exists(Path.of("src/main/resources/data/solo_leveling/advancement/" + n[1] + ".json"))
                            : data.contains("data/" + n[0] + "/advancement/" + n[1] + ".json");
                      };
-                     if (!there) {
+                     if (!there && !(everything && n[0].equals("solo_leveling"))) {
                         bad.add(kind + " " + n[0] + ":" + n[1]);
                      }
                   }
@@ -1182,12 +1318,25 @@ static List<String> openQuestions() {
       return bad.size();
    }
 
+   /** With "all" as the last word: the book as it will be when every place is built, to read and to check, never written. */
+   static boolean everything;
+
    public static void main(String[] args) throws IOException {
+      everything = args.length > 1 && args[args.length - 1].equals("all");
       List<Chapter> book = book();
       for (Chapter c : book) {
          for (Quest quest : c.quests) {
             quest.rewards.add(0, share(quest.pay > 0 ? quest.pay : 10));
          }
+      }
+      if (args.length > 0 && args[0].equals("story")) {
+         for (Chapter c : book) {
+            if (c.group.equals(STORY)) {
+               System.out.println("\n" + c.title + " (" + c.file + ")  " + c.subtitle);
+               c.quests.forEach(quest -> System.out.println("  " + quest.key + "  " + quest.title + " · " + quest.subtitle + "  " + quest.pay + "%  after " + quest.after + "\n     " + String.join("\n     ", quest.text)));
+            }
+         }
+         return;
       }
       if (args.length > 1 && args[0].equals("check")) {
          System.out.println(check(book, Path.of(args[1])) + " faults");
@@ -1202,8 +1351,8 @@ static List<String> openQuestions() {
          }
       }
       Map<String, String> groups = new LinkedHashMap<>();
-      groups.put(STORY, "The Bell");
-      groups.put(ASH, "The Ash");
+      groups.put(STORY, "The Story");
+      groups.put(WORLD, "The World");
       groups.put(READING, "The Reading Room");
       groups.put(HUNTER, "The Hunter");
       groups.put(SIDE, "Side Books");
@@ -1230,7 +1379,7 @@ static List<String> openQuestions() {
          Chapter c = book.get(i);
          Files.writeString(chapters.resolve(c.file + ".snbt"), chapter(c, id("group/" + c.group), i).replace(", ]", " ]"), StandardCharsets.UTF_8);
          quests += c.quests.size();
-         System.out.println(String.format("%2d  %-12s %-28s %s", i + 1, c.file, c.title, c.quests.size()));
+         System.out.println(String.format("%2d  %-12s %-32s %s", i + 1, c.file, c.title, c.quests.size()));
       }
       Files.writeString(OUT.resolve("lang/en_us.snbt"), lang(book, groups), StandardCharsets.UTF_8);
       System.out.println("wrote " + book.size() + " chapters, " + quests + " quests to " + OUT);

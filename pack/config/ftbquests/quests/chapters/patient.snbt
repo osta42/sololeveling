@@ -2,10 +2,10 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "patient"
-	group: "796016E72337CC72"
+	group: "4E9393FE0C57CD4B"
 	icon: { count: 1, id: "minecraft:amethyst_cluster" }
 	id: "3FB20E9EB875A98D"
-	order_index: 4
+	order_index: 8
 	quest_links: [ ]
 	quests: [
 		{
@@ -151,22 +151,6 @@
 			]
 			x: 0.0d
 			y: 13.5d
-		}
-		{
-			dependencies: ["6298B07A01977E2D" ]
-			icon: { count: 1, id: "minecraft:white_tulip" }
-			id: "1D0C320D5447FE11"
-			invisible: true
-			shape: "hexagon"
-			size: 1.5d
-			rewards: [
-				{ id: "46E2D16F71CF32F0", type: "command", command: "/system reward @p 100", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "00DF1BDC9AE5CAB4", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:white_tulip" } }
-			]
-			x: 0.0d
-			y: 16.0d
 		}
 		{
 			icon: { count: 1, id: "minecraft:beacon" }

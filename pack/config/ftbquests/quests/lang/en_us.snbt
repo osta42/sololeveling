@@ -1,44 +1,55 @@
 {
 	chapter.07BBC4AF04F7C5B7.chapter_subtitle: ["Somebody is ringing. You can hear it."]
-	chapter.07BBC4AF04F7C5B7.title: "I. The Bell"
+	chapter.07BBC4AF04F7C5B7.title: "First Steps"
 	chapter.0ACAFDB719702C7C.chapter_subtitle: ["You need not ask. But some do."]
 	chapter.0ACAFDB719702C7C.title: "Eleven Questions"
 	chapter.0F3BB1B93AF6D4A8.chapter_subtitle: ["A wake was held here for a king. He did not die, so it never ended."]
-	chapter.0F3BB1B93AF6D4A8.title: "III. Kingswake"
+	chapter.0F3BB1B93AF6D4A8.title: "Fires and Lintels"
 	chapter.22AC0C213E9A8931.chapter_subtitle: ["Every kind of raid, rare lands and other worlds."]
 	chapter.22AC0C213E9A8931.title: "The Wide World"
 	chapter.2A601DAABA650048.chapter_subtitle: ["The old monsters of the world, and where to look for them."]
 	chapter.2A601DAABA650048.title: "The Great Hunts"
+	chapter.2F36045821C9E37B.chapter_subtitle: ["There is no hurry any more."]
+	chapter.2F36045821C9E37B.title: "Act VI. Good Night"
 	chapter.3999003614632616.chapter_subtitle: ["Every Silent Gear station and what it is for."]
 	chapter.3999003614632616.title: "The Smithy"
 	chapter.3D08575568548189.chapter_subtitle: ["You can level without lifting a sword."]
 	chapter.3D08575568548189.title: "Honest Work"
+	chapter.3D9FE0F82ECBC9C5.chapter_subtitle: ["A castle with its lights on."]
+	chapter.3D9FE0F82ECBC9C5.title: "Act IV. Kingswake"
 	chapter.3FB20E9EB875A98D.chapter_subtitle: ["He never asked to live forever."]
-	chapter.3FB20E9EB875A98D.title: "V. The Patient"
+	chapter.3FB20E9EB875A98D.title: "The Patient"
+	chapter.403EC343DFFE511A.chapter_subtitle: ["It is a long way off. You can hear it all the same."]
+	chapter.403EC343DFFE511A.title: "Act I. Somebody Is Ringing"
 	chapter.520D0A2AECF0C3C1.chapter_subtitle: ["Under the castle is a hospital. It has one patient."]
-	chapter.520D0A2AECF0C3C1.title: "IV. The Infirmary"
+	chapter.520D0A2AECF0C3C1.title: "The Infirmary"
 	chapter.59DBC8ACD1FB9ADD.chapter_subtitle: ["Pick one at level 40. Read about all of them first."]
 	chapter.59DBC8ACD1FB9ADD.title: "Five Ways to Fight"
 	chapter.5BD96C2E8B25605F.chapter_subtitle: ["Find, hatch, tame and ride every dragon of this world."]
 	chapter.5BD96C2E8B25605F.title: "Dragons"
 	chapter.5E4D7323E55C7085.chapter_subtitle: ["The story is done. Stay as long as you like."]
-	chapter.5E4D7323E55C7085.title: "VI. The Forever World"
+	chapter.5E4D7323E55C7085.title: "The Forever World"
 	chapter.5FA2F2EA55168C10.chapter_subtitle: ["Twelve places worth the walk."]
 	chapter.5FA2F2EA55168C10.title: "Rare Lands"
-	chapter.6205519A969E43F9.chapter_subtitle: ["The land gets worse the closer you get to the bell."]
-	chapter.6205519A969E43F9.title: "II. The Sickening Road"
 	chapter.65361DEE86337904.chapter_subtitle: ["Silent Gear, grades and the Refinery."]
 	chapter.65361DEE86337904.title: "Arms of a Hunter"
+	chapter.6FDDBCEB9DC6BD81.chapter_subtitle: ["Lower, if you would."]
+	chapter.6FDDBCEB9DC6BD81.title: "Act V. The Lift"
+	chapter.7CF82865CCC12693.chapter_subtitle: ["The closer you come, the less there is."]
+	chapter.7CF82865CCC12693.title: "Act II. The Sickening Road"
 	chapter.7D4EF43B6E8FB4C9.chapter_subtitle: ["Good food keeps a hunter on their feet."]
 	chapter.7D4EF43B6E8FB4C9.title: "Hunter's Kitchen"
 	chapter.7E477125B541E37F.chapter_subtitle: ["What the System sends you, and how it ranks you."]
 	chapter.7E477125B541E37F.title: "Gates, Raids and Ranks"
+	chapter.7E47998A8828DA0E.chapter_subtitle: ["Mind the doorsteps."]
+	chapter.7E47998A8828DA0E.title: "Act III. Where the Town Was"
 	chapter.7EC74E968B8764EA.chapter_subtitle: ["Everything anybody left lying about."]
 	chapter.7EC74E968B8764EA.title: "The Reading List"
 	chapter_group.2E46FFD50059AC12.title: "Side Books"
 	chapter_group.41763C7B17D097BB.title: "The Reading Room"
+	chapter_group.4E9393FE0C57CD4B.title: "The World"
 	chapter_group.609703AD1AFF8E8A.title: "The Hunter"
-	chapter_group.796016E72337CC72.title: "The Bell"
+	chapter_group.796016E72337CC72.title: "The Story"
 	file.0000000000000001.title: "Hunter's Handbook"
 	quest.0022B13C35F8631E.quest_desc: [
 		"&7&oI have opened a chart for you. It is only so that we both know how you're getting on."
@@ -56,6 +67,8 @@
 		"&7&oEvery house has its own trouble. This is somebody else's."
 		""
 		"Most dungeons in the world are raids: the System counts the guards, names the boss and pays you for clearing it."
+		""
+		"People lived here, and they wrote things down."
 	]
 	quest.0058A59947A5EED5.quest_subtitle: "Clear a raid"
 	quest.0058A59947A5EED5.title: "Somebody Else's Ruin"
@@ -101,6 +114,17 @@
 	]
 	quest.0356FF936A2AC1EE.quest_subtitle: "Read 13 pieces of the Citadel"
 	quest.0356FF936A2AC1EE.title: "House Papers"
+	quest.03695F9118483550.quest_desc: [
+		"&7&oThat isn't a door. It's a thing left open."
+		""
+		"Gates find you from level 10 on. Step in, and bring down its Lord."
+		""
+		"Something has been taken from that place. By whom, and what for?"
+		""
+		"&7→ Act II. The Sickening Road"
+	]
+	quest.03695F9118483550.quest_subtitle: "Clear a gate"
+	quest.03695F9118483550.title: "A Place That Won't Close"
 	quest.056B5BB59444B523.quest_desc: [
 		"Find one in its lands, or take one from a nest."
 	]
@@ -110,6 +134,8 @@
 		"&7&oThere was a town here. I used to buy my bread in it."
 		""
 		"The valley is level 95 to 100 and no wings work near the Citadel. The four roads are the good way in."
+		""
+		"It is beautiful, and nothing in it has changed for longer than you have been alive."
 	]
 	quest.05C5DF2244A60035.quest_subtitle: "Reach the heart of the world"
 	quest.05C5DF2244A60035.title: "The Stillvale"
@@ -117,6 +143,8 @@
 		"&7&oYou may hear singing. I would not join in."
 		""
 		"The last country before the wall of fog. Everything here is a match for a hunter in good armour, and it comes in numbers."
+		""
+		"A burial went by here, singing. Follow the song."
 	]
 	quest.06643AE31227D57E.quest_subtitle: "Reach land level 85"
 	quest.06643AE31227D57E.title: "The Dirgemoor"
@@ -145,11 +173,13 @@
 		""
 		"&lNothing in this book is required.&r It is a trail to follow when you want one. Do the pages in any order, skip what bores you, and live how you like: anything you do early still counts."
 		""
-		"The first six chapters are the story. &lThe Hunter&r explains your powers, and the &lSide Books&r are for everything else."
+		"&lThe Story&r at the top is one long trail from here to the bell. Everything below it is there for when you want it."
 		""
 		"Press &lK&r for the System. Every page you finish pays a share of the level you are on, so nothing gets worthless by waiting."
 		""
 		"Six-sided pages are the story, diamonds are things to read, gears are dares. Everything else is simply something to do."
+		""
+		"Nobody else here seems to hear it."
 	]
 	quest.0A7E0D18ACB827BA.quest_subtitle: "Read me first"
 	quest.0A7E0D18ACB827BA.title: "A Bell in the Night"
@@ -183,6 +213,15 @@
 	]
 	quest.0C62903F2E205FE0.quest_subtitle: "Defeat it"
 	quest.0C62903F2E205FE0.title: "Scylla"
+	quest.0D4D3F67CC18DDB7.quest_desc: [
+		"&7&oHe made a promise. You'll have heard."
+		""
+		"Half of the way."
+		""
+		"He can't stop. Ask why, and not only how."
+	]
+	quest.0D4D3F67CC18DDB7.quest_subtitle: "Clear floor 10"
+	quest.0D4D3F67CC18DDB7.title: "The Best of His Time"
 	quest.0E05D81DD98EDE89.quest_desc: [
 		"&7&oNine hundred arms, and all he wanted was a hand."
 	]
@@ -193,6 +232,15 @@
 	]
 	quest.0E7543B55A87980E.quest_subtitle: "Get an A-grade material"
 	quest.0E7543B55A87980E.title: "First Class"
+	quest.0EEDE54BB3F2E676.quest_desc: [
+		"&7&oThere's my chair. You needn't get up."
+		""
+		"A lift stands in the basement of the vault. It goes one way first."
+		""
+		"Who was here at night, all alone, and wrote your number on a ticket?"
+	]
+	quest.0EEDE54BB3F2E676.quest_subtitle: "Clear floor 1"
+	quest.0EEDE54BB3F2E676.title: "Good Evening"
 	quest.0F55494312947261.quest_desc: [
 		"&7&oThat's Ambrose. He'll want to measure you."
 	]
@@ -213,6 +261,15 @@
 	]
 	quest.111937FA551D431B.quest_subtitle: "Find Sakura Valley"
 	quest.111937FA551D431B.title: "Sakura Valley"
+	quest.118CC7965807ABCF.quest_desc: [
+		"&7&oHe's very gentle, Ambrose. He measures everyone."
+		""
+		"Down past the wards."
+		""
+		"So many, and each one counted. What could be worth so many?"
+	]
+	quest.118CC7965807ABCF.quest_subtitle: "Clear floor 5"
+	quest.118CC7965807ABCF.title: "Nobody Unnumbered"
 	quest.11F42B8FBBD98FB1.quest_desc: [
 		"&7&oLook where the roots go."
 	]
@@ -227,6 +284,8 @@
 		"&7&oSomebody had to keep the throne warm."
 		""
 		"He waits at the top of the keep. Bring the best armour you have: grade A or S stops far more in here than anything ungraded."
+		""
+		"He wore the crown, and nobody ever called him king."
 	]
 	quest.1225643D5731755B.quest_subtitle: "The one on the throne falls"
 	quest.1225643D5731755B.title: "Maledictus"
@@ -256,6 +315,8 @@
 		"&7&oI've your name down now. I had to ask how it's spelled."
 		""
 		"At level 10 the first gates start to find you, and the D-rank trial opens."
+		""
+		"It counts for you, and it is polite. Who taught it to be?"
 	]
 	quest.16A17CC85CAF2701.quest_subtitle: "Reach level 10"
 	quest.16A17CC85CAF2701.title: "It Knows Your Name"
@@ -321,9 +382,11 @@
 		"The story of the bell is over. Another waits in the ash, and a third in your Records, if you like that kind of thing."
 		""
 		"The valley will be in flower the next time you walk through it."
+		""
+		"Look at the valley on your way out."
 	]
-	quest.1D0C320D5447FE11.quest_subtitle: "He is at rest"
-	quest.1D0C320D5447FE11.title: "The Bell Stops"
+	quest.1D0C320D5447FE11.quest_subtitle: "Go up again"
+	quest.1D0C320D5447FE11.title: "Good Night"
 	quest.1EEAC6A2F062C849.quest_desc: [
 		"They come to you, wherever you live."
 	]
@@ -378,6 +441,10 @@
 		"Who bars the causeway depends on the side you came from: the Wroughtnaut on the King's Road (west), the Frostmaw on the Bearers' Road (north), Ignis on the Physic Road (east), the Void Blossom on the Mourners' Way (south)."
 		""
 		"Every boss of the Citadel counts for the whole world and stays beaten. Where one fell a bell is left: ring it and that boss comes back, for a friend who missed it or just for the fight. A boss beaten again rests for a day."
+		""
+		"The way in is open. The bell is louder on this side."
+		""
+		"&7→ Act IV. Kingswake"
 	]
 	quest.25AFEA3EBBD9A239.quest_subtitle: "The warden on the causeway falls"
 	quest.25AFEA3EBBD9A239.title: "The Warden of the Road"
@@ -390,6 +457,10 @@
 		"&7&oSo why is the bell louder? Lower, if you would."
 		""
 		"When all six are down, the middle of the vault's floor opens on a basement, and in the basement stands a lift."
+		""
+		"You have been up to the roof, and no bell there is ringing. It comes from below."
+		""
+		"&7→ Act V. The Lift"
 	]
 	quest.25E8F402F9E0A322.quest_subtitle: "All six of the Citadel's bosses fall"
 	quest.25E8F402F9E0A322.title: "Louder"
@@ -418,6 +489,8 @@
 		"&7&oHalf of him prayed for one thing and half for the other."
 		""
 		"Up among the books. Keep pillars between you."
+		""
+		"One man, two prayers. What would one pray for, here, and not say aloud?"
 	]
 	quest.287B4CBB60F0F6B2.quest_subtitle: "Falls in the library"
 	quest.287B4CBB60F0F6B2.title: "The Fractured Apostle"
@@ -445,6 +518,8 @@
 		"&7&oHe said nobody would pass until the king walked out. He's a man of his word."
 		""
 		"He holds the way in. Watch for the shield."
+		""
+		"He swore nobody would pass until the king walked out. So there is a king."
 	]
 	quest.2D3F100F30DC3F7D.quest_subtitle: "Falls in the courtyard"
 	quest.2D3F100F30DC3F7D.title: "The Possessed Paladin"
@@ -486,6 +561,15 @@
 	]
 	quest.34C1C84579DC8B78.quest_subtitle: "Finish a hunt"
 	quest.34C1C84579DC8B78.title: "A Marked Hunt"
+	quest.3578E2A2FA53D64B.quest_desc: [
+		"&7&oGo in. He has been hoping you would."
+		""
+		"Bring the people you came with."
+		""
+		"&7→ Act VI. Good Night"
+	]
+	quest.3578E2A2FA53D64B.quest_subtitle: "Clear floor 20"
+	quest.3578E2A2FA53D64B.title: "Visiting Hours"
 	quest.35A175B7DD8DA8A2.quest_desc: [
 		"Grown dragons can be tamed. The Codex says how."
 	]
@@ -579,6 +663,8 @@
 		"&7&oThey came for a funeral. They were told: one night."
 		""
 		"Twenty camps stand inside the Shroud. Break a camp's garrison and it is safe for good, for everyone: a fire, a place to respawn, and travel to every other camp you hold."
+		""
+		"A safe place, at last, to look at the valley from."
 	]
 	quest.3BACB6918040155A.quest_subtitle: "Secure a camp"
 	quest.3BACB6918040155A.title: "The First Fire"
@@ -724,6 +810,15 @@
 	]
 	quest.4590D7C39D282908.quest_subtitle: "Unlock your first skill"
 	quest.4590D7C39D282908.title: "A Skill of Your Own"
+	quest.46185117B93390D4.quest_desc: [
+		"&7&oThey painted her a sky. It was meant kindly, I think."
+		""
+		"The deep floors. Take your time between them."
+		""
+		"Everything here was used for one bed. It can't be far now."
+	]
+	quest.46185117B93390D4.quest_subtitle: "Clear floor 15"
+	quest.46185117B93390D4.title: "Something Asleep"
 	quest.475B20FD34FC437E.quest_desc: [
 		"A town, a bridge, a silly statue. In the Halemark hardly anything strong will ever bother it."
 	]
@@ -848,6 +943,15 @@
 	]
 	quest.52B0A4D08FD6305D.quest_subtitle: "Read any piece"
 	quest.52B0A4D08FD6305D.title: "Something to Read"
+	quest.5332BC91EE7B73DE.quest_desc: [
+		"&7&oI can hear my own bell from here."
+		""
+		"One floor remains. Read what you have, if you like reading, before you ring."
+		""
+		"Someone is ringing, and it was never an alarm."
+	]
+	quest.5332BC91EE7B73DE.quest_subtitle: "Clear floor 19"
+	quest.5332BC91EE7B73DE.title: "Every Bed but One"
 	quest.5382F21BD4FE110F.quest_desc: [
 		"&7&oHalf. He has asked twice how you're getting on."
 		""
@@ -945,6 +1049,10 @@
 		"&7&oMind the hem."
 		""
 		"The wall stands 3,000 blocks from the centre. Walk in. Behind it lies Kingswake."
+		""
+		"It has a hem. Somebody sewed this, and is still on the other side."
+		""
+		"&7→ Act III. Where the Town Was"
 	]
 	quest.5C3916CC3954163A.quest_subtitle: "Pass the wall of fog"
 	quest.5C3916CC3954163A.title: "Through the Shroud"
@@ -1008,6 +1116,8 @@
 		"&7&oThat's a visitor's pass, that is. I haven't given out one of those in a while."
 		""
 		"At level 85 the System teaches you Mistward. It is always on; there is nothing to press."
+		""
+		"It lets in what is called. You are called."
 	]
 	quest.62BF6FA62FEE0E40.quest_subtitle: "Reach level 85"
 	quest.62BF6FA62FEE0E40.title: "Ready for the Shroud"
@@ -1032,7 +1142,9 @@
 		""
 		"From here on this is simply your world. Nothing closes and nothing resets: farms, gates, dungeons, the Citadel's empty halls and every floor of the descent stay open. Replayed floors pay about a quarter."
 		""
-		"What follows is a list of ideas for a rainy day, in no order at all."
+		"&lThe Forever World&r, the last of the side books, is a list of ideas for a rainy day, in no order at all."
+		""
+		"It is an ordinary world now. It was left to you."
 	]
 	quest.648A174FC727EBB8.quest_subtitle: "Finish the story, or don't"
 	quest.648A174FC727EBB8.title: "No More Bells"
@@ -1131,6 +1243,8 @@
 		"&7&oThe colour is going out of things."
 		""
 		"You are in the Palereach between about 23,000 and 16,500 blocks from the centre. Travel light or bring a good horse."
+		""
+		"First the harvests, then the colour. Somebody is taking it in order."
 	]
 	quest.6F3796B16A03CD4C.quest_subtitle: "Reach land level 30"
 	quest.6F3796B16A03CD4C.title: "The Palereach"
@@ -1157,6 +1271,8 @@
 		"&7&oThat's the steward. He gave notice, and then he came in to work."
 		""
 		"Slow, heavy, and it does not miss twice."
+		""
+		"The table is laid. For whom?"
 	]
 	quest.70FFE7212FF7E316.quest_subtitle: "Falls in the grand hall"
 	quest.70FFE7212FF7E316.title: "The Aptrgangr"
@@ -1179,6 +1295,8 @@
 		"&7&oIt is a fever. It isn't the land's."
 		""
 		"Everything out here can kill a careless hunter. Armour with a grade on it starts to matter."
+		""
+		"The hills have a pulse. Whose?"
 	]
 	quest.7398FA7A390AFEBA.quest_subtitle: "Reach land level 60"
 	quest.7398FA7A390AFEBA.title: "The Feverwold"
@@ -1203,6 +1321,8 @@
 		"&7&oNobody sows here any more. They were thanked for their contribution."
 		""
 		"The land itself has a level, shown on your screen: 1 where you woke, 100 at the centre. Richer ore lies further in, and worse monsters."
+		""
+		"The good land stops in an even curve. What stands in the middle of it?"
 	]
 	quest.75C4CC6D1187AEAE.quest_subtitle: "Reach land level 10"
 	quest.75C4CC6D1187AEAE.title: "The Fallows"
@@ -1246,6 +1366,8 @@
 		"&7&oWhat was taken out. It wasn't thrown away."
 		""
 		"High in the keep. Bring something against wither."
+		""
+		"That was cut out of somebody."
 	]
 	quest.78FF05558ED3224D.quest_subtitle: "Falls in the chapel"
 	quest.78FF05558ED3224D.title: "The Withered Abomination"
@@ -1274,6 +1396,15 @@
 	]
 	quest.7A62D020F516FFFF.quest_subtitle: "Build an Alloy Forge"
 	quest.7A62D020F516FFFF.title: "Alloy Forge"
+	quest.7A6DA28B4BC2A926.quest_desc: [
+		"&7&oDo read it. Somebody took the trouble."
+		""
+		"The first raids you clear in each country leave you a page. It stays in your Records."
+		""
+		"They all speak of a king, and not one of them says his name."
+	]
+	quest.7A6DA28B4BC2A926.quest_subtitle: "Read a page somebody left"
+	quest.7A6DA28B4BC2A926.title: "In Another Hand"
 	quest.7ACACC39F84B8492.quest_desc: [
 		"Find one in its lands, or take one from a nest."
 	]
@@ -1341,6 +1472,15 @@
 	]
 	quest.7FA1996E7DEA34EE.quest_subtitle: "Clear floor 1"
 	quest.7FA1996E7DEA34EE.title: "Going Down"
+	quest.7FA7224DF72195C1.quest_desc: [
+		"&7&oYou were in the audience, in a way."
+		""
+		"Some gates stand out in the world and wait. Behind each ring lies a whole place of its own."
+		""
+		"You let it end. It seemed glad. What else is waiting to?"
+	]
+	quest.7FA7224DF72195C1.quest_subtitle: "Clear a sealed gate"
+	quest.7FA7224DF72195C1.title: "An Evening That Never Ends"
 	quest.7FE6F77F531A0582.quest_desc: [
 		"The hardest hits in the game and the least health to take one. Keep things away from you, or freeze them with Rimebind."
 	]
@@ -1352,6 +1492,7 @@
 	reward.00C1063D7FFE6596.title: "10% of a level"
 	reward.01034A888A32EAD4.title: "10% of a level"
 	reward.014B4C282443D829.title: "10% of a level"
+	reward.02B0DA1C8270D3C2.title: "10% of a level"
 	reward.02D19819820EBDD6.title: "10% of a level"
 	reward.033A2A1A23E38E88.title: "40% of a level"
 	reward.035C345A96B9D006.title: "10% of a level"
@@ -1416,6 +1557,7 @@
 	reward.1D6F7A737E558265.title: "10% of a level"
 	reward.1E1CD6E32B872D73.title: "10% of a level"
 	reward.1E96A0195D7894B1.title: "40% of a level"
+	reward.1FF544EA489CB2D1.title: "10% of a level"
 	reward.207AF2D786B78E27.title: "10% of a level"
 	reward.208F8600627B6275.title: "25% of a level"
 	reward.2168DB4093083508.title: "10% of a level"
@@ -1423,6 +1565,7 @@
 	reward.23D1A16BE3D716B3.title: "40% of a level"
 	reward.245A9702641788FB.title: "10% of a level"
 	reward.247E1067FA3390C8.title: "50% of a level"
+	reward.24A2C4ACAB9DEB58.title: "10% of a level"
 	reward.25B9DE458C7A4189.title: "15% of a level"
 	reward.27224E4F6A8EAEF8.title: "10% of a level"
 	reward.27F39DD0CFB4B672.title: "40% of a level"
@@ -1472,6 +1615,7 @@
 	reward.3B032AA413D25C80.title: "10% of a level"
 	reward.3B93B37021910B8C.title: "10% of a level"
 	reward.3BFFFFDFE58877CC.title: "25% of a level"
+	reward.3C3E9CB4FAC72F93.title: "10% of a level"
 	reward.3C7447EE0D0F4835.title: "20% of a level"
 	reward.3C7D2B4165ED886D.title: "20% of a level"
 	reward.3DA573AAE6D17C73.title: "15% of a level"
@@ -1533,6 +1677,7 @@
 	reward.63B63B842B9CA2A8.title: "25% of a level"
 	reward.645C8D013C74333B.title: "40% of a level"
 	reward.64AA331AF7298CCC.title: "15% of a level"
+	reward.65888EE4E4D85F16.title: "10% of a level"
 	reward.666E943DCFDA4567.title: "25% of a level"
 	reward.674B5549FCBB3C96.title: "20% of a level"
 	reward.676124C946AD68E3.title: "25% of a level"
@@ -1555,6 +1700,7 @@
 	reward.6E6FB7EEAC35CC4D.title: "30% of a level"
 	reward.6FFCCEF04A7BF14D.title: "25% of a level"
 	reward.7087CD7A6B3E2137.title: "25% of a level"
+	reward.7126FDED90A14BF2.title: "10% of a level"
 	reward.712A7DDA65766E46.title: "10% of a level"
 	reward.71724B274D4C7DB3.title: "10% of a level"
 	reward.71A5AF772808D8F9.title: "25% of a level"
@@ -1563,6 +1709,7 @@
 	reward.737CC2700BCA2CA5.title: "75% of a level"
 	reward.73A3DC2055D06F93.title: "10% of a level"
 	reward.73BCB04238021F20.title: "15% of a level"
+	reward.7400FE5F426D2A51.title: "10% of a level"
 	reward.751C7AD022FC7C11.title: "25% of a level"
 	reward.75E1B10CAB67AB0B.title: "15% of a level"
 	reward.7612B114C3820D8E.title: "25% of a level"
@@ -1570,12 +1717,14 @@
 	reward.76E16C6686389353.title: "10% of a level"
 	reward.77204E13AA89184A.title: "20% of a level"
 	reward.78547D356B3E8886.title: "10% of a level"
+	reward.7A8B71A9D287F595.title: "10% of a level"
 	reward.7B0210413591B8D8.title: "20% of a level"
 	reward.7BA9E85AE24F1FC5.title: "75% of a level"
 	reward.7BB78A36A352165A.title: "15% of a level"
 	reward.7BC516897B9BAE0B.title: "15% of a level"
 	reward.7C67A6D1905E9575.title: "10% of a level"
 	reward.7C8EA065FCA776CB.title: "25% of a level"
+	reward.7EC2214BC8D62E93.title: "10% of a level"
 	reward.7F1FF13F47687064.title: "25% of a level"
 	reward.7FABCDE31F48BBA2.title: "10% of a level"
 	reward.7FF373D8D82F6231.title: "20% of a level"

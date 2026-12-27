@@ -1,6 +1,6 @@
 # The quest book, second edition
 
-Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found: `PIECES.md`. **State, 27 December 2026: 18 chapters with 233 pages built; `valley`, `vigil`, `lords`, `secrets`, `fw_beacons`, the new pages of `gates` and four of `reading` wait for what they ask for (`BUILT.md`). Spoilers: not for the owner, who wants to play it fresh.**
+Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found: `PIECES.md`. **State, 27 December 2026: 23 chapters with 242 pages built, 29 of them in the Story; the act of the ash, `valley`, `vigil`, `lords`, `secrets`, the new pages of `gates` and four of `reading` wait for what they ask for (`BUILT.md`). Spoilers: not for the owner, who wants to play it fresh.**
 
 ## 1. What stays
 - **Nothing is mandatory.** Nothing in the pack asks for a page.
@@ -44,7 +44,7 @@ Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found
 
 The builder counts again: the generator prints the sums, and **this table is corrected to what it prints**, not the other way round.
 
-**Printed on 27 December 2026: 18 chapters, 233 pages.** awakening 9, crown 11, kingswake 14, spire 16, patient 14, forever 11, reading 7, questions 13, gates 12, jobs 11, arms 8, endgame 21, lands 12, exploring 15, dragonkind 31, smithing 10, work 10, cooking 8. The 209 keys of the first edition are all there (`tools/questbook-first-edition.txt`).
+**Printed on 27 December 2026: 23 chapters, 242 pages.** story1 6, story2 6, story4 3, story5 6, story6 6, story7 2 (story3 waits for the ash), kingswake 5, spire 16, patient 13, gates 12, reading 7, questions 13, awakening 11, jobs 11, arms 8, endgame 21, lands 12, exploring 15, dragonkind 31, smithing 10, work 10, cooking 8, forever 10. The 209 keys of the first edition are all there (`tools/questbook-first-edition.txt`).
 
 ## 3. How it looks
 - **At most 18 pages in a chapter that is new or touched, and no two nearer than 1.75.** Today's tidy grids (dragons, hunts) stay.

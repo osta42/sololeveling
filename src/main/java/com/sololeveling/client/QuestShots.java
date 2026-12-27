@@ -47,21 +47,24 @@ public final class QuestShots {
    private static List<View> views() {
       List<View> v = new java.util.ArrayList<>(List.of(
          // every chapter, in the book's order, each at a page near its middle
-         new View("01-the-bell", "aw_level10", false), new View("02-sickening-road", "cr_land85", false), new View("03-kingswake", "kw_warden", false),
-         new View("04-infirmary", "sp_rank_a", false), new View("05-patient", "sp_15", false), new View("06-forever", "fw_stat", false), new View("07-reading", "re_house_all", false),
-         new View("08-questions", "qu_6", false), new View("09-gates", "ga_rank_b", false), new View("10-jobs", "jo_stones", false), new View("11-arms", "ar_graded", false),
-         new View("12-hunts", "en_elder", false), new View("13-lands", "ex_land_regions_unexplored_prismachasm", false), new View("14-wide-world", "ex_raids_all", false),
-         new View("15-dragons", "dk_all", false), new View("16-smithy", "sm_anvil", false), new View("17-work", "wo_villager", false), new View("18-kitchen", "co_croptopia", false)));
+         new View("01-act-1", "cr_raid", false), new View("02-act-2", "cr_land85", false), new View("04-act-4", "cr_heart", false), new View("05-act-5", "kw_abomination", false),
+         new View("06-act-6", "st_floor15", false), new View("08-kingswake", "ex_camps28", false), new View("09-infirmary", "sp_rank_a", false), new View("10-patient", "sp_15", false),
+         new View("11-gates", "ga_rank_b", false), new View("12-reading", "re_house_all", false), new View("13-questions", "qu_6", false), new View("14-first-steps", "aw_home", false),
+         new View("15-jobs", "jo_stones", false), new View("16-arms", "ar_graded", false), new View("17-hunts", "en_elder", false),
+         new View("18-lands", "ex_land_regions_unexplored_prismachasm", false), new View("19-wide-world", "ex_raids_all", false), new View("20-dragons", "dk_all", false),
+         new View("21-smithy", "sm_anvil", false), new View("22-work", "wo_villager", false), new View("23-kitchen", "co_croptopia", false), new View("24-forever", "fw_120", false)));
       for (View view : List.copyOf(v)) {
          v.add(new View(view.name() + "-small", view.quest(), false, true));
       }
-      // pages open: a story's step, one with much text, one to read, one hidden till it is done
-      for (String page : new String[] {"aw_start", "kw_warden", "sp_enter", "re_first"}) {
+      // pages open: steps of the story, one with much text, one whose words wait for the page before, one to read
+      for (String page : new String[] {"aw_start", "st_gate", "kw_warden", "st_floor1", "st_floor5", "re_first"}) {
          v.add(new View("page-" + page, page, true));
          v.add(new View("page-" + page + "-small", page, true, true));
       }
-      v.add(new View("hidden-before", "sp_20", false));
+      v.add(new View("hidden-before", "st_floor20", false));
       v.add(new View("hidden-after", "sp_quiet", false));
+      v.add(new View("hidden-after-small", "sp_quiet", false, true));
+      v.add(new View("page-fw_open", "fw_open", true));
       if (Boolean.getBoolean("sololeveling.packshots")) {
          v.removeIf(view -> !view.name().startsWith("grade-") && !Boolean.getBoolean("sololeveling.packshots.book")); // the book was seen
          // the whole pack: graded materials' tooltips (Legendary Tooltips frames) and a placed System Refinery
@@ -150,6 +153,8 @@ public final class QuestShots {
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                "ftbquests change_progress " + player.getGameProfile().getName() + " complete " + String.format("%016X", id("aw_start")));
             LOG.info(P + "the hunter is level 12");
+            boolean told = com.sololeveling.Milestones.award(player, "vale_road") && !com.sololeveling.Milestones.award(player, "vale_road") && !com.sololeveling.Milestones.award(player, "no_such_deed");
+            LOG.info(P + "{} a milestone awarded by its name comes once, an unknown name does nothing", told ? "PASS" : "FAIL");
          });
       }
       // milestones are checked every 5 seconds: give them two rounds
@@ -175,6 +180,7 @@ public final class QuestShots {
             seen("before", false);
             this.finish(server, "sp_20");
             this.finish(server, "sp_quiet");
+            this.finish(server, "fw_open");
          }
          try {
             open(view.quest(), view.open());

@@ -2,63 +2,51 @@
 	default_hide_dependency_lines: false
 	default_quest_shape: ""
 	filename: "awakening"
-	group: "796016E72337CC72"
-	icon: { count: 1, id: "minecraft:bell" }
+	group: "609703AD1AFF8E8A"
+	icon: { count: 1, id: "minecraft:iron_sword" }
 	id: "07BBC4AF04F7C5B7"
-	order_index: 0
+	order_index: 12
 	quest_links: [ ]
 	quests: [
 		{
-			icon: { count: 1, id: "minecraft:bell" }
-			id: "0A7E0D18ACB827BA"
-			shape: "hexagon"
-			size: 1.5d
-			rewards: [
-				{ id: "280BD5F1627E5388", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-				{ id: "67641D5E803E716C", type: "item", item: { count: 16, id: "minecraft:bread" } }
-			]
-			tasks: [
-				{ id: "4FF91B8672D1BFFB", type: "advancement", advancement: "solo_leveling:milestone/awake", criterion: "", icon: { count: 1, id: "minecraft:bell" } }
-			]
-			x: 0.0d
-			y: 0.0d
-		}
-		{
-			dependencies: ["0A7E0D18ACB827BA" ]
 			icon: { count: 1, id: "minecraft:iron_sword" }
 			id: "0022B13C35F8631E"
-			shape: "hexagon"
-			size: 1.5d
 			rewards: [
 				{ id: "356867086B6F4A61", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
 			tasks: [
 				{ id: "64DF36CFB501A6F3", type: "advancement", advancement: "solo_leveling:milestone/level_5", criterion: "", icon: { count: 1, id: "minecraft:iron_sword" } }
 			]
+			x: 0.0d
+			y: 0.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:experience_bottle" }
+			id: "2137A0F2E22D13DB"
+			rewards: [
+				{ id: "1D6F7A737E558265", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "70B52C39C703610F", type: "advancement", advancement: "solo_leveling:milestone/stats_spent", criterion: "", icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
 			x: 2.5d
 			y: 0.0d
 		}
 		{
-			dependencies: ["0022B13C35F8631E" ]
-			icon: { count: 1, id: "minecraft:golden_sword" }
-			id: "16A17CC85CAF2701"
-			shape: "hexagon"
-			size: 1.5d
+			icon: { count: 1, id: "minecraft:blaze_powder" }
+			id: "4590D7C39D282908"
 			rewards: [
-				{ id: "04BB1BBDA0CDDBBB", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "6075310F1188E2B0", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 			]
 			tasks: [
-				{ id: "4B52BB6C241363D4", type: "advancement", advancement: "solo_leveling:milestone/level_10", criterion: "", icon: { count: 1, id: "minecraft:golden_sword" } }
+				{ id: "427577B47AFF61A0", type: "advancement", advancement: "solo_leveling:milestone/skill_learned", criterion: "", icon: { count: 1, id: "minecraft:blaze_powder" } }
 			]
 			x: 5.0d
 			y: 0.0d
 		}
 		{
-			dependencies: ["16A17CC85CAF2701" ]
 			icon: { count: 1, id: "minecraft:emerald" }
 			id: "33B2F7A8BCDB84D3"
-			shape: "hexagon"
-			size: 1.5d
 			rewards: [
 				{ id: "2C35624F3F70F391", type: "command", command: "/system reward @p 25", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
 				{ id: "6B8DA9BCDBA7DE2B", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
@@ -71,30 +59,6 @@
 			y: 0.0d
 		}
 		{
-			icon: { count: 1, id: "minecraft:experience_bottle" }
-			id: "2137A0F2E22D13DB"
-			rewards: [
-				{ id: "1D6F7A737E558265", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "70B52C39C703610F", type: "advancement", advancement: "solo_leveling:milestone/stats_spent", criterion: "", icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			x: 0.0d
-			y: 2.5d
-		}
-		{
-			icon: { count: 1, id: "minecraft:blaze_powder" }
-			id: "4590D7C39D282908"
-			rewards: [
-				{ id: "6075310F1188E2B0", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
-			]
-			tasks: [
-				{ id: "427577B47AFF61A0", type: "advancement", advancement: "solo_leveling:milestone/skill_learned", criterion: "", icon: { count: 1, id: "minecraft:blaze_powder" } }
-			]
-			x: 2.0d
-			y: 2.5d
-		}
-		{
 			icon: { count: 1, id: "minecraft:clock" }
 			id: "5644F4D2607DD781"
 			rewards: [
@@ -103,7 +67,7 @@
 			tasks: [
 				{ id: "3A5AB35F1D8B55F9", type: "advancement", advancement: "solo_leveling:milestone/daily_quest", criterion: "", icon: { count: 1, id: "minecraft:clock" } }
 			]
-			x: 4.0d
+			x: 0.0d
 			y: 2.5d
 		}
 		{
@@ -118,7 +82,7 @@
 			tasks: [
 				{ id: "1C6B8A7F46D48EE5", type: "advancement", advancement: "solo_leveling:milestone/streak_7", criterion: "", icon: { count: 1, id: "minecraft:sunflower" } }
 			]
-			x: 6.0d
+			x: 2.5d
 			y: 2.5d
 		}
 		{
@@ -130,8 +94,57 @@
 			tasks: [
 				{ id: "6470ED5AD4EC669F", type: "checkmark" }
 			]
-			x: 8.0d
+			x: 5.0d
 			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:bow" }
+			id: "34C1C84579DC8B78"
+			rewards: [
+				{ id: "352978A76182C0EA", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "73A7201E3C53199B", type: "advancement", advancement: "solo_leveling:milestone/hunt_done", criterion: "", icon: { count: 1, id: "minecraft:bow" } }
+			]
+			x: 7.5d
+			y: 2.5d
+		}
+		{
+			icon: { count: 1, id: "minecraft:netherrack" }
+			id: "3A756D0F693F0A62"
+			rewards: [
+				{ id: "48108CE00EED2A75", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2033923D43E7171A", type: "dimension", dimension: "minecraft:the_nether" }
+			]
+			x: 0.0d
+			y: 5.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:diamond_sword" }
+			id: "5382F21BD4FE110F"
+			rewards: [
+				{ id: "7BC516897B9BAE0B", type: "command", command: "/system reward @p 15", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+				{ id: "39CDECD0EEC0857D", type: "item", item: { count: 1, id: "solo_leveling:reward_box" } }
+			]
+			tasks: [
+				{ id: "4C45ED45F546F011", type: "advancement", advancement: "solo_leveling:milestone/level_50", criterion: "", icon: { count: 1, id: "minecraft:diamond_sword" } }
+			]
+			x: 2.5d
+			y: 5.0d
+		}
+		{
+			icon: { count: 1, id: "minecraft:end_stone" }
+			id: "3AF0929D36B330EE"
+			rewards: [
+				{ id: "1B7BA2B935A2D751", type: "command", command: "/system reward @p 20", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "1CC0F0B32CDDB750", type: "dimension", dimension: "minecraft:the_end" }
+			]
+			x: 5.0d
+			y: 5.0d
 		}
 	]
 }

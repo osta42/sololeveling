@@ -69,8 +69,8 @@ final class SelfTestLore {
    }
 
    private void source() throws java.io.IOException {
-      this.check.accept("121 pieces, each number once, and the numbers are where they were on the first day", Lore.PIECES.size() == 121
-         && Lore.PIECES.values().stream().map(Lore.Piece::number).distinct().count() == 121 && Lore.number("l01") == 0 && Lore.number("c01") == 64 && Lore.number("v33") == 160
+      this.check.accept("124 pieces, each number once, and the numbers are where they were on the first day", Lore.PIECES.size() == 124
+         && Lore.PIECES.values().stream().map(Lore.Piece::number).distinct().count() == 124 && Lore.number("l01") == 0 && Lore.number("c01") == 64 && Lore.number("v33") == 160
          && Lore.number("h26") == 217 && Lore.number("f20") == 275 && Lore.number("z3") == 322 && Lore.number("e16") == 399);
       JsonObject words = JsonParser.parseString(resource("/assets/solo_leveling_lore/lang/en_us.json")).getAsJsonObject();
       boolean said = true, signs = true, hidden = false;

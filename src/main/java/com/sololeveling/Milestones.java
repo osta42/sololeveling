@@ -13,7 +13,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * to watch with advancement tasks. Every few seconds each hunter's saved progress is read and any milestone now true is
  * awarded. They have no display, so the game shows no toast, chat line or advancement-screen entry: the book is where
  * they show. Advancements live in {@code data/solo_leveling/advancement/milestone/<id>.json}, one impossible criterion
- * ({@code done}) each, and are only ever awarded from here.
+ * ({@code done}) each, and are only ever awarded from here ({@link #award} for deeds that leave no trace in the progress).
  */
 public final class Milestones {
    private Milestones() {
@@ -91,7 +91,9 @@ public final class Milestones {
       new Milestone("lore_floors_20", p -> Lore.all(d(p), 'f')),
       lore(2), lore(50), new Milestone("lore_all", p -> Lore.all(d(p), (char)0)), new Milestone("lore_leaves", p -> Lore.all(d(p), 'l')),
       house(3), house(13), new Milestone("lore_house", p -> Lore.all(d(p), 'h')),
-      question(1), question(2), question(3), question(4), question(5), question(6), question(7), question(8), question(9), question(10), question(11));
+      question(1), question(2), question(3), question(4), question(5), question(6), question(7), question(8), question(9), question(10), question(11),
+      // the valley's fights (docs/overhaul/VALLEY-JOURNEY.md) know when a road is quiet and award these themselves
+      told("vale_road"), told("vale_roads"));
 
    /** So many pieces read, of whatever set. */
    static Milestone lore(int n) {
@@ -182,6 +184,21 @@ public final class Milestones {
          noCitadel = true;
          return 0;
       }
+   }
+
+   /** One that no saved progress shows: whoever sees it happen calls {@link #award}. */
+   static Milestone told(String id) {
+      return new Milestone(id, p -> false);
+   }
+
+   /**
+    * Awards a milestone by its name ("vale_road"), for whoever sees the deed happen. A name that has no advancement does
+    * nothing at all, so a fight may be built before its page. True if it was new to this hunter.
+    */
+   public static boolean award(ServerPlayer player, String id) {
+      ResourceLocation name = ResourceLocation.tryBuild(SoloLeveling.MODID, "milestone/" + id);
+      AdvancementHolder holder = name == null ? null : player.server.getAdvancements().get(name);
+      return holder != null && player.getAdvancements().award(holder, "done");
    }
 
    public static ResourceLocation id(Milestone m) {
