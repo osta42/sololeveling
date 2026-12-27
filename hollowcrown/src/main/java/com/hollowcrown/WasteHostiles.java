@@ -613,6 +613,54 @@ final class WasteHostiles {
             && level.getPlayers(q -> !q.isSpectator() && Math.hypot(q.getX() - x, q.getZ() - z) < 32).isEmpty();
    }
 
+   /** A stray so many blocks inside a place is gone; nearer its edge it turns back. */
+   static final int QUIET_DEEP = 10;
+   /** The everyday creatures and elites that are about, to be kept out of the places. */
+   private static final Set<Mob> STRAYS = new HashSet<>();
+
+   /** The place of the ash whose edge is nearest, or null while none is built. Places with a file of their own only: the old ones have no more than a wall or two. */
+   private static WasteSite nearest(double x, double z) {
+      WasteSite best = null;
+      double least = 1e9;
+      for (WasteSite s : Places.ALL) {
+         double d = Math.hypot(x - s.x, z - s.z) - s.reach;
+         if (s.area == Places.Area.ASH && d < least) {
+            least = d;
+            best = s;
+         }
+      }
+      return best;
+   }
+
+   /** Blocks to the edge of the nearest place of the ash, less than 0 inside. */
+   static double toPlace(double x, double z) {
+      WasteSite s = nearest(x, z);
+      return s == null ? 1e9 : Math.hypot(x - s.x, z - s.z) - s.reach;
+   }
+
+   /** The everyday creatures and elites, of the ash and of the valley: they are nobody to those who keep a place. */
+   static boolean everyday(Entity e) {
+      return e != null && e.getTags().stream().anyMatch(t -> t.equals(LIFE_TAG) || t.startsWith(ELITE_TAG) || t.equals(ValeHostiles.LIFE) || t.startsWith(ValeHostiles.ELITE));
+   }
+
+   /** Once a second: the places have guards of their own. Who strays over an edge lets go of its hunter and turns back; deep inside it sinks away. */
+   private static void keepOff(ServerLevel level) {
+      STRAYS.removeIf(m -> m.isRemoved() || m.level() != level);
+      for (Mob m : List.copyOf(STRAYS)) {
+         double in = m.isAlive() ? toPlace(m.getX(), m.getZ()) : 1;
+         if (in < -QUIET_DEEP) {
+            burst(level, m);
+            m.discard();
+         } else if (in < 0) {
+            WasteSite s = nearest(m.getX(), m.getZ());
+            double dx = m.getX() - s.x, dz = m.getZ() - s.z, d = Math.max(0.1, Math.hypot(dx, dz));
+            int x = (int) Math.floor(m.getX() + 16 * dx / d), z = (int) Math.floor(m.getZ() + 16 * dz / d);
+            m.setTarget(null);
+            m.getNavigation().moveTo(x + 0.5, Terrain.height(x, z) + 1, z + 0.5, 1.1);
+         }
+      }
+   }
+
    static int alive(ServerLevel level, Player player) {
       return level.getEntities((Entity) null, player.getBoundingBox().inflate(100, 80, 100), e -> e.isAlive() && e.getTags().contains(LIFE_TAG)).size();
    }
@@ -664,7 +712,7 @@ final class WasteHostiles {
          return;
       }
       visit(level, player);
-      if (r < 1450 || player.tickCount % 200 != 11) {
+      if (r < 1450 || player.tickCount % 200 != 11 || toPlace(player.getX(), player.getZ()) < 0) {
          return;
       }
       RandomSource random = level.random;
@@ -711,7 +759,7 @@ final class WasteHostiles {
       if (!level.getBiome(p).is(GREYWASTE)) {
          return;
       }
-      if (p.getY() > ground(p) - 16) {
+      if (p.getY() > ground(p) - 16 || toPlace(p.getX(), p.getZ()) < 0) { // nor in the cellars of a place, which has its own guards
          List.copyOf(event.getSpawnerDataList()).forEach(event::removeSpawnerData);
          return;
       }
@@ -728,6 +776,9 @@ final class WasteHostiles {
       long time = level.getGameTime();
       if (time % 20 == 13 && !FOUGHT.isEmpty()) {
          FOUGHT.removeIf(id -> settle(level, byId(id)));
+      }
+      if (time % 20 == 3 && !STRAYS.isEmpty()) {
+         keepOff(level);
       }
       if (time % 100 != 57 || !ours(level)) {
          return;
@@ -759,6 +810,9 @@ final class WasteHostiles {
    static void onJoin(EntityJoinLevelEvent event) {
       if (event.loadedFromDisk() && !event.getLevel().isClientSide() && kept(event.getEntity())) {
          event.setCanceled(true);
+      } else if (event.getEntity() instanceof Mob m && event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD
+            && m.getTags().stream().anyMatch(t -> t.equals(LIFE_TAG) || t.startsWith(ELITE_TAG))) {
+         STRAYS.add(m);
       }
    }
 

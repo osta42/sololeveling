@@ -102,7 +102,7 @@ Set exactly, by tag, as `CitadelSpoils.level` does for its bosses; a hunter past
 - They stay on their ground. Past its reach plus 16 blocks they turn back; arrows from beyond that do nothing. With nobody there for 20 seconds the fight ends and starts whole next time.
 - **They never change a block.** What breaks or rises is a carved prop or particles. Players' builds nearby are safe.
 - Each comes back 6 days (two hours of play) after its fall, one in a world. Not on Peaceful. One boss bar.
-- The everyday creatures and elites stay away from a Lord's ground during a fight.
+- The everyday creatures and elites stay away from a Lord's ground during a fight. Those that stray into any place turn back, and their blows never wake a Lord.
 
 ### 5.1 Vael, the Ash Ray (`rays-shoal`)
 **Seen from far:** a tall fin cutting slowly round through pale ash, a plume behind it. **Look:** a wide flat ray, bone-grey, torn black cloth trailing from its wings, a long tail of vertebrae, a small light under the throat.
