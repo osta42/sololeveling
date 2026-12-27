@@ -39,5 +39,9 @@ Eight sessions on eddiespc had begun before the coding moved; all are stopped si
 
 For a8, read from the Cataclysm 3.33 jar, not tried in a game: when `ancient_remnant` charges (attack state 11) into a wall it stuns itself (state 12, about 120 ticks), so standing stones can be the answer to the fight, and a low step may count as a wall. Arrows do nothing to it unless it is stunned: archers need another way. State 2 is its waking, unhurtable meanwhile. Turn `ambushes()` off and place it yourself: the base does not ask whether a Lord 4.35 wide fits.
 
+For a5, read from the mod's code, not tried in a game: the Earthloong counts down to its next move in its persistent data under `havetarget` (15 for a bite, 60 for gathering charge, 75 for the storm roar). The roar lands 27 ticks after its start and reaches about 7 blocks: the gate can draw its warning. The bite lands after 5 ticks: hold the count back to give a fair warning.
+
+For c3, read from Legendary Monsters 2.2.4, not tried in a game: the paladin seems to take no damage from a target more than 4 blocks above or below him, so the fight belongs on one level, not on the wall. He may heal while he has no target. He has a second phase of his own that renames his boss bar. He breaks blocks in three of his moves only.
+
 ## When a gate is done
 It compiles, the walk check passes, every picture was looked at beside the concept, `claude/gate-<id>` is pushed. Add a line to `docs/test-results/<date>-gates-built-<computer name>.md` on the branch `test-results`: id, commit, what only a game can show. The lead session on eddiespc reads that and merges, on the owner's word.
