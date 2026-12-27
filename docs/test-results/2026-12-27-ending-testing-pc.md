@@ -1,6 +1,6 @@
 # The ending round, testing PC
 
-**Status, 14:56: A, C, D and E done; the mend 436abb5c passed twice with two clients and once in the whole pack. Running: the third run. Next: B (frame rates) alone**
+**Status, 14:58: A, C, D and E done; the mend 436abb5c passed three times with two clients and once in the whole pack. Running: B (frame rates), alone, until about 15:55. Next: the last quiet place in its later state, then the final report**
 
 **PC:** DESKTOP-9HF0M4U, 27 December 2026. This PC takes A, B, C, D and E. No spoilers in here. **Commits tested:** 26c81302 (A's places and creatures, D), 8469db28 (C, E; the game's code as in 26c81302), and the mend **436abb5c** (`claude/captain-waits`: both captains, A's chests, one start of the whole pack, B).
 
@@ -11,7 +11,7 @@
   |---|---|
   | 1, Choir Steps | 97 passed, 0 failed |
   | 2, Choir Steps and Westgate (`choir,westgate`) | 127 passed, 1 failed: the failed line is my test's, see below |
-  | 3, Choir Steps | running |
+  | 3, Choir Steps | 97 passed, 0 failed |
 
   - **Westgate:** he waits with both at 14 blocks and more, and with them at 11.0 and 12.5; he begins with one at 5.0. The failed line asked that the fight with his guards should not wake him, but my test had put a hunter 3.6 blocks from him, well within his 9. I took that line out.
   - **Whole pack, 436abb5c,** the pack's own creature (`graveyard:acolyte`): a survival hunter in plain sight 8.5 to 6.9 blocks off for 25 seconds, nobody struck: target nobody. Set down 2 blocks from him: he turned on the hunter within 50 ticks. 1678 errors in the log, as before, no crash.
