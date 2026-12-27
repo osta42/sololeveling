@@ -8,7 +8,7 @@ Once a piece broke off the moon and fell, softly, into the hills. The people who
 So it hangs there, as big as a church, pulling at its ropes. Over it stands the moon with a bite out of its lower edge. **Everything near it is as light as down:** hunters, stones, turf, a cottage that has let go of the ground.
 
 ## The one rule: light as down
-Hunters weigh about a third. A jump goes **3.7 blocks up and lasts more than a second and a half**. No fall hurts. The rule holds from the first step, so the crater's steps teach it before anybody fights.
+Hunters weigh a quarter. A jump goes **3.7 blocks up and lasts more than a second and a half**. No fall hurts. The rule holds from the first step, so the crater's steps teach it before anybody fights.
 - Ledges and stones 3 blocks high are one jump. No jump is ever needed to win: ramps lead everywhere that matters.
 - What can be avoided by being in the air is worth being in the air for: see "What the place does".
 - Something heavy makes you heavy: lead on a line, a wet quilt. For four seconds no jump worth the name.
