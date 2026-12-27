@@ -115,7 +115,7 @@ final class GateD2Fight {
             splash(stage.level, at.x, at.y, at.z, 30, 1.6, 0.4);
          }
          for (ServerPlayer one : stage.hunters()) {
-            if (GateD2Falls.tierOf(stage.y(one.getY())) == t) {
+            if (!stage.won && GateD2Falls.tierOf(stage.y(one.getY())) == t) {
                // it knocks, it does not hurt
                Fight.throwBack(one, one.getX(), one.getZ() - 1.0, 2.5, 0.3);
             }
