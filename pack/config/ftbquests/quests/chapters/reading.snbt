@@ -5,7 +5,7 @@
 	group: "41763C7B17D097BB"
 	icon: { count: 1, id: "minecraft:written_book" }
 	id: "7EC74E968B8764EA"
-	order_index: 13
+	order_index: 14
 	quest_links: [ ]
 	quests: [
 		{

@@ -5,7 +5,7 @@
 	group: "2E46FFD50059AC12"
 	icon: { count: 1, id: "saintsdragons:draconic_codex" }
 	id: "5BD96C2E8B25605F"
-	order_index: 21
+	order_index: 22
 	quest_links: [ ]
 	quests: [
 		{

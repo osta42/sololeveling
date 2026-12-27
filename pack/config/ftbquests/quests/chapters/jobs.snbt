@@ -5,7 +5,7 @@
 	group: "609703AD1AFF8E8A"
 	icon: { count: 1, id: "minecraft:armor_stand" }
 	id: "59DBC8ACD1FB9ADD"
-	order_index: 16
+	order_index: 17
 	quest_links: [ ]
 	quests: [
 		{

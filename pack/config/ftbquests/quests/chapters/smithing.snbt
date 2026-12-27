@@ -5,7 +5,7 @@
 	group: "2E46FFD50059AC12"
 	icon: { count: 1, id: "silentgear:gear_smithing_table" }
 	id: "3999003614632616"
-	order_index: 22
+	order_index: 23
 	quest_links: [ ]
 	quests: [
 		{

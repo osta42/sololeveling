@@ -11,6 +11,8 @@
 	chapter.2A601DAABA650048.title: "The Great Hunts"
 	chapter.2F36045821C9E37B.chapter_subtitle: ["There is no hurry any more."]
 	chapter.2F36045821C9E37B.title: "Act VII. Good Night"
+	chapter.362A6716EC64482A.chapter_subtitle: ["Six of them are out in the ash."]
+	chapter.362A6716EC64482A.title: "The Lords of the Ash"
 	chapter.3999003614632616.chapter_subtitle: ["Every Silent Gear station and what it is for."]
 	chapter.3999003614632616.title: "The Smithy"
 	chapter.3C506FD2F14D9B7D.chapter_subtitle: ["They were told: one night."]
@@ -347,6 +349,13 @@
 	]
 	quest.1431720CCF396E36.quest_subtitle: "Make a sword blueprint"
 	quest.1431720CCF396E36.title: "Blueprints"
+	quest.15D77D01B07E0213.quest_desc: [
+		"&7&oHe'll have one ready for you. It is a courtesy."
+		""
+		"Sunken graveyard, east by south. Watch the candles on his hat: the right door glows first. Lure him to a grave that fits."
+	]
+	quest.15D77D01B07E0213.quest_subtitle: "The grave"
+	quest.15D77D01B07E0213.title: "Tobit Crake"
 	quest.161C049524CA73DF.quest_desc: [
 		"Find one in its lands, or take one from a nest."
 	]
@@ -1360,6 +1369,13 @@
 	]
 	quest.6B97B4EA623E9DB4.quest_subtitle: "Wear the full Blood Tempest set"
 	quest.6B97B4EA623E9DB4.title: "Blood Tempest"
+	quest.6C4EC026CF29F7B1.quest_desc: [
+		"&7&oDo not bring cheese."
+		""
+		"A fin going round in pale dunes, west. It swims in ash and not in rock: stand on a rock and let it come."
+	]
+	quest.6C4EC026CF29F7B1.quest_subtitle: "The pall"
+	quest.6C4EC026CF29F7B1.title: "Vael, the Ash Ray"
 	quest.6C55CA15EDFAFF34.quest_desc: [
 		"A rank opens at level 60, once you have beaten the boss of an A-rank raid."
 	]
@@ -1787,6 +1803,7 @@
 	reward.2F2747E5B1493305.title: "10% of a level"
 	reward.3025E69FD396FCB1.title: "30% of a level"
 	reward.303C126D2307A4E6.title: "10% of a level"
+	reward.307C478254799DAE.title: "40% of a level"
 	reward.31FEE4D8EDDD6C94.title: "10% of a level"
 	reward.3431948D43D39E69.title: "10% of a level"
 	reward.347746BF70E8AC09.title: "10% of a level"
@@ -1886,6 +1903,7 @@
 	reward.65888EE4E4D85F16.title: "10% of a level"
 	reward.666E943DCFDA4567.title: "25% of a level"
 	reward.674B5549FCBB3C96.title: "20% of a level"
+	reward.67559F49063C25D8.title: "40% of a level"
 	reward.676124C946AD68E3.title: "25% of a level"
 	reward.6814E78E0A7A00B9.title: "10% of a level"
 	reward.683C7C6956E942C8.title: "40% of a level"

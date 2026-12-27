@@ -964,7 +964,7 @@ public class GenQuests {
       }
       // a chapter begins with three pages, that of the Lords with two; until then what it has is left out too, though its milestones already count
       book.removeIf(c -> {
-         boolean few = !c.group.equals(STORY) && c.quests.size() < (c.key.equals("lords") ? 2 : 3);
+         boolean few = !c.group.equals(STORY) && c.quests.size() < (c.file.equals("lords") ? 2 : 3);
          if (few) {
             c.quests.forEach(quest -> WAITING.add(quest.key));
          }
