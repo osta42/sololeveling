@@ -1,4 +1,6 @@
 bn-4lit 1626 +16 -2014 144 6
 bn-5lit-night 1626 +16 -2014 144 6
-bn-6far-lit-night 1720 +12 -1850 149 -2
+bn-6away-lit 1650 +20 -1963 150 -8
+bn-7away-lit-night 1650 +20 -1963 150 -8
+bn-8off-lit-night 1675 +30 -1920 150 -6
 bw-4roof-lit -2224 +30 1464 45 8

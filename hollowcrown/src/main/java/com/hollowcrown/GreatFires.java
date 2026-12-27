@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.joml.Vector3f;
 
 /**
  * The great baskets of the four beacons (docs/overhaul/WASTELAND.md, section 2a). They lie laid and unlit until {@link Clears#rest}. From then
@@ -34,6 +36,8 @@ public final class GreatFires {
    private static final double FAR = 500;
    /** For pictures only: as if the time had come. */
    private static final boolean SHOW = Boolean.getBoolean("hollowcrown.greatfires");
+   private static final Vector3f GOLD = new Vector3f(1, 0.78F, 0.25F), RED = new Vector3f(0.9F, 0.22F, 0.04F);
+   private static final DustColorTransitionOptions TALL = new DustColorTransitionOptions(GOLD, RED, 4), LOW = new DustColorTransitionOptions(GOLD, RED, 1.6F);
    private static final String FILE = "hollow_crown_great_fires";
    private static final SavedData.Factory<Lit> TYPE = new SavedData.Factory<>(Lit::new, (tag, registries) -> Lit.read(tag));
 
@@ -137,7 +141,7 @@ public final class GreatFires {
       }
    }
 
-   /** The fire over the basket's rim and a column of smoke above it; by night twice the flames, and a glow for whoever is far. */
+   /** The fire over the basket's rim and a column of smoke above it; by night a tall steady flame for whoever is far. */
    private static void sign(ServerLevel level, ServerPlayer to, BlockPos at, double far) {
       boolean night = level.isNight();
       double x = at.getX() + 0.5, y = at.getY() + 0.4, z = at.getZ() + 0.5;
@@ -146,8 +150,7 @@ public final class GreatFires {
       if (far < 120) {
          level.sendParticles(to, ParticleTypes.LAVA, false, x, y + 0.3, z, 1, 0.5, 0.2, 0.5, 0);
       }
-      if (night) {
-         level.sendParticles(to, ParticleTypes.FLASH, true, x, y + 1.2, z, 1, 0, 0, 0, 0);
-      }
+      // the body of the fire, big enough to be made out from far off: gold that burns down to red, taller by night
+      level.sendParticles(to, night ? TALL : LOW, true, x, y + (night ? 2.2 : 1), z, night ? 16 : 5, night ? 0.8 : 0.6, night ? 1.5 : 0.6, night ? 0.8 : 0.6, 0.02);
    }
 }
