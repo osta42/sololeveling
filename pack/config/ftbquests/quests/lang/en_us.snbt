@@ -190,6 +190,13 @@
 	]
 	quest.082BEC693EA551F1.quest_subtitle: "Tame it"
 	quest.082BEC693EA551F1.title: "Tame an Atroxiia"
+	quest.08E946D12E59B2B9.quest_desc: [
+		"Four towers stand in the ash, and each carries a great fire basket that was never used. Go and look at one now."
+		""
+		"Out in the ash they can hear that it is quiet. One of them had a reason to listen."
+	]
+	quest.08E946D12E59B2B9.quest_subtitle: "Go and see a beacon"
+	quest.08E946D12E59B2B9.title: "News from Home"
 	quest.094624AB66D60C6B.quest_desc: [
 		"&7&oSomebody always writes something by a fire."
 		""
@@ -1623,7 +1630,7 @@
 	quest.7DDB584645CA792A.quest_desc: [
 		"&7&oFresh bread. Do be careful."
 		""
-		"From the middle mill one can see the next beacon."
+		"Climb the middle mill for a look round."
 	]
 	quest.7DDB584645CA792A.quest_subtitle: "South"
 	quest.7DDB584645CA792A.title: "Windmill Row"
@@ -1801,6 +1808,7 @@
 	reward.2DE5418AB1FAE047.title: "25% of a level"
 	reward.2EA6CE57E7227D19.title: "25% of a level"
 	reward.2F2747E5B1493305.title: "10% of a level"
+	reward.2FAD2E4E6ED6351B.title: "50% of a level"
 	reward.3025E69FD396FCB1.title: "30% of a level"
 	reward.303C126D2307A4E6.title: "10% of a level"
 	reward.307C478254799DAE.title: "40% of a level"

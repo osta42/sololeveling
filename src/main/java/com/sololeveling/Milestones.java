@@ -111,6 +111,7 @@ public final class Milestones {
       new Milestone("vale_westgate", p -> Explored.seen(p, "westgate")), new Milestone("vale_captain", p -> CAPTAINS.stream().anyMatch(one -> Explored.beaten(p, one))),
       new Milestone("vale_captain_westgate", p -> Explored.beaten(p, "gate-sergeant")),
       new Milestone("terraces_and_bed", AshRest::both),
+      new Milestone("beacons_after", Explored::fire),
       new Milestone("places_10", p -> Explored.allSeen(p).stream().filter(Explored.places("ash")::contains).count() >= 10),
       place("broken-arch"), place("sunken-tower"), place("petrified-giants"), place("fallen-bastion"), place("waiting-town"), place("unfinished-king"), place("windmill-row"));
 

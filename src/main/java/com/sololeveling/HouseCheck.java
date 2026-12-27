@@ -150,11 +150,69 @@ final class HouseCheck {
       }
       this.check("so do the second Lord and the Westgate's captain", List.of("lord_vael", "vale_captain", "vale_captain_westgate").stream().allMatch(m -> reached(a, m) && reached(b, m) && !reached(away, m)));
       this.rest(a, b);
+      this.fires(a, b);
       for (int road = 0; road < 4; road++) {
          ValleyRoads.cleared(a, road);
          boolean first = reached(a, "vale_road"), all = reached(a, "vale_roads");
          this.check("a road made quiet counts for its hunter alone, and " + (road + 1) + " of 4 " + (road == 3 ? "are" : "are not") + " all", first && all == (road == 3) && !reached(b, "vale_road"));
       }
+   }
+
+   private static Object of(String type, String method, Class<?>[] kinds, Object... with) throws ReflectiveOperationException {
+      var found = Class.forName("com.hollowcrown." + type).getDeclaredMethod(method, kinds);
+      found.setAccessible(true);
+      return found.invoke(null, with);
+   }
+
+   /**
+    * A great basket after the king's rest, for whoever is near it. And over a real restart: the first run leaves a note that one
+    * has had its fire, the next run of the same world (run/house/world) must find it.
+    */
+   private void fires(net.minecraft.server.level.ServerPlayer a, net.minecraft.server.level.ServerPlayer b) throws ReflectiveOperationException {
+      ServerLevel level = a.serverLevel();
+      Class<?>[] world = {ServerLevel.class};
+      Class<?> site = Class.forName("com.hollowcrown.WasteSite");
+      Object north = of("Places", "of", new Class<?>[] {String.class}, "beacon-north-west"), south = of("Places", "of", new Class<?>[] {String.class}, "beacon-south-east");
+      var free = new Class<?>[] {ServerLevel.class, site};
+      Object lit = of("GreatFires$Lit", "of", world, level), clears = of("Clears", "of", world, level);
+      var done = lit.getClass().getDeclaredField("done");
+      done.setAccessible(true);
+      @SuppressWarnings("unchecked")
+      var names = (java.util.Set<String>)done.get(lit);
+      if (names.contains("beacon-south-east")) {
+         this.check("after a real restart the world still knows which basket has had its fire", (Boolean)of("GreatFires", "free", free, level, south) && !(Boolean)of("GreatFires", "free", free, level, north));
+      } else {
+         LOG.info("[house] a new world: run this once more on it to see the baskets over a restart");
+         names.add("beacon-south-east");
+         ((net.minecraft.world.level.saveddata.SavedData)lit).setDirty();
+      }
+      var rest = clears.getClass().getDeclaredField("rest");
+      rest.setAccessible(true);
+      boolean was = rest.getBoolean(clears);
+      BlockPos top = (BlockPos)of("GreatFires", "top", new Class<?>[] {site}, north);
+      level.getChunk(top);
+      var before = level.getBlockState(top);
+      var fire = net.minecraft.world.level.block.CampfireBlock.LIT;
+      this.check("a basket is laid on the north-western beacon", before.hasProperty(fire));
+      if (!before.hasProperty(fire)) {
+         return;
+      }
+      var at = a.position();
+      a.setPos(top.getX() + 20.5, top.getY(), top.getZ() + 0.5);
+      level.setBlock(top, before.setValue(fire, true), 2);
+      rest.setBoolean(clears, false);
+      boolean early = reached(a, "beacons_after");
+      rest.setBoolean(clears, true);
+      boolean near = reached(a, "beacons_after"), other = reached(b, "beacons_after");
+      a.setPos(top.getX() + 70.5, top.getY(), top.getZ() + 0.5);
+      boolean far = reached(a, "beacons_after");
+      a.setPos(top.getX() + 20.5, top.getY(), top.getZ() + 0.5);
+      level.setBlock(top, before.setValue(fire, false), 2);
+      boolean dark = reached(a, "beacons_after");
+      this.check("a burning basket counts after the king's rest, near it, for that hunter alone", near && !early && !other && !far && !dark);
+      level.setBlock(top, before, 2);
+      rest.setBoolean(clears, was);
+      a.setPos(at);
    }
 
    /** The bath and the bed: the middle of the terraces' water and the inn's own ground, each hunter for themselves. */

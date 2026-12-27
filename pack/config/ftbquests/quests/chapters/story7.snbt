@@ -25,6 +25,22 @@
 		}
 		{
 			dependencies: ["1D0C320D5447FE11" ]
+			icon: { count: 1, id: "minecraft:campfire" }
+			id: "08E946D12E59B2B9"
+			hide_until_deps_complete: true
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "2FAD2E4E6ED6351B", type: "command", command: "/system reward @p 50", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "59BA2A83D6FA6914", type: "advancement", advancement: "solo_leveling:milestone/beacons_after", criterion: "", icon: { count: 1, id: "minecraft:campfire" } }
+			]
+			x: 2.5d
+			y: 0.0d
+		}
+		{
+			dependencies: ["08E946D12E59B2B9" ]
 			icon: { count: 1, id: "minecraft:white_tulip" }
 			id: "648A174FC727EBB8"
 			invisible: true
@@ -36,7 +52,7 @@
 			tasks: [
 				{ id: "5501BB140E58D0E0", type: "advancement", advancement: "solo_leveling:milestone/spire_20", criterion: "", icon: { count: 1, id: "minecraft:white_tulip" } }
 			]
-			x: 2.5d
+			x: 5.0d
 			y: 0.0d
 		}
 	]
