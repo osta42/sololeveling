@@ -110,6 +110,8 @@ public final class Milestones {
       // the valley's captains: add each one's name to CAPTAINS and its own line here
       new Milestone("vale_westgate", p -> Explored.seen(p, "westgate")), new Milestone("vale_captain", p -> CAPTAINS.stream().anyMatch(one -> Explored.beaten(p, one))),
       new Milestone("vale_captain_westgate", p -> Explored.beaten(p, "gate-sergeant")),
+      // not by seeing the mound: its third chamber
+      new Milestone("vale_kings_barrow", p -> Explored.reached(p, "kings-barrow")),
       new Milestone("terraces_and_bed", AshRest::both),
       new Milestone("beacons_after", Explored::fire),
       new Milestone("places_10", p -> Explored.allSeen(p).stream().filter(Explored.places("ash")::contains).count() >= 10),

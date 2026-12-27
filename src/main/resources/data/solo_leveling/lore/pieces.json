@@ -113,7 +113,7 @@
     {"id": "e03", "form": "book", "at": "town", "built": false},
     {"id": "e04", "form": "book", "at": "town", "built": false},
     {"id": "e05", "form": "book", "at": "town", "built": false},
-    {"id": "e06", "form": "book", "at": "town", "built": false},
+    {"id": "e06", "form": "book", "at": "town", "spot": "kings-barrow -7 90 10 south", "built": true},
     {"id": "e07", "form": "book", "at": "town", "built": false},
     {"id": "e08", "form": "book", "at": "town", "built": false},
     {"id": "e09", "form": "book", "at": "town", "built": false},

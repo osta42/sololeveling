@@ -1467,7 +1467,7 @@ public final class SelfTest {
       this.check("279 old pieces are listed", OldGear.PIECES.size() == 279 && OldGear.PIECES.values().stream().allMatch(p -> OldGear.LOOT.containsKey(p.group()) && OldGear.WARES.containsKey(p.group())));
       this.check("a job rune is known by its name", OldGear.isJobRune(OldGear.rune("holy_guard", 3)) && !OldGear.isJobRune(net.minecraft.resources.ResourceLocation.parse("sgexpansion:rune_slate")));
       long missing = Milestones.ALL.stream().filter(m -> level.getServer().getAdvancements().get(Milestones.id(m)) == null).count();
-      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 156);
+      this.check("every milestone has its advancement (" + Milestones.ALL.size() + ")", missing == 0 && Milestones.ALL.size() == 157);
       this.check("a milestone nobody knows is awarded to nobody, and nothing breaks", !Milestones.award(player, "no_such_deed") && !Milestones.award(player, "Not a Name!") && !Milestones.award(player, null));
       int was = data.level;
       data.level = 7;

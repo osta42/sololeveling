@@ -112,7 +112,7 @@
   "e03": {"at": "town", "built": false},
   "e04": {"at": "town", "built": false},
   "e05": {"at": "town", "built": false},
-  "e06": {"at": "town", "built": false},
+  "e06": {"at": "town", "spot": "kings-barrow -7 90 10 south", "built": true},
   "e07": {"at": "town", "built": false},
   "e08": {"at": "town", "built": false},
   "e09": {"at": "town", "built": false},

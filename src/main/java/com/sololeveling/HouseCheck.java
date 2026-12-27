@@ -151,6 +151,15 @@ final class HouseCheck {
       this.check("so do the second Lord and the Westgate's captain", List.of("lord_vael", "vale_captain", "vale_captain_westgate").stream().allMatch(m -> reached(a, m) && reached(b, m) && !reached(away, m)));
       this.rest(a, b);
       this.fires(a, b);
+      Class<?>[] at = {net.minecraft.server.level.ServerPlayer.class, Class.forName("com.hollowcrown.WasteSite")};
+      var was = a.position();
+      BlockPos mound = Explored.where("kings-barrow");
+      a.setPos(mound.getX() + 0.5, mound.getY(), mound.getZ() + 0.5);
+      of("Explored", "look", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, a);
+      boolean outside = Explored.seen(a, "kings-barrow") && !reached(a, "vale_kings_barrow");
+      of("Explored", "reachedBy", at, a, of.invoke(null, "kings-barrow"));
+      this.check("the barrow counts for whoever reached its third chamber, not for having seen it", outside && reached(a, "vale_kings_barrow") && !reached(b, "vale_kings_barrow"));
+      a.setPos(was);
       for (int road = 0; road < 4; road++) {
          ValleyRoads.cleared(a, road);
          boolean first = reached(a, "vale_road"), all = reached(a, "vale_roads");

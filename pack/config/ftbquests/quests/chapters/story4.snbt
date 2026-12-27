@@ -70,6 +70,21 @@
 		}
 		{
 			dependencies: ["3C96F93112B18B73" ]
+			icon: { count: 1, id: "minecraft:moss_block" }
+			id: "180D1CE54F45F185"
+			shape: "hexagon"
+			size: 1.5d
+			rewards: [
+				{ id: "357E0718B69982CC", type: "command", command: "/system reward @p 10", elevate_perms: true, silent: true, icon: { count: 1, id: "minecraft:experience_bottle" } }
+			]
+			tasks: [
+				{ id: "2932B4BA8AA0D72C", type: "advancement", advancement: "solo_leveling:milestone/vale_kings_barrow", criterion: "", icon: { count: 1, id: "minecraft:moss_block" } }
+			]
+			x: 10.0d
+			y: 0.0d
+		}
+		{
+			dependencies: ["180D1CE54F45F185" ]
 			icon: { count: 1, id: "minecraft:iron_bars" }
 			id: "25AFEA3EBBD9A239"
 			shape: "hexagon"
@@ -80,7 +95,7 @@
 			tasks: [
 				{ id: "2C3127EC419F11B5", type: "advancement", advancement: "solo_leveling:milestone/citadel_warden", criterion: "", icon: { count: 1, id: "minecraft:iron_bars" } }
 			]
-			x: 10.0d
+			x: 12.5d
 			y: 0.0d
 		}
 	]

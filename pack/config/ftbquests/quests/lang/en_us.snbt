@@ -405,6 +405,15 @@
 	]
 	quest.17C7372FFD2D92F0.quest_subtitle: "Find Moonlight Grove"
 	quest.17C7372FFD2D92F0.title: "Moonlight Grove"
+	quest.180D1CE54F45F185.quest_desc: [
+		"&7&oThose were done properly."
+		""
+		"A long green mound by the Bearers' Road. Go down to the third chamber."
+		""
+		"The kings before him lie at rest. One bed is made up, and empty."
+	]
+	quest.180D1CE54F45F185.quest_subtitle: "Find the barrow of the old kings"
+	quest.180D1CE54F45F185.title: "How It Ought to Be"
 	quest.185D8FDC01268600.quest_desc: [
 		"The start of a very long and very peaceful career."
 	]
@@ -1823,6 +1832,7 @@
 	reward.355A3B73C9B9F005.title: "10% of a level"
 	reward.35656D8E90E6A616.title: "15% of a level"
 	reward.356867086B6F4A61.title: "15% of a level"
+	reward.357E0718B69982CC.title: "10% of a level"
 	reward.358341A04D1E7E12.title: "10% of a level"
 	reward.358F533F0516E54F.title: "20% of a level"
 	reward.36F436DC2A7BCB51.title: "50% of a level"
