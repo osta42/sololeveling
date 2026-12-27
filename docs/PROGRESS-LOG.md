@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-26, 19:45: 2.78.0 installed, the first 25 gates
+Tested on the testing PC: self-tests 5 of 5 without a failure, client 425/0, s1 and a1 won, a gate the world placed by itself found, entered, won, chest and way home, all 16 bosses of other mods tried. One whole-pack run found no gate because its spot was all water; the test was mended, not the mod. After the tests only the version label in `neoforge.mods.toml` changed (it still said 2.77.1). 236 active jars, 15 worlds backed up. Not checked: a person playing, two real PCs, shaders.
+
 ## 2026-12-26: 48 gates designed, their base compiled (branch `claude/gate-worlds`)
 The owner asked for the gates to be overhauled as the floors were, then for more than eight of them, "maybe 8 gates per rank". Written: the rulebook, eight pictures, the shared base (`GatePlan`, `GateStage`, `GateLord`, `GateLaying`, `GateStone`, `client/GateSky`) and a sample gate. The save holds the place in unused bits, so gates already found stay as they are. Nothing run in a game.
 
