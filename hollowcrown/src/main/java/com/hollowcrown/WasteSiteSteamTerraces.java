@@ -311,7 +311,7 @@ final class WasteSiteSteamTerraces extends WasteSite {
    /** Whether somebody stands in the terraces' own water. */
    static boolean bathes(LivingEntity who) {
       WasteSite here = Places.of(NAME);
-      return here != null && who.isInWater() && who.level() instanceof ServerLevel level && WasteHostiles.ours(level) && Math.hypot(who.getX() - here.x - 0.5, who.getZ() - here.z - 0.5) < here.reach
+      return here != null && who.level() instanceof ServerLevel level && level.getFluidState(who.blockPosition()).is(net.minecraft.tags.FluidTags.WATER) && WasteHostiles.ours(level) && Math.hypot(who.getX() - here.x - 0.5, who.getZ() - here.z - 0.5) < here.reach
             && Math.abs(who.getY() - Terrain.height(here.x, here.z)) < 24;
    }
 
