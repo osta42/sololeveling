@@ -142,6 +142,8 @@ To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the
 8. **Whole fights on its own ground**, both mods, four kinds of hunter (two minutes): `bash hollowcrown/tools/test-game.sh runAshDuelServer -Plord=Crake@open-graves`, then read `[ash duel]` in the log: how long, which attacks came or never came, what each takes. Swings only, no skills. They step out of marks, and parry when they can; what is no mark hits them, so real hunters are struck less.
 9. **A fight in pictures**, through a hunter's eyes: `bash hollowcrown/tools/test-game.sh runAshShotsClient -Plord=<Name>@<place> -Pviews=<file with one view near it>`, pictures in `run/ashshots/screenshots/`, named by phase and attack. Look for what stands behind the hunter: they never see it.
 
+**Before you report a Lord finished:** delete `run/server/world` in your own worktree and run the self-test once more; a kept test world hid helpers that stayed behind. Whatever a Lord raises, it discards in `onRemovedFromLevel` (see `AshLordCrake`).
+
 ## 6. Choices made here (change them as you like)
 
 - `block-check.sh` against anything saved before `c547892b` shows 50 locked columns on the east road as different (x 2867 to 2873 and nearby, z -94 to -81). Meant: loose ash in the bed of the four roads became solid tuff (`WasteRoads.road`), because it left holes one could not walk out of without a jump. Save a new baseline.

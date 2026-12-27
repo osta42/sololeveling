@@ -50,6 +50,9 @@ public final class PlaceCheck {
 
    /** The top of what one stands on or bumps into in a block: 0 nothing, up to 1.5 for fences. */
    private static double high(int x, int y, int z) {
+      if (at(x, y, z).getBlock() instanceof net.minecraft.world.level.block.DoorBlock d && d.type().canOpenByHand()) {
+         return 0; // a hunter opens it
+      }
       var shape = at(x, y, z).getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
       return shape.isEmpty() ? 0 : shape.max(net.minecraft.core.Direction.Axis.Y);
    }

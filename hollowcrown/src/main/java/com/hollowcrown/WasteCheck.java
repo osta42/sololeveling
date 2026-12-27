@@ -535,7 +535,9 @@ public final class WasteCheck {
    private static void company(ServerLevel level, WasteHostiles.Company c) {
       Waste.Site s = c.at();
       if (t == 0) {
-         go(level, s.x() + s.reach() * 0.8, s.z(), (s.reach() >> 4) + 1);
+         // beside its first guard where a file of its own names one: from the far side of a large place the dead are too far off to vanish
+         List<int[]> own = Places.of(s.name()) == null ? List.of() : WastePiece.of(s).guards.stream().filter(g -> g[3] == c.id() - Places.of(s.name()).area.id(Places.row(s.name()).firstId())).toList();
+         go(level, own.isEmpty() ? s.x() + s.reach() * 0.8 : own.get(0)[0] + 10, own.isEmpty() ? s.z() : own.get(0)[2], (s.reach() >> 4) + 1);
       } else if (t == 20) {
          List<BlockPos> room = c.below() ? WasteHostiles.chamber(level, c) : List.of();
          if (!room.isEmpty()) {
