@@ -86,9 +86,18 @@ abstract class WasteSite {
       return List.of();
    }
 
+   /**
+    * Whether its companies rise by themselves when a hunter comes. False for a place that raises them for something done there
+    * ({@link WasteHostiles#rouse}): the waste check then sees that a visit wakes nobody and leaves them out of its count, so
+    * such a place needs a check of its own for them.
+    */
+   boolean rises() {
+      return true;
+   }
+
    /** Whether its companies are about now: a place may be empty by day. */
    boolean guarded(ServerLevel level) {
-      return true;
+      return this.rises();
    }
 
    /** The Lord whose ground this is, or null. */

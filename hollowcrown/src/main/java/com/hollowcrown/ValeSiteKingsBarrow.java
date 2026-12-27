@@ -40,7 +40,7 @@ final class ValeSiteKingsBarrow extends WasteSite {
 
    /** Never by themselves: {@link #taken} raises them. */
    @Override
-   boolean guarded(ServerLevel level) {
+   boolean rises() {
       return false;
    }
 
