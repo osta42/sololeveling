@@ -1,0 +1,16 @@
+// The run of tools/ash-trial.sh: a new normal world with both mods and nothing else. Handed to Gradle with -I, so build.gradle stays as it is.
+gradle.beforeProject { p ->
+    if (p == p.rootProject) {
+        p.pluginManager.withPlugin('net.neoforged.moddev') {
+            p.neoForge.runs {
+                ashTrialClient {
+                    client()
+                    gameDirectory = p.file('run/ash-trial')
+                    systemProperty 'sololeveling.ashtrial', (p.findProperty('parts') ?: 'place,acts,fight,two').toString()
+                    systemProperty 'hollowcrown.air', (p.findProperty('air') ?: 'auto').toString()
+                    jvmArgument '-Xmx4G'
+                }
+            }
+        }
+    }
+}
