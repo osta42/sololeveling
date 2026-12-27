@@ -338,7 +338,7 @@ public final class GateS6 extends GatePlan {
 
    // ---------------------------------------------------------------- a hold
 
-   private static final String[] WAVES = {"nnnnn", "mmml", "aaal", "snnn", "mmmlla", "qaam", "sq"};
+   private static final String[] WAVES = {"nnnn", "mml", "aal", "snn", "mmla", "qam", "sq"};
 
    @Override
    protected void wave(GateStage stage, int wave, int waves) {

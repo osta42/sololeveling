@@ -136,6 +136,11 @@ public final class GateStage extends FloorStage {
       return 2 * this.party;
    }
 
+   /** What the anchor gets back each time a wave is beaten, for one or two hunters. */
+   public int mends() {
+      return this.party <= 2 ? 12 : 0;
+   }
+
    /** So many elites, or twice that (two at least) under the twist of double elites. */
    public int elites(int usual) {
       return this.twist == GateRoll.Twist.DOUBLE_ELITES ? Math.max(2, usual * 2) : usual;
@@ -299,10 +304,10 @@ public final class GateStage extends FloorStage {
       this.level.playSound(null, finder.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, net.minecraft.sounds.SoundSource.PLAYERS, 1.2F, 0.8F);
    }
 
-   /** In a hold, creatures with no hunter near go for what is defended. */
+   /** In a hold, creatures with no hunter near go for what is defended. Not once the Lord is there: from then on all come for the hunters. */
    @Override
    boolean draws(FloorMob mob, ServerPlayer hunter) {
-      if (!this.drawn || this.clear != GateRoll.Clear.HOLD || mob == this.lord || mob.distanceToSqr(hunter) < 10.0 * 10.0) {
+      if (!this.drawn || this.lord != null || this.clear != GateRoll.Clear.HOLD || mob == this.lord || mob.distanceToSqr(hunter) < 10.0 * 10.0) {
          return false;
       }
       BlockPos anchor = this.gate.anchor(this.arrangement);

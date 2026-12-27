@@ -284,12 +284,12 @@ public final class GateB3 extends GatePlan {
       int more = stage.elites(1) > 1 ? 1 : 0;
       // slips, fishers, darters, the Double
       int[] n = switch (wave) {
-         case 1 -> new int[] {3, 1, 0, 0};
+         case 1 -> new int[] {2, 1, 0, 0};
          case 2 -> new int[] {2, 1, 2, 0};
-         case 3 -> new int[] {3, 2, 0, 0};
+         case 3 -> new int[] {2, 2, 0, 0};
          case 4 -> new int[] {1, 0, 1, 1 + more};
          case 5 -> new int[] {2, 2, 2, 0};
-         default -> new int[] {3, 1, 2, 0};
+         default -> new int[] {2, 1, 2, 0};
       };
       BlockPos lamp = this.anchor(stage.arrangement);
       int[] k = {5 + wave * 3};
@@ -297,7 +297,7 @@ public final class GateB3 extends GatePlan {
          int count = kind == 3 ? n[kind] : stage.count(n[kind]);
          EntityType<? extends GateB3Creature> type = kind == 0 ? slip.get() : kind == 1 ? fisher.get() : kind == 2 ? darter.get() : two.get();
          for (int i = 0; i < count; i++) {
-            double[] at = f.spot(f.place.first, k, 0.5);
+            double[] at = f.spot(f.place.first, k, 0.72);
             GateB3Creature mob = stage.add(stage.waveGroup(), type, at[0], kind == 2 ? 1.4 : 0, at[2], GateB3Fight.yaw(lamp.getX() - at[0], lamp.getZ() - at[2]));
             if (mob != null) {
                mob.rouse();

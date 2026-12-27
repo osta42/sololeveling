@@ -1461,6 +1461,9 @@ public final class SealedGates {
          return;
       }
       if (run.stage != null) {
+         if (run.wave > 0) {
+            run.anchor = Math.min(ANCHOR_MAX, run.anchor + run.stage.mends());
+         }
          if (run.wave >= run.waves) {
             raiseLord(run);
             return;
