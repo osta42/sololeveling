@@ -43,6 +43,11 @@ final class WasteSiteBeaconNorthWest extends WasteSite {
    }
 
    @Override
+   String kind() {
+      return "beacon";
+   }
+
+   @Override
    List<Guards> companies() {
       return List.of(new Guards(false, WasteHostiles.DECREPIT, WasteHostiles.DECREPIT));
    }
@@ -257,6 +262,22 @@ final class WasteSiteBeaconNorthWest extends WasteSite {
       k.set(-2, r, -3, WasteKit.ladder(E));
    }
 
+   /** Whoever stands in the watch room while the lamp burns has it, also long after it was lit. */
+   private void gather(ServerLevel level) {
+      BlockPos lamp = new BlockPos(this.x + LAMP_X, this.floor() + ROOM + 2, this.z + LAMP_Z);
+      BlockState state = level.isLoaded(lamp) ? level.getBlockState(lamp) : Blocks.AIR.defaultBlockState();
+      if (state.getBlock() instanceof CopperBulbBlock && state.getValue(CopperBulbBlock.LIT)) {
+         for (ServerPlayer p : level.getPlayers(p -> !p.isSpectator() && Math.abs(p.getX() - this.x - 0.5) < 6 && Math.abs(p.getZ() - this.z - 0.5) < 6 && Math.abs(p.getY() - lamp.getY()) < 4)) {
+            Explored.lampOf(p, this);
+         }
+      }
+   }
+
+   @Override
+   void seen(ServerLevel level) {
+      this.gather(level);
+   }
+
    private int floor() {
       return Terrain.height(this.x, this.z);
    }
@@ -270,6 +291,16 @@ final class WasteSiteBeaconNorthWest extends WasteSite {
             level.setBlock(at, state.setValue(CopperBulbBlock.LIT, true), Block.UPDATE_ALL);
             level.playSound(null, at, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1, 0.9F);
             player.displayClientMessage(Component.translatable("waste_beacon_north_west.lamp"), true);
+         }
+         this.gather(level);
+         return true;
+      }
+      if (state.is(Blocks.CARTOGRAPHY_TABLE) && at.getY() == g + ROOM + 1) {
+         // the keeper's chart: who has the lamp can read it again
+         if (Explored.lamp(player, this.name)) {
+            Pointing.quarter(player, this);
+         } else {
+            player.displayClientMessage(Component.translatable("waste_beacon_north_west.chart"), true);
          }
          return true;
       }

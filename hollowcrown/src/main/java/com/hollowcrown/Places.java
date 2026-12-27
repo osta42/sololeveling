@@ -10,17 +10,62 @@ import java.util.List;
  * are part of {@link Waste#SITES} like the old ones; what a place makes of its ground is joined to the land here.
  */
 final class Places {
-   /** A planned place: its name, its middle, how far it may build, the first of its companies' ids and how many it has. */
-   record Row(String name, int x, int z, int reach, int firstId, int ids) {
+   /** The regions: what a place's surroundings allow, and where what belongs to it is saved. Names and keys are for ever. */
+   enum Area {
+      /** The ring from 1,500 to 3,000 blocks. Old and new places; each may shape its ground. */
+      ASH("ash", "WasteSite", true, 7200, 60, WasteHostiles.CLEARED, "hc_ash_known", "hollow_crown_lords"),
+      /** The valley and the wood round it, up to 1,500. The land stays as it is: places stand on footings. */
+      VALLEY("valley", "ValeSite", false, 4800, 24, "hc_vale_places", "hc_vale_known", "hollow_crown_vale_lords");
+
+      final String called, prefix;
+      final boolean shapes;
+      /** Ticks between two of the System's hints here (Pointing), and from how many blocks beyond its reach a place counts as seen. */
+      final int every, sight;
+      /** Where a hunter's fallen companies and all else about them is saved, and the world's own list of fallen Lords. */
+      final String cleared, known, lords;
+
+      Area(String called, String prefix, boolean shapes, int every, int sight, String cleared, String known, String lords) {
+         this.called = called;
+         this.prefix = prefix;
+         this.shapes = shapes;
+         this.every = every;
+         this.sight = sight;
+         this.cleared = cleared;
+         this.known = known;
+         this.lords = lords;
+      }
+
+      /** Each region counts its companies from 0 to 63; inside the game they follow on each other. */
+      int id(int own) {
+         return this.ordinal() * 64 + own;
+      }
+
+      static Area of(String called) {
+         for (Area a : values()) {
+            if (a.called.equals(called)) {
+               return a;
+            }
+         }
+         throw new IllegalArgumentException("no region is called " + called);
+      }
+   }
+
+   /** A planned place: its region, its name, its middle, how far it may build, the first of its companies' ids and how many it has. */
+   record Row(Area area, String name, int x, int z, int reach, int firstId, int ids) {
    }
 
    private static Row row(String name, int x, int z, int reach, int firstId, int ids) {
-      return new Row(name, x, z, reach, firstId, ids);
+      return new Row(Area.ASH, name, x, z, reach, firstId, ids);
+   }
+
+   /** A place in the valley; its company ids are the valley's own, from 0 to 63. */
+   private static Row vale(String name, int x, int z, int reach, int firstId, int ids) {
+      return new Row(Area.VALLEY, name, x, z, reach, firstId, ids);
    }
 
    /**
     * Everything planned. One line for each place, so that two sessions can each add theirs. Company ids run from 32 to 63 and
-    * are for ever (WasteHostiles); 55 to 63 are free.
+    * are for ever (WasteHostiles); 55 to 63 are free. The valley's rows are written with vale(...), its ids start at 0.
     */
    static final Row[] PLAN = {
          // the seven Lords' grounds (WASTELAND.md, section 6)
@@ -50,12 +95,15 @@ final class Places {
 
    /** For tests only: a ground with the stand-in Lord. Never in a real game. */
    static final Row SAMPLE = row("sample-ground", 2150, 700, 40, 0, 0);
+   /** For tests only as well: a place in the valley's wood. */
+   static final Row YARD = vale("sample-yard", 420, -420, 16, 60, 1);
    static final boolean WITH_SAMPLE = Boolean.getBoolean("hollowcrown.sampleplace");
 
    /** The places that have a class, in the order of the plan. */
    static final List<WasteSite> ALL = new ArrayList<>();
-   /** Those inside the ash's inner edge, for which the ash's own rules do not run. */
+   /** Those of the valley, for which the ash's own rules do not run. */
    static final List<WasteSite> INNER = new ArrayList<>();
+   private static final List<Waste.Site> VALE = new ArrayList<>();
 
    static {
       for (Row row : PLAN) {
@@ -63,6 +111,7 @@ final class Places {
       }
       if (WITH_SAMPLE) {
          find(SAMPLE);
+         find(YARD);
       }
    }
 
@@ -78,13 +127,16 @@ final class Places {
       if (SAMPLE.name.equals(name)) {
          return SAMPLE;
       }
+      if (YARD.name.equals(name)) {
+         return YARD;
+      }
       throw new IllegalArgumentException("no place is planned under the name " + name);
    }
 
-   /** beacon-north-west is built by WasteSiteBeaconNorthWest. */
-   static String className(String name) {
-      StringBuilder s = new StringBuilder("com.hollowcrown.WasteSite");
-      for (String part : name.split("-")) {
+   /** beacon-north-west is built by WasteSiteBeaconNorthWest, the valley's stone-yard by ValeSiteStoneYard. */
+   static String className(Row row) {
+      StringBuilder s = new StringBuilder("com.hollowcrown.").append(row.area.prefix);
+      for (String part : row.name.split("-")) {
          s.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
       }
       return s.toString();
@@ -92,10 +144,11 @@ final class Places {
 
    private static void find(Row row) {
       try {
-         WasteSite site = (WasteSite) Class.forName(className(row.name)).getDeclaredConstructor().newInstance();
+         WasteSite site = (WasteSite) Class.forName(className(row)).getDeclaredConstructor().newInstance();
          ALL.add(site);
-         if (inner(site)) {
+         if (row.area == Area.VALLEY) {
             INNER.add(site);
+            VALE.add(site.site());
          }
       } catch (ClassNotFoundException none) {
          // not built yet: not in the game
@@ -104,9 +157,21 @@ final class Places {
       }
    }
 
-   /** Marks.place runs the ash's builders from here outwards. */
-   private static boolean inner(WasteSite s) {
-      return Math.hypot(s.x, s.z) - s.reach < Region.RANGE_OUTER - 80;
+   /** All built places of a region, old ones too. */
+   static List<Waste.Site> sites(Area area) {
+      return area == Area.ASH ? Waste.SITES : VALE;
+   }
+
+   /** A built place of any region, or null. */
+   static Waste.Site site(String name) {
+      for (Area area : Area.values()) {
+         for (Waste.Site s : sites(area)) {
+            if (s.name().equals(name)) {
+               return s;
+            }
+         }
+      }
+      return null;
    }
 
    /** The place of this name, or null: an old one, or one that is not built. */
@@ -122,7 +187,7 @@ final class Places {
    /** Trees and stones of the forest and the valley keep off the places there. */
    static boolean nearInner(int x, int z, int more) {
       for (WasteSite s : INNER) {
-         if (Math.hypot(x - s.x, z - s.z) <= s.reach + more) {
+         if (Math.hypot(x - s.x, z - s.z) <= s.reach + s.clearing() + more) {
             return true;
          }
       }
@@ -134,6 +199,9 @@ final class Places {
       double y = land;
       for (int i = 0; i < ALL.size(); i++) {
          WasteSite s = ALL.get(i);
+         if (!s.area.shapes) {
+            continue; // camps, the castle and the locked columns keep their heights
+         }
          double dx = x - s.x, dz = z - s.z, far = s.reach + s.blend() + 8;
          if (Math.abs(dx) >= far || Math.abs(dz) >= far) {
             continue;

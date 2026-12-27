@@ -20,6 +20,7 @@ neoForge {
             systemProperty 'hollowcrown.proof', 'true'
             // the stand-in Lord's ground (WasteSiteSampleGround), for WasteCheck; changes the land there, so not for comparing checksums with a real world
             systemProperty 'hollowcrown.sampleplace', project.hasProperty('sample').toString()
+            systemProperty 'hollowcrown.samplecaptain', project.hasProperty('captain').toString()
             systemProperty 'hollowcrown.proof.sites', (project.findProperty('sites') ?: '').toString()
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx6G'

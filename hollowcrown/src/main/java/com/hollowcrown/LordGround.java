@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -40,12 +41,58 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 @EventBusSubscriber(modid = HollowCrown.MODID)
 final class LordGround {
    /**
-    * A Lord: its id, who stands in for it in vanilla and how strong that is, where it waits (dx, dz from the place's middle,
-    * on the highest floor there) and where it looks, as the game counts it: 0 south, 90 west, 180 north.
+    * Who holds a ground, and by which rules. Any creature of any mod: `called` is the name it is remembered by (for ever),
+    * `id` the creature, `standIn` who takes its place in vanilla, health and attack exactly these for one hunter. The rest
+    * has values for a Lord of the ash, changed one by one: {@code new Lord("gate-sergeant", id, standIn, 12000, 150).at(0, 6, 180).back(72000)}.
+    *
+    * @param own it brings its numbers, party growth, phases and spoils itself (Solo Leveling's AshLord): the frame leaves them alone
+    * @param dx where it waits, from the place's middle, on the highest floor there; `yaw` as the game counts it: 0 south, 90 west, 180 north
+    * @param back ticks from its fall until it is back
+    * @param party how much more health for each hunter after the first, as a share
+    * @param second the share of its health at which its second phase begins, 0 for none: no blow goes past it
+    * @param size its size, 1 as it is
+    * @param loot a table of {@code hollow_crown:<loot>}, rolled for every hunter who was there; "" for only what the creature drops itself
     */
-   record Lord(String id, EntityType<?> standIn, double health, double attack, double dx, double dz, float yaw) {
+   record Lord(String called, String id, EntityType<?> standIn, double health, double attack, boolean own, double dx, double dz, float yaw, long back, double party, double second, double size, String loot) {
+      Lord(String called, String id, EntityType<?> standIn, double health, double attack) {
+         this(called, id, standIn, health, attack, false, 0, 0, 0, RETURN, 0.6, 0, 1, "");
+      }
+
+      /** One of Solo Leveling's Lords of the ash. */
+      static Lord ash(String called, String code, EntityType<?> standIn, double health, double attack) {
+         return new Lord(called, "solo_leveling:" + code + "_lord", standIn, health, attack, true, 0, 0, 0, RETURN, 0.6, 0, 1, "");
+      }
+
+      Lord at(double dx, double dz, float yaw) {
+         return new Lord(this.called, this.id, this.standIn, this.health, this.attack, this.own, dx, dz, yaw, this.back, this.party, this.second, this.size, this.loot);
+      }
+
+      Lord back(long ticks) {
+         return new Lord(this.called, this.id, this.standIn, this.health, this.attack, this.own, this.dx, this.dz, this.yaw, ticks, this.party, this.second, this.size, this.loot);
+      }
+
+      Lord party(double share) {
+         return new Lord(this.called, this.id, this.standIn, this.health, this.attack, this.own, this.dx, this.dz, this.yaw, this.back, share, this.second, this.size, this.loot);
+      }
+
+      Lord second(double share) {
+         return new Lord(this.called, this.id, this.standIn, this.health, this.attack, this.own, this.dx, this.dz, this.yaw, this.back, this.party, share, this.size, this.loot);
+      }
+
+      Lord size(double size) {
+         return new Lord(this.called, this.id, this.standIn, this.health, this.attack, this.own, this.dx, this.dz, this.yaw, this.back, this.party, this.second, size, this.loot);
+      }
+
+      Lord loot(String table) {
+         return new Lord(this.called, this.id, this.standIn, this.health, this.attack, this.own, this.dx, this.dz, this.yaw, this.back, this.party, this.second, this.size, table);
+      }
    }
 
+   /** Things to strike have a tag that begins like a Lord's, so a saved one is not let back in either. */
+   static final String THING = "hc_lord_thing_";
+   private static final ResourceLocation MADE = ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "lord"), PARTY = ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, "lord_party");
+   /** Ticks nothing hurts it while it turns. */
+   private static final int TURN = 40;
    static final String TAG = "hc_lord_", GROUND = "hc_lord_ground", BEGUN = "hc_lord_begun";
    /** Beyond its place's reach and this many blocks more nobody can strike it, and it follows nobody. */
    static final int EDGE = 16;
@@ -59,7 +106,14 @@ final class LordGround {
    static final class Fight {
       Mob body;
       int alone;
-      boolean begun;
+      boolean begun, turned;
+      /** Ticks since it began, and until when nothing hurts it. */
+      int tick;
+      long safe;
+      /** How many hunters its health counts. */
+      int party = 1;
+      final java.util.Set<java.util.UUID> struck = new java.util.HashSet<>();
+      final java.util.List<Entity> things = new java.util.ArrayList<>();
    }
 
    private static final Map<String, Fight> FIGHTS = new HashMap<>();
@@ -79,8 +133,9 @@ final class LordGround {
    static final class State extends SavedData {
       private final Map<String, Long> back = new HashMap<>();
 
-      static State of(ServerLevel level) {
-         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(State::new, State::read), "hollow_crown_lords");
+      /** Each region has a list of its own. */
+      static State of(ServerLevel level, Places.Area area) {
+         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(State::new, State::read), area.lords);
       }
 
       private static State read(CompoundTag tag, HolderLookup.Provider registries) {
@@ -110,7 +165,7 @@ final class LordGround {
 
    /** Ticks until this Lord is back, 0 if it is there. */
    static long away(ServerLevel level, WasteSite site) {
-      return Math.max(0, State.of(level).back(site.name) - level.getGameTime());
+      return Math.max(0, State.of(level, site.area).back(site.name) - level.getGameTime());
    }
 
    private static WasteSite siteOf(Entity entity) {
@@ -139,7 +194,17 @@ final class LordGround {
 
    @SubscribeEvent
    static void onLevelTick(LevelTickEvent.Post event) {
-      if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % 10 != 7 || Places.ALL.isEmpty() || !WasteHostiles.ours(level)) {
+      if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || Places.ALL.isEmpty() || !WasteHostiles.ours(level)) {
+         return;
+      }
+      for (Map.Entry<String, Fight> each : FIGHTS.entrySet()) {
+         Fight f = each.getValue();
+         if (f.begun && f.body != null && f.body.isAlive()) {
+            WasteSite site = Places.of(each.getKey());
+            site.fighting(level, f.body, there(level, site), f.tick++);
+         }
+      }
+      if (level.getGameTime() % 10 != 7) {
          return;
       }
       for (WasteSite site : Places.ALL) {
@@ -155,7 +220,7 @@ final class LordGround {
    private static void tick(ServerLevel level, WasteSite site, Fight f) {
       if (f.body != null && (f.body.isRemoved() || f.body.level() != level)) {
          // gone with its chunk, or taken away by something else: a whole one rises when somebody is near again
-         end(f);
+         end(level, site, f, false);
       }
       if (f.body == null) {
          rise(level, site, f);
@@ -165,32 +230,113 @@ final class LordGround {
          return; // it lies dying
       }
       if (level.getDifficulty() == Difficulty.PEACEFUL) {
-         leave(level, f);
+         leave(level, site, f);
          return;
       }
-      List<ServerPlayer> there = level.getPlayers(p -> p.isAlive() && !p.isSpectator() && off(site, p) <= site.reach + EDGE);
+      List<ServerPlayer> there = there(level, site);
+      boolean before = f.begun;
       f.begun |= f.body.getHealth() < f.body.getMaxHealth() || f.body.getPersistentData().getBoolean(BEGUN) || f.body.getTarget() != null;
       f.alone = there.isEmpty() ? f.alone + 10 : 0;
       if (f.begun && f.alone >= ALONE || level.getPlayers(p -> !p.isSpectator() && off(site, p) < SEEN + 40).isEmpty()) {
-         leave(level, f);
+         leave(level, site, f);
          return;
       }
       if (f.begun) {
+         if (!before) {
+            site.begun(level, f.body);
+         }
          clear(level, site);
+         if (!site.lord().own && there.size() > f.party) {
+            grow(f, site.lord(), Math.min(there.size(), 8));
+         }
+         if (f.body.getTarget() != null && off(site, f.body.getTarget()) > site.reach + EDGE) {
+            f.body.setTarget(null);
+         }
       }
       turnBack(level, site, f.body);
    }
 
-   private static void end(Fight f) {
-      f.body = null;
-      f.alone = 0;
-      f.begun = false;
+   /** Those who fight on this ground: nobody beyond it. */
+   private static List<ServerPlayer> there(ServerLevel level, WasteSite site) {
+      return level.getPlayers(p -> p.isAlive() && !p.isSpectator() && off(site, p) <= site.reach + EDGE);
    }
 
-   private static void leave(ServerLevel level, Fight f) {
-      WasteHostiles.burst(level, f.body);
-      f.body.discard();
-      end(f);
+   private static void end(ServerLevel level, WasteSite site, Fight f, boolean won) {
+      boolean fought = f.begun;
+      f.body = null;
+      f.alone = f.tick = 0;
+      f.begun = f.turned = false;
+      f.safe = 0;
+      f.party = 1;
+      f.struck.clear();
+      f.things.forEach(Entity::discard);
+      f.things.clear();
+      if (fought) {
+         site.ended(level, won);
+      }
+   }
+
+   private static void leave(ServerLevel level, WasteSite site, Fight f) {
+      Mob body = f.body;
+      WasteHostiles.burst(level, body);
+      end(level, site, f, false);
+      body.discard();
+   }
+
+   /** More health for more hunters, never less again; what it has lost stays the same share. */
+   private static void grow(Fight f, Lord lord, int hunters) {
+      AttributeInstance health = f.body.getAttribute(Attributes.MAX_HEALTH);
+      f.party = hunters;
+      if (health == null || lord.party <= 0) {
+         return;
+      }
+      float share = f.body.getHealth() / f.body.getMaxHealth();
+      health.addOrReplacePermanentModifier(new AttributeModifier(PARTY, lord.party * (hunters - 1), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+      f.body.setHealth(f.body.getMaxHealth() * share);
+   }
+
+   /**
+    * Something of the place that hunters can strike or use in a fight: an unseen box round whatever is built or shown there.
+    * {@link WasteSite#struck} is told. It goes when the fight ends, or by discard().
+    */
+   static Entity thing(ServerLevel level, WasteSite site, String name, double x, double y, double z, float wide, float high) {
+      net.minecraft.world.entity.Interaction box = EntityType.INTERACTION.create(level);
+      CompoundTag shape = box.saveWithoutId(new CompoundTag());
+      shape.putFloat("width", wide);
+      shape.putFloat("height", high);
+      shape.putBoolean("response", true);
+      box.load(shape);
+      box.moveTo(x, y, z);
+      box.addTag(THING + site.name + "/" + name);
+      level.addFreshEntity(box);
+      fight(site).things.add(box);
+      return box;
+   }
+
+   private static boolean touched(ServerPlayer player, Entity body, boolean used) {
+      for (String tag : body.getTags()) {
+         if (tag.startsWith(THING)) {
+            String[] of = tag.substring(THING.length()).split("/", 2);
+            Places.of(of[0]).struck(player.serverLevel(), player, of[1], body, used);
+            return true;
+         }
+      }
+      return false;
+   }
+
+   @SubscribeEvent
+   static void onStrike(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
+      if (event.getEntity() instanceof ServerPlayer player && touched(player, event.getTarget(), false)) {
+         event.setCanceled(true);
+      }
+   }
+
+   @SubscribeEvent
+   static void onTouch(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+      if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player && !player.isSpectator() && touched(player, event.getTarget(), true)) {
+         event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+         event.setCanceled(true);
+      }
    }
 
    /** Whether it could rise now but for hunters being near. */
@@ -225,19 +371,21 @@ final class LordGround {
       ground.putInt("reach", site.reach);
       mob.getPersistentData().put(GROUND, ground);
       boolean standIn = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(lord.id)).isEmpty();
-      if (standIn) {
+      if (standIn || !lord.own) {
          mob.setCustomName(net.minecraft.network.chat.Component.translatable("lord.hollow_crown." + site.name));
       }
       if (!WasteHostiles.enter(level, mob, who, TAG + site.name, true)) {
          return;
       }
-      if (standIn) {
-         set(mob, Attributes.MAX_HEALTH, lord.health);
-         set(mob, Attributes.ATTACK_DAMAGE, lord.attack);
+      if (standIn || !lord.own) {
+         exactly(mob, Attributes.MAX_HEALTH, lord.health);
+         exactly(mob, Attributes.ATTACK_DAMAGE, lord.attack);
          set(mob, Attributes.KNOCKBACK_RESISTANCE, 1);
+         if (lord.size != 1) {
+            set(mob, Attributes.SCALE, lord.size);
+         }
          mob.setHealth(mob.getMaxHealth());
       }
-      end(f);
       f.body = mob;
       WasteHostiles.burst(level, mob);
    }
@@ -246,6 +394,20 @@ final class LordGround {
       AttributeInstance a = mob.getAttribute(attribute);
       if (a != null) {
          a.setBaseValue(value);
+      }
+   }
+
+   /** The value it ends with, whatever another mod has made of it by its level a moment before. */
+   private static void exactly(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
+      AttributeInstance a = mob.getAttribute(attribute);
+      if (a == null) {
+         return;
+      }
+      a.removeModifier(MADE);
+      if (a.getValue() <= 0) {
+         a.setBaseValue(value);
+      } else {
+         a.addOrReplacePermanentModifier(new AttributeModifier(MADE, value / a.getValue() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
       }
    }
 
@@ -292,8 +454,32 @@ final class LordGround {
       if (site == null) {
          return;
       }
-      if (beyond(site, event.getSource())) {
+      if (event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         return;
+      }
+      ServerLevel level = (ServerLevel) body.level();
+      if (beyond(site, event.getSource()) || level.getGameTime() < fight(site).safe || !site.open(level, (Mob) body, event.getSource())) {
          event.setCanceled(true);
+      } else if (event.getSource().getEntity() instanceof ServerPlayer player) {
+         fight(site).struck.add(player.getUUID());
+      }
+   }
+
+   /** The turn to the second phase, for a creature that has none of its own: no blow goes past it. */
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   static void onWound(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre event) {
+      LivingEntity body = event.getEntity();
+      WasteSite site = body.level().isClientSide() ? null : siteOf(body);
+      if (site == null || site.lord() == null || site.lord().own || site.lord().second <= 0 || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         return;
+      }
+      Fight f = fight(site);
+      float at = (float) (body.getMaxHealth() * site.lord().second);
+      if (!f.turned && body.getHealth() - event.getNewDamage() <= at) {
+         event.setNewDamage(Math.max(0, body.getHealth() - at));
+         f.turned = true;
+         f.safe = body.level().getGameTime() + TURN;
+         site.turned((ServerLevel) body.level(), (Mob) body);
       }
    }
 
@@ -305,10 +491,35 @@ final class LordGround {
    static void onDeath(LivingDeathEvent event) {
       if (event.getEntity().level() instanceof ServerLevel level) {
          WasteSite site = siteOf(event.getEntity());
-         if (site != null) {
-            State.of(level).back(site.name, level.getGameTime() + RETURN);
+         if (site != null && site.lord() != null) {
+            State.of(level, site.area).back(site.name, level.getGameTime() + site.lord().back);
+            fallen(level, site, fight(site), event.getEntity());
          }
       }
+   }
+
+   /** Everybody who was there has beaten it, and has spoils of their own: those on its ground, and those who struck it and are still near. */
+   private static void fallen(ServerLevel level, WasteSite site, Fight f, LivingEntity body) {
+      Lord lord = site.lord();
+      for (ServerPlayer player : level.getPlayers(p -> !p.isSpectator() && (off(site, p) <= site.reach + EDGE || f.struck.contains(p.getUUID()) && off(site, p) < SEEN))) {
+         Explored.beatenBy(player, site, lord.called);
+         if (!lord.loot.isEmpty()) {
+            var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(HollowCrown.MODID, lord.loot)));
+            var with = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, body.position())
+                  .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player).withLuck(player.getLuck()).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            for (net.minecraft.world.item.ItemStack stack : table.getRandomItems(with)) {
+               // lies where it fell, and only this hunter can pick it up
+               var item = new net.minecraft.world.entity.item.ItemEntity(level, body.getX(), body.getY() + 0.5, body.getZ(), stack);
+               item.setTarget(player.getUUID());
+               item.setUnlimitedLifetime();
+               item.setInvulnerable(true);
+               level.addFreshEntity(item);
+            }
+         }
+      }
+      Mob gone = f.body;
+      end(level, site, f, true);
+      f.body = gone; // it lies dying; the next tick after it is gone clears it away
    }
 
    /** Right click on a block inside a place: its own class may answer. */

@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
@@ -131,7 +132,13 @@ public final class WasteCheck {
             }
             next();
          } else if (part == companies + 21) {
-            lord(level);
+            if (WasteSiteSampleGround.CAPTAIN && first != null && WasteSiteSampleGround.won) {
+               yard(level);
+            } else if (WasteSiteSampleGround.CAPTAIN) {
+               captain(level);
+            } else {
+               lord(level);
+            }
          } else if (part <= companies) {
             company(level, WasteHostiles.COMPANIES.get(part - 1));
          } else if (part == companies + 1) {
@@ -252,17 +259,17 @@ public final class WasteCheck {
 
    /** What can be told without a world. */
    private static void plan() {
-      long bits = 0;
+      java.util.Set<Integer> bits = new java.util.HashSet<>();
       double camp = 1e9;
       for (WasteHostiles.Company c : WasteHostiles.COMPANIES) {
-         bits |= 1L << c.id();
+         bits.add(c.id());
          camp = Math.min(camp, toCamp(c.at().x(), c.at().z()) - c.at().reach());
       }
       long wanted = Waste.SITES.stream().filter(s -> Places.of(s.name()) != null ? !Places.of(s.name()).companies().isEmpty() : !s.name().equals("wanderers-ring")).count();
       long guarded = Waste.SITES.stream().filter(s -> WasteHostiles.COMPANIES.stream().anyMatch(c -> c.site().equals(s.name()))).count();
-      check(Long.bitCount(bits) == WasteHostiles.COMPANIES.size() && guarded == wanted, "every place that should have a company has one, each with its own bit");
+      check(bits.size() == WasteHostiles.COMPANIES.size() && guarded == wanted, "every place that should have a company has one, each with its own bit");
       var words = net.minecraft.locale.Language.getInstance();
-      String unnamed = Waste.SITES.stream().map(Waste.Site::name).filter(n -> !words.has("place.hollow_crown." + n)).reduce("", (a, b) -> a + " " + b);
+      String unnamed = java.util.stream.Stream.concat(Waste.SITES.stream(), Places.sites(Places.Area.VALLEY).stream()).map(Waste.Site::name).filter(n -> !words.has("place.hollow_crown." + n)).reduce("", (a, b) -> a + " " + b);
       check(unnamed.isEmpty(), "every place has a name for players" + unnamed);
       check(camp > 48, String.format("the company nearest a camp is %.0f blocks from its build", camp));
       double ring = 0, road = 1e9;
@@ -361,15 +368,148 @@ public final class WasteCheck {
       } else if (t == 740) {
          if (!vanilla) {
             check(level.getEntities((Entity) null, first.getBoundingBox().inflate(30), e -> id(e).equals("solo_leveling:ash_chest")).size() == 1, "it left one chest");
+            boolean read = false;
+            try {
+               Class<?> reader = Class.forName("com.sololeveling.Explored");
+               read = (Boolean) reader.getMethod("beaten", ServerPlayer.class, String.class).invoke(null, hunter, "sample") && (Boolean) reader.getMethod("seen", ServerPlayer.class, String.class).invoke(null, hunter, site.name)
+                     && reader.getMethod("where", String.class).invoke(null, site.name) != null;
+            } catch (ReflectiveOperationException e) {
+               HollowCrown.LOG.error("no reader", e);
+            }
+            check(read, "Solo Leveling can read that it was seen and beaten");
          }
          long away = LordGround.away(level, site);
          check(f.body == null && !first.isAlive() && away > LordGround.RETURN - 200 && away <= LordGround.RETURN, "fallen, it is away for " + away + " ticks");
-         LordGround.State.of(level).back(site.name, level.getGameTime() + 20);
+         LordGround.State.of(level, site.area).back(site.name, level.getGameTime() + 20);
       } else if (t == 800) {
          check(f.body != null && f.body.isAlive(), "and it is back");
          event(level, Difficulty.PEACEFUL);
       } else if (t == 820) {
          check(f.body == null, "in a peaceful world it is not there");
+         done = true;
+      }
+   }
+
+   private static final List<String> HEARD = new java.util.ArrayList<>();
+   private static ServerPlayer friend;
+
+   private static void blow(ServerLevel level, float amount) {
+      first.invulnerableTime = 0;
+      first.hurt(level.damageSources().playerAttack(hunter), amount);
+   }
+
+   /** A ground whose holder is any creature, with every setting changed and a rule of the place (gradle -Psample -Pcaptain). */
+   private static void captain(ServerLevel level) {
+      WasteSite site = Places.of("sample-ground");
+      LordGround.Fight f = LordGround.fight(site);
+      if (t == 0) {
+         Explored.listen((p, what) -> HEARD.add(what));
+         check(!Explored.seen(hunter, site.name) && !Explored.at(hunter, site.name), "a place nobody has been to is not seen");
+         go(level, site.x + 30, site.z, 5);
+      } else if (t == 60) {
+         first = f.body;
+         if (first == null) {
+            check(false, "the captain stands on its ground");
+            done = true;
+            return;
+         }
+         check(Explored.seen(hunter, site.name) && Explored.at(hunter, site.name) && Explored.loaded(level, site.name) && HEARD.equals(List.of("seen/sample-ground")), "the place is seen, once, and the listener was told: " + HEARD);
+         check(Math.abs(first.getMaxHealth() - 600) < 0.5 && first.getHealth() == first.getMaxHealth() && Math.abs(first.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) - 30) < 0.01
+               && first.getScale() == 1.5F, "health, attack and size are the ground's: " + first.getMaxHealth() + ", " + first.getScale());
+         blow(level, 50);
+      } else if (t == 90) {
+         was = first.getHealth();
+         blow(level, 50);
+         check(WasteSiteSampleGround.begun == 1 && WasteSiteSampleGround.ticks > 5 && f.things.size() == 1 && first.getHealth() == was, "the place's rule runs, and while the voice sings no blow counts");
+         if (!f.things.isEmpty()) {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.AttackEntityEvent(hunter, f.things.get(0)));
+         }
+         friend = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("waste-friend".getBytes()), "WasteFriend"));
+         friend.moveTo(site.x + 25, first.getY(), site.z);
+         level.players().add(friend);
+      } else if (t == 110) {
+         check(WasteSiteSampleGround.silenced && Math.abs(first.getMaxHealth() - 900) < 0.5, "a strike silences the voice, and a second hunter makes half as much health again: " + first.getMaxHealth());
+         blow(level, 100000);
+         check(first.isAlive() && Math.abs(first.getHealth() - first.getMaxHealth() / 2) < 1 && WasteSiteSampleGround.turned == 1, "no blow goes past its turn: " + first.getHealth());
+         blow(level, 100000);
+         check(first.isAlive(), "nothing hurts it while it turns");
+      } else if (t == 160) {
+         blow(level, 100000);
+         check(!first.isAlive() && WasteSiteSampleGround.ended == 1 && WasteSiteSampleGround.won, "then it falls, and the place is told that it was won");
+         long away = LordGround.away(level, site);
+         check(away > 71900 && away <= 72000, "its own return time: " + away);
+         check(Explored.beaten(hunter, "sample-captain") && Explored.beaten(friend, "sample-captain") && HEARD.contains("beaten/sample-captain"), "both hunters have beaten it, also the one who never struck");
+         var items = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, first.getBoundingBox().inflate(6), e -> e.getTarget() != null);
+         check(items.stream().anyMatch(e -> e.getTarget().equals(hunter.getUUID())) && items.stream().anyMatch(e -> e.getTarget().equals(friend.getUUID())), "each has spoils of their own (" + items.size() + " stacks)");
+         level.players().remove(friend);
+         // regions
+         check(Places.Area.VALLEY.id(3) == 67 && Places.sites(Places.Area.VALLEY).stream().noneMatch(Waste.SITES::contains) && LordGround.State.of(level, Places.Area.VALLEY).back(site.name) == 0
+               && LordGround.State.of(level, Places.Area.ASH).back(site.name) > 0, "each region has ids and a store of its own");
+         t = -1; // on to the valley's place
+      }
+   }
+
+   private static void points(ServerLevel level, WasteSite yard) {
+      check(Pointing.wind(10, 0).equals("east") && Pointing.wind(0, -10).equals("north") && Pointing.wind(-10, 9).equals("south-west") && Pointing.area(0, 0) == null && Pointing.area(1000, 0) == Places.Area.VALLEY
+            && Pointing.area(-1800, 0) == Places.Area.ASH && Pointing.area(3100, 0) == null, "winds and regions are told apart");
+      check(!Pointing.hint(hunter, Places.Area.VALLEY) || Places.sites(Places.Area.VALLEY).size() > 1, "nothing is pointed at where all is seen");
+      hunter.moveTo(1700, 90, 200);
+      Pointing.WALKS.clear();
+      long now = 1000000;
+      boolean soon = Pointing.walk(hunter, now), first = Pointing.walk(hunter, now + 1000), again = Pointing.walk(hunter, now + 2000), later = Pointing.walk(hunter, now + 1000 + Places.Area.ASH.every);
+      hunter.setLastHurtMob(net.minecraft.world.entity.EntityType.HUSK.create(level));
+      boolean fight = Pointing.walk(hunter, now + 1000 + 3L * Places.Area.ASH.every);
+      check(!soon && first && !again && later && !fight, "a hint on coming in, none too soon, the next after its time, none in a fight: " + soon + first + again + later + fight);
+      int three = Pointing.nearest(hunter, Places.Area.ASH, 3), all = Pointing.all(hunter, Places.Area.ASH);
+      WasteSite beacon = Places.of("beacon-north-west");
+      hunter.moveTo(beacon.x, 90, beacon.z);
+      int quarter = Pointing.quarter(hunter, beacon);
+      check(three == 3 && all >= Waste.SITES.size() - 1 && quarter >= 4 && quarter < all / 2, "marks: the nearest " + three + ", all " + all + ", the beacon's quarter " + quarter);
+      var hint = net.minecraft.network.chat.Component.translatable(Pointing.HINT, net.minecraft.network.chat.Component.literal("A great ruin"), 640L, net.minecraft.network.chat.Component.translatable("wind.hollow_crown.north-east"), net.minecraft.network.chat.Component.literal("-12, 80, 1900"));
+      var marked = com.hollowcrown.client.PointingLine.shown(hint, true, true);
+      var click = marked.getSiblings().get(marked.getSiblings().size() - 1).getStyle().getClickEvent();
+      check(com.hollowcrown.client.PointingLine.shown(hint, true, false).getString().equals("[System] A great ruin, 640 blocks north-east (-12, 80, 1900)") && com.hollowcrown.client.PointingLine.shown(hint, false, true) == null
+            && click != null && click.getValue().equals("/xaero_waypoint_add:A great ruin:G:-12:80:1900:11:false:0:Internal-overworld-waypoints"), "the hunter's own line: " + marked.getString());
+      check(!Explored.lamp(hunter, beacon.name), "no lamp yet");
+      Explored.lampOf(hunter, beacon);
+      check(Explored.lamp(hunter, beacon.name) && HEARD.contains("lamp/beacon-north-west"), "a lamp is kept and told");
+   }
+
+   /** A place in the valley's wood: on the land as it is, no tree on it, its guards counted in the valley's own number. */
+   private static void yard(ServerLevel level) {
+      WasteSite site = Places.of("sample-yard");
+      WasteHostiles.Company c = WasteHostiles.COMPANIES.stream().filter(k -> k.site().equals(site.name)).findFirst().orElseThrow();
+      if (t == 0) {
+         go(level, site.x, site.z + 10, 5);
+      } else if (t == 60) {
+         WasteHostiles.visit(level, hunter); // it has no ticks of its own
+      } else if (t == 100) {
+         boolean clear = !Camps.near(site.x, site.z, 30) && ValleyPaths.way(site.x, site.z) > 20;
+         double moved = 0;
+         int trunks = 0, beyond = 0;
+         for (int dx = -40; dx <= 40; dx++) {
+            for (int dz = -40; dz <= 40; dz++) {
+               int x = site.x + dx, z = site.z + dz;
+               clear &= Math.hypot(dx, dz) > site.reach || !Valley.locked(x, z);
+               moved = Math.max(moved, Math.abs(Terrain.exact(x, z) - Terrain.bare(x, z)));
+               boolean trunk = false;
+               for (int y = 1; y < 6; y++) {
+                  trunk |= level.getBlockState(new BlockPos(x, Terrain.height(x, z) + y, z)).is(net.minecraft.tags.BlockTags.LOGS);
+               }
+               trunks += trunk && Math.hypot(dx, dz) <= site.reach + site.clearing() ? 1 : 0;
+               beyond += trunk && Math.hypot(dx, dz) > site.reach + site.clearing() ? 1 : 0;
+            }
+         }
+         check(clear && moved == 0, "the valley's test place stands free and moves no ground: " + moved);
+         check(trunks == 0 && beyond > 0, "no trunk within its clearing (" + trunks + "), trees round it (" + beyond + " columns)");
+         check(level.getBlockState(new BlockPos(site.x, Terrain.height(site.x, site.z), site.z)).getBlock().getDescriptionId().contains("stone_bricks"), "it is built, class ValeSite");
+         List<Entity> up = WasteHostiles.standing(level, c);
+         check(c.id() == 124 && up.size() == 2 && Explored.seen(hunter, site.name) && Explored.places("valley").contains(site.name) && !Explored.places("ash").contains(site.name), "it is seen, listed for the valley alone, and its guards are up: " + up.size());
+         up.forEach(e -> e.hurt(level.damageSources().playerAttack(hunter), 100000));
+      } else if (t == 200) {
+         CompoundTag saved = CitadelHostiles.saved(hunter);
+         check(WasteHostiles.cleared(hunter, c) && saved.getLong("hc_vale_places") == 1L << 60 && saved.getLong("hc_waste_places") == 0, "its fallen guards are in the valley's number, the ash's is untouched");
+         points(level, site);
          done = true;
       }
    }
@@ -435,12 +575,12 @@ public final class WasteCheck {
                e.kill();
             }
          }
-      } else if (t >= 74 && (t >= 600 || WasteHostiles.standing(level, c).isEmpty() && (WasteHostiles.cleared(hunter) >> c.id() & 1) != 0)) {
+      } else if (t >= 74 && (t >= 600 || WasteHostiles.standing(level, c).isEmpty() && WasteHostiles.cleared(hunter, c))) {
          WasteHostiles.visit(level, hunter);
-         boolean ok = (WasteHostiles.cleared(hunter) >> c.id() & 1) != 0 && WasteHostiles.standing(level, c).isEmpty();
+         boolean ok = WasteHostiles.cleared(hunter, c) && WasteHostiles.standing(level, c).isEmpty();
          gone += ok ? 1 : 0;
          if (!ok) {
-            say("   " + c.site() + ": cleared " + (WasteHostiles.cleared(hunter) >> c.id() & 1) + ", standing " + WasteHostiles.standing(level, c).size());
+            say("   " + c.site() + ": cleared " + WasteHostiles.cleared(hunter, c) + ", standing " + WasteHostiles.standing(level, c).size());
          }
          next();
       }

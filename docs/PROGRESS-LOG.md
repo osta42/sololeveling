@@ -3,7 +3,7 @@
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
 ## 2026-12-27, night: the frame for the wasteland's new places and Lords (branch `claude/wasteland`, not installed)
-Hollow Crown 0.20.0 and Solo Leveling 2.80.0. Places and Lords are found by class name, so sessions can build them side by side; the first beacon stands; how to add more is in `docs/overhaul/wasteland/HOW-TO-ADD.md`. The drawing tool `render-valley.sh`, and with it `check-all.sh`, had been broken since `RenderCitadel`'s height line changed; mended.
+Hollow Crown 0.20.0 and Solo Leveling 2.80.0. Places and Lords are found by class name, so sessions can build them side by side; the first beacon stands; how to add more is in `docs/overhaul/wasteland/HOW-TO-ADD.md`. The drawing tool `render-valley.sh`, and with it `check-all.sh`, had been broken since `RenderCitadel`'s height line changed; mended. Later the same night: two regions (ash and valley) with stores of their own, any creature as a ground's boss with settings and hooks for a rule, and `Explored`, which remembers for each hunter the places seen, lamps and Lords beaten.
 
 ## 2026-12-27, 00:48: 2.79.1 installed, the mended holds
 All 32 holds won by one hunter in the light game; easy in the whole pack, being measured. Backup `before-sl-2.79.1-20261227-0048`.

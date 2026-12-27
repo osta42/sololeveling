@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * For operators: {@code /hollowcrown waste list}, {@code waste go <place>} and {@code waste return <place>}, which brings a
- * fallen Lord back at once. Places by their names in {@link Waste#SITES}.
+ * fallen Lord back at once. Places by their names; the list can be asked for one region: {@code waste list valley}.
  */
 final class WasteCommands {
    private WasteCommands() {
@@ -27,9 +27,10 @@ final class WasteCommands {
 
    static LiteralArgumentBuilder<CommandSourceStack> waste() {
       return Commands.literal("waste")
-            .then(Commands.literal("list").executes(WasteCommands::list))
+            .then(Commands.literal("list").executes(c -> list(c, Places.Area.values()))
+                  .then(Commands.literal("ash").executes(c -> list(c, Places.Area.ASH))).then(Commands.literal("valley").executes(c -> list(c, Places.Area.VALLEY))))
             .then(Commands.literal("go").then(Commands.argument("place", StringArgumentType.word())
-                  .suggests((c, b) -> SharedSuggestionProvider.suggest(Waste.SITES.stream().map(Waste.Site::name), b)).executes(WasteCommands::go)))
+                  .suggests((c, b) -> SharedSuggestionProvider.suggest(all(Places.Area.values()).stream().map(Waste.Site::name), b)).executes(WasteCommands::go)))
             .then(Commands.literal("return").then(Commands.argument("place", StringArgumentType.word())
                   .suggests((c, b) -> SharedSuggestionProvider.suggest(Places.ALL.stream().filter(s -> s.lord() != null).map(s -> s.name), b)).executes(WasteCommands::back)));
    }
@@ -38,9 +39,13 @@ final class WasteCommands {
       return Component.translatable("place.hollow_crown." + place);
    }
 
-   private static int list(CommandContext<CommandSourceStack> c) {
+   private static List<Waste.Site> all(Places.Area... areas) {
+      return java.util.Arrays.stream(areas).flatMap(a -> Places.sites(a).stream()).toList();
+   }
+
+   private static int list(CommandContext<CommandSourceStack> c, Places.Area... areas) {
       ServerLevel level = c.getSource().getServer().overworld();
-      List<Waste.Site> all = Waste.SITES.stream().sorted(Comparator.comparing(Waste.Site::name)).toList();
+      List<Waste.Site> all = all(areas).stream().sorted(Comparator.comparing(Waste.Site::name)).toList();
       c.getSource().sendSuccess(() -> Component.translatable("command.hollow_crown.waste.list", all.size()).withStyle(ChatFormatting.GOLD), false);
       for (Waste.Site s : all) {
          MutableComponent line = name(s.name()).withStyle(style -> style.withColor(ChatFormatting.AQUA)
@@ -55,7 +60,7 @@ final class WasteCommands {
          }
          c.getSource().sendSuccess(() -> line, false);
       }
-      c.getSource().sendSuccess(() -> Component.translatable("command.hollow_crown.waste.planned", (int) java.util.Arrays.stream(Places.PLAN).filter(r -> Places.of(r.name()) == null).count())
+      c.getSource().sendSuccess(() -> Component.translatable("command.hollow_crown.waste.planned", (int) java.util.Arrays.stream(Places.PLAN).filter(r -> List.of(areas).contains(r.area()) && Places.of(r.name()) == null).count())
             .withStyle(ChatFormatting.DARK_GRAY), false);
       return all.size();
    }
@@ -64,7 +69,7 @@ final class WasteCommands {
       ServerPlayer player = c.getSource().getPlayerOrException();
       ServerLevel level = c.getSource().getServer().overworld();
       String place = StringArgumentType.getString(c, "place");
-      Waste.Site site = Waste.SITES.stream().filter(s -> s.name().equals(place)).findFirst().orElse(null);
+      Waste.Site site = Places.site(place);
       if (site == null || !WasteHostiles.ours(level)) {
          c.getSource().sendFailure(Component.translatable("command.hollow_crown.waste.none", place));
          return 0;
@@ -91,7 +96,7 @@ final class WasteCommands {
          c.getSource().sendFailure(Component.translatable("command.hollow_crown.waste.none", place));
          return 0;
       }
-      LordGround.State.of(c.getSource().getServer().overworld()).back(place, 0);
+      LordGround.State.of(c.getSource().getServer().overworld(), site.area).back(place, 0);
       c.getSource().sendSuccess(() -> Component.translatable("command.hollow_crown.waste.back", name(place)), true);
       return 1;
    }

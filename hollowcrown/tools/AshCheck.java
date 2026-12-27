@@ -178,6 +178,14 @@ public class AshCheck {
             rule(worst < 3.5, String.format("%s: ground within %.1f of its middle's height", t.name(), worst));
          }
       }
+      double moved = Math.abs(Terrain.exact(280, 0) - Terrain.bare(280, 0));
+      for (Camps.Camp c : Camps.ALL) {
+         for (int i = 0; i < 24; i++) {
+            int x = (int) (c.x() + (i % 3) * c.size().reach / 2.0 * Math.cos(i)), z = (int) (c.z() + (i % 3) * c.size().reach / 2.0 * Math.sin(i));
+            moved = Math.max(moved, Math.abs(Terrain.exact(x, z) - Terrain.bare(x, z)));
+         }
+      }
+      rule(moved == 0, "no place moves the ground under the castle's measuring point or a camp");
       // the places in files of their own: how much steeper the land gets where their ground goes over into it
       for (WasteSite own : Places.ALL) {
          double worst = 0, far = own.reach + own.blend() + 10;
