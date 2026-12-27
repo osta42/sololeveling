@@ -5,9 +5,11 @@
 | Page | What is in it |
 |---|---|
 | [story/LORE.md](story/LORE.md) | the whole truth: people, timeline, every region, boss, floor and gate, eleven mysteries and their answers. Spoils everything |
-| [story/PIECES.md](story/PIECES.md) | 105 books, letters, signs and songs, word for word, with where each lies |
+| [story/PIECES.md](story/PIECES.md) | 121 books, letters, signs and songs, word for word, with where each lies |
 | [story/QUESTBOOK.md](story/QUESTBOOK.md) | the quest book, second edition, page by page |
 | [story/BUILDING.md](story/BUILDING.md) | how and in which order it is built and tested |
+
+**Everything below this line, and all four pages above, gives the story away. The owner wants to play it fresh with friends: builders read it, the owner need not, and nobody quotes it to them.**
 
 ## The story in short
 King Hale fell ill, was afraid, and asked his surgeon for one more night, because his little girl was on the road. The surgeon promised, left out the word "tonight" when he told it, and has kept the promise for 213 winters. The Citadel was built round the bed, and the strength for it was taken from the land, ring by ring: a land's level is how much has been taken there. The girl came on the third day and was sent away. She waits in the ash to this day, on her knees, because mourners may not rise while the passing bell rings. The bell is her father, ringing for her to come in.
@@ -19,6 +21,7 @@ What is poured into him he gives away again at night, down the bell-wire, to who
 - **Whoever wants more finds it:** pieces to read lie in the lands, the camps, the ash, the Citadel, and in the chest of each floor. Witnesses contradict each other, and a careful reader can work out who is right.
 - No text opens by itself, no speeches, nothing written inside the floors and gates.
 - The quest book's grey lines speak in one voice, that of the night porter. White text is a plain guide.
+- **For several players.** Whatever is read, seen or worked out is each hunter's own; nothing is used up, nobody comes too late, and answers never stand where a friend could stumble over them.
 - The king's name is given nowhere in the game. It is a riddle.
 
 ## After the ending

@@ -1,12 +1,16 @@
 # What a player can find, word for word
 
-The truth behind these is in `LORE.md`. **State: written 27 December 2026, nothing built.** 105 pieces.
+The truth behind these is in `LORE.md`. **State: written 27 December 2026, nothing built.** 121 pieces in seven sets.
+
+**Spoilers. The owner wants to play this fresh: do not show it to them, and do not quote it in reports.**
 
 **For the builder: this file is the source.** `tools/GenLore.java` (to be written, `BUILDING.md` piece 1) reads it, so no text is typed twice. Form of an entry, never changed:
 - `### id | title`, then one line `by | form | place`, then the text as a quote (`>`). An empty `>` line is a new paragraph. A line `> ---` starts a new page of the book.
 - **Forms.** `book`: opens as a book. `sign`: a sign, at most four lines of 15 letters, exactly as broken here. `thing`: a named ordinary item with this text; it also opens as a page.
 - **Place** is a place's code name and a hint where; the exact blocks are chosen when it is built.
 - Ids are for ever once a version is installed.
+- **Written for several players.** Every piece can be read by every hunter, whoever found it first. No piece is used up.
+- **Written to be easy to read.** Short sentences, one thought in a paragraph, no piece longer than two or three small pages. What matters for a question is in **bold**. *Italics* are another hand. Nothing important hangs on a rare word.
 - Never shown to players: this file's headings of sets, ids, and anything outside the quote, the title and the writer.
 
 Letters: **?1 to ?11** at the end of the place line names the question (`QUESTBOOK.md`) a piece belongs to.
@@ -975,10 +979,151 @@ Veda | book | pale-kneel, in the chest where she falls, for each hunter once *
 > Don't be sorry. Somebody wanted me to come in, every single night of my life. How many can say that? I'm getting up now. My knees, dear Lord.
 
 ### z3 | The king's stone
-| sign | headstone-quarry, the king's stone, after a hunter has given it the name *
+| thing | headstone-quarry, the king's stone, on the finder's own screen only, after they have given it the name *
 > HERE LIES
 > (the name)
 > KING.
-> HE ASKED TO GO.
+>
+> He asked to go.
+>
+> *Called by* (the finder).
 
-*The third and fourth line replace the old ones; the finder's own name goes on the back of the sign: "called by" and the name. It is the herald's task that was left undone. The word itself stands only in the code, as a check of what the player wrote.*
+*Only the hunter who found the name sees this page, and it stays in their Records. **For everybody else the stone in the world keeps its gap,** so that nobody's riddle is spoilt by a friend. What friends do see: one white flower more at its foot for each hunter who has called him. The word itself stands only in the code, as a check of what the player wrote.*
+
+---
+## Set 7. The town (16): in the Stillvale
+One at each place of `docs/overhaul/VALLEY-JOURNEY.md`, all waiting for it *. None of them is needed for a question; four throw light on one.
+
+### e01 | Westgate: to all residents *
+Clerk of Works, pasted three deep | book | westgate, inside the arch
+> Residents of **Long Street** will kindly be out by the first frost. Your houses are wanted for the Citadel.
+>
+> Residents of **Crooked Row** will be told.
+>
+> Take what you can carry. Leave the doors. The doors have been counted.
+>
+> *Under it, a child's chalk:* goodby door
+
+### e02 | The Stone Yard: tally *
+the yard overseer | book | stone-yard, the counting hut
+> Number 9, Lamp Street. Front wall, 412 stones. Back wall, 390. Hearth, 1. Doorstep, 1, worn hollow in the middle.
+>
+> The masons don't want the doorstep. They say it's no use to them, someone has been standing on it.
+>
+> I have put it by. I don't know what for. I've put them all by.
+
+### e03 | The Schoolhouse: last lesson *
+Miss Tamsin Ware | book | schoolhouse, the teacher's desk
+> Present: 31. *Present: 19. Present: 8.* Present: 3.
+>
+> We have finished the map in the floor. Every child laid the stone for their own house, so that it is quite accurate, and nobody can cart it off without lifting a school.
+>
+> Today Wil asked whether it is still a map if the place isn't there. I said that is exactly when one wants a map.
+
+### e04 | The Sledge Yard: feeding *
+the kennel master | book | sledge-yard, the harness room
+> Hounds: 40, meat. The big one: a barrow of turnips, and she likes to be read to.
+>
+> She came in behind his carriage on the last night of harvest, dragging the winter sledge over bare stone, in case he should still be here when it snowed. When they carried him in, she lay down on the bridge and let nobody cross.
+>
+> I'm told to fetch her home. You fetch her.
+
+### e05 | The Lantern Tower: last entry *
+the lamplighter's daughter | book | lantern-tower, the top landing
+> Lit at dusk. No street left to light. Lit it anyway.
+>
+> Orders are that our tower stands until last, because he can see it from his bed. So every night, I go up, and light it, and I wave.
+>
+> *Last page:* They've started on the stair. I asked who'd wave. The foreman took his hat off. He said a lady is going to paint it.
+
+### e06 | The Old Kings' Barrow: seven things *
+cut round the last chamber | book | kings-barrow, the third chamber
+> **A PALL** to cover him.
+> **A STONE** to keep him.
+> **A CROSSING** to take him.
+> **A FIRE** to warm him.
+> **TEARS** to wash him.
+> **A GRAVE** to hold him.
+> **A NAME** to let him go.
+>
+> *Under each old king a name is cut. The last bed is made up, and has none.*
+
+### e07 | The Physic Garden: a warning on a spade *
+the head gardener | book | physic-garden, the glasshouse door
+> It was a cutting off something they had growing in the new wing. I was told: water it, and see.
+>
+> It didn't want water. It leaned toward the *patients*.
+>
+> Burn the roots, not the head. The head only looks sorry. There is a brazier by the door. I ought to have used it on Monday, when it was the size of a cat.
+
+### e08 | The Fever Lodge: under a pillow *
+a patient | book | fever-house, the drying loft
+> We came with coughs. We have been told to say it is a fever, since *his* is a fever, and they want to try things on us first.
+>
+> The night nurse says that when the time comes we're to go out by the cellar, and not to thank her, there isn't time.
+>
+> She has drains in every house looked up. She writes them on her cuff.
+
+### e09 | The Root Cellars: hide and seek *
+scratched on a jar | book | root-cellar, the second room
+> **RULES**
+> no hiding in the end room
+> no hiding in the end room EVEN IF you are winning
+> if you hear many feet it is not us
+
+### e10 | The Choir Steps: a note on the music *
+the choirmaster | book | choir-steps, the stage
+> The piece is written for the burial. It is in seven parts. I have rehearsed them in six, as no one can tell me how the seventh ends until there is a king to end it.
+>
+> So we stop there. And begin again. The altos have asked if we might, just once, sing *anything* else.
+>
+> From the top.
+
+### e11 | The Weavers' Hall: the order book *
+the hall mistress | book | weavers-hall, the upper gallery
+> One pall, royal, black. Washed seven times in the river before use, or the dye will run.
+>
+> Six washings done.
+>
+> *Later, in brown ink:* The river has been taken away. I sent a boy up to ask how one washes a thing the seventh time in no water. He came back with a form.
+
+### e12 | The Flower Market: standing order *
+Dorcas Bell, wreaths | book | wreath-house, the middle stall
+> One wreath, white, for the south gate. "With deepest sympathy."
+>
+> Somebody is asking us to send another, as the first is "doing rather well".
+>
+> Our flowers have stopped fading. Customers were delighted. Then someone pointed out that they've stopped *opening*, too.
+
+### e13 | The Hunting Lodge: the game book *
+kept by the king himself, and then not | book | hunting-lodge, the upper floor
+> 3rd: a hare. Let it go, it looked at me.
+> 9th: nothing. Fine walk.
+> 14th: two pheasants, which I missed, and am told that I missed on purpose.
+> 20th: took V. for the first time. She wished to know if the deer *minded*. We had cheese and came home.
+>
+> *The other pages are the huntsman's:* Hounds restless. No one has called them off. I have not the right to.
+
+### e14 | The Stopped Dial: the keeper's report *
+the keeper of the dial | book | stopped-dial, on the step
+> On the third day at four in the afternoon the shadow stopped.
+>
+> I've cleaned the pointer. I have asked the sun, in a manner of speaking. It goes over as usual. The shadow stays at four, as if it had been told to wait.
+>
+> A pony went by just then, that's all I remember, a small stout one, in a great hurry.
+
+### e15 | The Green Maze: for anybody lost *
+the under-gardener | book | green-maze, the summer house
+> The trick is that there isn't one. He had it planted for his little girl, so all the wrong turnings are *nice*: there's a bench, there's a swing.
+>
+> If you're lost, sit down until you've stopped minding. Then go left.
+>
+> It wants clipping. I'll wait till she has grown a bit, she likes to jump at the top.
+
+### e16 | The Night Bridge: a lamp on each arch *
+the bridge warden | book | night-bridge, the room in the third pier
+> Five lamps, so the ferryman could see home.
+>
+> I told him, Morrow, there's no water. He said that it's only low. I said there's cows on it. He said: "They'll want taking across, then."
+>
+> I have left the lamps lit for him. It's no trouble. What else is a bridge to do?

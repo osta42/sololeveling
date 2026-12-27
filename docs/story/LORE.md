@@ -1,6 +1,6 @@
 # The true history of the land
 
-**This page gives everything away.** It is for whoever builds or writes here. A player finds it in pieces: `PIECES.md` holds every written thing word for word, `QUESTBOOK.md` the quest book, `BUILDING.md` how it is made.
+**This page gives everything away. The owner wants to play it fresh with friends: never quote it to them, in chat, reports, `HANDOFF.md` or `CHECKLIST.md`.** It is for whoever builds or writes here. A player finds it in pieces: `PIECES.md` holds every written thing word for word, `QUESTBOOK.md` the quest book, `BUILDING.md` how it is made.
 
 Written 27 December 2026 on the owner's word: "you can do whatver you want, whatever you think is best for the story of the land"; "the best story and quest book overhaul that is super deep and has alot of lore to explore". Every choice is Claude's default; the last section lists those the owner may want to change. **State: written, nothing built.**
 
@@ -120,7 +120,7 @@ Their bells bring them back because the big bell taught the small ones.
 **The tenth plinth (floor 17).** A crown comes down to it and stops at the height of a hunter's head. The will leaves what is left "to whoever comes".
 
 ## 6. The mysteries
-Each has a real answer, found by setting pieces side by side. The quest book asks the question and names no answer until the pieces are read.
+Each has a real answer, found by setting pieces side by side. The quest book asks the question. The answer waits in each hunter's own Records, sealed, once the pieces are read.
 
 | | Question | Who says what | Answer |
 |---|---|---|---|
@@ -152,12 +152,14 @@ Six Lords, six things, each used up by waiting. Names and fights are the wastela
 - **Tobit Crake, the Gravedigger: the grave.** Dug the king's grave the first day, a good one. A mourner died and he lent it. He has been one grave short ever since.
 - **The Cortege: the bier.** Eight bearers who lifted at the word and were never told to set down.
 
-**Other places:** the **Waiting Town** grew out of guests who took rooms for one night. The **Headstone Quarry** kept cutting stones with everything on them but the last date. The **Caravanserai** fed the funeral for thirty years on credit. The **Unfinished King** is the great tomb statue, brought in pieces, never put up, since you cannot raise a tomb to the living. The **Dry Aqueduct** is where the Sallow went. The **Cistern Deep** is where the 61 came out. **Windmill Row** ground flour for the funeral loaves. The **Bone Chapel** is Thwaite's first church. The **Steam Terraces** are the old healing spring, the one thing here that ever cured anybody; nobody guards it because nobody ever thought it was worth taking. The four **beacons** were to carry the news home when the king died. They have never been lit.
+**Other places:** the **Waiting Town** grew out of guests who took rooms for one night. The **Headstone Quarry** kept cutting stones with everything on them but the last date. The **Caravanserai** fed the funeral for thirty years on credit. The **Unfinished King** is the great tomb statue, brought in pieces, never put up, since you cannot raise a tomb to the living. The **Dry Aqueduct** is where the Sallow went. The **Cistern Deep** is where the 61 came out. **Windmill Row** ground flour for the funeral loaves. The **Bone Chapel** is Thwaite's first church. The **Steam Terraces** are the old healing spring, the one thing here that ever cured anybody; nobody guards it because nobody ever thought it was worth taking. The four **beacons** were to carry the news home when the king died. Their great baskets have never been lit. On the night the First Patient rests they burn by themselves.
+
+**Evenholm, in the Stillvale** (`docs/overhaul/VALLEY-JOURNEY.md`, pieces e01 to e16): a town that was carried off. Its people were moved out, 212 families, its stones numbered. The Stopped Dial shows **four in the afternoon**, the hour of the third day at which the girl rode in. The Lantern Tower was left until last because the king could see it, and its keeper waved to him every night. The barrow of the old kings shows a funeral as it ought to be, all seven things in their places.
 
 ## 9. The ending, and after
 1. **The First Patient rests.** One last stroke, the valley flowers (built). The hunter's chest on floor 20 holds the will. New: a page from Dole's book, the System's last words in that voice (`z1`).
 2. **Veda.** Whoever beats her finds her last letter. If the king is already at rest it says one thing, if not another (`z2`). Either order works.
-3. **The seventh thing.** At the bottom of the Headstone Quarry stands a king's stone with the name left out. A hunter who has worked it out writes it on anything (a name given at an anvil) and touches the stone with it. The stone takes the name. White flowers come up at its foot, the only ones in the ash. No page tells the name; the page only says that there is one.
+3. **The seventh thing.** At the bottom of the Headstone Quarry stands a king's stone with the name left out. A hunter who has worked it out writes it on anything (a name given at an anvil) and touches the stone with it. The hunter sees the name on it, and nobody else does: **in the world the stone keeps its gap, so that no friend's riddle is spoilt.** A white flower comes up at its foot, one for each hunter who has called him, the only ones in the ash. No page tells the name; the page only says that there is one.
 4. The world goes on as an ordinary forever world. **The powers stay: they were left to you.**
 
 Nothing here is needed for anything. A player who reads nothing gets the same game as before, and a bell, and flowers.
@@ -179,3 +181,4 @@ Nothing here is needed for anything. A player who reads nothing gets the same ga
 | The System | A dead porter's manners and a king's strength | Left unexplained |
 | Ward 12 | Everyone got out | They drowned |
 | The tone at the end | Quiet and warm | Bitter |
+| Friends | Nobody can spoil a riddle for anybody else by accident; showing a page to the party is a choice | Everything shared at once |

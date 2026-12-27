@@ -2,12 +2,14 @@
 
 For the testing PC. Texts: `PIECES.md`. Quest book: `QUESTBOOK.md`. Truth: `LORE.md`. **State, 27 December 2026: nothing built, nothing tested.** What the code looks like was read on the branch `claude/story-lore-82d3de` (cut from 9a1b89e1); nothing here was compiled.
 
+**Spoilers: for builders only.** The owner wants to play it fresh with friends. Reports say "piece 3 done, 26 of 26 readable, one fault mended", with pictures of screens whose text is not a story text (use a test text), never what a piece says or means.
+
 ## 1. Rules
 - **Books, lecterns, signs and named items of the game itself. No custom block.**
 - Never in the way: nothing asks a hunter to read, nothing opens by itself, no chat lines.
-- **Nothing depends on new land.** "New World (14)" is generated in full. Each piece is put down later, on the server, as the Citadel's added chests are.
+- **It is made for a new world now** (owner, 27 December), as the wasteland and the valley are. Still, pieces are put down on the server when a hunter comes near, as the Citadel's added chests are, and not by the land's generator: so they also reach a world that a player already has, and can be mended later without another new world.
 - What a player built or placed is never replaced.
-- Every hunter gets every piece, also in a party and also after somebody else was there first.
+- **Several players first.** Every hunter gets every piece, also in a party, also after somebody else was there first, also when they join in week three. Answers to riddles are sent only to the hunter who may see them, and never stand in the quest book, on a block, in chat or in the server's log.
 - Old progress stays: no quest key changes, no saved key is reused.
 - The six floors' and gates' rule stands: no text inside them.
 
@@ -18,7 +20,7 @@ For the testing PC. Texts: `PIECES.md`. Quest book: `QUESTBOOK.md`. Truth: `LORE
 
 **`Lore.java`** (Solo Leveling) keeps what a hunter has read: two longs or a byte string in their saved data, one bit for each piece **by its id's fixed number**, never by its place in the list. `Lore.count(set)` counts only pieces that exist in this build.
 
-**Putting down (`LoreKeep`).** The model is `CitadelLoot.onPlayerTick` with `Clears`: when a hunter is within 64 blocks of a loaded place whose piece is not down, and the cell is air over a solid block, it is set once and noted in the world's saved data. If the cell is taken: try the four beside it, else note the piece as **carried** and let set 1's way deliver it. A piece must never be lost.
+**Putting down (`LoreKeep`).** The model is `CitadelLoot.onPlayerTick` with `Clears`: when a hunter is within 64 blocks of a loaded place whose piece is not down, and the cell is air over a solid block, it is set once and noted in the world's saved data. Where a place of the wasteland or valley has been built with a lectern kept free for its piece, that one is used. If the cell is taken: try the four beside it, else note the piece as **carried** and let set 1's way deliver it. A piece must never be lost.
 - *book:* on a lectern that already stands in that room if it is empty (`LecternBlock.tryPlaceBook`), else on a new lectern. The book is an ordinary written book with a mark (`custom_data` `solo_leveling:lore`).
 - *sign:* a waxed sign, as `WasteRoadside` writes them.
 - *thing:* the named item on a lectern cannot be; it stands in an item frame, fixed and invulnerable.
@@ -30,26 +32,27 @@ For the testing PC. Texts: `PIECES.md`. Quest book: `QUESTBOOK.md`. Truth: `LORE
 
 **Floors (set 5).** In `Floors`, where the hunter's own chest is filled: the floor's piece if they have not got it, first clear or replay. Same kind of item.
 
-**`z1`** goes to each hunter on the ride a minute after floor 20 is won; to those who won it before the update, at their next login, once. **`z2`** with Veda's chest; which half is shown is decided when it is opened. **The stone (`v22`, `z3`):** using any item with a custom name on the stone's sign: trimmed, letters only, no case; compared with the hash of the word, so that it does not stand in the language file. Right: the sign changes for the world, this hunter gets `king_named`, eight lilies of the valley come up on earth near the stone if there is any and it is free. Every later hunter can do it as well and gets the page; the sign keeps the first finder. Wrong: the sound of a chisel, once. The item is not used up.
+**`z1`** goes to each hunter on the ride a minute after floor 20 is won; to those who won it before the update, at their next login, once. **`z2`** with Veda's chest; which half is shown is decided when it is opened. **The stone (`v22`, `z3`):** using any item with a custom name on the stone: trimmed, letters only, no case; compared with the hash of the word, so that it stands in no language file. Right: **only this hunter** is shown the page `z3` (the word is taken from what they wrote) and gets `king_named`; the stone in the world does not change; one more lily of the valley comes up on a free spot of earth at its foot, for every eye, up to twelve. Wrong: the sound of a chisel, heard by that hunter. The item is not used up. Nothing about it goes into chat or log.
 
-**Records page:** `QUESTBOOK.md` section 5. **Gate kinds:** a 48 bit number for each hunter, set where `GateRecord.cleared` is called.
+**Records page:** `QUESTBOOK.md` section 5, with the eleven envelopes, the nudges, the text sizes and *Show it to the party*. The server checks each request: an envelope's text is sent only if this hunter has read its pieces; a held-up page only to members of `Party.sameParty`, only by somebody who has read it, at most one every ten seconds. **Gate kinds:** a 48 bit number for each hunter, set where `GateRecord.cleared` is called.
 
-**Quest file properties** seen in FTB Quests 2101.1.42 (names read in the jar, behaviour not tried): `invisible`, `invisible_until_tasks`, `hide_text_until_complete`, `images` in a chapter. Try them on one page first. If an invisible page does not show itself when done, leave it visible with `hide_text_until_complete` and the title "Not yet".
+**Quest file properties** seen in FTB Quests 2101.1.42 (names read in the jar, behaviour not tried): `invisible` (the secrets), `hide_text_until_complete` (`sp_quiet`, `fw_open`), `images` in a chapter. Try them on one page first. If an invisible page does not show itself when done, leave it visible with `hide_text_until_complete` and the title "Not yet".
 
 ## 3. Order: small pieces, best first
-Each can be finished, tested and pushed alone, and is good to have even if nothing follows. Branch **`claude/story`**, from the newest `claude/gates-next` with `claude/story-lore-82d3de` merged in. Solo Leveling takes the next free version, Hollow Crown only from piece 3 on, if it needs a change at all.
+Each can be finished, tested and pushed alone, and is good to have even if nothing follows. Branch **`claude/story`**, from the newest `claude/gates-next` with `claude/story-lore-82d3de` merged in. **By noon, 27 December, if the usage lasts: pieces 1 to 5.** The rest follows as wasteland and valley are finished. Solo Leveling takes the next free version, Hollow Crown only from piece 3 on, if it needs a change at all.
 
 | Piece | What | Its own tests |
 |---|---|---|
-| **1. The reading machine** | `GenLore`, `Lore`, the packet and the book page, Records, `/system lore list, give, read, forget` for operators. Set 5 in the floors' chests. No place in the world yet | self-test: 105 pieces, ids once, all signs fit, bits survive saving, death and a new version of the list with one more in the middle; a floor's chest gives its piece once, a replay gives the missing one; pictures of the longest and shortest piece as a book, of Records empty, half and full |
+| **1. The reading machine** | `GenLore`, `Lore`, the packet and the book page, Records, `/system lore list, give, read, forget` for operators. Set 5 in the floors' chests. No place in the world yet | self-test: 121 pieces, ids once, all signs fit, bits survive saving, death and a new version of the list with one more in the middle; a floor's chest gives its piece once, a replay gives the missing one; two hunters: one reads, the other's Records stay as they were; a page held up is seen by the party and by nobody else; pictures of the longest and shortest piece in all three text sizes, of Records empty, half and full, at two window sizes |
 | **2. The quest book, story voice** | grey lines for the six chapters, new texts, groups, `lands` split off, the Reading List without what is not there, sorting and shapes | the generator's check: 0 faults; every key of today still there (compare with the old files); a world with finished pages keeps them; pictures of every chapter at two window sizes: nothing overlaps, no text cut |
 | **3. The house** | set 4 in the Citadel, on its own lecterns | on a **copy** of an old world and in a new one: all 26 stand, each reached on foot, none in a wall; guarded rooms: only after the clear; a lectern with a player's book in it stays; two hunters read the same one; nobody can take it |
 | **4. Loose leaves** | set 1 through raids | three raids in one ring give three different leaves, a fourth gives none twice; a party: each their own |
-| **5. Eleven Questions** | the chapter, `lore_q*`, answers. `qu_4` without `v24` until the cistern stands | an answer is unreadable before, readable after, also through the search of the book; each question can be finished with what is in the build |
+| **5. Eleven Questions** | the chapter, `lore_q*`, nudges, envelopes. `qu_4` without `v24` until the cistern stands | an envelope cannot be opened before, and can after; two hunters in one FTB team: one finishes the page, the other's envelope stays shut; no answer is found by the quest book's search or in its files; each question can be finished with what is in the build |
 | **6. Fires, and the ash of today** | set 2, and v01 to v18 at the places that stand today | as piece 3, in old land and new; heights right in both; a hut built on the spot stays; signs readable from the side one comes from |
 | **7. The Season** | clears by gate, five pages, 48 lines in Records | one gate cleared twice counts once; red and plain are the same gate; old saves open |
 | **8. The new ash** | v19 to v33 and the pages of `vigil` and `lords`, each when its place or Lord is there. **Waits for the wasteland branch, place by place** | a page is in the file only if its place is; no page that cannot be done |
-| **9. The seventh thing** | the king's stone, `z1`, `z2`, `z3`, `lo_seventh` | right word in three spellings, wrong word, empty name; two hunters; the word is in no language file and no log |
+| **8b. The town** | set 7, the chapter `valley`, each page when its place or event is there. **Waits for the valley branch** | as piece 8 |
+| **9. The seventh thing** | the king's stone, `z1`, `z2`, `z3`, `lo_seventh` | right word in three spellings, wrong word, empty name; two hunters: the second sees one flower and a gap, and can still do it; the word is in no language file and no log |
 | **10. Secrets, pictures behind the chapters** | nine secrets, eleven pictures | each secret once; none visible before; pictures looked at, with text over them |
 | **11. Everything together** | whole pack, two real clients, a full read-through in the game by somebody who has not read `LORE.md` | below |
 
@@ -57,7 +60,8 @@ Pieces 1 and 2 can run beside each other. 3, 4, 5 after 1. Everything that can b
 
 **Tests at the end**
 1. Server and client self-test: no failures.
-2. One hunter with **every** piece given by command: all of Records, the eleven answers, all pages finish. Nothing stands at 87 of 88.
+2. One hunter with **every** piece given by command: all of Records, the eleven answers, all pages finish. Nothing stands at 120 of 121.
+2b. **An evening for three:** three hunters in a party, one of whom joins late, through a camp, a raid, two floors, a Lord and the Citadel: each reads, sees and is paid; nobody is shown anything unasked.
 3. An old save (copy), played with these jars, saved, opened again: levels, pages, clears as before.
 4. Time: looking for pieces costs under 0.05 ms a tick with four hunters in the Citadel.
 5. A text check: no `Hollow Crown`, `Greywaste`, `Dreadmere` or other old name in any word a player sees; the king's name nowhere.
@@ -69,7 +73,7 @@ Pieces 1 and 2 can run beside each other. 3, 4, 5 after 1. Everything that can b
 
 ## 4. Known traps
 - The Citadel's own rooms carry room numbers for ever (`docs/overhaul/enemies.md`); use those, do not count again.
-- Two of the rooms named have no lectern today (the pictures of the rooms do not show which): then set one, if the cell is free.
+- Some of the rooms named may have no lectern today: then set one, if the cell is free.
 - `Terrain.height` is right for the land, not for a floor in a ruin: ask the world for the first free cell near the offset.
 - A lectern's book can be taken by its page's own button: with the click taken over, the game's lectern page never opens. A hopper or a comparator may still see the book.
 - `LoreKeep` must not load chunks.
