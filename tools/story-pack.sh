@@ -6,8 +6,9 @@
 cd "$(git rev-parse --show-toplevel)"; pack="$1"
 case "$pack" in *[Mm]odrinth*|"") echo "FAIL give the test copy of the pack"; exit 1 ;; esac
 gradle="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle | head -1)"
-"$gradle" --offline -q jar || { echo "FAIL it does not build"; exit 1; }
-export JAR="$PWD/$(ls -t build/libs/solo-leveling-system-*-neoforge-*.jar | grep -v sources | head -1)"
+# JAR=<a jar already built> takes that one instead of building it here
+[ -n "$JAR" ] || { "$gradle" --offline -q jar || { echo "FAIL it does not build"; exit 1; }; }
+export JAR="${JAR:-$PWD/$(ls -t build/libs/solo-leveling-system-*-neoforge-*.jar | grep -v sources | head -1)}"
 book="$pack/config/ftbquests/quests"; aside="$pack/config/ftbquests/quests-aside-story"
 [ -e "$aside" ] && { echo "FAIL $aside is still there from an earlier run"; exit 1; }
 back() { rm -rf "$book"; mv "$aside" "$book"; }

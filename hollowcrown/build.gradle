@@ -1,5 +1,5 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' }
-version = '0.20.0'
+version = '0.20.1'
 group = 'com.hollowcrown'
 base { archivesName = 'hollow-crown-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)

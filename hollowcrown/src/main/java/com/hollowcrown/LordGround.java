@@ -477,7 +477,7 @@ final class LordGround {
          return;
       }
       ServerLevel level = (ServerLevel) body.level();
-      if (beyond(site, event.getSource()) || level.getGameTime() < fight(site).safe || !site.open(level, (Mob) body, event.getSource())) {
+      if (beyond(site, event.getSource()) || WasteHostiles.everyday(event.getSource().getEntity()) || level.getGameTime() < fight(site).safe || !site.open(level, (Mob) body, event.getSource())) {
          event.setCanceled(true);
       } else if (event.getSource().getEntity() instanceof ServerPlayer player) {
          fight(site).struck.add(player.getUUID());

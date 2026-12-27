@@ -543,13 +543,31 @@ public final class PartyTrial {
       go(() -> AshLordTest.limit(1000000.0)); // vanilla stops at 1,024 health, the pack does not
       BlockPos middle = on(() -> Explored.where("open-graves"));
       check(middle != null, "the Lord's ground is on the map");
-      ground("host", middle, -16, -4);
-      ground("guest", middle, -16, 4);
+      // on its ground, but not so near that it wakes by itself (24 blocks)
+      ground("host", middle, -30, -4);
+      ground("guest", middle, -30, 4);
       check(until(180, () -> standing(middle) != null), "it rises for two hunters who come");
       AshLord lord = standing(middle);
       check(until(60, () -> is("host", "sees", 2) && is("guest", "sees", 2)), "they see each other on its ground");
       check(!has("host", "lord_any") && !has("guest", "lord_any"), "neither has beaten one");
       float alone = on(lord::getMaxHealth);
+      // nobody but a hunter wakes it, and either of them does
+      check(on(() -> {
+         var stray = net.minecraft.world.entity.EntityType.HUSK.create(server.overworld());
+         stray.moveTo(lord.getX() + 2, lord.getY(), lord.getZ());
+         stray.addTag("hc_waste_life");
+         return lord.asleep() && !lord.hurt(lord.damageSources().mobAttack(stray), 50.0F) && lord.asleep();
+      }), "a stray creature's blow leaves it asleep");
+      // whoever is named strikes first (-Pfirst=host); never both in one fight: it must not be put back to sleep
+      String who1 = System.getProperty("sololeveling.partytrial.first", "guest");
+      check(on(() -> {
+         lord.invulnerableTime = 0;
+         boolean slept = lord.asleep();
+         lord.hurt(lord.damageSources().playerAttack(player(who1)), 300.0F);
+         return slept && !lord.asleep();
+      }), "%s's blow wakes it", who1);
+      ground("host", middle, -16, -4);
+      ground("guest", middle, -16, 4);
       sleep(4);
       shot("20-lord-before");
       long began = System.currentTimeMillis();
@@ -570,6 +588,9 @@ public final class PartyTrial {
          });
          blows[who] += hit ? 1 : 0;
          most = Math.max(most, on(lord::getMaxHealth));
+         if (i % 50 == 0) {
+            LOG.info("[party trial] lord: {} s, act {}, phase {} of {}, health {} of {}", (System.currentTimeMillis() - began) / 1000, on(lord::act), on(lord::phase), lord.phases(), on(lord::getHealth), on(lord::getMaxHealth));
+         }
          if (i == 30) {
             shot("21-lord-fight");
          }

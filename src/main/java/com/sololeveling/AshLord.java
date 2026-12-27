@@ -189,6 +189,9 @@ public abstract class AshLord extends GateLord {
       if (!this.level().isClientSide && source.getEntity() != null && !this.onGround(source.getEntity().getX(), source.getEntity().getZ())) {
          return false; // from beyond it does not even wake
       }
+      if (!this.level().isClientSide && source.getEntity() != null && source.getEntity().getTags().stream().anyMatch(t -> t.equals("hc_waste_life") || t.startsWith("hc_waste_elite_"))) {
+         return false; // nor for the ash's everyday creatures (WasteHostiles): only hunters begin its fight
+      }
       boolean hurt = super.hurt(source, amount);
       if (hurt && source.getEntity() instanceof ServerPlayer hunter) {
          this.struck.add(hunter.getUUID());

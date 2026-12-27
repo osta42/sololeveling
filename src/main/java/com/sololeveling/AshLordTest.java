@@ -102,6 +102,10 @@ final class AshLordTest {
       lord.measure(1);
       var blow = level.damageSources().playerAttack(player);
       check.accept(what + " sleeps (" + lord.act() + ")", lord.asleep());
+      var stray = net.minecraft.world.entity.EntityType.HUSK.create(lord.level());
+      stray.moveTo(lord.getX() + 2, lord.getY(), lord.getZ());
+      stray.addTag("hc_waste_life");
+      check.accept(what + " sleeps on when a stray creature strikes it", !lord.hurt(lord.damageSources().mobAttack(stray), 50.0F) && lord.asleep() && lord.getHealth() == lord.getMaxHealth());
       boolean hurt = lord.hurt(blow, 500.0F);
       check.accept(what + " is woken by the first blow, which counts, as for a gate's Lord (" + hurt + ", " + lord.getHealth() + " of " + lord.getMaxHealth() + ", act " + lord.act() + ")", hurt && lord.getHealth() < lord.getMaxHealth() && lord.act() == GateLord.WAKE);
       check.accept(what + " stands as firm as a gate's Lord (" + Combat.maxPosture(lord) + ")", Combat.maxPosture(lord) >= lord.getMaxHealth() * Combat.HARD_POSTURE - 1.0F);

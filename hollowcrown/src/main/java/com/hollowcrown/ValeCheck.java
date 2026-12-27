@@ -744,6 +744,64 @@ public final class ValeCheck {
             return true;
          });
       }
+      // the places have guards of their own: nothing of the everyday comes out in them, and what strays in turns back or is gone
+      for (WasteSite place : Places.INNER) {
+         double edge = place.reach + place.clearing();
+         Vec3 middle = new Vec3(place.x, 0, place.z), road = new Vec3(place.x + edge + 24, 0, place.z);
+         Mob[] strays = new Mob[2];
+         STEPS.add((l, t0) -> {
+            if (t0 == 0) {
+               go(l, hunter, road);
+               phase = 0;
+            }
+            if (t0 < 5 || phase == 0 && !awake(l, hunter.position(), 64)) {
+               return false;
+            }
+            if (phase == 0) {
+               int in = 0, out = 0, asked = 0;
+               for (int i = 0; i < 400; i++) {
+                  BlockPos p = ValeHostiles.cover(l, hunter, l.random);
+                  in += p != null && ValeHostiles.toPlace(p.getX(), p.getZ()) < ValeRules.QUIET_PLACE ? 1 : 0;
+                  out += p != null ? 1 : 0;
+               }
+               for (int i = 0; i < 40; i++) {
+                  double a = l.random.nextDouble() * Math.PI * 2, d = l.random.nextDouble() * (edge - 6);
+                  int x = (int) (place.x + d * Math.cos(a)), z = (int) (place.z + d * Math.sin(a));
+                  asked += ValeHostiles.life(l, new BlockPos(x, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z), hunter, 4);
+               }
+               check(in == 0 && out > 0, place.name + ": of 400 tries beside it " + out + " find cover, " + in + " of them in it or at its edge");
+               check(asked == 0, place.name + ": asked for in its midst, " + asked + " of the everyday stand up in 40 tries");
+               ValeHostiles.OUT.forEach(Entity::discard);
+               ValeHostiles.OUT.clear();
+               for (int i = 0; i < 2; i++) {
+                  Foe foe = ValeRules.LIFE.get(0).get(0).foe();
+                  strays[i] = (Mob) WasteHostiles.create(l, foe.who());
+                  double x = place.x + edge - (i == 0 ? 3 : ValeRules.QUIET_DEEP + 5);
+                  strays[i].setPos(x, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), place.z) + 0.1, place.z + 0.5);
+                  ValeHostiles.enter(l, strays[i], foe, ValeHostiles.LIFE, false);
+                  ValeHostiles.OUT.add(strays[i]);
+                  strays[i].setTarget(hunter);
+               }
+               phase = 1;
+               since = t0;
+               return false;
+            }
+            if (t0 < since + 200) {
+               return false;
+            }
+            check(strays[1].isRemoved(), place.name + ": one that got deep into it is gone");
+            check(strays[0].isRemoved() || ValeHostiles.toPlace(strays[0].getX(), strays[0].getZ()) >= 0,
+                  place.name + ": one that strayed over its edge has turned back" + (strays[0].isRemoved() ? " (gone)" : String.format(", %.0f blocks off", ValeHostiles.toPlace(strays[0].getX(), strays[0].getZ()))));
+            strays[0].discard();
+            go(l, hunter, middle);
+            int before = ValeHostiles.OUT.size();
+            for (int i = 0; i < 100; i++) {
+               ValeHostiles.meet(l, hunter, 1);
+            }
+            check(ValeHostiles.OUT.size() == before, place.name + ": a hunter in it meets nothing of the everyday in 100 turns");
+            return true;
+         });
+      }
       // after the ending
       STEPS.add((l, t0) -> {
          if (t0 == 0) {
