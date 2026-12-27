@@ -350,7 +350,12 @@ final class GateA5Bodies {
          }
       }
       for (int i = 0; i < 9; i++) {
-         s.disc(v((hash(i, 1, 4) - .5) * 12, 30 + i * 5, -30 + i * 2.2), v(0, .5, -1), 2.6, 1.6, 6, MOSS);
+         // moss down its back, each tuft on the part of the neck it grows on
+         double y = 30 + i * 5;
+         int k = y < 45 ? 1 : y < 62 ? 2 : 3;
+         double[] at = mix(p[k], p[k + 1], (y - p[k][1]) / (p[k + 1][1] - p[k][1]));
+         s.bone("b" + k, "", null);
+         s.disc(v((hash(i, 1, 4) - .5) * 11, y, at[2] - 6.6), v(0, .3, -1), 2.6, 1.8, 6, MOSS);
       }
       s.bone("head", "b4", v(0, 86, 0));
       s.bar(v(0, 90, -8), v(0, 90, 12), v(1, 0, 0), 20, 13, ST);

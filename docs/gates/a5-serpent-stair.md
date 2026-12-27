@@ -36,7 +36,7 @@ Heights from -40 (forecourt) to 0 (summit). x east, z south. Arrangement 0 winds
 
 One of the upper landings has the keepers' rest house, the other the slough, a cast skin as long as a street; which is which changes with the arrangement. A side way leads through the hollow mountain between two landings. A fall costs a tenth and sets the hunter back.
 
-## Creatures (one hunter: 24 with what is called)
+## Creatures (one hunter: 24 with the Lord)
 Jade is the colour of the place. **Warnings are rose `#ff4fd0`**, which nothing else here is.
 
 | Who | Job | Attacks |
@@ -68,3 +68,14 @@ Jade is the colour of the place. **Warnings are rose `#ff4fd0`**, which nothing 
 
 ## The hidden thing
 In the hollow of the mountain a small stone snake sleeps in a straw sandal under a knitted blanket. Touch it: one eye opens, and closes.
+
+## As built (testing PC, 2026-12-26)
+The picture above is the built place from the preview tool; it replaces the concept picture of the draft (still in the history of this branch, commit a73fb7ad).
+
+- **Files:** `GateA5` (what happens when), `GateA5Place` (ground), `GateA5Path` (the way up), `GateA5Serpent` (the great serpent, the plates, the ribs, the state of one fight), `GateA5Keepers` (broom, toller, scaleling, porter, cast skin), `GateA5Ormoro` (stand-in Lord), `GateA5Shapes`, `GateA5Bodies`, `client/GateA5Art`.
+- **Checked without a game:** it compiles; walk check without a fault for both arrangements and all three clears: heart, chest, lamp and every creature can be walked to; 119,239 and 118,588 of 200,000 blocks, 4,645 of 24,000 boxes. 23 creatures and the Lord in a purge for one hunter; the check itself counts 25 without the Lord because it places the elites twice, as the twist does. No more than six are woken at once for one hunter. Every kind of view, creature and prop was drawn and looked at. Most views of arrangement 1 use the same camera points as arrangement 0 and so look at bare rock there; its landings, stair, summit and head were seen.
+- **Changed after the first pictures:** the asleep head lies flatter, so that it can be seen over the rim from the forecourt; the serpent's belly in the rock is andesite and tuff, not calcite, which glared.
+- **Ormoro cannot walk from a landing to the summit** (too large for the ribs). In a hunt the gate moves him when he draws back; he never has to walk it.
+- **Not done:** the drawn plan. `tools/GatePlanA5.java` makes it, but it was not run here, since only the preview tool was to compile on this PC.
+
+**What only a game can show:** whether the Earthloong (2.75 wide) fits the landings in a hunt and stays on the summit; whether holding `havetarget` back really shows its bite in time, and whether its charge (60) and roar (75) come when read; whether breath, tail and plates hurt it and hunters as meant; whether it lets the place stand; climbing the stair in a crowd; the frame rate with the head and the mountain in view; the ending's length; sounds.

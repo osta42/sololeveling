@@ -126,7 +126,7 @@ final class GateA5Art extends FloorArt {
          }
          case GateA5Keepers.Toller.TOLL -> {
             float lift = hold(t, 0, 14, 21, 24), down = hold(t, 21, 25, 32, 52);
-            up = 0.75F * lift - 0.22F * down;
+            up = 0.75F * lift + 0.42F * down;
             bow = 8 - 18 * lift + 14 * down;
             arms = -30 - 70 * lift;
             low = 0.22F * down;
@@ -137,9 +137,10 @@ final class GateA5Art extends FloorArt {
          case FloorMob.REEL, GateA5Keepers.Toller.OPEN -> {
             bow = 24 + 3 * sin(age * 0.4F);
             bell = 22 * sin(age * 0.35F);
-            clap = -20 * sin(age * 0.35F);
+            clap = -2 * sin(age * 0.35F);
             head = 14;
             low = 0.2F;
+            up = 0.42F;
             arms = 10;
          }
          default -> {
@@ -434,13 +435,13 @@ final class GateA5Art extends FloorArt {
       if (dying > 0) {
          // it lies down along its own coil and is stone
          float a = ramp(dying, 0, 0.3F), b = ramp(dying, 0.25F, 0.8F);
-         low = -5 * a * (1 - b) + 30 * b;
-         high = 18 * b;
+         low = -5 * a * (1 - b) + 23 * b;
+         high = 15 * b;
          twist = 7 * b;
-         head = -14 * a * (1 - b) - 46 * b;
+         head = -14 * a * (1 - b) - 36 * b;
          jaw = 26 * a * (1 - b);
          mane = -34 * b;
-         sink = 0.3F * b;
+         sink = 0.1F * b;
          p.size("eyes", 1, 1 - 0.95F * ramp(dying, 0.55F, 0.85F), 1);
          if (dying > 0.85F) {
             p.mode("eyes", 3);
@@ -560,7 +561,7 @@ final class GateA5Art extends FloorArt {
             yaw = -30 - 128 * on;
             neck = 34 * on;
             pitch = 10 + 10 * on - 10 * draw + 8 * blow;
-            jaw = 9 + 16 * draw + 34 * blow;
+            jaw = 9 + 12 * draw + 20 * blow;
             roll = blow * 1.2F * sin(since * 1.9F);
             lift = on;
          }
