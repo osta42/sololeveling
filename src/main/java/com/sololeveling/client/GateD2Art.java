@@ -865,7 +865,7 @@ final class GateD2Art extends FloorArt {
    @Override
    void light(float lit, float sky, Vector3f colours) {
       // shade in a gorge is green and blue; where a lamp stands it is warm
-      float up = 0.6F + 0.4F * sky;
+      float up = 0.76F + 0.36F * sky;
       colours.set(0.86F * up + 0.24F * lit, 0.95F * up + 0.13F * lit, 0.93F * up + 0.03F * lit);
    }
 }

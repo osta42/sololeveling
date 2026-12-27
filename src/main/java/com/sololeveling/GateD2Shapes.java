@@ -101,13 +101,13 @@ public final class GateD2Shapes {
    static void sector(Sculpt s, String bone, double from, double to, double degrees) {
       for (int k = 0; k < 2; k++) {
          s.bone(k == 0 ? bone : bone + "g", "root", v(0, .06, 0));
-         int parts = (int)Math.max(4, Math.ceil(degrees * to / 95));
+         int parts = Math.max(to <= 1 ? 20 : 5, (int)Math.ceil(degrees * to / 95));
          double half = Math.toRadians(degrees / 2);
          for (int e = 0; e < (from > 0 && k == 0 ? 2 : 1); e++) {
             double r = e == 0 ? to : from;
             for (int i = 0; i < parts; i++) {
                double a = -half + 2 * half * (i + (k == 0 ? 0 : .22)) / parts, b = -half + 2 * half * (i + (k == 0 ? 1 : .78)) / parts;
-               s.bar(v(Math.sin(a) * r, .08, Math.cos(a) * r), v(Math.sin(b) * r, .08, Math.cos(b) * r), v(0, 1, 0), .05, k == 0 ? .1 : .16, WARN);
+               s.bar(v(Math.sin(a) * r, .08, Math.cos(a) * r), v(Math.sin(b) * r, .08, Math.cos(b) * r), v(0, 1, 0), .05, to <= 1 ? .05 : k == 0 ? .1 : .16, WARN);
             }
          }
          if (k == 0 && degrees < 359) {
@@ -248,25 +248,39 @@ public final class GateD2Shapes {
       return 39.5 - i * 3.0;
    }
 
+   private static double low(double x, double z) {
+      return .06 * Math.sin(x * .42 + z * .3) + .03 * Math.sin(x * 1.1 - z * .7);
+   }
+
+   /** Its colour lies in long strands, not in tiles. */
+   private static Mat water(double across, double along, double odd) {
+      double f = Math.sin(across + .8 * Math.sin(along)) + .6 * Math.sin(across * 2.3 - along * 1.7 + 2) + (odd - .5) * .9;
+      return f > .75 ? RIVERL : f < -.85 ? RIVERD : RIVER;
+   }
+
    /** The water that has risen: rows from south to north, each in a middle (m) and its sides (s). Its top is at y 0. */
    private static void flood(SculptProps s) {
       for (int i = 0; i < FLOOD; i++) {
          double z = row(i), wide = Math.max(GateD2Falls.wide(z), Math.max(GateD2Falls.wide(z - 1.5), GateD2Falls.wide(z + 1.5))) + 2.4;
-         int n = (int)Math.ceil(wide * 2 / 3.1);
+         int n = (int)Math.ceil(wide * 2 / 1.55);
          double w = wide * 2 / n;
          for (int part = 0; part < 2; part++) {
             s.bone("w" + i + (part == 0 ? "m" : "s"), "root", v(0, 0, z));
             for (int k = 0; k < n; k++) {
-               double x = -wide + (k + .5) * w, h = hash(k, i, 70), low = .05 * Math.sin(k * 1.3 + i * .9);
+               double x = -wide + (k + .5) * w, h = hash(k, i, 70);
                if (Math.abs(x) < 13 != (part == 0)) {
                   continue;
                }
-               s.box(x - w * .505, -.5 + low, z - 1.52, x + w * .505, low, z + 1.52, h > .74 ? RIVERL : h < .22 ? RIVERD : RIVER);
+               for (int q = -1; q <= 1; q += 2) {
+                  double cz = z + q * .75, low = low(x, cz);
+                  s.box(x - w * .505, -.5 + low, cz - .76, x + w * .505, low, cz + .76, water(x * .42, cz * .16, hash(k, i, 70 + q)));
+               }
+               double low = low(x, z);
                // foam lies in long torn lines, across the way it goes
-               int lines = Math.abs(x) > wide - w * 1.5 ? 3 : h > .45 ? 2 : 1;
+               int lines = Math.abs(x) > wide - w * 1.5 ? 2 : h > .62 ? 1 : 0;
                for (int j = 0; j < lines; j++) {
-                  double fx = x + (hash(k, j, 71 + i) - .5) * w * .8, fz = z + (hash(j, k, 72 + i) - .5) * 2.4, l = .4 + 1.2 * hash(k, j, 73 + i);
-                  s.bar(v(fx - l, low + .02, fz), v(fx + l, low + .02, fz + .5 * (hash(k, j, 74) - .5)), v(0, 0, 1), .16 + .12 * h, .1, h > .9 && j == 0 ? SUNLIT : FOAM);
+                  double fx = x + (hash(k, j, 71 + i) - .5) * w * .8, fz = z + (hash(j, k, 72 + i) - .5) * 2.4, l = .3 + 1.1 * hash(k, j, 73 + i);
+                  s.bar(v(fx - l, low + .02, fz), v(fx + l, low + .02, fz + .5 * (hash(k, j, 74) - .5)), v(0, 0, 1), .07 + .1 * hash(j, k, 75), .1, h > .96 && j == 0 ? SUNLIT : FOAM);
                }
             }
          }
@@ -290,13 +304,20 @@ public final class GateD2Shapes {
    /** The river, falling again. Bones f0.. from the top down, s0.. white streaks that run down it, p0.. the spray at its foot, bow. */
    private static void falls(SculptProps s) {
       double z = GateD2Falls.CLIFF + 1.2, top = GateD2Falls.LIP, foot = 10.6;
-      int across = 14;
+      int across = 34;
       for (int i = 0; i < FALL; i++) {
          double y0 = top - (top - foot) * i / FALL, y1 = top - (top - foot) * (i + 1) / FALL;
          s.bone("f" + i, "root", v(0, y0, z));
          for (int k = 0; k < across; k++) {
-            double x = -GateD2Falls.HALF + (k + .5) * GateD2Falls.HALF * 2 / across, h = hash(k, i / 2, 80), out = 1.7 * Math.sqrt((i + .5) / FALL) + .5 * Math.sin(k * 1.4), next = 1.7 * Math.sqrt((i + 1.5) / FALL) + .5 * Math.sin(k * 1.4), low = i / (double)FALL;
-            s.bar(v(x, y0 + .2, z + out), v(x * 1.02, y1 - .2, z + next), v(1, 0, 0), GateD2Falls.HALF * 2 / across * 1.04, .5, h > .84 - low * .45 ? FOAM : h > .5 - low * .3 ? RIVERL : h < .2 ? RIVERD : RIVER);
+            double x = -GateD2Falls.HALF + (k + .5) * GateD2Falls.HALF * 2 / across, h = hash(k, i, 80), out = 1.7 * Math.sqrt((i + .5) / FALL) + .5 * Math.sin(k * .58), next = 1.7 * Math.sqrt((i + 1.5) / FALL) + .5 * Math.sin(k * .58), low = i / (double)FALL;
+            s.bar(v(x, y0 + .2, z + out), v(x * 1.02, y1 - .2, z + next), v(1, 0, 0), GateD2Falls.HALF * 2 / across * 1.06, .5, water(k * .9, i * .5, hash(k, 3, 80)));
+            // white in it: thin and torn at the top, and nearly all of it at the foot
+            for (int j = 0; j < 2; j++) {
+               double q = hash(k, i, 83 + j), fx = x + (hash(k, i, 85 + j) - .5) * .7, t = hash(i, k, 87 + j) * .5, e = Math.min(1, t + .35 + .5 * q);
+               if (q < .3 + .62 * low * low) {
+                  s.bar(v(fx, y0 + (y1 - y0) * t, z + out + (next - out) * t + .3), v(fx * 1.01, y0 + (y1 - y0) * e, z + out + (next - out) * e + .34), v(1, 0, 0), .16 + .5 * low * hash(k, i, 89), .16, FOAM);
+               }
+            }
          }
       }
       for (int i = 0; i < STREAKS; i++) {
@@ -477,18 +498,23 @@ public final class GateD2Shapes {
    private static void boat(SculptProps s) {
       s.at(0, 0, 0, 0, 1);
       s.bone("boat", "root", v(0, 2, 0));
-      for (int d = -1; d <= 1; d += 2) {
-         s.bar(v(d * 1.4, .4, 0), v(d * 3.6, 4.4, 0), v(0, 0, 1), 9, .3, PAPER);
-         for (int e = -1; e <= 1; e += 2) {
-            s.bar(v(d * 1.2, .4, e * 4), v(d * 1.6, 5.4, e * 8.6), v(1, 0, 0), 2.4, .3, PAPER);
-            s.bar(v(d * 2.9, 3.2, e * 3.6), v(d * .5, 5.4, e * 9.4), v(0, 1, 0), 3, .3, PAPER);
-         }
-         for (int i = 0; i < 3; i++) {
-            s.box(d * 2.95 - .3, 2 + i * .8, -3.4, d * 2.95 + .35 + i * .3, 2.2 + i * .8, 2.6 - i, INK);
+      for (int j = 0; j < 6; j++) {
+         double y = .3 + j * .95, l = 4.6 + j * .95, w = .9 + j * .52;
+         for (int d = -1; d <= 1; d += 2) {
+            s.bar(v(d * w, y, -l * .42), v(d * w, y, l * .42), v(1, 0, 0), .4, 1.05, PAPER);
+            for (int e = -1; e <= 1; e += 2) {
+               s.bar(v(d * w, y, e * l * .4), v(0, y + j * .16, e * l), v(0, 1, 0), 1.05, .4, PAPER);
+            }
+            if (j == 2 || j == 4) {
+               s.box(d * (w + .1) - .16, y - .12, -l * .36, d * (w + .1) + .16, y + .12, l * (.36 - .05 * j), INK);
+            }
          }
       }
-      s.box(-1.4, .2, -4.4, 1.4, .6, 4.4, PAPER);
-      s.bar(v(0, .5, 3.4), v(0, 9.2, 0), v(0, 0, 1), 3.6, .4, PAPER);
-      s.bar(v(0, .5, -3.4), v(0, 9.2, 0), v(0, 0, 1), 3.6, .4, PAPER);
+      s.box(-.9, .1, -3.6, .9, .5, 3.6, PAPER);
+      // the fold that stands up in the middle
+      for (int i = 0; i < 8; i++) {
+         double half = 4.6 * (1 - i / 8.0);
+         s.box(-.4 + i * .02, .6 + i * 1.2, -half, .4 - i * .02, 1.85 + i * 1.2, half, PAPER);
+      }
    }
 }

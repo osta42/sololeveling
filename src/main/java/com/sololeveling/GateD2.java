@@ -172,11 +172,11 @@ public final class GateD2 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("entry", 0, 0.2, 36.5, 180, -20), new View("under", -6, 0.5, 25, 172, -38), new View("winch", 5, 0.5, 15, 148, -8), new View("back", 3, 12.5, -24, 8, 12), new View("over", 22, 27, 40, 150, 24),
-         new View("culvert", -20, 0.5, 20, 60, 4), new View("side", 6, 0.5, 26, 262, 0), new View("top", 0, 12.3, -13, 180, -34),
+      return List.of(new View("entry", 0, 0.2, 36.5, 180, -20), new View("under", -6, 0.5, 25, 172, -38), new View("winch", 5, 0.5, 15, 148, -8), new View("back", 3, 12.5, -24, 8, 12), new View("over", 16, 24, 32, 155, 20),
+         new View("culvert", -22, 0.3, 24, 90, 14), new View("side", 6, 0.5, 26, 262, 0), new View("top", 0, 12.3, -13, 180, -34),
          new View("leap", 3, 0.5, 20, 180, 8, 10, "fetter", GateD2Fetter.LEAP), new View("snap", 3, 0.5, 20, 180, 8, 10, "fetter", GateD2Fetter.SNAP), new View("shove", 3, 0.5, 20, 180, 6, 14, "gatehand", GateD2Gatehand.SHOVE),
          new View("hook", 3, 0.5, 20, 180, 6, 17, "gatehand", GateD2Gatehand.HOOK), new View("marl", 0, 0.5, 25, 180, -4, 10, "marl", FloorMob.REST), new View("crank", 0, 0.5, 25, 180, 0, 16, "marl", GateD2Marl.CRANK),
-         new View("anchor", 0, 0.5, 25, 180, 0, 28, "marl", GateD2Marl.ANCHOR), new View("sluice", 0, 0.5, 25, 180, 0, 40, "marl", GateD2Marl.SLUICE), new View("whirl", 0, 0.5, 25, 180, 0, 30, "marl", GateD2Marl.WHIRL),
+         new View("anchor", 0, 0.5, 25, 180, 0, 16, "marl", GateD2Marl.ANCHOR), new View("sluice", 0, 0.5, 25, 180, 0, 40, "marl", GateD2Marl.SLUICE), new View("whirl", 0, 0.5, 25, 180, 0, 30, "marl", GateD2Marl.WHIRL),
          new View("bound", 0, 0.5, 25, 180, 0, 40, "marl", GateD2Marl.BOUND), new View("breaks", 0, 0.5, 25, 180, -8, 24, "marl", GateD2Marl.BREAKS));
    }
 

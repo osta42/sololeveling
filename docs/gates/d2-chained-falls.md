@@ -1,5 +1,5 @@
 # Gate d2: The Chained Falls
-Rank D. Lord: Marl, the Lockkeeper (original; the pack's Tide Specter is the size of a hunter). About 54 x 72 blocks on foot in three tiers, cliffs 50 high. Planned 2026-12-26. Drawing: `d2-chained-falls.svg` / `.png`. Look: `docs/shots/gates/worlds/d2-chained-falls.png`. "The river held up by chains", "each broken chain floods a tier: climb" and the ending come from `README.md`. Everything else is Claude's choice, for the owner to change (section 11).
+Rank D. Lord: Marl, the Lockkeeper (original; the pack's Tide Specter is the size of a hunter). About 54 x 72 blocks on foot in three tiers, cliffs 50 high. Planned 2026-12-26. Look: `docs/shots/gates/worlds/d2-chained-falls.png`. "The river held up by chains", "each broken chain floods a tier: climb" and the ending come from `README.md`. Everything else is Claude's choice, for the owner to change (section 11).
 
 **Numbers.** Places are (x, y, z): x east, z south, y 0 where hunters come in. 20 ticks are a second. Health 1.0 is an ordinary monster of the level; "share" is `power(share)`.
 
@@ -72,4 +72,26 @@ Clear morning, blue-green shade in the gorge, warm rust and moss. Warnings are p
 | 204 to 340 | It runs off: a river below, and white water from step to step. A rainbow in the spray |
 
 ## 8. Files
-`GateD2`, `GateD2Falls` (shared numbers), `GateD2Place`, `GateD2Fight`, `GateD2Marl`, `GateD2Fetter`, `GateD2Gatehand`, `GateD2Shapes`; `client/GateD2Art`, `client/GateD2Glow`; `assets/gated2`; `tools/GateConceptD2.java`; `tools/gate-preview/gates/d2.txt`.
+`GateD2`, `GateD2Falls` (shared numbers), `GateD2Place`, `GateD2Fight`, `GateD2Marl`, `GateD2Fetter`, `GateD2Gatehand`, `GateD2Shapes`, `GateD2Bodies`; `client/GateD2Art`; `assets/gated2`; `tools/gate-preview/gates/d2.txt`.
+
+## 9. As built (2026-12-26)
+Checked with the gate preview, never in a game: it compiles; the walk check is clean for both arrangements, purge and hunt; 31,999 and 32,338 blocks of 90,000; 9,537 carved boxes of 24,000; every picture looked at. The world picture `docs/shots/gates/worlds/d2-chained-falls.png` is a render of the preview (the way in, arrangement 0), not a painting.
+
+- **All water is carved** (bellies, flood, falls, what Marl spits), no fluid and no see-through layer: it looks the same with and without shaders. The flood is set to follow the same sums on the server and the client (`GateD2Falls.water`).
+- **Marl** sits at the winch on tier 2 while the creatures live. When they are dead the winch stops, and it jumps down to the bed at (0, 0, 13). The walk check says Marl cannot walk down from the winch: that is so, and it never has to; between the tiers it goes by its chain.
+- **Who wakes:** nobody until a hunter has moved, then the nearest, one every three seconds. The second group comes when half of the first is down.
+- **Washed out:** whoever is over the head in water is set down on the next tier for a tenth of their health.
+- **The ending** lifts whoever is still below to tier 3 before the river lands.
+- Warnings are carved flat in pale gold, so they show with shaders too.
+
+## 10. What only a game can show
+How the bellies fall and the flood rises in motion; whether 7 seconds are enough to climb; Marl's jump and its way up by the chain; whether the anchor catches a bollard as easily as it should; the pull of the hook and the grip of the Fetters; balance; sounds; the frame rate with the whole river in view.
+
+## 11. Choices made, for the owner to change
+1. Marl is no villain: someone who was told to wait and was forgotten. "It" and "Marl", no he or she.
+2. The rule is a gift: who never uses a bollard gets the same floods at 67% and 34% health.
+3. Three tiers and three chains; the last one only breaks in the end.
+4. Drowning does not kill: a tenth of the health and up you go.
+5. Two kinds only, a grabber and a guard, because the floods are the third thing to watch.
+6. A kingfisher on the hat, a paper boat to find, a rainbow at the end.
+7. The river is a stylised green glass, not see-through.
