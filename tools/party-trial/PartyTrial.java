@@ -673,6 +673,7 @@ public final class PartyTrial {
       });
       sleep(6);
       check(on(() -> desk() == null), "while hunters look, nothing changes");
+      check(!has("host", "veda_after") && !has("guest", "veda_after"), "and nobody has the page for standing there");
       for (String who : List.of("host", "guest")) {
          ground(who, middle, who.equals("host") ? 900 : 903, 300);
       }
@@ -695,6 +696,14 @@ public final class PartyTrial {
          check(!before && until(20, () -> has(who, "veda_after")) && (who.equals("guest") || !has(other, "veda_after")), "%s: it counts for the reader", who);
          check(is(who, "quests", "none") || until(20, () -> done(who, "st_kneel")), "%s: so does the page (%s)", who, see(who, "quests"));
          tell(who, "close");
+         if (who.equals("host")) {
+            check(!on(() -> player("host").gameMode.destroyBlock(desk)) && on(() -> LoreKeep.at(server.overworld(), desk) == piece), "host cannot break it");
+            go(() -> {
+               server.overworld().removeBlockEntity(desk);
+               server.overworld().removeBlock(desk, false);
+            });
+            check(until(8, () -> on(() -> LoreKeep.at(server.overworld(), desk) == piece)), "gone all the same, it stands again for the one who comes later");
+         }
       }
    }
 

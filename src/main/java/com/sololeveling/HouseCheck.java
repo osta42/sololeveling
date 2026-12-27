@@ -165,6 +165,13 @@ final class HouseCheck {
       boolean read = click(a, desk).isCanceled() && reached(a, "veda_after") && !reached(b, "veda_after");
       this.check("each hunter reads it for themselves, and it stays", none && read && click(b, desk).isCanceled() && reached(b, "veda_after") && LoreKeep.at(level, desk) == piece
          && NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, desk, level.getBlockState(desk), a)).isCanceled());
+      // the first hunter has read it, and then the lectern is gone, by whatever way there may be: whoever comes later finds it again
+      Lore.forget(b, piece);
+      level.removeBlockEntity(desk);
+      level.setBlock(desk, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+      int again = LoreKeep.near(level, desk);
+      this.check("a lectern that is gone stands there again, with the letter, for whoever comes later", again == 1 && level.getBlockState(desk).is(Blocks.LECTERN) && LoreKeep.at(level, desk) == piece
+         && !reached(b, "veda_after") && click(b, desk).isCanceled() && reached(b, "veda_after") && !kept.carried.contains("z2"));
       level.removeBlockEntity(desk);
       level.setBlock(desk, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
       kept.at.remove("z2");

@@ -206,12 +206,8 @@ public final class LoreKeep {
 
    /** The last letter waits for the king's rest and for the lectern that Hollow Crown sets up there only then, wherever that found room; null until it stands. */
    private static Spot desk(ServerLevel level, Spot planned) {
-      try {
-         BlockPos desk = Floors.cleared(level.getServer()) < Floors.FLOORS ? null : (BlockPos)Class.forName("com.hollowcrown.Explored").getMethod("kneelDesk", ServerLevel.class).invoke(null, level);
-         return desk == null ? null : new Spot(planned.piece, desk, planned.face, -1, 0);
-      } catch (ReflectiveOperationException | LinkageError e) {
-         return null;
-      }
+      BlockPos desk = Floors.cleared(level.getServer()) < Floors.FLOORS ? null : Explored.kneelDesk(level);
+      return desk == null ? null : new Spot(planned.piece, desk, planned.face, -1, 0);
    }
 
    private static boolean thing(Spot spot) {

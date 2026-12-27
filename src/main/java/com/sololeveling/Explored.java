@@ -44,6 +44,11 @@ public final class Explored {
 
    private static final Class<?>[] OF_HUNTER = {ServerPlayer.class, String.class};
 
+   /** Where the lectern of the Pale Kneel stands: null until that place has changed for this world, after the king's rest. */
+   public static BlockPos kneelDesk(ServerLevel level) {
+      return (BlockPos)ask("kneelDesk", null, new Class<?>[] {ServerLevel.class}, level);
+   }
+
    /** After the king is at rest: does a beacon's great basket burn within 60 blocks of this hunter? */
    public static boolean fire(ServerPlayer player) {
       return (Boolean)ask("fire", false, new Class<?>[] {ServerPlayer.class}, player);
