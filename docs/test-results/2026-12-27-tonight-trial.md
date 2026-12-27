@@ -1,6 +1,6 @@
 # The 10:30 joining, rehearsed
 
-**Third state, 08:35: `claude/tonight-trial` c4b04ccc, pushed.** All its tests passed but the start of the whole pack, which is still to come. Until then the state to fall back on is the second, 138738a0. Nothing installed, nothing merged into `mc-1.21.1`. Needs a new world.
+**Third state, 08:35: `claude/tonight-trial` c4b04ccc, pushed.** Passed; the state to fall back on. Nothing installed, nothing merged into `mc-1.21.1`. Needs a new world.
 
 ## Third state: what came in
 `valley-westgate` 4aa82d98 (contains `valley-v2`; one clash, `VALLEY-JOURNEY.md`, both sides), `wasteland-vael` ea39a393, `wasteland-beacons-rest` e50215b8. e01, v23 and v29 have their places. New milestones: `lord_vael`, `vale_westgate`, `vale_captain`, `vale_captain_westgate`, `terraces_and_bed` (155). The chapters `valley` (three pages) and `lords` (two) are open.
@@ -15,6 +15,7 @@
 | Quest book: hidden pages at five stages; `lords`, `valley`, `vigil` and seven pages in two window sizes | right; nothing cut |
 | Two games win Lord Crake, with the quest book | 19 passed, 2 failed: the test asked for the page of Act III, which rightly waits for the one about the watch lamp. The test is changed and not repeated yet; his own page is therefore not yet seen as done in a real game |
 | Shared kill, two games, repeated | 19 passed, 0 failed |
+| Whole pack, one start, new world, shader | 11 of 11 pieces in place; 1676 errors, new only one harmless "Missing entity icon settings" for the second Lord |
 
 **Seen:** the title of a Lord's chest was wider than its window. Mended by its session, comes with `wasteland-beacons-rest` c3f48c9a.
 
@@ -24,7 +25,7 @@
 
 ## Second state, 07:50
 
-**138738a0. Passed; the state to fall back on.** The first one (bdbb1e82) is described further down. Nothing installed, nothing merged into `mc-1.21.1`. Needs a new world.
+**138738a0. Passed.** The first one (bdbb1e82) is described further down. Nothing installed, nothing merged into `mc-1.21.1`. Needs a new world.
 
 ## Second state: what came in
 `story-lore-82d3de`, `valley-journey-build` cbdfedc4 (one clash, `VALLEY-JOURNEY.md`, both sides), `wasteland` 2ccd30c9, `wasteland-mills-king` fb24a500. v19, v25 and v26 have their places; the chapter `vigil` has eight pages; `vale_first`, `vale_road`, `vale_roads`, `places_10` and seven `place_...` count (150 milestones). A chapter with fewer than three pages stays out of the book: `lords` and `valley` for now.
