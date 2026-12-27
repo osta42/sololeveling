@@ -58,6 +58,9 @@ public final class Actions {
    /** a = a Mage's path: 0 attack, 1 support. (70: kept clear of numbers other branches may take.) */
    public static final int MAGE_PATH = 70;
 
+   /** What a hunter reads (Lore): a = the piece's number, or the question's. */
+   public static final int LORE_READ = 80, LORE_NUDGE = 81, LORE_ENVELOPE = 82, LORE_SHOW = 83, LORE_LOOK = 84;
+
    private Actions() {
    }
 
@@ -109,6 +112,11 @@ public final class Actions {
          case RAID_ENTER -> Raids.request(player);
          case CAMP_TRAVEL -> Camps.travel(player, a);
          case CAMP_RESPAWN -> Camps.choose(player, a);
+         case LORE_READ -> Lore.again(player, a);
+         case LORE_NUDGE -> Lore.nudge(player, a);
+         case LORE_ENVELOPE -> Lore.envelope(player, a);
+         case LORE_SHOW -> Lore.show(player, a);
+         case LORE_LOOK -> Lore.look(player);
          default -> {
          }
       }

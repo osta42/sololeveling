@@ -114,6 +114,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Camps.class);
       NeoForge.EVENT_BUS.register(Wards.class);
       NeoForge.EVENT_BUS.register(OldGear.class);
+      NeoForge.EVENT_BUS.register(Lore.class);
       Mobs.init();
       Ores.init();
       Hunts.init();
@@ -127,6 +128,7 @@ public class SoloLeveling {
       modBus.addListener(ModItems::creativeTab);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Party::commands);
+      NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Lore::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Camps::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SealedGates::commands);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.AddReloadListenerEvent.class, Families::onReload);

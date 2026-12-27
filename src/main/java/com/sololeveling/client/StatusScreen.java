@@ -43,7 +43,7 @@ public class StatusScreen extends Screen {
    private static final long OPEN_MS = 160L;
 
    public enum Page {
-      STATUS, SKILLS, QUESTS, JOB, MASTERY, WORK, PARTY, RAIDS, BOSSES, GUIDE;
+      STATUS, SKILLS, QUESTS, JOB, MASTERY, WORK, RECORDS, PARTY, RAIDS, BOSSES, GUIDE;
 
       /** Party, raids and bosses are the hunter board, a window of its own on its own key; the rest is the System window. */
       boolean board() {
@@ -113,15 +113,15 @@ public class StatusScreen extends Screen {
       return Math.max(4, (this.height - H) / 2);
    }
 
-   private boolean over(int x0, int y0, int x1, int y1) {
+   boolean over(int x0, int y0, int x1, int y1) {
       return this.forcedHover < 0 && this.mouseX >= x0 && this.mouseX < x1 && this.mouseY >= y0 && this.mouseY < y1;
    }
 
-   private void hit(int x0, int y0, int x1, int y1, java.util.function.Consumer<Boolean> action) {
+   void hit(int x0, int y0, int x1, int y1, java.util.function.Consumer<Boolean> action) {
       this.hits.add(new Hit(x0, y0, x1, y1, action));
    }
 
-   private void click(float pitch) {
+   void click(float pitch) {
       this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch));
    }
 
@@ -162,6 +162,7 @@ public class StatusScreen extends Screen {
          case JOB -> this.jobPage(g, data, x, y);
          case MASTERY -> this.masteryPage(g, data, x, y);
          case WORK -> this.workPage(g, data, x, y);
+         case RECORDS -> RecordsPage.render(this, g, data, x, y);
          case PARTY -> this.partyPage(g, player, x, y);
          case RAIDS -> this.raidsPage(g, player, data, x, y);
          case BOSSES -> this.bossesPage(g, data, x, y);
@@ -492,7 +493,7 @@ public class StatusScreen extends Screen {
    }
 
    /** A small framed button with a short label; bright while {@code lit}. */
-   private void chip(GuiGraphics g, int x, int y, int w, Component label, boolean lit, boolean enabled, int color, Runnable action) {
+   void chip(GuiGraphics g, int x, int y, int w, Component label, boolean lit, boolean enabled, int color, Runnable action) {
       boolean hovered = enabled && this.over(x, y, x + w, y + 11);
       g.fill(x, y, x + w, y + 11, lit ? Ui.alpha(color, 0x70) : hovered ? Ui.alpha(color, 0x40) : 0x30102030);
       g.renderOutline(x, y, w, 11, !enabled ? 0xFF2A4258 : lit || hovered ? color : Ui.alpha(color, 0x90));
@@ -1386,6 +1387,10 @@ public class StatusScreen extends Screen {
    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
       if (this.page == Page.BOSSES && dy != 0.0) {
          this.bossScroll = Math.clamp(this.bossScroll - (int)Math.round(dy * BOSS_ROW * 3), 0, this.bossMax);
+         return true;
+      }
+      if (this.page == Page.RECORDS && dy != 0.0) {
+         RecordsPage.scroll(dy);
          return true;
       }
       if (this.page == Page.SKILLS && dy != 0.0) {

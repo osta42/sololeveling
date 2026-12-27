@@ -179,6 +179,16 @@ neoForge {
             loadedMods = [mods.solo_leveling]
             jvmArgument '-Xmx4G'
         }
+        // The story's pages, the Records and the notes in pictures, with a stand-in text; run/loreshots/screenshots/lore-*.png
+        //   gradle --offline runLoreShotsClient
+        loreShotsClient {
+            client()
+            gameDirectory = project.file('run/loreshots')
+            systemProperty 'sololeveling.loreshots', 'true'
+            systemProperty 'sololeveling.loreshots.only', (project.findProperty('only') ?: '').toString()
+            loadedMods = [mods.solo_leveling]
+            jvmArgument '-Xmx3G'
+        }
         gateShotsClient {
             client()
             gameDirectory = project.file('run/gates')

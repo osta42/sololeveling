@@ -287,6 +287,11 @@ public final class SelfTest {
       FloorPlan.aside = false;
       this.party(level, player, data);
       this.partyJoin(level, player);
+      try {
+         new SelfTestLore(level, player, this::check).run();
+      } catch (java.io.IOException e) {
+         throw new IllegalStateException(e);
+      }
       this.families();
       this.camps(level, player);
       this.raids(level, player, data);
@@ -2641,6 +2646,12 @@ public final class SelfTest {
          this.check("floor " + plan.floor + " leaves a chest by the lift, on firm ground, its lid free, the way out open", left != null
             && level.getBlockState(left.getBlockPos().below()).blocksMotion() && !level.getBlockState(left.getBlockPos().above()).isRedstoneConductor(level, left.getBlockPos().above())
             && Math.abs(left.getBlockPos().getX() - slot.entry().getX()) >= 2 && !Floors.lockedFor(level, left.getBlockPos(), player));
+         int pages = 0;
+         for (int i = 0; left != null && i < left.getContainerSize(); i++) {
+            Lore.Piece page = Lore.of(left.getItem(i));
+            pages += page == null ? 0 : page.floor() == plan.floor ? 1 : 100;
+         }
+         this.check("floor " + plan.floor + "'s own page lies in the chest, once", pages == 1);
          player.getInventory().clearContent();
          Floors.withdraw(player);
          this.check("floor " + plan.floor + "'s chest, left unopened, comes along with its hunter", left != null && left.isEmpty() && !player.getInventory().isEmpty());

@@ -338,6 +338,7 @@ final class SystemHud {
       CombatHud.render(g, mc, current != null || !QUEUE.isEmpty());
       Ceremony.render(g, mc);
       WindowFx.renderFold(g);
+      LoreHud.render(g, mc);
       messages(g, mc);
    }
 

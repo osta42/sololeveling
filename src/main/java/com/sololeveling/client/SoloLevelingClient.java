@@ -94,7 +94,12 @@ public class SoloLevelingClient {
       }
    }
 
-   public SoloLevelingClient(IEventBus modBus) {
+   public SoloLevelingClient(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+      container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, Reading.SPEC, "solo_leveling-reading.toml");
+      Net.clientLorePage = LoreHud::onPage;
+      Net.clientLoreNote = LoreHud::onNote;
+      Net.clientLoreHeld = LoreHud::onHeld;
+      Net.clientLoreLetter = LoreHud::onLetter;
       modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
          event.register(STATUS);
          event.register(BOARD);
@@ -170,7 +175,9 @@ public class SoloLevelingClient {
          }
          airMoves(mc);
          while (ACCEPT.consumeClick()) {
-            PartyClient.answer(true);
+            if (!PartyClient.answer(true)) {
+               LoreHud.look();
+            }
          }
          while (DECLINE.consumeClick()) {
             PartyClient.answer(false);
@@ -214,6 +221,8 @@ public class SoloLevelingClient {
       NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
          SystemHud.clear();
          PartyClient.clear();
+         LoreHud.clear();
+         RecordsPage.clear();
          CampHud.clear();
          BossBars.clear();
          LiftView.clear();
@@ -235,6 +244,9 @@ public class SoloLevelingClient {
       }
       if (Boolean.getBoolean("sololeveling.mageshots")) {
          NeoForge.EVENT_BUS.register(new MageShots());
+      }
+      if (Boolean.getBoolean("sololeveling.loreshots")) {
+         NeoForge.EVENT_BUS.register(new LoreShots());
       }
       if (Boolean.getBoolean("sololeveling.classshots")) {
          NeoForge.EVENT_BUS.register(new ClassShots());
