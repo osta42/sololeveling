@@ -23,6 +23,9 @@ Owner, 2026-12-26 about 18:35, their last word on it: "switch the coding over". 
 
 The other creatures of every gate are ours, on the new mob combat. The light test game does not have the other mods, so a pack Lord can only be fought in the whole pack.
 
+## Two small faults to mend
+Found in G3; the mending also belongs to the testing PC (owner: no coding on eddiespc). It is written but **not compiled or tried**, on `claude/gates-bossbars` (from `claude/gates-guests`): a fallen boss's own bar kept its last 2 percent while it died (`DeepBoss.baseTick`), and a long name was cut off in the bar (`BossBars.nameScale`). Compile it, add a check for `nameScale` to `ClientSelfTest`, look at a fallen Lord's bar and at a1's name in a picture, and push to that branch. It is not part of 2.78.0. The two missing tab icons on the skill page are no fault: the pictures come from the pack's skill tree mod, which the light test game does not have.
+
 ## Drafts to go on from
 Eight sessions on eddiespc had begun before the coding moved; all are stopped since 18:43. What they wrote is on branches `claude/draft-<id>` (each made from `claude/gates-guests`): **unfinished, not known to compile, mostly not seen in a picture.** Begin a gate from its draft: `git worktree add .claude/worktrees/gate-<id> -b claude/gate-<id> origin/claude/draft-<id>`. Change or throw away whatever is not good enough.
 
