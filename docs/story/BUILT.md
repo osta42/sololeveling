@@ -20,7 +20,7 @@ Order of work and tests: `BUILDING.md`. Results: branch `test-results`, `docs/te
 Quest pages come by themselves: a page is written once its milestone's advancement file exists, a question's page once all its pieces are built. The acts of the Story close up over what is missing, in their places, their lines, their numbers and the arrow to the next act, and open again when it comes.
 
 ## Milestones
-**A new place of the ash:** `place("<its name>")` in `Milestones.ALL`, its advancement file, the count in `SelfTest`; its page in `vigil` comes by itself. **A chapter needs three pages** (the Story's acts do not); `lords` and `valley` wait for more, while what they ask for counts already. **Roads made quiet** are kept in `vale.roads` by `ValleyRoads`.
+**A new place of the ash:** `place("<its name>")` in `Milestones.ALL`, its advancement file, the count in `SelfTest`; its page in `vigil` comes by itself. **A chapter needs three pages,** `lords` two, the Story's acts none (the story session, 2026-12-27); what a hidden page asks for counts already. **Roads made quiet** are kept in `vale.roads` by `ValleyRoads`.
 
 **A new Lord of the ash:** add `lord("<name>")` to `Milestones.ALL` and its advancement file, raise the count in `SelfTest`, run `GenQuests`: its page appears in `lords`. `lord_any` counts the six of `Milestones.LORDS`, never the Cortege. Everybody Hollow Crown says was there has it. `places_1` and `beacon_1` count places of the ash only, not the valley's.
 
