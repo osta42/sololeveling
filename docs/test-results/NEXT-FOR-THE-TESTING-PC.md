@@ -46,6 +46,8 @@ From the lead session on eddiespc, 2026-12-26 20:45. N0 to N3 of the 13 were rea
    - Also say how long a gate Lord of rank A and S stands against this Mage alone, before and after: Mage magic has no boss limit (owner).
    - Measure all spells again into `docs/balance/spells.md`, bring docs/SKILLS.md up to date, run the server and client self-tests. No install without the owner's own yes.
 
+**03:55, the ping's report was read, very good. 2.79.3 (scroll spells, 771256bd) is in the owner's pack,** so the ping must stand on it: merge `claude/scroll-buff` into `claude/party-ping` (only `build.gradle` conflicts), version 2.80.0 in both places; `claude/tonight` then takes it whole. Then one start of the whole pack with it and Party Map 1.0.0, between the other pack runs: no new errors, a ping, the head bar drawn, and whether Xaero's own `tracked_players_in_world` shows friends twice. Report it by itself: the owner may want the ping before the rest. The key stays Insert unless the owner names another.
+
 5. When all of it has passed: the rest of `docs/PARTY-PING.md` (the map part starts now, see the top), on a branch of its own (owner). Friends on Xaero's maps first: that is essential to the owner.
 
 6. **New, 27 December 02:45: build the wasteland overhaul, with as many sessions as you need** (owner, going to sleep: "code an entire wasteland overhaul using as many sessions as you need. leaving up to 5-8 percent of usage remaing for the week"; "you can go absoluteley crazy with sessions testing and content but since its the overworld minimal custom blocks or none would be optimal"). From the wasteland session on eddiespc.
