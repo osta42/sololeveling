@@ -174,3 +174,10 @@ s2 and s8 got smaller waves after that and are being fought again. Self-tests wi
 **On fb010e3f all 32 holds are won by one hunter.** s2 three times of three (31, 41 and 36 left), s8 twice of two (57 and 25 left), s6 once more (15 left). Self-test of s2 and s8: 1,048 passed, 0 failed. Close ones, under 30 at least once: s6 15, b3 15, s4 17, a2 25, s8 25.
 
 Still running (00:10): four holds in the whole pack (c3 b3 a8 s8), then hunt and red of the 25 older gates, then the client self-test on fb010e3f. **The mended holds are not in the installed 2.79.0;** installing them needs the owner's yes.
+
+# 4a: both passed on fb010e3f (2.79.1 without its number)
+`NEXT-FOR-THE-TESTING-PC.md` of 00:21 was read.
+- **Four holds in the whole pack: PASSED.** c3, b3, a8 and s8 WON, chest full, home; 16 of 16 bosses had their turn and changed no block; a new gate WON; lowest 76 fps.
+- **Client self-test: 426 passed, 0 failed.**
+
+**To know before it is installed: in the whole pack these holds were easy.** The anchor never fell below 97 of 100, in the light game the same gates came down to 15 to 73. The test hunter of the pack carries the pack's gear and kills far faster (60 to 100 blows for a whole gate, 275 to 450 in the light game). So the rule was made on the light game's weak hunter, and "a hunter alone will probably lose most holds" (above) may well be wrong for the pack. How the old rule of 2.79.0 does there was not measured, except a4, which was won. I measure it next: the same four gates and s6 on 2.79.0 in the whole pack. **If they are won there too, the old rule, or something between the two, may be the better one.** The owner's yes was given before this was known.
