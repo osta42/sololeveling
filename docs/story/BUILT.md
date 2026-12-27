@@ -40,6 +40,6 @@ Quest pages come by themselves: a page is written once its milestone's advanceme
 - `fw_open` pointed to the ideas "below"; they stand in a chapter of their own now, and the line says where.
 - New pages of the Story whose pay the design does not name pay 10.
 - First Steps, row by row: level 5, points, skill, D rank; daily, seven days, home, hunt; Nether, level 50, End.
-- The fourth question is asked without its last witness until that place is built.
+- The fourth question asks for its last witness since the Cistern Deep stands. **A question once solved stays solved** (`lore.solved`): whoever has its milestone keeps page and envelope, whatever a later build asks for. An operator who takes a piece away takes the milestone too.
 - Signs: spruce with bright white letters (glowing: plain white is dark grey on a sign).
 - The index in Records is 124 wide and says "7/15", so that every set has its whole name.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Two connected players go through everything a party does together: joining, the lift, creatures, deeper floors, raids, gates,
 # the floor 10 boss, and what goes wrong on the way. One test game hosts a world for this computer only; the other joins it.
-#   bash tools/party-trial.sh [join,lift,creatures,deeper,troubles,raids,gates,names,boss,support,marks]
+#   bash tools/party-trial.sh [story,fourth,join,lift,creatures,deeper,troubles,raids,gates,names,boss,support,marks]
 #   bash tools/party-trial.sh lord    (with Hollow Crown, in its own land: a Lord of the ash won by two, 12 GB)
 # With Xaero's Minimap from the pack copied into libs/ (not committed) it runs too, and "marks" looks at the ping on it.
 # Pictures: run/party-host/screenshots, run/party-guest/screenshots. Takes one test slot and 9 GB.

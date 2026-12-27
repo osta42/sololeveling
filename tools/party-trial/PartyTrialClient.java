@@ -186,7 +186,7 @@ public final class PartyTrialClient {
             return "";
          }
          StringBuilder done = new StringBuilder();
-         for (String page : List.of("re_first", "ga_gate", "ga_gates10", "lo_crake", "lo_start")) {
+         for (String page : List.of("re_first", "ga_gate", "ga_gates10", "lo_crake", "lo_start", "qu_4")) {
             Object quest = file.getMethod("getQuest", long.class).invoke(own, book("quest/" + page));
             if (quest != null && (Boolean)team.getClass().getMethod("isCompleted", Class.forName("dev.ftb.mods.ftbquests.quest.QuestObject")).invoke(team, quest)) {
                done.append(page).append(' ');

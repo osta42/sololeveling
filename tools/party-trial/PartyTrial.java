@@ -517,6 +517,28 @@ public final class PartyTrial {
       return on(() -> server.overworld().getEntitiesOfClass(AshLord.class, new net.minecraft.world.phys.AABB(middle).inflate(90.0)).stream().filter(l -> l.isAlive()).findFirst().orElse(null));
    }
 
+   /** The fourth question asks for one piece more than in the build before: who had finished it keeps page and envelope, who had not needs the new piece. */
+   private static void fourth() {
+      Lore.Question four = Lore.question(4);
+      Lore.Piece last = Lore.PIECES.get("v24");
+      boolean book = !is("host", "quests", "none");
+      for (String who : List.of("host", "guest")) {
+         go(() -> four.pieces().stream().filter(p -> p != last).forEach(p -> Lore.by(player(who), "read", p.id())));
+      }
+      sleep(12); // two rounds of the milestones
+      check(!has("host", "lore_q4") && !has("guest", "lore_q4"), "the three old pieces are not enough any more");
+      go(() -> Milestones.award(player("host"), "lore_q4")); // what a save of the build before brings along
+      check(until(15, () -> Lore.solved(Sys.data(player("host")), four)), "host had finished it: it stays solved");
+      check(!book || until(15, () -> done("host", "qu_4")), "host: its page is done (%s)", see("host", "quests"));
+      go(() -> { Lore.envelope(player("host"), 4); Lore.envelope(player("guest"), 4); });
+      check(on(() -> Lore.opened(Sys.data(player("host")), 4) && !Lore.read(Sys.data(player("host")), last)), "host: the envelope opens without the new piece");
+      check(on(() -> !Lore.opened(Sys.data(player("guest")), 4) && !Lore.solved(Sys.data(player("guest")), four)) && !has("guest", "lore_q4") && !done("guest", "qu_4"), "guest had not: envelope and page stay shut");
+      go(() -> Lore.by(player("guest"), "read", "v24"));
+      check(until(15, () -> has("guest", "lore_q4")) && (!book || until(15, () -> done("guest", "qu_4"))), "guest reads the new piece: the page is done (%s)", see("guest", "quests"));
+      go(() -> Lore.envelope(player("guest"), 4));
+      check(on(() -> Lore.opened(Sys.data(player("guest")), 4)), "and the envelope opens");
+   }
+
    private static void lord() {
       go(() -> AshLordTest.limit(1000000.0)); // vanilla stops at 1,024 health, the pack does not
       BlockPos middle = on(() -> Explored.where("open-graves"));
@@ -1517,6 +1539,7 @@ public final class PartyTrial {
                part("lord", PartyTrial::lord);
             } else {
             part("story", PartyTrial::story);
+            part("fourth", PartyTrial::fourth);
             part("join", PartyTrial::joining);
             part("lift", PartyTrial::lift);
             part("creatures", PartyTrial::creatures);
