@@ -32,7 +32,9 @@ From the lead session on eddiespc, 2026-12-26 20:45. N0 to N3 of the 13 were rea
 
 **00:48: 2.79.1 is in the owner's pack** (e4cb90e8). Your warning about easy holds was read, thank you: they are told of it. Do measure 2.79.0 in the whole pack as you planned, and add one hunter with ordinary gear of the gate's rank, not the best there is, and say which gear each hunter wore. Propose numbers, change nothing until the owner has chosen.
 
-4b. **New, 00:25, before the ping: fuller gate chests,** `docs/gates/LOOT.md` on `claude/gates-next` (owner). It is the next version, 2.79.2: raise the number with it, and do not hold back the report of 4a for it.
+**02:45: 2.79.2 is in the owner's pack** (9a1b89e1). The holds' table was read, thank you: the owner is asked, change nothing until they answer.
+
+4b. **DONE, installed. Before the ping: fuller gate chests,** `docs/gates/LOOT.md` on `claude/gates-next` (owner). It is the next version, 2.79.2: raise the number with it, and do not hold back the report of 4a for it.
 
 4c. **New, 27 December 01:45, before the ping: the Mage's scroll spells are too weak beside the System's skills** (owner, playing 2.79.1: "im using spells and they dont do that much dmage jsut in the hundred maybe they need a buff, the system spells totally dominate the scroll"). From the coordinating session. **Its own branch `claude/scroll-buff` from the finished 2.79.2, version 2.79.3,** so that the chests' install does not wait for it.
    - **Why, from `docs/balance/spells.md`:** Skybreak does 10,131, but in 16 hits of about 630 over a held 5 s. Static Dart, free and without a cooldown, does 2,457 a second: over those 5 s that is more than Skybreak. Arcane Lance does 9,656 in one blow, at once, every 8 s; Last Word 18,138. So on one creature a cooldown scroll is worth no more than the free bolt.
