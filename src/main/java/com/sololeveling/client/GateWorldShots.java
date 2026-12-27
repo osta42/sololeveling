@@ -39,7 +39,7 @@ public final class GateWorldShots {
    private static final String WORLD = System.getProperty("sololeveling.gateworlds.world", "");
    private static final int SETTLE = 160, OPENING = 20 * 120;
 
-   private enum Kind { DO, OPEN, VIEW, FIGHT, GUEST }
+   private enum Kind { DO, OPEN, VIEW, FIGHT, GUEST, MAGE }
 
    private record Step(Kind kind, String name, int after, Consumer<ServerPlayer> act, Predicate<ServerPlayer> ready) {
       Step(Kind kind, String name, int after, Consumer<ServerPlayer> act) {
@@ -53,7 +53,12 @@ public final class GateWorldShots {
    private volatile boolean in, over, ending;
 
    public GateWorldShots() {
-      if (!WORLD.isEmpty()) {
+      if (ONLY.contains("mage")) {
+         // the Mage's spells in the whole pack
+         this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
+         this.steps.add(new Step(Kind.MAGE, "mage", 0, com.sololeveling.MageSim::pack));
+      }
+      if (!WORLD.isEmpty() && !ONLY.contains("mage") && !ONLY.contains("short")) {
          this.steps.add(new Step(Kind.DO, "revive", 100, GateTrial::revive));
          this.steps.add(new Step(Kind.DO, "leave", 40, GateTrial::leave));
          this.steps.add(new Step(Kind.OPEN, "old-stones", SETTLE, GateTrial::toOld, GateTrial::built));
@@ -93,6 +98,12 @@ public final class GateWorldShots {
          if (clears.contains(GateRoll.Clear.HOLD) && this.asked(plan, "plain") && !ONLY.contains(plan.id)) {
             this.open(plan, "plain", GateRoll.Clear.HOLD, 0, false);
             this.steps.add(new Step(Kind.FIGHT, plan.id + "-plain", 0, player -> GateTrial.plain(player, plan)));
+         }
+         for (String kind : new String[]{"mage", "magelance"}) {
+            if (ONLY.contains(plan.id + "-" + kind)) {
+               this.open(plan, kind, GateRoll.Clear.PURGE, 0, false);
+               this.steps.add(new Step(Kind.FIGHT, plan.id + "-" + kind, 0, player -> GateTrial.mage(player, kind.equals("magelance"))));
+            }
          }
          // how long the Lord lasts: 800 a swing, and as much as the limit of a second lets through
          this.timed(plan, "strong", 0, 800.0F, 7);
@@ -196,6 +207,12 @@ public final class GateWorldShots {
          case VIEW -> {
             if (this.t > step.after) {
                this.shoot(mc, step.name);
+               this.next();
+            }
+         }
+         case MAGE -> {
+            this.server(mc, player -> this.over = com.sololeveling.MageSim.packOver(player));
+            if (this.over) {
                this.next();
             }
          }

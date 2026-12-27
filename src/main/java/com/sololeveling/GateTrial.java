@@ -46,6 +46,8 @@ public final class GateTrial {
    private static String chest = "", home = "";
    /** An ordinary hunter of the gate's rank: real swings of a sword of that rank, and the way between two foes takes time. */
    private static boolean plain, running;
+   /** 1: the bench's Mage with scroll spells alone, 2: with Arcane Lance as well; the Lord is his, the rest falls as before. */
+   private static int mage;
    private static int next;
 
    private GateTrial() {
@@ -346,6 +348,7 @@ public final class GateTrial {
       SEEN.clear();
       LEFT.clear();
       plain = running = false;
+      mage = 0;
       next = 0;
       stand = null;
       counted = true;
@@ -390,6 +393,14 @@ public final class GateTrial {
       player.setHealth(player.getMaxHealth());
       fight(player);
       plain = true;
+   }
+
+   /** How long the Lord stands against the bench's Mage alone. */
+   public static void mage(ServerPlayer player, boolean skills) {
+      MageSim.enter(player);
+      fight(player);
+      blow = 1.0F;
+      mage = skills ? 2 : 1;
    }
 
    private static void wears(ServerPlayer player) {
@@ -465,6 +476,9 @@ public final class GateTrial {
          if (up > 0 && down > 0) {
             LOG.info(P + "LORD {}: {} seconds from rising to falling, blows of {}", what, (down - up) / 20.0F, blow > 0.0F ? blow + " every " + each + " ticks" : "a share of its health");
          }
+         if (mage > 0) {
+            LOG.info(P + "{}: the Mage cast {}", what, MageSim.told());
+         }
          if (ticks > LONGEST && stage != null) {
             LOG.info(P + "{}: left alive {}", what, SealedGates.mobsOf(player).stream().filter(Mob::isAlive).map(m -> name(m) + " at " + place(stage, m)).toList());
          }
@@ -522,6 +536,16 @@ public final class GateTrial {
          return false;
       }
       health = foe.getHealth();
+      if (mage > 0 && ticks >= 60 && foe == stage.lord() && foe.deathTime == 0) {
+         if (ticks % 20 == 0) {
+            Vec3 to = foe.position().subtract(player.position());
+            if (to.length() > 9.0 + foe.getBbWidth() || to.length() < 2.0 + foe.getBbWidth() * 0.5) {
+               player.teleportTo(player.serverLevel(), foe.getX(), foe.getY() + 0.1, foe.getZ() + 6.0 + foe.getBbWidth() * 0.5, 180.0F, 0.0F);
+            }
+         }
+         MageSim.fight(foe, mage == 2);
+         return false;
+      }
       if (ticks < 60 || !plain && ticks % each != 0 || foe.deathTime > 0) {
          return false;
       }

@@ -20,8 +20,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -43,7 +45,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * are counted. Then the Mage's skills and each pair of element marks. Writes a report in Markdown and stops.
  * Run with {@code gradle --offline -PwithSpells runMageServer}. Spell Engine and the gear mod are reached by reflection.
  */
-final class MageSim {
+public final class MageSim {
    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
    private static final int CHUNK = 40, FLOOR_Y = 250;
    /** The staff each school is measured with: one of its own element. */
@@ -53,7 +55,11 @@ final class MageSim {
    private final ServerLevel level;
    private final Path out;
    private final Runnable done;
-   private final FakePlayer player;
+   private final ServerPlayer player;
+   /** A hunter who plays, in the whole pack, instead of one made for the run. */
+   private final boolean real;
+   /** The spells asked for; empty for all. */
+   private Set<String> only = Set.of();
    private final List<Vindicator> dummies = new ArrayList<>();
    private final Map<Integer, Double> taken = new HashMap<>();
    private final Map<Integer, Integer> blows = new HashMap<>();
@@ -71,7 +77,120 @@ final class MageSim {
       this.done = done;
       this.player = FakePlayerFactory.getMinecraft(level);
       this.player.setData(SoloLeveling.DATA, new PlayerData());
+      this.real = false;
    }
+
+   private MageSim(ServerPlayer player, Path out, Runnable done) {
+      this.level = player.serverLevel();
+      this.out = out;
+      this.done = done;
+      this.player = player;
+      this.real = true;
+   }
+
+   // ---- in the whole pack
+
+   private static boolean over;
+
+   /** The same measuring with the hunter who plays, for a few spells, in a saved world of the whole pack (client.GateWorldShots, "mage"). */
+   public static void pack(ServerPlayer player) {
+      over = false;
+      MageSim sim = new MageSim(player, player.getServer().getServerDirectory().resolve("mage-pack.md"), () -> over = true);
+      sim.only = Set.of("wizards:arcane_explosion", "sgexpansion:static_dart", "sgexpansion:skybreak", "wizards:fire_hydra", "wizards:frost_blizzard", "wizards:arcane_barrage",
+         "wizards:frost_elemental");
+      bare(player);
+      sim.start();
+   }
+
+   public static boolean packOver(ServerPlayer player) {
+      return over;
+   }
+
+   /** Nothing worn, nothing in the bag, no charms, no effects. */
+   private static void bare(ServerPlayer player) {
+      player.getInventory().clearContent();
+      player.removeAllEffects();
+      player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+      if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+         player.getServer().getCommands().performPrefixedCommand(player.getServer().createCommandSourceStack(), "curios clear " + player.getScoreboardName());
+      }
+   }
+
+   // ---- against a gate's Lord
+
+   private static MageSim fighter;
+   private static final List<String> BAR = List.of("sgexpansion:skybreak", "wizards:arcane_barrage", "wizards:arcane_explosion", "sgexpansion:thunderclap", "sgexpansion:forked_arc",
+      "wizards:arcane_beam", "sgexpansion:static_dart");
+   private final Map<String, Integer> casts = new java.util.TreeMap<>();
+   private final Map<String, Integer> ready = new HashMap<>();
+   private Spells.Spell now;
+   private int clock, until, begun;
+
+   /** This hunter is the bench's Mage from now on: level 100, 100 Intelligence, a Skyforged staff, no robes. */
+   static void enter(ServerPlayer player) {
+      bare(player);
+      fighter = new MageSim(player, null, () -> {
+      });
+      fighter.staves.put(Element.ARCANE, fighter.staff(METALS.get(Element.ARCANE)));
+      fighter.arm(Element.ARCANE);
+      for (Skills.Skill skill : new Skills.Skill[]{Skills.Skill.ARCANE_LANCE, Skills.Skill.LAST_WORD}) {
+         Sys.data(player).num("skill." + skill.id() + ".lvl", Skills.MAX_LEVEL - 1);
+      }
+      fighter.hold(BAR.stream().map(ResourceLocation::parse).toArray(ResourceLocation[]::new));
+   }
+
+   /** One tick against this creature: the strongest that is ready and paid for, each with its own casting time. {@code skills}: Arcane Lance between the spells. */
+   static void fight(LivingEntity foe, boolean skills) {
+      fighter.turn(foe, skills);
+   }
+
+   static String told() {
+      return fighter.casts.toString();
+   }
+
+   private void turn(LivingEntity foe, boolean skills) {
+      this.clock++;
+      this.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, foe.getBoundingBox().getCenter());
+      this.player.setYHeadRot(this.player.getYRot());
+      if (this.now != null) {
+         int gone = this.clock - this.begun, whole = Math.max(1, Math.round(this.now.cast() * 20.0F));
+         ResourceLocation id = ResourceLocation.parse(this.now.id());
+         if (this.now.channel()) {
+            int every = Math.max(1, whole / this.now.ticks());
+            if (gone % every == 0 && gone <= every * this.now.ticks()) {
+               this.perform(id, "CHANNEL", gone / (float)(every * this.now.ticks()), foe);
+            }
+         }
+         if (gone >= whole) {
+            this.perform(id, "RELEASE", 1.0F, foe);
+            this.casts.merge(this.now.id(), 1, Integer::sum);
+            this.ready.put(this.now.id(), this.clock + Math.round(this.now.cooldown() * 20.0F));
+            this.now = null;
+            this.until = this.clock + 4;
+         }
+         return;
+      }
+      if (this.clock < this.until) {
+         return;
+      }
+      if (skills && Skills.cast(this.player, Skills.Skill.ARCANE_LANCE)) {
+         this.casts.merge("arcane_lance", 1, Integer::sum);
+         this.until = this.clock + 10;
+         return;
+      }
+      for (String id : BAR) {
+         Spells.Spell spell = Spells.get(ResourceLocation.parse(id));
+         if (spell != null && this.ready.getOrDefault(id, 0) <= this.clock && this.attempt(ResourceLocation.parse(id))) {
+            this.now = spell;
+            this.begun = this.clock;
+            return;
+         }
+      }
+      this.casts.merge("ticks with nothing ready or no mana", 1, Integer::sum);
+   }
+
+   /** What stands behind a blow, for the report: its amount, and whose it was. */
+   private final Map<String, Integer> kinds = new java.util.TreeMap<>();
 
    void start() {
       for (int i = -2; i <= 2; i++) {
@@ -86,16 +205,20 @@ final class MageSim {
          }
       }
       this.level.setDayTime(18000L);
-      // a summon looks for its caster among the players of its world
-      this.level.players().add(this.player);
+      // a summon looks for its caster among the players of its world, and its bolts for him by his number: he must be in it as a real one is
+      if (!this.real) {
+         this.level.addNewPlayer(this.player);
+      }
       this.level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, this.level.getServer());
       METALS.forEach((element, metal) -> this.staves.put(element, this.staff(metal)));
       for (Spells.Spell spell : Spells.all()) {
-         if (spell.pays()) {
+         if (spell.pays() && (this.only.isEmpty() || this.only.contains(spell.id()))) {
             this.measure(spell);
          }
       }
-      this.rules();
+      if (!this.real) {
+         this.rules();
+      }
       this.skill(Skills.Skill.ARCANE_LANCE, 8000, 40);
       this.skill(Skills.Skill.RIMEBIND, 5000, 40);
       this.skill(Skills.Skill.EMBER_FIELD, 6000, 200);
@@ -105,7 +228,7 @@ final class MageSim {
       quick.put(Element.FROST, "wizards:frost_shard");
       quick.put(Element.ARCANE, "wizards:arcane_bolt");
       quick.put(Element.LIGHTNING, "sgexpansion:static_dart");
-      quick.forEach((a, first) -> quick.forEach((b, second) -> {
+      if (!this.real) quick.forEach((a, first) -> quick.forEach((b, second) -> {
          if (a.ordinal() < b.ordinal()) {
             this.pair(a, first, b, second);
          }
@@ -113,7 +236,9 @@ final class MageSim {
       this.steps.add(this::write);
       NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class, this::onDamage);
       NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, this::onTick);
-      this.level.getServer().tickRateManager().requestGameToSprint(200_000);
+      if (!this.real) {
+         this.level.getServer().tickRateManager().requestGameToSprint(200_000);
+      }
    }
 
    private void onTick(ServerTickEvent.Post event) {
@@ -135,6 +260,9 @@ final class MageSim {
       if (event.getEntity() instanceof Vindicator z && this.dummies.contains(z)) {
          this.taken.merge(z.getId(), (double)event.getNewDamage(), Double::sum);
          this.blows.merge(z.getId(), 1, Integer::sum);
+         Entity by = event.getSource().getDirectEntity(), of = event.getSource().getEntity();
+         this.kinds.merge(Math.round(event.getNewDamage()) + " " + event.getSource().getMsgId() + " by " + (by == null ? "nothing" : BuiltInRegistries.ENTITY_TYPE.getKey(by.getType()).getPath())
+            + (of == this.player ? "" : ", not the hunter's"), 1, Integer::sum);
          z.setHealth(z.getMaxHealth());
       }
    }
@@ -149,8 +277,26 @@ final class MageSim {
    }
 
    private PlayerData hunter(Element element) {
+      PlayerData data = this.arm(element);
+      double x = CHUNK * 16 + 8.5, y = FLOOR_Y + 1.0, z = CHUNK * 16 + 8.5;
+      if (this.real) {
+         this.player.teleportTo(this.level, x, y, z, 0.0F, 6.0F);
+      } else {
+         this.player.moveTo(x, y, z, 0.0F, 6.0F);
+      }
+      this.player.setYHeadRot(0.0F);
+      this.player.setDeltaMovement(Vec3.ZERO);
+      this.rested();
+      return data;
+   }
+
+   private PlayerData arm(Element element) {
       PlayerData data = Sys.data(this.player);
-      data.extra = new CompoundTag();
+      for (String key : List.copyOf(data.extra.getAllKeys())) {
+         if (!key.startsWith("sgate.")) {
+            data.extra.remove(key);
+         }
+      }
       Sys.setLevel(this.player, 100);
       java.util.Arrays.fill(data.stats, 0);
       data.stats[Stat.INTELLIGENCE.ordinal()] = 100;
@@ -184,10 +330,6 @@ final class MageSim {
       this.player.removeAllEffects();
       data.mana = Sys.maxMana(data);
       this.player.setHealth(this.player.getMaxHealth());
-      this.player.moveTo(CHUNK * 16 + 8.5, FLOOR_Y + 1.0, CHUNK * 16 + 8.5, 0.0F, 6.0F);
-      this.player.setYHeadRot(0.0F);
-      this.player.setDeltaMovement(Vec3.ZERO);
-      this.rested();
       return data;
    }
 
@@ -222,6 +364,7 @@ final class MageSim {
       this.dummies.clear();
       this.taken.clear();
       this.blows.clear();
+      this.kinds.clear();
       this.level.getEntities((Entity)null, this.player.getBoundingBox().inflate(40.0), e -> !(e instanceof Player)).forEach(Entity::discard);
    }
 
@@ -251,6 +394,7 @@ final class MageSim {
          if (hurt > 0.0 && spell.cooldown() >= MageNumbers.SHORT_FROM && (hurt < MageNumbers.SHORT || hurt > MageNumbers.LONG)) {
             this.outside.add(String.format(Locale.ROOT, "| %s | %.0f | %.0f |", spell.id(), hurt, spell.aim()));
          }
+         LOG.info("[magesim] {}: {} in {} hits, power {}: {}", spell.id(), Math.round(hurt), hits, power, this.kinds);
          double bench = power <= 0.0 ? 0.0 : hurt * 69.3 / power;
          this.lines.add(String.format(Locale.ROOT, "| %s | %s | %s | %.1f s | %.0f s | %.0f | %.1f | %d | **%.0f** | %.0f | %.0f | %s |", spell.id(), spell.element().name().toLowerCase(Locale.ROOT),
             spell.channel() ? "held" : "cast", spell.cast(), spell.cooldown(), this.manaBefore - Sys.data(this.player).mana, power, hits, hurt, bench, spell.aim(),
@@ -342,7 +486,8 @@ final class MageSim {
       });
    }
 
-   /** Cooldown spells (8 s and more) that landed for less than 5,000 or more than 10,000. */
+   /** Cooldown spells (8 s and more) that landed for less than {@link MageNumbers#SHORT} or more than {@link MageNumbers#LONG}. */
+   private static final String RANGE = String.format(java.util.Locale.ROOT, "%,.0f to %,.0f", MageNumbers.SHORT, MageNumbers.LONG);
    private final List<String> outside = new ArrayList<>();
    private final List<String> rules = new ArrayList<>();
 
@@ -462,7 +607,7 @@ final class MageSim {
          + "\"Measured\" is the whole cast on that one creature. \"On the bench\" is the same with the bench's 69.3 spell power, to compare with the aim in MageNumbers.\n\n"
          + "| Spell | School | Kind | Time | Cooldown | Mana paid | Spell power | Hits | Measured | On the bench | Aim | Off by |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
       this.lines.forEach(l -> s.append(l).append('\n'));
-      s.append("\n## Cooldown spells outside 5,000 to 10,000\n\nThe owner tunes these while playing. Everything is in `src/main/java/com/sololeveling/MageNumbers.java`: `SHORT` and `LONG` move all cooldown spells, "
+      s.append("\n## Cooldown spells outside " + RANGE + "\n\nThe owner tunes these while playing. Everything is in `src/main/java/com/sololeveling/MageNumbers.java`: `SHORT` and `LONG` move all cooldown spells, "
          + "`QUICK` and `QUICK_SLOW` the quick ones. For one spell alone, set its line in `LANDED` (add one if it has none): half the number there makes the spell twice as strong. "
          + "`BENCH` stands for 69.3 spell power; a staff with more hits harder in proportion. Judgement is a blow with a weapon, not magic: its damage follows the weapon in hand.\n\n"
          + "| Spell | Measured | Aim |\n|---|---|---|\n");
