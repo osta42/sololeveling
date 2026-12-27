@@ -30,6 +30,10 @@ public final class PlaceCheck {
       if (Block.getId(Blocks.STONE.defaultBlockState()) <= 0) {
          BuiltInRegistries.BLOCK.forEach(b -> b.getStateDefinition().getPossibleStates().forEach(Block.BLOCK_STATE_REGISTRY::add));
       }
+      // "own": every place with a file of its own (docs/overhaul/wasteland/HOW-TO-ADD.md)
+      if (names.length == 1 && names[0].equals("own")) {
+         names = Places.ALL.stream().map(s -> s.name).toArray(String[]::new);
+      }
       for (String name : names) {
          p = WastePiece.of(Waste.site(name));
          r = p.site.reach();
@@ -132,6 +136,22 @@ public final class PlaceCheck {
          out.println("  guard " + g[0] + " " + g[1] + " " + g[2] + "  (" + x + ", " + (g[1] - p.y0) + ", " + z + ")" + (ok ? "" : "  NOT STANDING FREE"));
       }
       out.println(name + ": " + blocks + " blocks, y0 " + p.y0 + ", " + chests + " chests, " + hang + " loose");
+      if (Places.of(name) != null) {
+         int outside = 0;
+         for (int x = -r; x <= r; x++) {
+            for (int z = -r; z <= r; z++) {
+               for (int y = low; y < low + tall && Math.hypot(x, z) > r + 0.5; y++) {
+                  outside += p.get(x, y, z) == null ? 0 : 1;
+               }
+            }
+         }
+         if (blocks > 120000) {
+            bad.append("  more than 120,000 blocks\n");
+         }
+         if (outside > 0) {
+            bad.append("  outside the circle of its reach: ").append(outside).append(" blocks\n");
+         }
+      }
       out.print(bad);
       floating(out, low, tall);
    }

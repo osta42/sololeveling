@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.properties.WallSide;
 
 /**
- * What the ruins of WasteMediumB are drawn with: stone in weathered patches, footings, beams, tapered solids, heaps,
+ * What the ruins of WasteMediumB and the places of Places are drawn with: stone in weathered patches, footings, beams, tapered solids, heaps,
  * and the ash the west wind has laid against whatever stands. x east, z south of the site's middle, y in the world.
  */
 class WasteKit {
@@ -34,6 +34,7 @@ class WasteKit {
 
    final WastePiece p;
    final int y0, reach;
+   private final boolean round;
    final List<int[]> guards = new ArrayList<>();
    private final Set<Long> joined = new HashSet<>(), kept = new HashSet<>();
 
@@ -41,6 +42,7 @@ class WasteKit {
       this.p = p;
       this.y0 = p.y0;
       this.reach = p.site.reach();
+      this.round = Places.of(p.site.name()) != null;
    }
 
    // ---- blocks ----
@@ -160,13 +162,18 @@ class WasteKit {
 
    /** A standing place for one of this place's guards (ash-hostiles): y is about the block its feet are in, and is put right. Call it once all else is built. */
    final void guard(int x, int y, int z) {
+      this.guard(0, x, y, z);
+   }
+
+   /** The same for a place with more than one company: `company` counts from 0, as in WasteSite.companies. */
+   final void guard(int company, int x, int y, int z) {
       while (this.solid(x, y, z)) {
          y++;
       }
       while (!this.solid(x, y - 1, z)) {
          y--;
       }
-      this.guards.add(new int[] {this.p.site.x() + x, y, this.p.site.z() + z});
+      this.guards.add(new int[] {this.p.site.x() + x, y, this.p.site.z() + z, company});
       this.keep(x, z);
    }
 
@@ -346,7 +353,8 @@ class WasteKit {
       for (int x = -r; x <= r; x++) {
          for (int z = -r; z <= r; z++) {
             int b = bed[x + r][z + r];
-            double h = ash[x + r][z + r] * (1 - Terrain.smooth(r - 4, r, Math.max(Math.abs(x), Math.abs(z))));
+            // the old places build in a square, those with files of their own in a circle
+            double h = ash[x + r][z + r] * (1 - Terrain.smooth(r - 4, r, this.round ? Math.hypot(x, z) : Math.max(Math.abs(x), Math.abs(z))));
             if (b == Integer.MIN_VALUE || h < 0.1) {
                continue;
             }

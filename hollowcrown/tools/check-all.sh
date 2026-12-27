@@ -32,10 +32,11 @@ run() {
     ruins-b) go ruins-b PlaceCheck mining-works crater-hold singing-stones roofless-hall wanderers-ring;;
     giants) go giants GiantsCheck;;
     bastion) go bastion BastionCheck plan 14 1 2  21 1 0  -2 1 2  -2 8 2  -5 -6 -2  28 17 0  27 28 9  35 1 26;;
+    places) go places PlaceCheck own;; # each place with a file of its own; read it for NOT STANDING FREE, out of reach, loose, afloat
     plants) go plants FloraCheck;;
     land) go land AshCheck;;
     *) echo "no check called $1";;
   esac
 }
-[ $# -gt 0 ] || set -- under roads guards edge ruins foot foot-a ruins-a ruins-b landmarks giants bastion plants land
+[ $# -gt 0 ] || set -- under roads guards edge ruins foot foot-a ruins-a ruins-b landmarks giants bastion plants places land
 for c in "$@"; do while [ "$(jobs -rp | wc -l)" -ge 3 ]; do sleep 1; done; run "$c" & done; wait

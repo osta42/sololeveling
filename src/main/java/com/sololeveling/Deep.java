@@ -27,6 +27,9 @@ public final class Deep {
    /** A block a creature threw. */
    public static final DeferredHolder<EntityType<?>, EntityType<Hurled>> HURLED = TYPES.register("hurled",
       () -> EntityType.Builder.<Hurled>of(Hurled::new, MobCategory.MISC).sized(0.8F, 0.8F).clientTrackingRange(8).updateInterval(2).fireImmune().noSummon().build("hurled"));
+   /** What a Lord of the ash leaves behind. */
+   public static final DeferredHolder<EntityType<?>, EntityType<AshChest>> ASH_CHEST = TYPES.register("ash_chest",
+      () -> EntityType.Builder.<AshChest>of(AshChest::new, MobCategory.MISC).sized(0.9F, 0.9F).clientTrackingRange(8).updateInterval(20).fireImmune().noSummon().build("ash_chest"));
    /** The creatures of the floors, each registered by its own floor. */
    public static final java.util.List<DeferredHolder<EntityType<?>, ? extends EntityType<? extends FloorMob>>> CREATURES = new java.util.ArrayList<>();
 
@@ -40,6 +43,9 @@ public final class Deep {
       for (GatePlan plan : GatePlan.gates()) {
          plan.register();
       }
+      for (AshPlan plan : AshPlan.lords()) {
+         plan.register();
+      }
       TYPES.register(modBus);
       modBus.addListener(EntityAttributeCreationEvent.class, event -> {
          // at their floors' levels (148 and 200): about 144,000 and 200,000 health (doubled on the owner's word, 2026-12-26), heaviest blows about 112 and 131 before armour,
@@ -51,6 +57,9 @@ public final class Deep {
             plan.attributes(event);
          }
          for (GatePlan plan : GatePlan.gates()) {
+            plan.attributes(event);
+         }
+         for (AshPlan plan : AshPlan.lords()) {
             plan.attributes(event);
          }
       });

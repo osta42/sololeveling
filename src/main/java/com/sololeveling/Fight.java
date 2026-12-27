@@ -78,7 +78,7 @@ public final class Fight {
 
    /** How many blocks this creature's blow throws a hunter: small 2, soldier 3, heavy 5, boss 7. */
    public static double blocks(Mob mob) {
-      if (mob instanceof HeadSurgeon || mob instanceof FirstPatient || CitadelSpoils.boss(mob)) {
+      if (mob instanceof HeadSurgeon || mob instanceof FirstPatient || mob instanceof AshLord || CitadelSpoils.boss(mob)) {
          return 7.0;
       }
       if (mob instanceof FloorMob) {

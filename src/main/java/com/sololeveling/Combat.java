@@ -71,7 +71,7 @@ public final class Combat {
       }
    }
 
-   private static final Map<UUID, Posture> POSTURE = new HashMap<>();
+   static final Map<UUID, Posture> POSTURE = new HashMap<>();
 
    private Combat() {
    }

@@ -4,7 +4,7 @@ license="All rights reserved"
 
 [[mods]]
 modId="hollow_crown"
-version="0.19.3"
+version="0.20.0"
 displayName="Kingswake"
 description="Kingswake, the fixed centre of every world: the same land within 3,000 blocks of 0,0 whatever the seed."
 

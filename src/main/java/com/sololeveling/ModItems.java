@@ -66,7 +66,8 @@ public final class ModItems {
 
    @SubscribeEvent
    public static void onDrops(LivingDropsEvent event) {
-      if (event.getSource().getEntity() instanceof ServerPlayer && Events.category(event.getEntity()) == Events.Category.BOSS) {
+      // a Lord of the ash leaves a chest, with its rune in it (AshSpoils)
+      if (event.getSource().getEntity() instanceof ServerPlayer && !(event.getEntity() instanceof AshLord) && Events.category(event.getEntity()) == Events.Category.BOSS) {
          var dead = event.getEntity();
          event.getDrops().add(new ItemEntity(dead.level(), dead.getX(), dead.getY() + 0.5, dead.getZ(), new ItemStack(SKILL_RUNE.get())));
       }

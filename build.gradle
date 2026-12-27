@@ -23,6 +23,19 @@ neoForge {
             systemProperty 'sololeveling.samplefloor', 'true'
             loadedMods = [mods.solo_leveling]
         }
+        // both mods together: the frame of a Lord's ground with the test Lord (Hollow Crown's WasteCheck, "[waste check]" in the log)
+        //   gradle --offline runAshServer
+        ashServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/ash')
+            systemProperty 'hollowcrown.proof', 'true'
+            systemProperty 'hollowcrown.proof.sites', 'none'
+            systemProperty 'hollowcrown.seed', '1'
+            systemProperty 'hollowcrown.wastecheck', 'true'
+            systemProperty 'hollowcrown.sampleplace', 'true'
+            systemProperty 'sololeveling.samplefloor', 'true'
+            jvmArgument '-Xmx4G'
+        }
         // the balance pass's measuring run (BalanceSim): fights and skill casts at levels 10 to 300, report in docs/balance/measured.md
         balanceServer {
             type = 'gameTestServer'
@@ -255,7 +268,8 @@ dependencies {
 // the self-test's stand-in trees stay out of the jar
 tasks.named('jar') { exclude 'datapacks/selftest_trees/**' }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.compilerArgs += ['-Xmaxerrs', '2000'] }
-tasks.matching { it.name == 'runSpireClient' || it.name == 'runPackShotsClient' }.configureEach { dependsOn ':hollowcrown:classes' }
+tasks.matching { it.name == 'runSpireClient' || it.name == 'runAshServer' || it.name == 'runPackShotsClient' }.configureEach { dependsOn ':hollowcrown:classes' }
+tasks.matching { it.name == 'runAshServer' }.configureEach { doFirst { project.delete('run/ash/world') } } // a Lord that fell stays away in an old one
 // test clients play no sound (owner, 2026-12-20): every run*Client starts with the master volume at 0
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {
     doFirst {

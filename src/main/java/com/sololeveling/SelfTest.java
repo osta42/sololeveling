@@ -280,6 +280,7 @@ public final class SelfTest {
       this.meals(level, player, data);
       this.gates(level, player, data);
       this.sealedGates(level, player, data);
+      AshLordTest.run(level, player, this::check);
       this.rings(level, player, data);
       this.spire(level, player, data);
       FloorPlan.aside = true;
@@ -1888,7 +1889,7 @@ public final class SelfTest {
       StringBuilder over = new StringBuilder();
       int lords = 0;
       for (var holder : Deep.CREATURES) {
-         if (holder.get().create(level) instanceof GateLord lord) {
+         if (holder.get().create(level) instanceof GateLord lord && !(lord instanceof AshLord)) {
             lords++;
             for (Rank rank : Rank.values()) {
                Mobs.setLevel(lord, Rings.CENTRE_LEVEL + SealedGates.LORD_LEVELS);
