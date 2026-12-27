@@ -56,7 +56,7 @@ public final class GateB5 extends GatePlan {
 
    @Override
    public BlockPos entry() {
-      return new BlockPos(0, 0, 47);
+      return new BlockPos(0, 0, 45);
    }
 
    @Override
@@ -163,7 +163,7 @@ public final class GateB5 extends GatePlan {
 
    @Override
    public List<View> views() {
-      return List.of(new View("rim", 0, 0.5, 47, 180, -2), new View("edge", 0, 0.5, 30, 180, 8), new View("first", -25, 0.5, 30, 130, 4), new View("firstdown", 12, -5.5, 12, 235, 4), new View("terrace", -36, -5.5, -22, 222, 0), new View("second", -10, -5.5, -46, 60, 2),
+      return List.of(new View("rim", 0, 0.5, 45, 180, -2), new View("edge", 0, 0.5, 30, 180, 8), new View("first", -25, 0.5, 30, 130, 4), new View("firstdown", 12, -5.5, 12, 235, 4), new View("terrace", -36, -5.5, -22, 222, 0), new View("second", -10, -5.5, -46, 60, 2),
          new View("seconddown", -30, -5.5, 14, 170, 0), new View("ward", 38, 0.5, -10, 220, 4), new View("wardwest", -32, 0.5, -28, 135, 4), new View("crib", 0, -11.5, 7, 180, -18), new View("under", 19, -11.5, -14, 90, -34), new View("ropesview", 27, -5.5, -14, 90, -16),
          new View("back", 9, 27, -4, 135, 28), new View("adriftview", 14, 2, -24, 214, -6), new View("high", 46, 40, 40, 138, 34),
          new View("bound", 0, -11.5, 2, 180, 4, 12, "woolgather", GateB5Nursery.Woolgather.BOUND), new View("butt", 0, -11.5, 2, 180, 4, 16, "woolgather", GateB5Nursery.Woolgather.BUTT),

@@ -44,7 +44,6 @@ final class GateB5Place {
       }
    }
 
-   private static final GateB5Place[] BOTH = {new GateB5Place(0), new GateB5Place(1)};
    final int arrangement;
    final Area first, second, ward;
    final Ramp[] ramps;
@@ -182,6 +181,8 @@ final class GateB5Place {
    private static final double[][] CRATERS = {{0.30, 0.55, 0.78, 0.34, 1.5}, {0.86, 0.10, 0.50, 0.27, 1.3}, {-0.35, 0.90, 0.26, 0.30, 1.4}, {0.55, 0.80, -0.22, 0.24, 1.2}, {0.70, -0.30, 0.65, 0.22, 1.1}, {-0.10, 0.36, 0.93, 0.17, 1.0}, {0.93, 0.36, -0.05, 0.18, 1.0}, {0.05, 0.75, -0.66, 0.32, 1.5}};
    /** Out of the whole moon: this way it is broken off. */
    private static final double[] BREAK = {0.60, 0.72, -0.35};
+   /** Made last: a place asks where the moon is. */
+   private static final GateB5Place[] BOTH = {new GateB5Place(0), new GateB5Place(1)};
 
    /** Whether this block, as places here are counted, is moon. */
    static boolean moon(int x, int y, int z) {
