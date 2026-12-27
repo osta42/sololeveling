@@ -40,6 +40,8 @@ Methods of `WasteSite`:
 - `seen(level)`: once a second while a hunter is within 340 blocks, for signs seen from far.
 - `lord()`: see 2. `ready(level)`: a condition for the Lord to stand there.
 
+**The Mourners' Ring** (`MournersRing`, its line in `RingLine`/`RingPath`) passes every planned place of the ash 10 to 45 blocks from its edge. As soon as your class is there, a signpost stands at the road, the next places' signposts name you, and a trodden trail runs to your edge. The short name on the boards is `sign.hollow_crown.<name>` (there for all 21). The trail comes from the nearest point of the road: a way in on that side is found first. `RingLine.way(x, z)`: blocks to the road.
+
 Rules: build **inside the circle** of the reach, at most 120,000 blocks, no reading of the world in `build` or `ground`, and nothing that another place's code must know.
 
 ## 2. A Lord's ground
@@ -119,18 +121,23 @@ Everyone who was there has it, not only whoever struck last. By name, kept throu
 
 To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the Hollow Crown. `seen(player, place)`, `lamp(player, place)`, `beaten(player, lord)`, `allSeen`, `allLamps`, `allBeaten(player)` (count these), `at(player, place)` (stands on its ground now), `places("ash")`, `where(place)`, `loaded(level, place)`. Something new: `Explored.listen((player, what) -> ...)`, once at the mod's start; `what` is `seen/<place>`, `lamp/<place>` or `beaten/<lord>`. In the Hollow Crown the same names are in `com.hollowcrown.Explored`.
 
+`where("mourners-ring")` is a spot, not a place: the empty lectern beside the bench where the Ring crosses the Mourners' Way, kept free for the story's piece v34. `at(player, "mourners-ring")` is within 8 blocks of it.
+
 **What tells a piece of the story works for every hunter, also one who comes later:** a book on a lectern can be read but not taken; no story piece lies in a chest that is rolled once for the world; a lamp that burns already still counts for whoever climbs up later. Names and texts come from `docs/story/`, nobody invents one.
 
 ## 5. Tests to run
 
 1. `bash hollowcrown/tools/slot.sh compile`, and Gradle's `compileJava` for `src/`.
-2. `bash hollowcrown/tools/check-all.sh places land`, then read `hollowcrown/build/checks/places.txt` (no `NOT STANDING FREE`, `out of reach`, `loose`, `outside the circle`) and `land.txt` (your place "joined to the land").
+2. `bash hollowcrown/tools/check-all.sh places land ring`, then read `hollowcrown/build/checks/places.txt` (no `NOT STANDING FREE`, `out of reach`, `loose`, `outside the circle`) and `land.txt` (your place "joined to the land").
 3. Pictures without the game: a view file like `hollowcrown/tools/place-views.txt` (name, x, +height over the ground, z, yaw, pitch), then `YLOW=40 YHIGH=145 bash hollowcrown/tools/slot.sh bash hollowcrown/tools/render-waste.sh <views> <folder>`. Look at them.
 4. A Lord: `bash hollowcrown/tools/test-game.sh runSelftestServer -Pgates=none`. It tests every built Lord by itself: numbers, waking, edge, party, phases, chest.
 5. The frame, only if you changed `LordGround`: `JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none -Psample`. With `-Pcaptain` as well, the ground is held by a creature that is no ash Lord, with every setting and a rule. Without `-Psample` the same command checks every company. With both mods and the test Lord: `bash hollowcrown/tools/test-game.sh runAshServer`.
 6. In a game, as operator: `/hollowcrown waste list` (or `list ash`, `list valley`), `/hollowcrown waste go <place>`, and `/hollowcrown waste return <place>`, which brings a fallen Lord back at once.
 
 ## 6. Choices made here (change them as you like)
+
+- The Ring is 16,850 blocks long, dark stone with a broken pale line, so it is not taken for one of the four roads. It is laid for all 21 places, built or not; `hollowcrown/tools/RingPlan.java` lays it anew if a place moves. It keeps clear of where the Black Table and the Long Cut will come. Three bridges, where a channel is narrow enough; elsewhere it goes through gently.
+- What stands beside it (414 things: lamps, few of them lit, milestones, benches, shrines, cairns) is spread by rule, not by hand (`RingSide`).
 
 - "Seen" begins 60 blocks from a place's edge in the ash (the plan), 24 in the valley, where the trees are close and the places too.
 - The System's hint gives only the kind; charts give names. A chart is a list in chat, one click for each place: Xaero's map takes one mark at a time. The keeper's chart can be read again by whoever has the lamp.
