@@ -30,8 +30,8 @@ Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found
 | | `lords` | The Lords of the Ash | 8 |
 | | `valley` | The Town That Isn't There | 17 |
 | | `kingswake` | Fires and Lintels | 5 |
-| | `spire` | The Infirmary | 16 |
-| | `patient` | The Patient | 13 |
+| | `spire` | The Upper Floors (was: The Infirmary) | 16 |
+| | `patient` | The Deep Floors (was: The Patient) | 13 |
 | | `gates` | Gates, Raids and Ranks | 17 |
 | The Reading Room | `reading` | The Reading List | 11 |
 | | `questions` | Eleven Questions | 13 |
@@ -41,6 +41,8 @@ Made by `tools/GenQuests.java`. What is true behind it: `LORE.md`. What is found
 | Side Books | `lands` | Rare Lands | 12 |
 | | `exploring`, `dragonkind`, `smithing`, `work`, `cooking` | as today | 15, 31, 10, 10, 8 |
 | | `forever` | The Forever World | 10 |
+
+**Subtitles of the chapters that stay:** `awakening` *What the System can do for you.* · `kingswake` *Safe places, and old walls.* · `spire` *One page for each floor, as far as you have come.* · `patient` *Further down.* No chapter's title or subtitle may tell what a player finds later.
 
 The builder counts again: the generator prints the sums, and **this table is corrected to what it prints**, not the other way round.
 
@@ -78,7 +80,7 @@ On the owner's word, 27 December: "tie the entirty of the world and the centerpi
 - **Every page has three parts:** what the porter says (light grey), what there is to do (white), and **why one goes on** (white, the last line). That last line is the storyline: each is a question which the next page answers.
 - The book is "flexible", as today: whoever does act IV before act II finds both done. Nothing is mandatory.
 - Pages marked "moved" keep key, icon, reward and today's white text; only the last line is added, and the grey lines from the tables further down. Pages marked `st_` are new. **Where the same deed is also a page in another chapter, the story's page pays 10** and the other keeps its own pay.
-- **No act tells what a later one holds.** Its subtitle is neutral. The pages of acts VI and VII show title and text only once the page before is done, if the mod can hide them (try `hide_details_until_startable`); if not, their titles as written here give nothing away.
+- **No act tells what a later one holds.** Its subtitle is neutral. **The pages of acts VI and VII are not there at all until the page before is done** (`hide_until_deps_complete`; the setting that would hide only the words does nothing in FTB Quests 2101.1.42). The first page of act VI shows as soon as `kw_cleared` is done. The same for every floor's page in `spire` and `patient`: a hunter sees the floors they have won and the next one. Dares and side pages of those two chapters hang on the floor they belong to. Everything done early still counts.
 
 ## Act I. Somebody Is Ringing (`story1`, 6)
 *It is a long way off. You can hear it all the same.* Icon `minecraft:bell`.
