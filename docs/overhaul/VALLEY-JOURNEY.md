@@ -167,7 +167,24 @@ Placed by position with their own rule, like the valley's trees, so they cost li
 ### 6.2 Finds
 - **Forty finds** off the roads, none within 60 blocks of another: a doorstep with nothing behind it, a stair of six steps, a dry well, a numbered lintel in the grass, a row of gateposts, a mossy statue base, a bench round an old tree, a hunter's cold camp, a small grave with a name, a hedge gate. About one in four has a small chest; one in five has two or three creatures at it.
 - **Twelve in the Wakewood** in the same way: hollow stumps with a find, a hanging cage, a charcoal burner's ring, a shrine with a lamp.
-- **Six new side trails** to places 3, 8, 9, 13, 15 and 16, made with the old search and as half lost as the old ones. New boards on the ten signposts for the nearest place.
+- **Six new side trails** to places 3, 8, 9, 13, 15 and 16, made with the old search and as half lost as the old ones.
+
+### 6.3 Signposts and street lamps
+The owner: "sign posts with dorections perhaps? and old street lamps too maybe? as long as the build designs are polished liek they have been".
+
+**Signposts: the ten there are, and fourteen new ones.** Same make as the old ones (`ValleyWayside.sign`: the arrow points the true way), so all 24 read as one set.
+- One where each side trail to a new place leaves a road, one at each great place's way in, the rest where a hunter has to choose. Two or three boards: the place, its distance in blocks, the Citadel or the next camp.
+- Three are older than the others, of stone, and still name streets: *Long Street*, *Crooked Row*, *Quay Street*. They point the true way to where those streets were.
+- Two in the Wakewood on each road, where it bends out of sight.
+- The four places far from the roads have a board only at their trail's fork, none on the way: the last stretch is for finding.
+
+**Street lamps of Evenholm: about 60.** They stand along the vanished streets of 6.1, so that they draw the town's plan where no wall is left.
+- **One design in five states:** whole; leaning; the head hanging by its chain; broken off at half height; only the foot, under moss. Slim, 4 high, stone foot, dark iron post, a lantern in a cage; never a bare fence post with a lantern on top.
+- **About one in six still burns,** warm, and nobody lights them. Those on a street are lit in a row that leads somewhere: to the Westgate, the Night Bridge, the Lantern Tower. By night a hunter can follow them from one to the next.
+- By day they are found by their outline, by night by their light. A lit one never stands within sight of a lookout's view of the castle, and no more than six burn within 96 blocks.
+- The fourteen lantern posts on the roads stay as they are.
+
+**Before either is copied across the valley, one sample of each stands in the game,** is looked at by day, by night and with a shader pack, and is mended until it is as good as the camps. The same goes for the first five little ruins and the first five rocks.
 
 ## 7. Finding them
 The Greywaste's way (`WASTELAND.md`, section 3), with the same code: a quiet System line with the nearest place not yet seen, and MARK ON MAP. Here every four minutes at most. The Schoolhouse's map and the Lantern Tower mark more. No beacons and no pillars of light: the valley is small enough to see things, and the castle is the beacon.
@@ -200,7 +217,7 @@ Below the ash's Lords and the Citadel in every line. A chest is rolled once for 
 | **V6. Physic Garden, Fever Lodge, Root Cellars** | the eastern road | V3 |
 | **V7. Schoolhouse, Night Bridge, Stopped Dial** | | V3 |
 | **V8. Green Maze, Hunting Lodge** | | V3 |
-| **V9. Rocks and little ruins** (6.1) | may come right after V2: it changes every step of the way | V2 |
+| **V9. Rocks, little ruins, signposts, street lamps** (6.1, 6.3) | may come right after V2: it changes every step of the way | V2 |
 | **V10. The finds, the three events, the quiet after the ending** | | V4 to V9 |
 | **V11. Each road walked whole** | as a player, on foot, day and night; numbers and pictures for the owner | all |
 
