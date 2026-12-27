@@ -21,3 +21,5 @@ Branch `claude/wasteland-crake`, commit b5f5291c, with the newest `claude/wastel
 - The line on the screen when a Lord falls is not in the frame yet (told the base).
 
 **For every other Lord's builder:** `HOW-TO-ADD.md` section 5, points 7 to 9: pictures without the game, whole fights, a fight in pictures.
+
+**Later that morning:** his numbers stay as they are until somebody has played him (the story session's word). The hidden room in the Open Graves has a lantern now, seen in the real client; not yet seen with the pack's shader.

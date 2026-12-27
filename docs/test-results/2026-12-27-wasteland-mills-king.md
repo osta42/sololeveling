@@ -12,3 +12,5 @@ Branch `claude/wasteland-mills-king`, commit b14376d6, cut from `claude/wastelan
 No shared file changed except the plan (`WASTELAND.md`, choices). Solo Leveling was not touched, so its self-test was not run.
 
 **Not tested:** the pack's own creatures (stand-ins here), the whole pack, two players.
+
+**Later that morning, commit fb24a500:** the king's body is carved anew as one lying figure (22,030 blocks). Places, land and roads fine, 29 of 29 companies in a real server, six new pictures in the real client. The branch also carries the lantern in the Open Graves.
