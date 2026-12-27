@@ -31,6 +31,9 @@ public final class GateTrial {
    private static final int LONGEST = 20 * 900;
    private static final Map<String, Integer> SEEN = new TreeMap<>();
    private static final Map<Integer, Integer> LEFT = new HashMap<>();
+   /** Where the hunter stood at the last blow that counted, and whether the newest one did. */
+   private static Vec3 stand;
+   private static boolean counted = true;
    private static final List<Mob> STOOD = new ArrayList<>();
    private static String what = "";
    private static Mob foe;
@@ -339,6 +342,8 @@ public final class GateTrial {
       player.setGameMode(GameType.SURVIVAL);
       SEEN.clear();
       LEFT.clear();
+      stand = null;
+      counted = true;
       foe = null;
       fighting = true;
       rose = false;
@@ -433,12 +438,19 @@ public final class GateTrial {
       if (ticks < 60 || ticks % each != 0 || foe.deathTime > 0) {
          return false;
       }
+      if (!counted && stand != null && foe.getY() > stand.y + 12.0) {
+         // gone up where nobody can follow: he comes back only to a hunter who stands on ground
+         player.teleportTo(player.serverLevel(), stand.x, stand.y, stand.z, player.getYRot(), -30.0F);
+         return false;
+      }
       double a = ticks * 0.02, r = 2.4 + foe.getBbWidth() * 0.5;
       double x = foe.getX() + Math.sin(a) * r, z = foe.getZ() + Math.cos(a) * r;
       player.teleportTo(player.serverLevel(), x, foe.getY() + 0.1, z, (float)Math.toDegrees(Math.atan2(foe.getZ() - z, foe.getX() - x)) - 90.0F, -12.0F);
       foe.invulnerableTime = 0;
-      if (foe.hurt(player.serverLevel().damageSources().playerAttack(player), foe == stage.lord() && blow > 0.0F ? blow : foe.getMaxHealth() * (foe == stage.lord() ? 0.012F : blow > 0.0F ? 0.5F : 0.08F))) {
+      counted = foe.hurt(player.serverLevel().damageSources().playerAttack(player), foe == stage.lord() && blow > 0.0F ? blow : foe.getMaxHealth() * (foe == stage.lord() ? 0.012F : blow > 0.0F ? 0.5F : 0.08F));
+      if (counted) {
          hits++;
+         stand = player.position();
       }
       return false;
    }
