@@ -134,6 +134,9 @@ To ask, in Solo Leveling: `com.sololeveling.Explored`, which is safe without the
 4. A Lord: `bash hollowcrown/tools/test-game.sh runSelftestServer -Pgates=none`. It tests every built Lord by itself: numbers, waking, edge, party, phases, chest.
 5. The frame, only if you changed `LordGround`: `JAVA_TOOL_OPTIONS=-Dhollowcrown.wastecheck=true bash hollowcrown/tools/test-game.sh :hollowcrown:runProofServer -Psites=none -Psample`. With `-Pcaptain` as well, the ground is held by a creature that is no ash Lord, with every setting and a rule. Without `-Psample` the same command checks every company. With both mods and the test Lord: `bash hollowcrown/tools/test-game.sh runAshServer`.
 6. In a game, as operator: `/hollowcrown waste list` (or `list ash`, `list valley`), `/hollowcrown waste go <place>`, and `/hollowcrown waste return <place>`, which brings a fallen Lord back at once.
+7. **How a Lord looks, without the game** (a minute and a half): `bash tools/gate-preview/run.sh ash-<name>`, pictures in `build/gate-preview/ash-<name>/`. Which attacks at which ticks stands in `tools/gate-preview/gates/ash-<name>.txt`; it also names bones the art turns that the shape has not.
+8. **Whole fights on its own ground**, both mods, four kinds of hunter (two minutes): `bash hollowcrown/tools/test-game.sh runAshDuelServer -Plord=Crake@open-graves`, then read `[ash duel]` in the log: how long, which attacks came or never came, what each takes. Swings only, no skills. They step out of marks, and parry when they can; what is no mark hits them, so real hunters are struck less.
+9. **A fight in pictures**, through a hunter's eyes: `bash hollowcrown/tools/test-game.sh runAshShotsClient -Plord=<Name>@<place> -Pviews=<file with one view near it>`, pictures in `run/ashshots/screenshots/`, named by phase and attack. Look for what stands behind the hunter: they never see it.
 
 ## 6. Choices made here (change them as you like)
 

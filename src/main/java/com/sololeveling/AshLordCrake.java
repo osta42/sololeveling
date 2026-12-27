@@ -80,6 +80,8 @@ public final class AshLordCrake extends AshPlan {
       private final int[] ready = new int[8];
       private final Map<UUID, Sunk> sunk = new HashMap<>();
       private final List<Entity> names = new ArrayList<>();
+      /** Names to be shown as soon as their stones are up. */
+      private final List<Runnable> cut = new ArrayList<>();
       private final List<FloorProp> candles = new ArrayList<>();
       private final int[] filled = new int[LARGE.length];
       private int last = -1, door;
@@ -132,6 +134,14 @@ public final class AshLordCrake extends AshPlan {
          level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState()), x, y + 0.2, z, count, wide, 0.2, wide, 0.25);
       }
 
+      private static net.minecraft.nbt.ListTag numbers(float... all) {
+         net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+         for (float one : all) {
+            list.add(net.minecraft.nbt.FloatTag.valueOf(one));
+         }
+         return list;
+      }
+
       private void name(ServerLevel level, ServerPlayer hunter, Vec3 at, float yaw) {
          var text = EntityType.TEXT_DISPLAY.create(level);
          if (text == null) {
@@ -139,12 +149,20 @@ public final class AshLordCrake extends AshPlan {
          }
          CompoundTag tag = new CompoundTag();
          text.saveWithoutId(tag);
-         tag.putString("text", Component.Serializer.toJson(hunter.getName().copy().append("\n").append(Component.translatable("ashcrake.stone")), level.registryAccess()));
+         tag.putString("text", Component.Serializer.toJson(hunter.getName().copy().append("\n").append(Component.translatable("ashcrake.stone")).withColor(0xA9A294), level.registryAccess()));
          tag.putInt("background", 0);
-         tag.putInt("line_width", 60);
+         tag.putInt("line_width", 400);
+         // cut to the stone's width, however long the name is
+         float size = Math.min(0.62F, 6.8F / Math.max(11, hunter.getName().getString().length()));
+         CompoundTag shape = new CompoundTag();
+         shape.put("translation", numbers(0.0F, 0.0F, 0.0F));
+         shape.put("scale", numbers(size, size, size));
+         shape.put("left_rotation", numbers(0.0F, 0.0F, 0.0F, 1.0F));
+         shape.put("right_rotation", numbers(0.0F, 0.0F, 0.0F, 1.0F));
+         tag.put("transformation", shape);
          text.load(tag);
          double a = Math.toRadians(yaw);
-         text.moveTo(at.x - Math.sin(a) * 0.2, at.y + 0.86, at.z + Math.cos(a) * 0.2, yaw, 0.0F);
+         text.moveTo(at.x - Math.sin(a) * 0.2, at.y + 0.98, at.z + Math.cos(a) * 0.2, yaw, 0.0F);
          text.addTag(NAMED);
          level.addFreshEntity(text);
          this.names.add(text);
@@ -153,6 +171,7 @@ public final class AshLordCrake extends AshPlan {
       private void forget() {
          this.names.forEach(Entity::discard);
          this.names.clear();
+         this.cut.clear();
       }
 
       @Override
@@ -344,6 +363,10 @@ public final class AshLordCrake extends AshPlan {
                this.grave(level, one);
             }
          }
+         if (this.age == POINTS + 12) {
+            List.copyOf(this.cut).forEach(Runnable::run);
+            this.cut.clear();
+         }
          if (this.age >= POINTS + OPENS + 14) {
             this.done(16);
          }
@@ -362,7 +385,8 @@ public final class AshLordCrake extends AshPlan {
          float faces = (float)Math.toDegrees(a) + 180.0F;
          FloorProp.place(level, "acr/grave", x, y, z, yaw, 1.0F, 0).passing(OPENS + 60);
          FloorProp.place(level, "acr/stone", stone.x, stone.y, stone.z, faces, 1.0F, 0).passing(OPENS + 60);
-         this.name(level, one, stone, faces);
+         Vec3 at = stone;
+         this.cut.add(() -> this.name(level, one, at, faces));
          this.markExactly(x, y, z, 2.3, OPENS, 0.0F, PALE, () -> this.closes(level, x, y, z));
       }
 

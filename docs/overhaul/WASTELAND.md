@@ -176,6 +176,16 @@ Set exactly, by tag, as `CitadelSpoils.level` does for its bosses; a hunter past
 | Through the tomb | into one door, out of another | the candles on his hat glow in the right door 1 s before |
 
 **Turn:** he finds one grave too many: his own. He fights from it, down and up, throwing earth in rings, and drags the names together: hunters near each other share the damage of *Your grave*. Lure him to a grave that fits and he falls in: 5 s open.
+
+**Built, 27 December 2026** (`AshLordCrake`, `WasteSiteOpenGraves`). Choices made, change them as you like:
+- His own grave: a pale ring under him and three rings of earth going outward, each with two ways through; then he comes up under a hunter. About every 19 seconds in the second phase.
+- A parried third blow opens him for 2.5 seconds, a grave that fits for 5; blows count a quarter more then. The three graves that fit have a dark stone kerb. Each works again after 35 seconds.
+- *Your grave* takes 80 percent of a full blow, in the second phase 1.2 blows alone, or 1.7 shared by all within 7 blocks. No blow of his takes a whole life from a hunter in ordinary gear: the strongest is 92 percent.
+- The headstone rises in front of its hunter, a little to one side: it was behind them at first, where nobody saw it.
+- He stays out of the passages: who hides below gets no grave.
+- 41 small graves and his three are the 44. The deep one with candles is an extra.
+- Alone with a plain sword and no skills he takes about 2 minutes 10, two hunters 3 minutes 20.
+
 ### 5.7 The Cortege (`vigil-field`)
 **Before:** at night a far row of black lanterns walks over the ash (section 7). **How it is called:** each fallen Lord lights one of six lamps on the field, for the whole world. With all six lit a hunter tolls the hand bell on the stand at night, and it comes. It also counts Lords that fell before.
 **Look:** eight veiled bearers with a bier 7 high, black cloth, candles, no body on it. **Ground:** 88 across, a stone way through the middle, stands for guests who never came.
