@@ -1,6 +1,6 @@
 # The way to the castle: fights on every road, and the town the castle was built from
 
-**State, 27 December 2026: a plan. Nothing here is built, compiled into the mod or tested.** Building happens on the testing PC (section 9). Nothing goes into the owner's pack without their own yes.
+**State, 27 December 2026: a plan. Nothing here is built, compiled into the mod or tested.** The testing PC builds the fights (V1); the places may be built on either computer (owner, that night: "Yes, code here too"). Nothing goes into the owner's pack without their own yes.
 
 **The storyline leads** (owner, 27 December). Names, history and every written text come from `docs/story/` on `claude/story-lore-82d3de`; where this plan and the story disagree, the story is right. Two rules of it matter most here: no text tells the king's name, and a ruin speaks through things, not through signs that explain. Checked against `LORE.md` and the valley's pieces in `PIECES.md` as pushed that night.
 
@@ -203,6 +203,8 @@ Below the ash's Lords and the Citadel in every line. A chest is rolled once for 
 | **V9. Rocks and little ruins** (6.1) | may come right after V2: it changes every step of the way | V2 |
 | **V10. The finds, the three events, the quiet after the ending** | | V4 to V9 |
 | **V11. Each road walked whole** | as a player, on foot, day and night; numbers and pictures for the owner | all |
+
+**Who builds:** V1 the testing PC. V2 on, whoever writes their name into point 7 on `test-results` first, so that nothing is built twice.
 
 V1 and V2 one session each; V4 to V8 up to three at a time, each in its own worktree and branch. Every piece is finished, tested and pushed before the next, so that work can stop anywhere. **If the week's usage gets short: V1 first.** It gives the most for the least.
 
