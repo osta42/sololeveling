@@ -390,6 +390,9 @@ public final class GateTrial {
          }
          return false;
       }
+      if (stage.clear == GateRoll.Clear.HOLD && ticks % 200 == 0) {
+         LOG.info(P + "{}: t{} the anchor has {} left", what, ticks, stage.anchor());
+      }
       if (stage.lord() != null && !rose) {
          rose = true;
          up = ticks;
