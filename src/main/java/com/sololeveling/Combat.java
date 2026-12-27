@@ -71,7 +71,7 @@ public final class Combat {
       }
    }
 
-   private static final Map<UUID, Posture> POSTURE = new HashMap<>();
+   static final Map<UUID, Posture> POSTURE = new HashMap<>();
 
    private Combat() {
    }
@@ -82,6 +82,10 @@ public final class Combat {
    public static float maxPosture(LivingEntity entity) {
       float max = Math.clamp(15.0F + entity.getMaxHealth() * 0.6F, 20.0F, 400.0F);
       BossCombat.Tuning tuning = BossCombat.of(entity);
+      if (entity instanceof AshLord) {
+         // counts as a boss for what it pays, but stands as firm as a gate's Lord: else every fourth swing would stagger it
+         return Math.max(max, entity.getMaxHealth() * HARD_POSTURE);
+      }
       if (tuning == null && Mobs.level(entity) >= Mobs.HARD_FROM) {
          max = Math.max(max, entity.getMaxHealth() * HARD_POSTURE);
       }

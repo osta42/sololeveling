@@ -1,0 +1,12 @@
+# Tobit Crake: tools/gate-preview/run.sh ash-crake
+act lord SPADE 6 13 16 26 30 44 54 57 66
+act lord EARTH 6 11 16 20 24 30
+act lord GRAVE 6 14 24 40 48
+act lord HELPERS 8 12 18 24 36
+act lord TOMB 6 14 20 57 62 65 74
+act lord OWN 6 14 84 88 98 112
+act lord OPEN 4 20 44
+act lord FELL 3 30 60 96
+prop grave 0 at 6 20 50
+prop stone 0 at 4 40
+prop candle 0 1 at 2 8 100

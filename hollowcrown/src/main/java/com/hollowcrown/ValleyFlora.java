@@ -133,7 +133,7 @@ final class ValleyFlora {
                continue;
             }
             int clear = Math.min(6, 1 + shape.reach / 3);
-            if (way < 3 + clear || Camps.near(x, z, 9 + clear) || nearRing(x, z, 13 + clear)) {
+            if (way < 3 + clear || Camps.near(x, z, 9 + clear) || Places.nearInner(x, z, 3 + clear) || nearRing(x, z, 13 + clear)) {
                continue;
             }
             // nothing leans over the causeway or stands in the avenue
@@ -340,7 +340,7 @@ final class ValleyFlora {
             int k = h >> (side < 0 ? 4 : 8);
             double off = (p[1] < 216 ? 10.5 : 9.5) + (k & 3) * 0.7, on = (k >> 2 & 3) - 1.5;
             int x = (int) Math.round(p[0] - side * off * tz / len + on * tx / len), z = (int) Math.round(p[1] + side * off * tx / len + on * tz / len);
-            if (!Camps.near(x, z, 10)) {
+            if (!Camps.near(x, z, 10) && !Places.nearInner(x, z, 4)) {
                out.add(new int[] {x, z, h >> 12 & 0xFF});
             }
          }

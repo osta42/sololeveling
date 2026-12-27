@@ -58,6 +58,9 @@ public abstract class FloorPlan {
       if (code.charAt(0) == 'g') {
          return GatePlan.of(code.substring(1));
       }
+      if (code.charAt(0) == 'a') {
+         return AshPlan.of(code);
+      }
       if (code.charAt(0) != 'f' || !Character.isDigit(code.charAt(1)) || !Character.isDigit(code.charAt(2))) {
          return null;
       }

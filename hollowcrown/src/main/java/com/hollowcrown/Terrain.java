@@ -30,8 +30,13 @@ public final class Terrain {
       return (int) Math.round(exact(x, z));
    }
 
-   /** The ground's height before rounding, camps levelled in. */
+   /** The ground's height before rounding, camps levelled in and the places' own grounds shaped (Places). */
    public static double exact(int x, int z) {
+      return Places.shape(x, z, bare(x, z));
+   }
+
+   /** The same before any place shapes its ground. */
+   static double bare(int x, int z) {
       return Valley.locked(x, z) ? Camps.level(natural(x, z), x, z) : Valley.exact(x, z);
    }
 

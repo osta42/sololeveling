@@ -28,6 +28,8 @@ final class WastePiece {
    final int y0;
    private final Map<Long, Spot> blocks = new HashMap<>();
    private Map<Long, List<Spot>> byChunk;
+   /** Where its guards stand: x, y, z in the world (y is the block their feet are in) and the number of their company here. */
+   List<int[]> guards = List.of();
 
    private WastePiece(Waste.Site site) {
       this.site = site;
@@ -36,7 +38,12 @@ final class WastePiece {
 
    static void place(ChunkAccess chunk) {
       int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
-      for (Waste.Site s : Waste.SITES) {
+      place(chunk, x0, z0, Waste.SITES);
+      place(chunk, x0, z0, Places.sites(Places.Area.VALLEY));
+   }
+
+   private static void place(ChunkAccess chunk, int x0, int z0, List<Waste.Site> sites) {
+      for (Waste.Site s : sites) {
          if (s.x() + s.reach() >= x0 && s.x() - s.reach() <= x0 + 15 && s.z() + s.reach() >= z0 && s.z() - s.reach() <= z0 + 15) {
             of(s).write(chunk);
          }
@@ -46,24 +53,36 @@ final class WastePiece {
    static WastePiece of(Waste.Site site) {
       return BUILT.computeIfAbsent(site.name(), n -> {
          WastePiece p = new WastePiece(site);
-         switch (n) {
-            case "broken-arch" -> WasteArch.build(p);
-            case "sunken-tower" -> WasteTower.build(p);
-            case "petrified-giants" -> WasteGiants.build(p);
-            case "fallen-bastion" -> WasteBastion.build(p);
-            case "west-watchtower", "east-watchtower", "ash-shrine", "old-crossroads", "channel-bridge" -> WasteMediumA.build(p);
-            case "mining-works", "crater-hold", "singing-stones", "roofless-hall", "wanderers-ring" -> WasteMediumB.build(p);
-            default -> {
-               if (site.rank() == Waste.Rank.RIFT) {
-                  WasteRifts.build(p);
-               } else {
-                  WasteUnder.build(p);
-               }
-            }
+         WasteSite own = Places.of(n);
+         if (own != null) {
+            WasteKit k = new WasteKit(p);
+            own.build(k);
+            k.join();
+            p.guards = List.copyOf(k.guards);
+         } else {
+            old(p);
          }
          p.byChunk = p.blocks.values().stream().collect(java.util.stream.Collectors.groupingBy(b -> key(b.x >> 4, b.z >> 4)));
          return p;
       });
+   }
+
+   private static void old(WastePiece p) {
+      switch (p.site.name()) {
+         case "broken-arch" -> WasteArch.build(p);
+         case "sunken-tower" -> WasteTower.build(p);
+         case "petrified-giants" -> WasteGiants.build(p);
+         case "fallen-bastion" -> WasteBastion.build(p);
+         case "west-watchtower", "east-watchtower", "ash-shrine", "old-crossroads", "channel-bridge" -> WasteMediumA.build(p);
+         case "mining-works", "crater-hold", "singing-stones", "roofless-hall", "wanderers-ring" -> WasteMediumB.build(p);
+         default -> {
+            if (p.site.rank() == Waste.Rank.RIFT) {
+               WasteRifts.build(p);
+            } else {
+               WasteUnder.build(p);
+            }
+         }
+      }
    }
 
    private static long key(int cx, int cz) {
@@ -113,7 +132,7 @@ final class WastePiece {
       return b == null ? null : b.state;
    }
 
-   /** A chest with one of the tables hollow_crown:waste/chests/{cache,ruin,vault,rift}, the best last but one. */
+   /** A chest with one of the tables hollow_crown:waste/chests/{cache,ruin,hall,vault,rift}, from the least to the best, the rift's own last. */
    void chest(int dx, int y, int dz, BlockState chest, String table) {
       CompoundTag tag = new CompoundTag();
       tag.putString("id", "minecraft:chest");

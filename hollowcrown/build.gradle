@@ -1,5 +1,5 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' }
-version = '0.19.3'
+version = '0.20.0'
 group = 'com.hollowcrown'
 base { archivesName = 'hollow-crown-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -18,6 +18,9 @@ neoForge {
             type = 'gameTestServer' // needs no EULA file
             gameDirectory = project.file('run/proof')
             systemProperty 'hollowcrown.proof', 'true'
+            // the stand-in Lord's ground (WasteSiteSampleGround), for WasteCheck; changes the land there, so not for comparing checksums with a real world
+            systemProperty 'hollowcrown.sampleplace', project.hasProperty('sample').toString()
+            systemProperty 'hollowcrown.samplecaptain', project.hasProperty('captain').toString()
             systemProperty 'hollowcrown.proof.sites', (project.findProperty('sites') ?: '').toString()
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx6G'

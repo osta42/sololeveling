@@ -6,7 +6,7 @@ cd "$(git rev-parse --show-toplevel)"
 work=hollowcrown/build/render-valley; mkdir -p "$work/classes" "$work/src"
 [ -s hollowcrown/build/blocks-cp.txt ] || { echo "run make-cp.sh once first"; exit 1; }
 sed -e 's/RenderCitadel/RenderPlace/g' \
- -e 's/static final int X0 = -112, X1 = 127, Z0 = -80, Z1 = 223, Y0 = 96, Y1 = 367;/static int X0 = 0, X1 = 239, Z0 = 0, Z1 = 239, Y0 = '"${YLOW:-84}"', Y1 = '"${YHIGH:-179}"';/' \
+ -e 's/static final int X0 = -112, X1 = 127, Z0 = -80, Z1 = 223, Y0 = .*, Y1 = 367;/static int X0 = 0, X1 = 239, Z0 = 0, Z1 = 239, Y0 = '"${YLOW:-84}"', Y1 = '"${YHIGH:-179}"';/' \
  -e 's/^      build();/      if (!a[0].equals("views")) build();/' \
  -e 's/for (int y = 90; y <= Palace.Y0; y++) {/for (int y = 0; y < 0; y++) {/' \
  -e 's/^               Citadel.column(chunk, x, z);//' \
@@ -23,9 +23,10 @@ sed -e 's/RenderCitadel/RenderPlace/g' \
 # the chunks are the mod's own, whole
 awk '/for \(int x = c\[0\] \* 16; x < c\[0\] \* 16 \+ 16; x\+\+\) \{/ && !done {print "         Fill.inside(chunk);"; done=1} {print}' "$work/src/RenderPlace.java" > "$work/src/t" && mv "$work/src/t" "$work/src/RenderPlace.java"
 cp="$(cat hollowcrown/build/blocks-cp.txt)"
+# the places found by name (Places) are named here, or javac would leave them out
 # only what changed since the last run is compiled; everything if that does not do
 changed="$(find hollowcrown/src/main/java -name '*.java' -newer "$work/stamp" 2>/dev/null || true)"; touch "$work/now"
 jc() { javac -nowarn -Xlint:none -proc:none -implicit:class -encoding UTF-8 -d "$work/classes" -sourcepath "$1" -cp "$work/classes;$cp" "${@:2}" > "$work/javac.log" 2>&1; }
-{ [ -e "$work/stamp" ] && jc "$work/none" $changed "$work/src/RenderPlace.java"; } || { rm -rf "$work/classes"; mkdir -p "$work/classes"; jc hollowcrown/src/main/java "$work/src/RenderPlace.java"; } || { grep -v '^Note' "$work/javac.log"; exit 1; }
+{ [ -e "$work/stamp" ] && jc "$work/none" $changed "$work/src/RenderPlace.java"; } || { rm -rf "$work/classes"; mkdir -p "$work/classes"; jc hollowcrown/src/main/java "$work/src/RenderPlace.java" $(ls hollowcrown/src/main/java/com/hollowcrown/WasteSite?*.java hollowcrown/src/main/java/com/hollowcrown/ValeSite?*.java 2>/dev/null); } || { grep -v '^Note' "$work/javac.log"; exit 1; }
 mv "$work/now" "$work/stamp"
 java -Xmx3G -XX:+UseSerialGC -cp "$work/classes;$cp" com.hollowcrown.RenderPlace views "$1" "$2" "${3:-}" 2>&1 | grep -v -E 'DEBUG|INFO|WARN|SLF4J'

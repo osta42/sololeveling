@@ -269,7 +269,7 @@ public final class CitadelSpoils {
    /** And everything in the castle hits this much harder. */
    static final double DAMAGE = 0.2;
    private static final ResourceLocation HARDER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "citadel");
-   private static final ResourceLocation RAISED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "citadel_boss");
+   static final ResourceLocation RAISED = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "citadel_boss");
 
    /**
     * The least level of a monster with this tag, or 0 if it is not the Citadel's: the grounds 86, the wings 90, the keep
@@ -321,7 +321,7 @@ public final class CitadelSpoils {
       return ofBoss(mob, BOSS_HEALTH);
    }
 
-   private static double past(double now, double top) {
+   static double past(double now, double top) {
       return Math.max(1.0, now / top);
    }
 
@@ -424,6 +424,9 @@ public final class CitadelSpoils {
          return fixedBlows(mob) && source.getDirectEntity() != null && !(source.getDirectEntity() instanceof Hurled) ? raised(amount, mob.getAttributeValue(Attributes.ATTACK_DAMAGE), mob.getAttributeBaseValue(Attributes.ATTACK_DAMAGE),
             source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) : amount;
       }
+      if (mob instanceof AshLord) {
+         return amount; // its attack is set exactly, and its blows are written as shares of it
+      }
       if (mob instanceof FloorMob) {
          // an area's edge and splash are meant to be light
          boolean area = source.getDirectEntity() == null || source.getDirectEntity() instanceof Hurled;
@@ -488,7 +491,7 @@ public final class CitadelSpoils {
       }
    }
 
-   private static void exactly(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
+   static void exactly(Mob mob, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double value) {
       var instance = mob.getAttribute(attribute);
       if (instance != null && instance.getValue() > 0.0) {
          instance.addOrReplacePermanentModifier(new AttributeModifier(RAISED, value / instance.getValue() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -534,7 +537,7 @@ public final class CitadelSpoils {
       }
    }
 
-   private static final java.util.Map<Mob, Pace> PACES = new java.util.WeakHashMap<>();
+   static final java.util.Map<Mob, Pace> PACES = new java.util.WeakHashMap<>();
 
    /** After armour and everything else, so the limit is on what the boss really loses. A Mage's magic has no limit and uses up nobody else's (owner, 2026-12-26: "remove the damage boss cap for mage damage"). */
    @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)

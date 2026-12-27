@@ -109,7 +109,7 @@ final class RangeFlora {
                continue;
             }
             int clear = Math.min(6, 1 + shape.reach / 3);
-            if (way < 3 + clear || Camps.near(x, z, 9 + clear) || wet(x, z, clear)) {
+            if (way < 3 + clear || Camps.near(x, z, 9 + clear) || Places.nearInner(x, z, 3 + clear) || wet(x, z, clear)) {
                continue;
             }
             found.add(new Placed(shape, x, z, spot.h));

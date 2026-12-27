@@ -99,6 +99,13 @@ public final class SelfTest {
          new BalanceSim(level, java.nio.file.Path.of(balance), () -> finished = true).start();
          return;
       }
+      String duel = System.getProperty("sololeveling.ashduel", "");
+      if (!duel.isEmpty()) {
+         // whole fights with one Lord of the ash on its own ground (runAshDuelServer -Plord=Crake)
+         this.balanceRunning = true;
+         new AshDuel(level, duel, () -> finished = true).start();
+         return;
+      }
       String mage = System.getProperty("sololeveling.magesim", "");
       if (!mage.isEmpty()) {
          // the Mage's measuring run (runMageServer)
@@ -280,6 +287,7 @@ public final class SelfTest {
       this.meals(level, player, data);
       this.gates(level, player, data);
       this.sealedGates(level, player, data);
+      AshLordTest.run(level, player, this::check);
       this.rings(level, player, data);
       this.spire(level, player, data);
       FloorPlan.aside = true;
@@ -1889,7 +1897,7 @@ public final class SelfTest {
       StringBuilder over = new StringBuilder();
       int lords = 0;
       for (var holder : Deep.CREATURES) {
-         if (holder.get().create(level) instanceof GateLord lord) {
+         if (holder.get().create(level) instanceof GateLord lord && !(lord instanceof AshLord)) {
             lords++;
             for (Rank rank : Rank.values()) {
                Mobs.setLevel(lord, Rings.CENTRE_LEVEL + SealedGates.LORD_LEVELS);

@@ -30,8 +30,12 @@ public final class PlaceCheck {
       if (Block.getId(Blocks.STONE.defaultBlockState()) <= 0) {
          BuiltInRegistries.BLOCK.forEach(b -> b.getStateDefinition().getPossibleStates().forEach(Block.BLOCK_STATE_REGISTRY::add));
       }
+      // "own": every place with a file of its own (docs/overhaul/wasteland/HOW-TO-ADD.md)
+      if (names.length == 1 && names[0].equals("own")) {
+         names = Places.ALL.stream().map(s -> s.name).toArray(String[]::new);
+      }
       for (String name : names) {
-         p = WastePiece.of(Waste.site(name));
+         p = WastePiece.of(Places.site(name));
          r = p.site.reach();
          check(name, out);
       }
@@ -126,12 +130,43 @@ public final class PlaceCheck {
             }
          }
       }
-      for (int[] g : WasteMediumB.guards(name)) {
+      for (int[] g : p.guards) {
          int x = g[0] - p.site.x(), z = g[2] - p.site.z();
          boolean ok = seen(seen, x, g[1], z, n, low);
          out.println("  guard " + g[0] + " " + g[1] + " " + g[2] + "  (" + x + ", " + (g[1] - p.y0) + ", " + z + ")" + (ok ? "" : "  NOT STANDING FREE"));
       }
       out.println(name + ": " + blocks + " blocks, y0 " + p.y0 + ", " + chests + " chests, " + hang + " loose");
+      if (Places.of(name) != null) {
+         int outside = 0;
+         for (int x = -r; x <= r; x++) {
+            for (int z = -r; z <= r; z++) {
+               for (int y = low; y < low + tall && Math.hypot(x, z) > r + 0.5; y++) {
+                  outside += p.get(x, y, z) == null ? 0 : 1;
+               }
+            }
+         }
+         if (Places.of(name).area == Places.Area.VALLEY) {
+            int locked = 0;
+            for (int x = -r; x <= r; x++) {
+               for (int z = -r; z <= r; z++) {
+                  boolean built = false;
+                  for (int y = low; y < low + tall && !built; y++) {
+                     built = p.get(x, y, z) != null;
+                  }
+                  locked += built && Valley.locked(p.site.x() + x, p.site.z() + z) ? 1 : 0;
+               }
+            }
+            if (locked > 0) {
+               bad.append("  builds on ").append(locked).append(" locked columns\n");
+            }
+         }
+         if (blocks > 120000) {
+            bad.append("  more than 120,000 blocks\n");
+         }
+         if (outside > 0) {
+            bad.append("  outside the circle of its reach: ").append(outside).append(" blocks\n");
+         }
+      }
       out.print(bad);
       floating(out, low, tall);
    }

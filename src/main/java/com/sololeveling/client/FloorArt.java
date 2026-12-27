@@ -53,7 +53,21 @@ abstract class FloorArt {
       }
    }
 
-   /** The art of a floor or gate, or null. */
+   static {
+      for (com.sololeveling.AshPlan plan : com.sololeveling.AshPlan.lords()) {
+         try {
+            var make = Class.forName("com.sololeveling.client.AshLord" + plan.row.name() + "Art").getDeclaredConstructor();
+            make.setAccessible(true);
+            ARTS.put(plan.floor, (FloorArt)make.newInstance());
+         } catch (ClassNotFoundException none) {
+            ARTS.put(plan.floor, PLAIN);
+         } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("The art of the Lord " + plan.row.name() + " cannot be made", e);
+         }
+      }
+   }
+
+   /** The art of a floor, a gate or a Lord of the ash, or null. */
    static FloorArt of(FloorPlan plan) {
       return plan == null ? null : ARTS.get(plan.floor);
    }

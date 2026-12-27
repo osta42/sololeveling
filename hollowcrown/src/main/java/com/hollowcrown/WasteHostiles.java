@@ -67,21 +67,21 @@ final class WasteHostiles {
    record Who(String id, EntityType<?> standIn, String key) {
    }
 
-   private static Who who(String id, EntityType<?> standIn) {
+   static Who who(String id, EntityType<?> standIn) {
       return new Who(id, standIn, "");
    }
 
    /** The Graveyard's undead burn by day unless told not to; two of Cataclysm's sleep until woken. */
-   private static Who who(String id, EntityType<?> standIn, String key) {
+   static Who who(String id, EntityType<?> standIn, String key) {
       return new Who(id, standIn, key);
    }
 
-   private static final String BIC = "born_in_chaos_v1:", CA = "cataclysm:", LM = "legendary_monsters:", GY = "graveyard:", AM = "alexsmobs:", RC = "rottencreatures:", MM = "mutantmonsters:";
-   private static final Who DECREPIT = who(BIC + "decrepit_skeleton", EntityType.STRAY), THRASHER = who(BIC + "skeleton_thrasher", EntityType.WITHER_SKELETON), IMP = who(BIC + "bone_imp", EntityType.CAVE_SPIDER);
-   private static final Who HOUND = who(BIC + "dread_hound", EntityType.SPIDER), SEARED = who(BIC + "seared_spirit", EntityType.BLAZE), MUMMY = who(RC + "mummy", EntityType.HUSK), BURNED = who(RC + "burned", EntityType.HUSK);
-   private static final Who MINER = who(RC + "undead_miner", EntityType.HUSK), GUSTER = who(AM + "guster", EntityType.HUSK), ROLLER = who(AM + "rocky_roller", EntityType.SPIDER), VULTURE = who(AM + "soul_vulture", EntityType.SPIDER);
-   private static final Who GHOUL = who(GY + "ghoul", EntityType.HUSK, "canBurn=0"), REVENANT = who(GY + "revenant", EntityType.HUSK, "canBurn=0"), WRAITH = who(GY + "wraith", EntityType.STRAY, "canBurn=0");
-   private static final Who BLIND = who("species:ghoul", EntityType.HUSK), WOLF = who("enderzoology:dire_wolf", EntityType.SPIDER);
+   static final String BIC = "born_in_chaos_v1:", CA = "cataclysm:", LM = "legendary_monsters:", GY = "graveyard:", AM = "alexsmobs:", RC = "rottencreatures:", MM = "mutantmonsters:";
+   static final Who DECREPIT = who(BIC + "decrepit_skeleton", EntityType.STRAY), THRASHER = who(BIC + "skeleton_thrasher", EntityType.WITHER_SKELETON), IMP = who(BIC + "bone_imp", EntityType.CAVE_SPIDER);
+   static final Who HOUND = who(BIC + "dread_hound", EntityType.SPIDER), SEARED = who(BIC + "seared_spirit", EntityType.BLAZE), MUMMY = who(RC + "mummy", EntityType.HUSK), BURNED = who(RC + "burned", EntityType.HUSK);
+   static final Who MINER = who(RC + "undead_miner", EntityType.HUSK), GUSTER = who(AM + "guster", EntityType.HUSK), ROLLER = who(AM + "rocky_roller", EntityType.SPIDER), VULTURE = who(AM + "soul_vulture", EntityType.SPIDER);
+   static final Who GHOUL = who(GY + "ghoul", EntityType.HUSK, "canBurn=0"), REVENANT = who(GY + "revenant", EntityType.HUSK, "canBurn=0"), WRAITH = who(GY + "wraith", EntityType.STRAY, "canBurn=0");
+   static final Who BLIND = who("species:ghoul", EntityType.HUSK), WOLF = who("enderzoology:dire_wolf", EntityType.SPIDER);
 
    // ---- everyday life
 
@@ -120,11 +120,15 @@ final class WasteHostiles {
    /** A guarded place: its id (0 to 63), its name in {@link Waste#SITES}, whether it stands in the chamber below, and who. */
    record Company(int id, String site, boolean below, Who... mobs) {
       Waste.Site at() {
-         return Waste.site(this.site);
+         return Places.site(this.site);
       }
 
-      String called() {
-         return "the " + this.site.replace('-', ' ');
+      Places.Area area() {
+         return Places.Area.values()[this.id >> 6];
+      }
+
+      Component called() {
+         return Component.translatable("place.hollow_crown." + this.site);
       }
    }
 
@@ -153,7 +157,13 @@ final class WasteHostiles {
          Map.entry("rock-crack", new int[][] {{6, -24, 4}, {-8, -24, 0}, {0, -24, 9}}));
 
    /** A place's named spots, in the world. */
-   private static List<BlockPos> named(Waste.Site s) {
+   private static List<BlockPos> named(Company c) {
+      Waste.Site s = c.at();
+      WasteSite own = Places.of(s.name());
+      if (own != null) {
+         int number = c.id - own.area.id(Places.row(own.name).firstId());
+         return WastePiece.of(s).guards.stream().filter(g -> g[3] == number).map(g -> new BlockPos(g[0], g[1], g[2])).toList();
+      }
       if (WasteMediumB.GUARDED.contains(s.name())) {
          return WasteMediumB.guards(s.name()).stream().map(g -> new BlockPos(g[0], g[1], g[2])).toList();
       }
@@ -165,7 +175,7 @@ final class WasteHostiles {
    static final List<Company> COMPANIES = new ArrayList<>();
 
    private static void company(int id, String site, boolean below, Who... mobs) {
-      if (id < 0 || id > 63 || COMPANIES.stream().anyMatch(c -> c.id == id)) {
+      if (id < 0 || id >= 64 * Places.Area.values().length || COMPANIES.stream().anyMatch(c -> c.id == id)) {
          throw new IllegalArgumentException("Greywaste company id " + id);
       }
       COMPANIES.add(new Company(id, site, below, mobs));
@@ -198,6 +208,17 @@ final class WasteHostiles {
       company(24, "rift-west", false, who(MM + "mutant_enderman", EntityType.ENDERMAN));
       company(25, "rift-east", false, who(LM + "endersent", EntityType.ENDERMAN), who(LM + "chorusling", EntityType.SILVERFISH), who(LM + "chorusling", EntityType.SILVERFISH));
       company(26, "rift-south", false, who(CA + "ender_golem", EntityType.ENDERMAN));
+      // the places with files of their own, from 32
+      for (WasteSite own : Places.ALL) {
+         Places.Row row = Places.row(own.name);
+         List<WasteSite.Guards> all = own.companies();
+         if (all.size() > row.ids() || row.firstId() + row.ids() > 64) {
+            throw new IllegalArgumentException(own.name + " has more companies than ids");
+         }
+         for (int i = 0; i < all.size(); i++) {
+            company(own.area.id(row.firstId() + i), own.name, all.get(i).below(), all.get(i).mobs());
+         }
+      }
    }
 
    static final String CLEARED = "hc_waste_places", TAG = "hc_waste_place_", LIFE_TAG = "hc_waste_life", ELITE_TAG = "hc_waste_elite_", FALLEN = "hc_waste_fallen";
@@ -366,8 +387,9 @@ final class WasteHostiles {
 
    // ---- the companies
 
-   static long cleared(Player player) {
-      return CitadelHostiles.saved(player).getLong(CLEARED);
+   /** Whether this hunter has seen this company fall. Each region has a number of its own with a bit for each. */
+   static boolean cleared(Player player, Company c) {
+      return (CitadelHostiles.saved(player).getLong(c.area().cleared) >> (c.id & 63) & 1) != 0;
    }
 
    static List<Entity> standing(ServerLevel level, Company c) {
@@ -388,11 +410,14 @@ final class WasteHostiles {
 
    /** Raises the company of the place a hunter has come to. */
    static void visit(ServerLevel level, ServerPlayer player) {
-      long cleared = cleared(player);
       for (Company c : COMPANIES) {
          Waste.Site s = c.at();
          // one being fought waits for settle(), or a fresh company would stand up between the last death and the clearing
-         if ((cleared >> c.id & 1) != 0 || FOUGHT.contains(c.id) || !near(player, s, 4) || Math.abs(player.getY() - Terrain.height(s.x(), s.z())) > 90) {
+         if (FOUGHT.contains(c.id) || !near(player, s, 4) || Math.abs(player.getY() - Terrain.height(s.x(), s.z())) > 90) {
+            continue;
+         }
+         WasteSite own = Places.of(c.site);
+         if (cleared(player, c) || own != null && !own.guarded(level)) {
             continue;
          }
          if (c.below) {
@@ -417,7 +442,7 @@ final class WasteHostiles {
    /** Puts a company in its place; how many found one. */
    static int rouse(ServerLevel level, Company c, Player player) {
       List<Entity> placed = new ArrayList<>();
-      List<BlockPos> named = named(c.at()), spots = spots(level, c);
+      List<BlockPos> named = named(c), spots = spots(level, c);
       for (Who who : c.mobs) {
          Entity mob = create(level, who);
          if (mob != null && stand(level, mob, named, spots, player, placed, c.below) && enter(level, mob, who, TAG + c.id, true)) {
@@ -432,7 +457,7 @@ final class WasteHostiles {
       }
       if (!placed.isEmpty()) {
          for (ServerPlayer p : level.getPlayers(p -> near(p, c.at(), 12))) {
-            p.displayClientMessage(Component.literal("Something stirs at " + c.called() + "."), true);
+            p.displayClientMessage(Component.translatable("waste.hollow_crown.stirs", c.called()), true);
          }
       }
       return placed.size();
@@ -504,7 +529,7 @@ final class WasteHostiles {
          return List.of();
       }
       List<BlockPos> chests = new ArrayList<>(), found = new ArrayList<>();
-      for (BlockPos p : named(s)) {
+      for (BlockPos p : named(c)) {
          if (!Double.isNaN(floor(level, p.getX(), p.getZ(), p.getY(), p.getY() - 2)) && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty() && !level.canSeeSky(p)) {
             chests.add(p);
          }
@@ -559,8 +584,8 @@ final class WasteHostiles {
       }
       for (ServerPlayer player : near) {
          CompoundTag saved = CitadelHostiles.saved(player);
-         saved.putLong(CLEARED, saved.getLong(CLEARED) | 1L << c.id);
-         player.displayClientMessage(Component.literal("Cleared: " + c.called()), false);
+         saved.putLong(c.area().cleared, saved.getLong(c.area().cleared) | 1L << (c.id & 63));
+         player.displayClientMessage(Component.translatable("waste.hollow_crown.cleared", c.called()), false);
       }
       return true;
    }
@@ -580,7 +605,7 @@ final class WasteHostiles {
 
    /** Open ash that is nobody's: not by a camp, a place, a hunter, a light, or anything built. */
    static boolean wild(ServerLevel level, int x, int z) {
-      if (!ash(x, z) || byCamp(x, z, 50) || Waste.near(x, z, 14) || !level.isPositionEntityTicking(new BlockPos(x, 64, z))) {
+      if (!ash(x, z) || byCamp(x, z, 50) || Waste.near(x, z, 14) || LordGround.fought(x, z, 90) || !level.isPositionEntityTicking(new BlockPos(x, 64, z))) {
          return false;
       }
       BlockPos p = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
@@ -635,11 +660,11 @@ final class WasteHostiles {
       }
       ServerLevel level = player.serverLevel();
       double r = Math.hypot(player.getX(), player.getZ());
-      if (r > 3000 || r < 1450 || level.getDifficulty() == Difficulty.PEACEFUL || !ours(level)) {
+      if (r > 3000 || level.getDifficulty() == Difficulty.PEACEFUL || !ours(level)) {
          return;
       }
       visit(level, player);
-      if (player.tickCount % 200 != 11) {
+      if (r < 1450 || player.tickCount % 200 != 11) {
          return;
       }
       RandomSource random = level.random;
@@ -718,7 +743,7 @@ final class WasteHostiles {
    }
 
    private static boolean kept(Entity e) {
-      return e.getTags().stream().anyMatch(t -> t.startsWith(TAG) || t.startsWith(ELITE_TAG) || t.equals(WasteWanderer.TAG));
+      return e.getTags().stream().anyMatch(t -> t.startsWith(TAG) || t.startsWith(ELITE_TAG) || t.equals(WasteWanderer.TAG) || t.startsWith(LordGround.TAG));
    }
 
    /** One saved with its chunk does not come back wounded or twice: a whole one appears instead. */
@@ -772,5 +797,6 @@ final class WasteHostiles {
       CHAMBERS.clear();
       java.util.Arrays.fill(ELITE, null);
       WasteWanderer.forget();
+      LordGround.forget();
    }
 }

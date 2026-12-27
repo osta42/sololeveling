@@ -29,6 +29,7 @@ final class FloorRender {
    static void register(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
       event.registerEntityRenderer(Deep.THING.get(), Things::new);
       event.registerEntityRenderer(Deep.HURLED.get(), HurledRender::new);
+      event.registerEntityRenderer(Deep.ASH_CHEST.get(), AshChestRender::new);
       for (var type : Deep.CREATURES) {
          event.registerEntityRenderer((net.minecraft.world.entity.EntityType<FloorMob>)type.get(), Creatures::new);
       }

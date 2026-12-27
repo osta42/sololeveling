@@ -25,6 +25,8 @@ public final class Marks {
          WasteRoads.place(chunk);
          WasteFinds.place(chunk);
          WastePiece.place(chunk);
+      } else if (!Places.INNER.isEmpty()) {
+         WastePiece.place(chunk);
       }
    }
 
