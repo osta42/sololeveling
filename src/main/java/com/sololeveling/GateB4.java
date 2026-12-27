@@ -269,11 +269,11 @@ public final class GateB4 extends GatePlan {
       int two = stage.elites(1) > 1 ? 1 : 0;
       // Trenchermen, Prickets, Ramblers, the Marshal
       int[] n = switch (wave) {
-         case 1 -> new int[] {0, 1, 3, 0};
+         case 1 -> new int[] {0, 1, 2, 0};
          case 2 -> new int[] {3, 1, 0, 0};
-         case 3 -> new int[] {1, 2, 2, 0};
+         case 3 -> new int[] {1, 2, 1, 0};
          case 4 -> new int[] {1, 1, 0, 1 + two};
-         case 5 -> new int[] {2, 1, 3, 0};
+         case 5 -> new int[] {2, 1, 2, 0};
          default -> new int[] {3, 2, 1, 0};
       };
       BlockPos taper = this.anchor(stage.arrangement);
@@ -283,9 +283,9 @@ public final class GateB4 extends GatePlan {
          EntityType<? extends FloorMob> type = kind == 0 ? trencherman.get() : kind == 1 ? pricket.get() : kind == 2 ? rambler.get() : marshal.get();
          int count = kind == 3 ? n[kind] : stage.count(n[kind]);
          for (int i = 0; i < count; i++, put++) {
-            // knights out of the hall, the rest out of the thorns to both sides
+            // knights from the far end of the hall, so that there is time to meet them, the rest out of the thorns to both sides
             boolean hall = kind == 0 || kind == 3;
-            double[] p = hall ? f.spot(0, -8, 6, k) : f.spot((put + wave) % 2 == 0 ? 33 : -33, 11, 7, k);
+            double[] p = hall ? f.spot(0, -20, 6, k) : f.spot((put + wave) % 2 == 0 ? 33 : -33, 11, 7, k);
             FloorMob mob = stage.add(stage.waveGroup(), type, p[0], p[1], p[2], GateB4Feast.yaw(taper.getX() - p[0], taper.getZ() - p[2]));
             if (mob != null) {
                mob.rouse();
@@ -304,6 +304,10 @@ public final class GateB4 extends GatePlan {
          return;
       }
       boolean hold = stage.clear == GateRoll.Clear.HOLD;
+      // from here on the thorns come for the hunters, not for the candle
+      if (hold) {
+         stage.drawn = false;
+      }
       f.open();
       double z = hold ? 3.5 : GateB4Place.HEART - 5;
       Mob he = stage.lord(COLOSSUS, 0, 0, z, 0);
