@@ -120,6 +120,11 @@ final class CombatHud {
       }
    }
 
+   /** Whether this creature stands in the target frame now. */
+   static boolean frames(LivingEntity entity) {
+      return target == entity && System.currentTimeMillis() - targetSeen <= KEEP_TARGET;
+   }
+
    /** The defence of a creature of this level, small, at the left of its health bar; gold when the held weapon's Guardbreaker cuts into it. */
    static void defence(GuiGraphics g, Minecraft mc, int level, int x, int y) {
       if (mc.player == null || Mobs.defence(level) <= 0.0) {

@@ -1386,26 +1386,33 @@ public class StatusScreen extends Screen {
 
    // ---------------------------------------------------------------- settings
 
-   /** What this player's own screen shows of the party (docs/PARTY-PING.md): three switches and one size. */
+   /** What this player's own screen shows of the party (docs/PARTY-PING.md) and of its enemies (docs/HEALTH-BARS.md): four switches and two sizes. */
    private void settingsPage(GuiGraphics g, int x, int y) {
       int right = x + W - PAD;
       int cy = y + TOP + 2;
       cy = this.setting(g, x, cy, "ping", MarkSettings.PINGS);
       cy = this.setting(g, x, cy, "friends", MarkSettings.FRIENDS);
       cy = this.setting(g, x, cy, "head_bar", MarkSettings.HEAD_BAR);
-      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.settings.size"), x + PAD, cy + 2, Ui.TEXT);
+      cy = this.setting(g, x, cy, "enemy_bars", MarkSettings.ENEMY_BARS);
+      cy = this.sizes(g, x, cy, "size", MarkSettings.size(), MarkSettings.SIZE);
+      cy = this.sizes(g, x, cy, "enemy_size", MarkSettings.enemySize(), MarkSettings.ENEMY_SIZE);
+      Ui.divider(g, x + PAD, right, cy);
+      int ky = cy + 6;
+      int kx = PartyClient.keycap(g, this.font, x + PAD, ky, SoloLevelingClient.PING.getTranslatedKeyMessage(), Component.translatable("key.solo_leveling.ping"), Ui.CYAN);
+      Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.settings.key"), Math.max(right, kx), ky + 2, Ui.DIM);
+   }
+
+   private int sizes(GuiGraphics g, int x, int y, String id, int now, net.neoforged.neoforge.common.ModConfigSpec.IntValue value) {
+      int right = x + W - PAD;
+      Ui.text(g, this.font, Component.translatable("gui.solo_leveling.settings." + id), x + PAD, y + 2, Ui.TEXT);
       for (int i = 0; i < 3; i++) {
          int size = i;
-         this.chip(g, right - 156 + i * 53, cy, 50, Component.translatable("gui.solo_leveling.settings.size." + i), MarkSettings.size() == i, true, Ui.CYAN, () -> {
-            MarkSettings.set(MarkSettings.SIZE, size);
+         this.chip(g, right - 156 + i * 53, y, 50, Component.translatable("gui.solo_leveling.settings.size." + i), now == i, true, Ui.CYAN, () -> {
+            MarkSettings.set(value, size);
             this.click(1.2F);
          });
       }
-      this.lines(g, "gui.solo_leveling.settings.size.desc", x + PAD, cy + 15);
-      Ui.divider(g, x + PAD, right, cy + 38);
-      int ky = cy + 46;
-      int kx = PartyClient.keycap(g, this.font, x + PAD, ky, SoloLevelingClient.PING.getTranslatedKeyMessage(), Component.translatable("key.solo_leveling.ping"), Ui.CYAN);
-      Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.settings.key"), Math.max(right, kx), ky + 2, Ui.DIM);
+      return y + 19;
    }
 
    private int setting(GuiGraphics g, int x, int y, String id, net.neoforged.neoforge.common.ModConfigSpec.BooleanValue value) {
@@ -1416,9 +1423,9 @@ public class StatusScreen extends Screen {
          MarkSettings.set(value, !on);
          this.click(on ? 0.9F : 1.3F);
       });
-      this.lines(g, "gui.solo_leveling.settings." + id + ".desc", x + PAD, y + 15);
-      Ui.divider(g, x + PAD, right, y + 37);
-      return y + 42;
+      this.lines(g, "gui.solo_leveling.settings." + id + ".desc", x + PAD, y + 14);
+      Ui.divider(g, x + PAD, right, y + 26);
+      return y + 31;
    }
 
    private void lines(GuiGraphics g, String key, int x, int y) {

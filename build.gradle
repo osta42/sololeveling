@@ -163,6 +163,7 @@ neoForge {
             client()
             gameDirectory = project.file('run/client')
             systemProperty 'sololeveling.clienttest', 'true'
+            systemProperty 'sololeveling.clienttest.only', (project.findProperty('only') ?: '').toString() // -Ponly=bars: the health bars alone
             loadedMods = [mods.solo_leveling]
         }
         // Both mods in a NORMAL world: flies round the Spire in the Hollow Crown valley, opens the floor menu, saves

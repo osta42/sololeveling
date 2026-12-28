@@ -122,10 +122,16 @@ public class SoloLevelingClient {
       modBus.addListener(RegisterGuiLayersEvent.class, Vitals::register);
       // under everything else on the HUD
       modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "marks"), MarkHud::render));
+      // drawn after the party's marks, whose places it keeps free, and still under everything else
+      modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAbove(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "marks"),
+         ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "enemy_bars"), MobBars::render));
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, MarkHud::onStage);
       NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderNameTagEvent.class, MarkHud::onNameTag);
+      // before the level plates, which give way to it
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderNameTagEvent.class, MobBars::onNameTag);
       NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
          MarkHud.tick(Minecraft.getInstance());
+         MobBars.tick(Minecraft.getInstance());
          MinimapPing.tick();
       });
       Net.clientMarks = MarkHud::onMarks;
@@ -241,6 +247,7 @@ public class SoloLevelingClient {
          SystemHud.clear();
          PartyClient.clear();
          MarkHud.clear();
+         MobBars.clear();
          LoreHud.clear();
          RecordsPage.clear();
          CampHud.clear();
