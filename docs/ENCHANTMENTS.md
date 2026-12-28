@@ -28,12 +28,31 @@ Alex's Caves and Alex's Mobs, Silent Gear Expansion, Spell Power, Spell Engine, 
 | Sun repair | Photosynthesis |
 | Elytra armour | Plated |
 
-## No limit (Solo Leveling 2.71.0)
+## Level 10 is the top (Solo Leveling 2.82.4, installed 2026-12-27 20:16)
+Owner, 2026-12-27, after playing with level 10 enchantments and Equilibrium armour ("the entirety of the game was a doozy"): "globally level 10 enchants is more then good enough", and "cap them lower to not have redundant levels". This replaces "unlimited" below.
+- `Limitless.TOP` = 10, on the anvil and at the enchanting table. The rest of the two sections below still holds (books, prices, shelves).
+- **Protection enchantments stop at most 70% of a blow for a hunter** (`Limitless.PROTECTION_LIMIT`, `LivingEntityMixin`); the game's limit is 80%. A full set of Protection IV still stops 64%. Falls keep 80%, creatures too.
+- Lower tops, where more levels would do nothing (`Limitless.USEFUL`):
+
+| Enchantment | Top | Why |
+|---|---|---|
+| Protection | 5 | V on four pieces reaches the 70% |
+| Swift Sneak | 5 | as fast as walking |
+| Feather Falling | 7 | reaches the 80% against falls by itself |
+| Thorns, Repellent, Life Steal | 7 | 15% a level: works on every blow |
+| Breach | 7 | 15% a level: goes through all armour |
+
+- At their own maximum, by `capped.json`: Fire, Blast, Projectile and Magic Protection (4; each level counts double), Depth Strider (3), Kinetic Protection (5).
+- Choice: a higher level already on an item or book is kept. Its Protection is still held to the 70%.
+- Compiled only: the changed self-test checks have not been run, nor a game (owner: "you dont gotta test this").
+- **Watch in play:** Life+ X gives 20 health a piece, 80 on a full set. It excludes Protection.
+
+## No limit (Solo Leveling 2.71.0; replaced 2026-12-27, see above)
 Owner, 2026-12-25: "i want to have enchantments go unlimited", "Yes, build it".
 - On an anvil two equal levels make the next one, past the maximum. The game itself stores nothing above 255. `Limitless.java`, `AnvilMenuMixin`.
 - Never "Too Expensive"; `AnvilScreenMixin` shows the price. An item's earlier anvil work adds at most 20 levels to the price (choice: it doubles each time and would end combining at about ten). What grows is the enchantment's own cost and the material: every level takes twice as many books.
 - A stack of items still cannot be enchanted at once: one book would do all of it.
-- One-level enchantments stay at one. So do the 65 in `data/solo_leveling/tags/enchantment/capped.json`: those made for fixed levels (Alex's Caves, Silent Gear Expansion, Species, straddleboards, special effects run by functions), and Lure, Quick Charge, Frost Walker, Lava Walker, Harvest and Scyther, which break or clear huge areas higher up. A level already past the maximum is kept.
+- One-level enchantments stay at one. So do those in `data/solo_leveling/tags/enchantment/capped.json`: those made for fixed levels (Alex's Caves, Silent Gear Expansion, Species, straddleboards, special effects run by functions), and Lure, Quick Charge, Frost Walker, Lava Walker, Harvest and Scyther, which break or clear huge areas higher up. A level already past the maximum is kept.
 - Quark's Ancient Tomes and Matrix Enchanting go off with this version ("screw the puzzle table"); they are off in `pack/config/quark-common.toml`.
 - **Watch in play:** high Sharpness and Protection against the balance targets.
 

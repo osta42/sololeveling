@@ -5,6 +5,9 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-27, evening: the river's guard, and a way back up from floor 20 (branch `claude/void-way-home`, not installed)
 Hollow Crown 0.21.1: the Void Blossom bars the causeway from west, east and south, the Frostmaw from the north. Solo Leveling 2.82.2: after the last fight the lift comes down to the hunters. Choices: `docs/floors/20-first-patient.md`, last section.
 
+## 2026-12-27, 20:16: 2.82.4 installed, enchantments end at level 10
+Lower tops where further levels do nothing (Protection 5), and Protection stops at most 70% of a blow for a hunter instead of 80%. `docs/ENCHANTMENTS.md`. Compiled only, on the owner's word.
+
 ## 2026-12-27, 17:05: Fire Hydra toned down, no Guardbreaker on staffs (2.82.1, installed 17:37)
 Hydra 61,265 to 41,004 a cast on the bench of `docs/balance/spells.md`; the owner asked for "a bit". `Mobs.guardbreaker` answers 0 for a staff, and the expansion's staff is off the enchantment's list.
 

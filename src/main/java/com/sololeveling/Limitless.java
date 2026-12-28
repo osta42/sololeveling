@@ -2,13 +2,16 @@ package com.sololeveling;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedRandom;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -16,9 +19,10 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 
 /**
- * Enchanting without a limit (owner, 2026-12-25; docs/ENCHANTMENTS.md). On an anvil two equal levels make the next one, past the
- * enchantment's maximum. Those with one level stay at it, and so do the ones in {@code solo_leveling:capped}, which
- * break or stop making sense higher up. The game itself stores no level above 255.
+ * Enchanting past the game's maximum, up to level {@link #TOP} (owner, 2026-12-27; it had no limit since 2026-12-25;
+ * docs/ENCHANTMENTS.md). On an anvil two equal levels make the next one. Those with one level stay at it, and so do the ones in
+ * {@code solo_leveling:capped}, which break, stop making sense or do nothing more higher up. {@link #USEFUL} holds those whose
+ * last useful level lies between their own maximum and the top.
  * The enchanting table counts every shelf, not just 15, and its strong offers roll past the maximum too.
  */
 public final class Limitless {
@@ -26,7 +30,31 @@ public final class Limitless {
    /** Most levels that each item's earlier anvil work adds to the price. It doubles every time, and would end all combining at about ten. */
    public static final int PAST_WORK = 20;
 
+   /** The highest level of any enchantment (owner, 2026-12-27: "level 10 enchants is more then good enough"). */
+   public static final int TOP = 10;
+   /** Enchantments whose further levels would do nothing: the last level that still counts (owner, 2026-12-27: "not have redundant levels"). */
+   static final Map<ResourceLocation, Integer> USEFUL = Map.of(
+      ResourceLocation.parse("minecraft:protection"), 5, // on four pieces it reaches PROTECTION_LIMIT
+      ResourceLocation.parse("minecraft:feather_falling"), 7, // reaches the game's own 80% against falls by itself
+      ResourceLocation.parse("minecraft:swift_sneak"), 5, // as fast as walking
+      ResourceLocation.parse("minecraft:thorns"), 7, // answers every blow; 15% a level
+      ResourceLocation.parse("minecraft:breach"), 7, // goes through all armour; 15% a level
+      ResourceLocation.parse("enchantplus:sword/life_steal"), 7, // heals on every blow; 15% a level
+      ResourceLocation.parse("enderzoology:repellent"), 7); // answers every blow; 15% a level
+   /** Protection points that count for a hunter, 4% each: 70% (owner, 2026-12-27). The game's own limit is 20, 80%. */
+   public static final float PROTECTION_LIMIT = 17.5F;
+
    private Limitless() {
+   }
+
+   /** What a hunter's enchantments may stop of a blow, in points of 4%. Falls keep the game's own limit. */
+   public static float protection(float points, DamageSource source) {
+      return source.is(DamageTypeTags.IS_FALL) ? points : Math.min(points, PROTECTION_LIMIT);
+   }
+
+   /** The highest level this enchantment can be brought to, its own maximum if that is more. */
+   static int top(Holder<Enchantment> enchantment) {
+      return enchantment.unwrapKey().map(key -> USEFUL.getOrDefault(key.location(), TOP)).orElse(TOP);
    }
 
    /** The highest level the anvil may make of this enchantment from these two items. */
@@ -35,11 +63,11 @@ public final class Limitless {
       Holder<Enchantment> holder = player.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).wrapAsHolder(enchantment);
       // a level already past the maximum is never taken away
       int has = Math.max(level(left, holder), level(right, holder));
-      return cap(max, has, holder.is(CAPPED));
+      return cap(max, has, holder.is(CAPPED), top(holder));
    }
 
-   static int cap(int max, int has, boolean capped) {
-      return max <= 1 || capped ? Math.max(max, has) : Math.max(max, Enchantment.MAX_LEVEL);
+   static int cap(int max, int has, boolean capped, int top) {
+      return Math.max(has, max <= 1 || capped ? max : Math.max(max, top));
    }
 
    private static int level(ItemStack stack, Holder<Enchantment> enchantment) {
@@ -54,12 +82,12 @@ public final class Limitless {
    public static final int LEAST_STEP = 10;
 
    /** The highest level an offer of this strength gives, 0 for none. {@code first} and {@code last} are the cheapest offers for level one and the highest. */
-   static int tableLevel(int offer, int first, int last, int max, boolean capped) {
+   static int tableLevel(int offer, int first, int last, int max, boolean capped, int top) {
       if (offer < last || max <= 1 || capped) {
          return offer >= last ? max : 0;
       }
       int step = Math.max(LEAST_STEP, (last - first) / (max - 1));
-      return Math.min(Enchantment.MAX_LEVEL, max + (offer - last) / step);
+      return Math.min(Math.max(max, top), max + (offer - last) / step);
    }
 
    /** What an offer above {@link #NORMAL_OFFER} gives: the game's own way of rolling, but levels go on past the maximum and none drops out for being too cheap. */
@@ -76,7 +104,7 @@ public final class Limitless {
       pool.filter(stack::isPrimaryItemFor).forEach(holder -> {
          Enchantment enchantment = holder.value();
          int max = enchantment.getMaxLevel();
-         int level = tableLevel(strength, enchantment.getMinCost(1), enchantment.getMinCost(max), max, holder.is(CAPPED));
+         int level = tableLevel(strength, enchantment.getMinCost(1), enchantment.getMinCost(max), max, holder.is(CAPPED), top(holder));
          for (int lower = max - 1; level == 0 && lower >= enchantment.getMinLevel(); lower--) {
             level = strength >= enchantment.getMinCost(lower) ? lower : 0;
          }
