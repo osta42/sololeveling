@@ -2,7 +2,7 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
-## 2026-12-27, 20:35: party members cannot hurt each other (2.83.1, branch `claude/party-no-friendly-fire`, not installed)
+## 2026-12-27, 20:35: party members cannot hurt each other (2.83.1, installed 20:51)
 Nothing had ever asked about the party when one player hit another. One check now, for every mod's blows, with small ones for what damage does not cover (`docs/PARTY-FRIENDLY-FIRE.md`). Joined with 2.82.5 the same evening; on the joined code the server self-test without the gates 1263 passed, 0 failed; with Spell Engine, Better Combat, Wizards and Paladins 1262, 0. Real blows between two hunters who can be hurt; no two real players yet.
 
 ## 2026-12-27, evening: the river's guard, and a way back up from floor 20 (branch `claude/void-way-home`, not installed)
