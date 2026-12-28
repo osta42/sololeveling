@@ -8,7 +8,7 @@
 
 ---
 
-**Health bars over creatures (2026-12-27, branch `claude/health-bars`, from `claude/joined-2.82.5`): Solo Leveling 2.83.0, not merged, not installed; needs the owner's own yes.** Asked for so that ranged hunters see health at the distance they fight at. Choices, settings and tests: `docs/HEALTH-BARS.md`.
+**Health bars over creatures (2026-12-27, branch `claude/health-bars`, from `mc-1.21.1`): Solo Leveling 2.83.0, not merged, not installed; needs the owner's own yes.** Asked for so that ranged hunters see health at the distance they fight at. Choices, settings and tests: `docs/HEALTH-BARS.md`.
 
 **The three overhauls are built and joined (2026-12-23): castle inside, castle outside, green valley. Hollow Crown 0.13.0 and Solo Leveling 2.38.0, merged into `mc-1.21.1`. Installed 2026-12-23 23:11 on the owner's yes; needs a new world.** Since the owner's word that evening the Citadel is an endgame dungeon: 93 chests of Silent Gear Expansion loot and a climb to level 100 (`docs/GEAR.md`, last section); 50 guarded rooms with 103 monsters. Start at `docs/HOLLOW_CROWN.md`, "The three overhauls": it lists one page per part under `docs/overhaul/`, each with what was built, the choices made for the owner, and what was and was not tested. The owner's prompts are in `docs/OVERHAUL-QUEUE.md`. `docs/PAUSED-WORK.md` items 1 to 4 are done or replaced by this; its items 5 and 6 are untouched. Restore points: the `backup-20261223/*` tags.
 

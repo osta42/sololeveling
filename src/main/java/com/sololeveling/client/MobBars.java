@@ -91,7 +91,7 @@ final class MobBars {
    private static int ticks;
    static List<Drawn> last = List.of();
    /** For the self-test: nanoseconds spent on drawing and on looking for walls, and the frames that took. */
-   static long spent;
+   static long spent, looked;
    static int frames;
 
    private MobBars() {
@@ -147,6 +147,7 @@ final class MobBars {
    static void tick(Minecraft mc) {
       long from = System.nanoTime();
       look(mc);
+      looked += System.nanoTime() - from;
       spent += System.nanoTime() - from;
    }
 
@@ -381,39 +382,58 @@ final class MobBars {
       });
       double pixel = mc.getWindow().getGuiScale();
       List<Drawn> drawn = new ArrayList<>();
+      record Ready(Item item, float x, float y) {
+      }
+      List<Ready> ready = new ArrayList<>();
       for (Item item : items.reversed()) {
          Track track = item.track;
          // it slides to a new place beside the crosshair or another bar, but goes with its creature at once
          float off = item.box.y - item.headY;
          track.y = Float.isNaN(track.y) ? off : track.y + (off - track.y) * (1.0F - (float)Math.exp(-step / 60.0F));
          float y = item.headY + track.y;
-         g.setColor(1.0F, 1.0F, 1.0F, item.alpha);
-         if (!item.full && Math.abs(item.box.y - item.home) > 6.0F) {
-            // moved out of another one's way: a thin line back to its creature
-            int x = Math.round(item.x), from = Math.round(Math.min(y + item.box.h, item.headY)), to = Math.round(Math.max(y, item.headY));
-            if (y + item.box.h < item.headY) {
-               g.fill(x, from, x + 1, Math.round(item.headY), Ui.alpha(Ui.FRAME, 0x90));
-            } else if (y > item.headY) {
-               g.fill(x, Math.round(item.headY), x + 1, to, Ui.alpha(Ui.FRAME, 0x90));
-            }
-         }
-         g.pose().pushPose();
          // on whole pixels of the screen, else the letters blur
-         g.pose().translate(Math.round(item.box.x * pixel) / pixel, Math.round(y * pixel) / pixel, 0.0);
-         g.pose().scale(item.scale, item.scale, 1.0F);
-         // in one go: left to itself the game sends every single rectangle to the graphics card on its own
-         g.drawManaged(() -> {
-            if (item.full) {
-               full(g, mc, track, now);
-            } else {
-               small(g, mc.font, track, now);
-            }
-         });
-         g.pose().popPose();
+         ready.add(new Ready(item, (float)(Math.round(item.box.x * pixel) / pixel), (float)(Math.round(y * pixel) / pixel)));
          drawn.add(new Drawn(track.entity, item.full, item.alpha, new MarkLayout.Box(item.box.x, y, item.box.w, item.box.h), item.x, item.headY));
       }
-      g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+      // all the glass in one go, then all the letters: left to itself the game sends every single rectangle to the graphics card on its own
+      for (boolean letters : new boolean[]{false, true}) {
+         g.drawManaged(() -> {
+            for (Ready r : ready) {
+               Item item = r.item;
+               fade = item.alpha;
+               if (fade < 0.04F) {
+                  continue; // so faint that the game would write its letters opaque
+               }
+               if (!letters && !item.full && Math.abs(item.box.y - item.home) > 6.0F) {
+                  // moved out of another one's way: a thin line back to its creature
+                  int x = Math.round(item.x), head = Math.round(item.headY), under = Math.round(r.y + item.box.h), over = Math.round(r.y);
+                  if (under < head) {
+                     g.fill(x, under, x + 1, head, c(Ui.alpha(Ui.FRAME, 0x90)));
+                  } else if (over > head) {
+                     g.fill(x, head, x + 1, over, c(Ui.alpha(Ui.FRAME, 0x90)));
+                  }
+               }
+               g.pose().pushPose();
+               g.pose().translate(r.x, r.y, 0.0F);
+               g.pose().scale(item.scale, item.scale, 1.0F);
+               if (item.full) {
+                  full(g, mc.font, item.track, now, letters);
+               } else {
+                  small(g, mc.font, item.track, now, letters);
+               }
+               g.pose().popPose();
+            }
+         });
+      }
       last = drawn;
+   }
+
+   /** How opaque the bar being drawn is. */
+   private static float fade = 1.0F;
+
+   /** A colour as faint as the bar it is drawn on. */
+   private static int c(int argb) {
+      return Ui.alpha(argb, Math.round((argb >>> 24) * fade));
    }
 
    private static int fullWidth(Font font, LivingEntity entity) {
@@ -433,77 +453,97 @@ final class MobBars {
    /** Dark glass with a thin frame, the rank's colour down its left side; gold while the creature is staggered, bright as it is struck. */
    private static void glass(GuiGraphics g, int w, int h, int stripe, boolean staggered, long hurt, long now, boolean glow) {
       int frame = staggered ? Ui.GOLD : now - hurt < 140L ? Ui.BRIGHT : Ui.FRAME;
-      g.renderOutline(-1, -1, w + 2, h + 2, Ui.alpha(glow ? frame : 0x000000, glow ? 0x40 : 0x60));
-      g.fillGradient(0, 0, w, h, GLASS_TOP, GLASS_BOTTOM);
-      g.renderOutline(0, 0, w, h, Ui.alpha(frame, glow ? 0xFF : 0xC0));
-      g.fill(0, 0, 2, h, stripe);
+      g.renderOutline(-1, -1, w + 2, h + 2, c(Ui.alpha(glow ? frame : 0x000000, glow ? 0x40 : 0x60)));
+      g.fillGradient(0, 0, w, h, c(GLASS_TOP), c(GLASS_BOTTOM));
+      g.renderOutline(0, 0, w, h, c(Ui.alpha(frame, glow ? 0xFF : 0xC0)));
+      g.fill(0, 0, 2, h, c(stripe));
    }
 
    private static void health(GuiGraphics g, int x, int y, int w, int h, Track track) {
       float share = share(track.entity);
-      Ui.bar(g, x, y, w, h, share, 0xFFFF6A6A, 0xFFA01E2C);
+      // as Ui.bar draws it
       int from = x + 1 + (share <= 0.0F ? 0 : Math.max(1, Math.round((w - 2) * share))), to = x + 1 + Math.round((w - 2) * track.ghost);
-      if (to > from) {
-         g.fill(from, y + 1, to, y + h - 1, LOST);
+      g.fill(x, y, x + w, y + h, c(0xD0050D1A));
+      if (from > x + 1) {
+         g.fillGradient(x + 1, y + 1, from, y + h - 1, c(0xFFFF6A6A), c(0xFFA01E2C));
+         if (h >= 5) {
+            g.fill(x + 1, y + 1, from, y + 2, c(0x50FFFFFF));
+         }
       }
+      if (to > from) {
+         g.fill(from, y + 1, to, y + h - 1, c(LOST));
+      }
+      g.renderOutline(x, y, w, h, c(0xFF1F5578));
    }
 
    /** Level, rank and health. */
-   private static void small(GuiGraphics g, Font font, Track track, long now) {
+   private static void small(GuiGraphics g, Font font, Track track, long now, boolean letters) {
       int level = Mobs.level(track.entity);
       Rank rank = Rank.of(level);
       int h = level > 0 ? SMALL_H : BARE_H;
-      glass(g, SMALL_W, h, level > 0 ? rank.color : Ui.FRAME, posture(track.entity) >= Combat.STAGGERED, track.hurt, now, false);
-      if (level > 0) {
-         g.drawString(font, Component.translatable("hud.solo_leveling.level", level), 5, 2, Ui.TEXT, true);
-         badge(g, font, rank, SMALL_W - 2, 1, 10);
+      if (!letters) {
+         glass(g, SMALL_W, h, level > 0 ? rank.color : Ui.FRAME, posture(track.entity) >= Combat.STAGGERED, track.hurt, now, false);
+         health(g, 4, h - 6, SMALL_W - 6, 4, track);
       }
-      health(g, 4, h - 6, SMALL_W - 6, 4, track);
+      if (level > 0) {
+         badge(g, font, rank, SMALL_W - 2, 1, 10, letters);
+         if (letters) {
+            g.drawString(font, Component.translatable("hud.solo_leveling.level", level), 5, 2, c(Ui.TEXT), true);
+         }
+      }
    }
 
-   private static int badge(GuiGraphics g, Font font, Rank rank, int right, int y, int h) {
+   private static int badge(GuiGraphics g, Font font, Rank rank, int right, int y, int h, boolean letters) {
       int w = font.width(rank.name()) + 5;
-      g.fill(right - w, y, right, y + h, Ui.alpha(rank.color, 0x48));
-      g.drawString(font, rank.name(), right - w + 3, y + (h - 8) / 2, Ui.alpha(Nameplates.mix(rank.color, 0xFFFFFF, 0.25F), 0xFF), true);
+      if (letters) {
+         g.drawString(font, rank.name(), right - w + 3, y + (h - 8) / 2, c(Ui.alpha(Nameplates.mix(rank.color, 0xFFFFFF, 0.25F), 0xFF)), true);
+      } else {
+         g.fill(right - w, y, right, y + h, c(Ui.alpha(rank.color, 0x48)));
+      }
       return w;
    }
 
    /** Everything the target frame says, as small as it can be read. */
-   private static void full(GuiGraphics g, Minecraft mc, Track track, long now) {
-      Font font = mc.font;
+   private static void full(GuiGraphics g, Font font, Track track, long now, boolean letters) {
       LivingEntity entity = track.entity;
       int w = fullWidth(font, entity), h = fullHeight(entity), posture = posture(entity), level = Mobs.level(entity);
       boolean staggered = posture >= Combat.STAGGERED;
       Rank rank = Rank.of(level);
-      glass(g, w, h, level > 0 ? rank.color : Ui.FRAME, staggered, track.hurt, now, true);
-      g.fillGradient(2, 1, w - 1, 11, 0x284FD8FF, 0x004FD8FF);
       int right = w - 3;
+      if (!letters) {
+         glass(g, w, h, level > 0 ? rank.color : Ui.FRAME, staggered, track.hurt, now, true);
+         g.fillGradient(2, 1, w - 1, 11, c(0x284FD8FF), 0x004FD8FF);
+         if (level > 0) {
+            badge(g, font, rank, right, 2, 11, false);
+         }
+         health(g, 5, 14, w - 8, 9, track);
+         g.fill(5, 24, w - 3, 25, c(0xFF06101E));
+         if (posture > 0) {
+            g.fill(5, 24, 5 + Math.round((w - 8) * Math.min(100, posture) / 100.0F), 25, c(Ui.GOLD));
+         }
+         return;
+      }
       if (level > 0) {
-         right -= badge(g, font, rank, right, 2, 11) + 4;
+         right -= badge(g, font, rank, right, 2, 11, true) + 4;
          Component lv = Component.translatable("hud.solo_leveling.level", level);
          right -= font.width(lv);
-         g.drawString(font, lv, right, 4, Ui.TEXT, true);
+         g.drawString(font, lv, right, 4, c(Ui.TEXT), true);
          right -= 5;
       }
       String name = entity.getDisplayName().getString();
       int room = right - 6;
-      g.drawString(font, font.width(name) > room ? font.plainSubstrByWidth(name, room - font.width("..")) + ".." : name, 6, 4, staggered ? Ui.GOLD : Ui.BRIGHT, true);
-      health(g, 5, 14, w - 8, 9, track);
+      g.drawString(font, font.width(name) > room ? font.plainSubstrByWidth(name, room - font.width("..")) + ".." : name, 6, 4, c(staggered ? Ui.GOLD : Ui.BRIGHT), true);
       String numbers = CombatHud.amount(entity.getHealth()) + " / " + CombatHud.amount(entity.getMaxHealth());
-      g.drawString(font, numbers, 5 + (w - 8 - font.width(numbers)) / 2, 15, 0xFFFFFFFF, true);
-      g.fill(5, 24, w - 3, 25, 0xFF06101E);
-      if (posture > 0) {
-         g.fill(5, 24, 5 + Math.round((w - 8) * Math.min(100, posture) / 100.0F), 25, Ui.GOLD);
-      }
+      g.drawString(font, numbers, 5 + (w - 8 - font.width(numbers)) / 2, 15, c(0xFFFFFFFF), true);
       List<Affixes.Affix> affixes = Affixes.of(entity);
       int ax = 6;
       for (Affixes.Affix affix : affixes) {
          Component label = Component.translatable(affix.key());
          if (ax + font.width(label) > w - 3) {
-            g.drawString(font, "..", ax, 27, Ui.DIM, true);
+            g.drawString(font, "..", ax, 27, c(Ui.DIM), true);
             break;
          }
-         g.drawString(font, label, ax, 27, affix.color, true);
+         g.drawString(font, label, ax, 27, c(affix.color), true);
          ax += font.width(label) + 6;
       }
    }

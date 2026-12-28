@@ -1,6 +1,6 @@
 # Health bars over creatures
 
-Asked for by the owner on 2026-12-27: "okay another thing i want to do is have a system health bar system aswell for ranged players to see healthbars". Branch `claude/health-bars`, Solo Leveling 2.83.0, from `claude/joined-2.82.5`. Every choice below is a default the owner may change. Not installed without a yes.
+Asked for by the owner on 2026-12-27: "okay another thing i want to do is have a system health bar system aswell for ranged players to see healthbars". Branch `claude/health-bars`, Solo Leveling 2.83.0, from `mc-1.21.1` (2.82.5). Every choice below is a default the owner may change. Not installed without a yes.
 
 ## What there was
 - **The target frame** at the top of the screen: name, level, rank, health, posture, affixes, but only for what stands within a sword's reach.

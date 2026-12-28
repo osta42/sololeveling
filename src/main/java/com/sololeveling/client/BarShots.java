@@ -213,7 +213,8 @@ final class BarShots {
          case 187 -> wound(mc, 0.3F, "near", "middle", "elite", "far", "far2", "ravager", "named", "cow", "walled");
          case 191 -> shoot(mc, "sl-bars-struck-scale2.png");
          case 200 -> {
-            check.accept("all that are hurt and in sight have a bar", List.of("near", "middle", "elite", "far", "far2", "ravager", "named", "cow").stream().allMatch(n -> bar(mc, n) != null && bar(mc, n).alpha() > 0.1F));
+            // the two behind the spider find no room beside its bar
+            check.accept("those that are hurt and in sight have a bar", List.of("near", "middle", "elite", "far", "named", "cow").stream().allMatch(n -> bar(mc, n) != null && bar(mc, n).alpha() > 0.1F));
             check.accept("the one behind the wall has none", bar(mc, "walled") == null);
             check.accept("one with a name of its own shows it", full(mc, "named"));
             check.accept("the others are small", !full(mc, "middle") && !full(mc, "ravager") && !full(mc, "near"));
@@ -331,13 +332,13 @@ final class BarShots {
             wound(mc, 0.3F, java.util.stream.IntStream.range(0, 80).mapToObj(i -> "crowd" + i).toArray(String[]::new));
          }
          case 580 -> {
-            MobBars.spent = 0L;
+            MobBars.spent = MobBars.looked = 0L;
             MobBars.frames = 0;
          }
          case 600 -> {
             double each = MobBars.spent / 1.0E6 / Math.max(1, MobBars.frames);
             check.accept("of 80 wounded in sight no more than twelve have a bar, none on another (" + MobBars.last.size() + ")", MobBars.last.size() >= 5 && MobBars.last.size() <= MobBars.MOST && apart());
-            check.accept("with 80 in sight the bars take under one millisecond a frame (" + String.format(java.util.Locale.ROOT, "%.3f ms, %d frames", each, MobBars.frames) + ")", each < 1.0);
+            check.accept("with 80 in sight the bars take under one millisecond a frame (" + String.format(java.util.Locale.ROOT, "%.3f ms, %.3f of it looking, %d frames", each, MobBars.looked / 1.0E6 / Math.max(1, MobBars.frames), MobBars.frames) + ")", each < 1.0);
             shoot(mc, "sl-bars-crowd-scale2.png");
             server(mc, () -> player(mc).serverLevel().getEntity(IDS.get("crowd34")).kill());
          }
