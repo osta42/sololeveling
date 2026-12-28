@@ -10,7 +10,7 @@
 #   R, G, X, H, Left Alt   the dragon's while you ride a Saint's Dragon, the hunter's everywhere else
 #   , . ;                  helmet, chest and boots ability, whichever boss mod the armour comes from
 
-layout = 2
+layout = 3
 
 key.togglePerspective = key.keyboard.unknown | was key.keyboard.f5
 key.saveToolbarActivator = key.keyboard.unknown | was key.keyboard.c
@@ -91,7 +91,7 @@ gui.xaero_quick_confirm = key.keyboard.right.shift
 gui.xaero_toggle_dimension = key.keyboard.unknown
 key.mc2_interactivefoliage.open_config = key.keyboard.unknown
 key.mc2_interactivefoliage.toggle = key.keyboard.unknown
-key.cataclysm.ability = key.keyboard.v
+key.cataclysm.ability = key.keyboard.p | was key.keyboard.v
 key.cataclysm.helmet_ability = key.keyboard.comma
 key.cataclysm.chestplate_ability = key.keyboard.period
 key.cataclysm.boots_ability = key.keyboard.semicolon
@@ -191,7 +191,7 @@ keybind.name.SCREENSHOT_MANAGER = key.keyboard.unknown | was key.keyboard.i
 keybind.name.CHAT_PEEK = key.keyboard.unknown | was key.keyboard.z
 keybind.name.MENU_ACCESS = key.keyboard.unknown | was key.keyboard.g
 keybind.name.EMOTE_WHEEL = key.keyboard.unknown | was key.keyboard.r
-keybind.name.ZOOM = key.keyboard.keypad.divide
+keybind.name.ZOOM = key.keyboard.v | was key.keyboard.keypad.divide
 keybind.name.COSMETICS_VISIBILITY_TOGGLE = key.keyboard.unknown
 keybind.name.INVITE_FRIENDS = key.keyboard.unknown
 key.dynamic_fps.toggle_forced = key.keyboard.unknown
