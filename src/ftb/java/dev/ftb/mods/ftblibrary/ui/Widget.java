@@ -64,4 +64,7 @@ public class Widget {
    public void playClickSound() {
       throw new AssertionError();
    }
+
+   public void setY(int v) {
+   }
 }

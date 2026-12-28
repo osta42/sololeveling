@@ -55,10 +55,15 @@ public abstract class QuestWindowMixin extends ModalPanel {
       return Math.max(150, Math.min(300, this.questScreen.width - 120));
    }
 
-   /** Under a title of two lines the text used to run out of the window. */
+   /** Room for the state's tag over a page as tall as the screen; and under a title of two lines the text used to run out of the window. */
    @Inject(method = "addWidgets", at = @At("TAIL"))
    private void solo_leveling$inside(CallbackInfo info) {
       if (this.quest != null && this.panelContent != null) {
+         int most = this.parent.height - 18;
+         if (this.height > most && this.height <= this.parent.height - 10) {
+            this.setHeight(most);
+            this.setY((this.parent.height - most) / 2);
+         }
          this.panelContent.setHeight(Math.min(this.panelContent.height, this.height - this.panelContent.posY - 2));
       }
    }

@@ -63,7 +63,7 @@ public final class QuestSkin {
 
    /** The widest the chapter list may grow: a long title is cut, the pages keep most of the screen. */
    public static int listCap(int screenWidth) {
-      return Math.max(100, screenWidth * 34 / 100);
+      return Math.max(100, screenWidth * (screenWidth >= 500 ? 38 : 34) / 100);
    }
 
    private static float pulse() {
@@ -356,7 +356,7 @@ public final class QuestSkin {
       Component label = state.label();
       float scale = 0.75F;
       int tw = Math.round(font().width(label) * scale), cw = tw + 14;
-      int cx = x + (w - cw) / 2, cy = y - 5;
+      int cx = x + (w - cw) / 2, cy = Math.max(0, y - 8);
       g.fill(cx, cy, cx + cw, cy + 9, 0xFF071326);
       g.fill(cx, cy, cx + cw, cy + 9, Ui.alpha(state.color, state == State.CLAIM ? 0x30 + (int)(0x30 * pulse()) : 0x30));
       g.renderOutline(cx, cy, cw, 9, state.color);

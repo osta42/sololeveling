@@ -4684,6 +4684,16 @@ int levelWas = data.level;
       this.check("minor vials at the coast; greater and supreme near the Spire",
          coastVials.equals(java.util.Set.of(ModItems.MANA_VIAL_MINOR.get()))
             && deepVials.equals(java.util.Set.of(ModItems.MANA_VIAL_GREATER.get(), ModItems.MANA_VIAL_SUPREME.get())));
+      // the Boss Killing Guide, in the jar since 2.85.0 so that a server gives it too (data/boss_guide)
+      var guideId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("boss_guide", "book");
+      var guides = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, guideId))
+         .getRandomItems(new net.minecraft.world.level.storage.loot.LootParams.Builder(level).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY));
+      var guideText = guides.size() == 1 ? guides.get(0).get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT) : null;
+      this.check("the Boss Killing Guide is one written book, " + (guideText == null ? 0 : guideText.pages().size()) + " pages", guideText != null && guideText.pages().size() > 400);
+      var guideGift = level.getServer().getAdvancements().get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("boss_guide", "spawn_loot"));
+      this.check("every hunter gets the Boss Killing Guide once on joining, and can craft another",
+         guideGift != null && guideGift.value().rewards().loot().stream().anyMatch(k -> k.location().equals(guideId))
+            && level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("boss_guide", "boss_killing_guide")).isPresent());
       // the real path: a vanilla dungeon chest's table, rolled through the loot modifiers
       var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
          net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/simple_dungeon")));

@@ -8,11 +8,11 @@ The owner: the quest menu is "kinda ugly imo", a quick UI overhaul. This replace
 How it is made: `QuestSkin` draws (on top of `Ui`, the System window's helpers and colours), the hooks in `com.sololeveling.questmixin` call it in place of FTB Quests' own drawing, `assets/ftbquests/ftb_quests_theme.txt` holds the colours and icons FTB still draws itself, `tools/GenQuestSkin.java` makes the node plates and glyphs (`textures/gui/quest`). The hooks have a mixin file of their own that is not required: without FTB Quests nothing loads, and if a later FTB version no longer fits, a hook falls away and that part keeps FTB's look instead of stopping the game. `src/ftb` holds FTB's names and signatures only, to compile against.
 
 Choices, all the session's own picks, to be changed when the owner says so:
-- **The chapter list is always there** beside the pages when the screen is at least 400 wide in GUI pixels (nearly every size and scale); before, it hid behind an arrow. The arrow in its first row puts it away until the game restarts. It takes at most 34% of the width; a longer title is cut with dots and shows whole under the mouse.
+- **The chapter list is always there** beside the pages when the screen is at least 400 wide in GUI pixels (nearly every size and scale); before, it hid behind an arrow. The arrow in its first row puts it away until the game restarts. It takes at most 38% of the width (34% on a screen under 500 wide); a longer title is cut with dots and shows whole under the mouse.
 - **Each chapter shows how far it is**: a percentage, a violet tick when done, a gold present while a reward waits, a lock while it has nothing to show. The book's first row shows the whole book.
 - **The open chapter's name and progress** stand over the pages, and a key to the colours at the foot where it fits.
 - **Page states**: locked slate with a lock and a darkened icon; available cyan with a slow glow; in progress cyan with a small bar; reward ready gold, pulsing, with a present; done violet with a tick. The shapes keep their meaning (six-sided story, diamond reading, gear dares).
-- **An open page** is a System panel, wider than before (270 instead of 200), with its state on the upper edge, tasks and rewards in slots (gold while a reward can be taken, violet when done). Long titles break into lines; text no longer runs out of the bottom under a title of two lines.
+- **An open page** is a System panel, wider than before (270 instead of 200), with its state on a tag above its upper edge, tasks and rewards in slots (gold while a reward can be taken, violet when done). Long titles break into lines; text no longer runs out of the bottom under a title of two lines.
 - **In edit mode** pages and list headings keep FTB's own drawing, so its editing marks stay.
 - **Left as it was**: the tracker of pinned quests on the HUD, and FTB's completion toasts.
 
@@ -58,3 +58,10 @@ A second chapter group, "Side Books", under the main road. 135 quests in all (ma
 - **Dragonkind** (28): for seven kinds egg, hatch, tame; the Nulljaw tamed in the wild; "Master of Dragons" for all eight; then the Draconic Crucible, Dragonheart alloy, Worldroot, Blood Tempest and Dragonlord sets.
 - New milestones in Solo Leveling for them: `camps_3/10/20` (counter `camps.secured`, kept through a guide reset; written since 2.34.2, with `guide.camps` counted for camps secured before that) and `raid_<family>` for the eight families (counter `raid.cleared.<family>`, written when a raid is cleared).
 - Every item, advancement and biome id in the book was checked against the pack's jars before install.
+
+## The Boss Killing Guide comes with the quest book (owner, 2026-12-27: "add the boss manual along with the other spawn books")
+Since 2.85.0 the guide is inside the mod (`src/main/resources/data/boss_guide`), so every server that runs the mod gives it. Before, it was a loose data pack in the owner's own profile, which a server did not have.
+- **Once per hunter, on joining**, in old worlds too: the advancement `boss_guide:spawn_loot`. The ids are the loose data pack's, so a hunter who has the book from it gets no second one, and the two can be there together (the loose one then wins, with the same book).
+- Another one: a book and an iron sword, or `/function boss_guide:give` (operators).
+- The book's text is made on branch `claude/boss-guide-spawn` (`boss-guide/MakeBook.java`). After a change there, copy its `boss-guide-datapack/data/boss_guide` here.
+- **The server needs the new jar for this**; a player's own jar does not matter for the book.
