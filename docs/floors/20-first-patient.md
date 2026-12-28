@@ -69,4 +69,5 @@ Owner: "make the final boss ALOT stronger up to you how to do this". Everything 
 - **In the last half of the island** he makes a second great attack before his heart is bare, and lances fall where hunters stand during the crown and the rocks. Breaking the clap still bares his heart at once.
 - The time his heart lies open is unchanged.
 - To look at in play: whether the whole fight is too long alone, and whether the crown with lances is fair.
-
+- **Tested 2026-12-27** (`runDeepClient -Ponly=fight-20`, twice): won both times; strings of two and three blows, the mending, the second attack and the lances all seen in the log. Nobody has looked at it. The trial's hunter now strikes his heart more softly, so that the last half is reached.
+- **How hard he hits**, worked out: his cleave does about 1,443 before armour to a level 160 hunter, about 505 through B gear, 404 through A, 289 through S. Full Vitality is 330 health before gear.
