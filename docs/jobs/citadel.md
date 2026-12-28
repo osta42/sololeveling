@@ -39,6 +39,8 @@ Switch: `mobs.citadel_moves` in the config. The moves come on top of what each c
 All: whoever stays behind one for 2 seconds gets a turning blow (warned 0.7 s; 8 blocks). Whoever stands 8 blocks or more away is the target of 65% of the moves.
 Near ones get **rings**: a wide blow (4 to 5 blocks, splash) after 1.1 s, then two or three rings going out. A ring can be jumped, or avoided by standing inside or outside it.
 
+Since 2026-12-27 the Ferrous Wroughtnaut and Ignis no longer stand at the Citadel (owner: "remove him and ignis from the cirtadel jsut do the plant for the river"): the Void Blossom bars the causeway from west, east and south, the Frostmaw from the north. Their moves stay in the code, for wherever else they are met.
+
 | Boss | For whoever stands back | Besides rings | Wound |
 |---|---|---|---|
 | Ferrous Wroughtnaut | Iron breaks out of the floor in two lines | - | Dent |

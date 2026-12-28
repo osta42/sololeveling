@@ -91,6 +91,24 @@ public final class DeepShots {
       act("void-hands", 40, 3, 3, FirstPatient.HANDS, -40, 0, 3, 6, 180, -14),
       act("void-crown", 60, 3, 3, FirstPatient.CROWN, -40, 0, 3, 6, 180, -14),
       act("void-open", 60, 3, 3, FirstPatient.OPEN, -40, 8, 4, -12, 158, -8),
+      // the way home from the island: -Ponly=home
+      new Shot("home-0-before", 60, DeepTrial::lift),
+      new Shot("home-0", 100, player -> DeepTrial.enter(player, 20)),
+      act("home-1-tear", 400, 2, 2, FirstPatient.TEAR, -20, 0, 4, 4, 180, -16),
+      new Shot("home-2-worn", 620, player -> {
+         DeepTrial.look(player, 3, 18, 14, 34, 150, 25);
+         DeepTrial.thin(player);
+      }),
+      new Shot("home-3-coming", 90, DeepTrial::fell),
+      new Shot("home-4-lower", 40, player -> {
+      }),
+      look("home-5-front", 120, 3, 0, 1, 2, 0, -2),
+      look("home-6-side", 60, 3, 10, 3, 9, 60, 8),
+      look("home-7-back", 60, 3, -9, 4, 24, 220, 12),
+      look("home-8-under", 60, 3, 9, -9, 26, 145, -28),
+      look("home-9-up", 60, 3, 5, 0.2, 7, 320, -55),
+      look("home-a-far", 60, 3, 34, 16, 44, 142, 6),
+      look("home-b-inside", 60, 3, 0, 0, 12, 0, 12),
       new Shot("churn-1", 20, player -> DeepTrial.jump(player, 10)),
       new Shot("churn-2", 70, player -> DeepTrial.jump(player, 20)),
       new Shot("churn-3", 90, player -> DeepTrial.jump(player, 10)),

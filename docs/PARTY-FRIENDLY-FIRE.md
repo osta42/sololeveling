@@ -1,6 +1,6 @@
 # Party members cannot hurt each other
 
-Owner, 2026-12-27, from play: party members damage each other, fix it. Which attacks did it was not said. Built on `claude/party-no-friendly-fire` from the installed 2.82.1, as Solo Leveling 2.82.3 (2.82.2 is taken by `claude/void-way-home`). Works in worlds that exist.
+Owner, 2026-12-27, from play: party members damage each other, fix it. Which attacks did it was not said. Built on `claude/party-no-friendly-fire`, joined with the installed 2.82.5, as Solo Leveling 2.83.1 (2.82.6 and 2.83.0 are taken by other branches). Works in worlds that exist.
 
 ## Why it happened
 **There was no protection at all.** The party shared XP, floors and gates, but nothing asked about it when one player hit another. The game only knows its own scoreboard teams, which the party does not use. What did it:

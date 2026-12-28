@@ -34,8 +34,8 @@ This session has not looked at these in game. They get merged and run in the who
 
 Your picks so far for the castle:
 - Three boss fights. Each is fought once per hunter.
-- Bosses come from mods in the pack. Gate wardens: Frostmaw (Frost), Ignis (Ember), Void Blossom (Verdant),
-  Ferrous Wroughtnaut (Pass). Inner ward: Possessed Paladin. Lord of the keep: Maledictus.
+- Bosses come from mods in the pack. Gate wardens: Frostmaw (Frost), Void Blossom (Pass, Ember, Verdant).
+  Changed 2026-12-27, owner: "remove him and ignis from the cirtadel jsut do the plant for the river": the Wroughtnaut and Ignis are out. Inner ward: Possessed Paladin. Lord of the keep: Maledictus.
 - The old palace is replaced entirely.
 - Newest, 2026-12-22: a huge multi-room castle in the same dark style stands where the Spire is. The Spire is
   removed or made much smaller.

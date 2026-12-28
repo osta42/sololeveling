@@ -109,6 +109,8 @@ public final class Floors {
    private static final class Instance {
       final int floor;
       Pocket.Slot slot;
+      /** Where the lift comes down once it is won, on a floor whose fight ends far from the car; else null. */
+      BlockPos lift;
       /** Hunters on their feet, in the order they came. */
       final Map<UUID, ServerPlayer> hunters = new LinkedHashMap<>();
       /** Hunters who fell and are watching. */
@@ -893,6 +895,9 @@ public final class Floors {
    /** Ends a floor nobody is on: its creatures go, and its place waits to be wiped. */
    private static void close(Instance instance, MinecraftServer server) {
       INSTANCES.remove(instance.floor);
+      if (instance.lift != null) {
+         Ride.recall();
+      }
       for (Mob mob : instance.mobs) {
          mob.discard();
       }
@@ -1150,6 +1155,9 @@ public final class Floors {
          }
       }
       ask(instance, level.getGameTime());
+      if (instance.lift != null) {
+         Ride.lower(level, floor, instance.lift);
+      }
       BlockPos centre = instance.slot.centre();
       level.sendParticles(ParticleTypes.END_ROD, centre.getX() + 0.5, centre.getY() + 1.5, centre.getZ() + 0.5, 50, 0.6, 1.2, 0.6, 0.08);
       if (floor >= FLOORS && worldFirst) {
@@ -1309,10 +1317,11 @@ public final class Floors {
       }
    }
 
-   /** The fight has moved on to another part of its floor: hunters come in, and the chests are left, there. */
-   static void deepen(int floor, BlockPos entry, BlockPos centre) {
+   /** The fight has moved on to another part of its floor: hunters come in, and the chests are left, there; once it is won, the lift comes down at {@code lift}. */
+   static void deepen(int floor, BlockPos entry, BlockPos centre, BlockPos lift) {
       Instance instance = INSTANCES.get(floor);
       if (instance != null) {
+         instance.lift = lift;
          instance.slot = new Pocket.Slot(floor, instance.slot.kind(), instance.slot.box(), entry, centre, instance.slot.spawns());
       }
    }

@@ -25,6 +25,7 @@ public final class SculptProps extends SculptHalls {
          case "cathedral" -> s.cathedral(true);
          case "void" -> s.unmoored();
          case "car" -> s.car();
+         case "cable" -> s.cable();
          case "strike" -> s.strike();
          case "hand" -> s.hand();
          case "lance" -> s.lance();
@@ -91,6 +92,14 @@ public final class SculptProps extends SculptHalls {
          double a = Math.PI * 2 * i / 20;
          double[] c = v(Math.sin(a) * .47, 1.42 + Math.cos(a) * .41, -.09 + Math.cos(a) * .23);
          box(c[0] - .025, c[1] - .025, c[2] - .05, c[0] + .025, c[1] + .025, c[2], GOLD);
+      }
+   }
+
+   /** More of the car's chain, from where its own ends: for a car in the open, whose end nobody may see. */
+   private void cable() {
+      blocksAt(0, 0, -2.4, 0);
+      for (int i = 40; i < 240; i++) {
+         bar(v(0, 4.8 + i * .7, 0), v(0, 5.4 + i * .7, 0), (i & 1) == 0 ? v(1, 0, 0) : v(0, 0, 1), .3, .1, IRON);
       }
    }
 

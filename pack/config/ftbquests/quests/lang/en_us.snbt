@@ -560,9 +560,9 @@
 	quest.25801B2CF9007B66.quest_subtitle: "Defeat it"
 	quest.25801B2CF9007B66.title: "Mutant Zombie"
 	quest.25AFEA3EBBD9A239.quest_desc: [
-		"&7&oFour came to stand by the coffin. They're still standing."
+		"&7&oThey came to stand by the coffin. Nobody has told them to stop."
 		""
-		"Who bars the causeway depends on the side you came from: the Wroughtnaut on the King's Road (west), the Frostmaw on the Bearers' Road (north), Ignis on the Physic Road (east), the Void Blossom on the Mourners' Way (south)."
+		"Who bars the causeway depends on the side you came from: the Frostmaw on the Bearers' Road (north), the Void Blossom on every other road."
 		""
 		"Every boss of the Citadel counts for the whole world and stays beaten. Where one fell a bell is left: ring it and that boss comes back, for a friend who missed it or just for the fight. A boss beaten again rests for a day."
 		""

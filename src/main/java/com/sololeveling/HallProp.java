@@ -22,6 +22,8 @@ import net.minecraft.world.phys.AABB;
  */
 public class HallProp extends Entity {
    public static final int THEATRE = Halls.THEATRE, CATHEDRAL = Halls.CATHEDRAL, VOID = Halls.VOID, CAR = 4, FEED = 5, ANCHOR = 6, STRIKE = 7, HAND = 8, SPIKE = 9;
+   /** What a car does that comes down to an island after the last fight: hanging lower and lower; standing there. Any other state is a floor's own car. */
+   public static final int LOWERING = 1000, LOWERED = 1001;
    private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(HallProp.class, EntityDataSerializers.INT);
    /** What the prop is doing: a hall's parts broken or struck, a car's gate, a tube's side. */
    private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(HallProp.class, EntityDataSerializers.INT);
@@ -95,10 +97,15 @@ public class HallProp extends Entity {
       };
    }
 
+   /** A car sent down after the last fight, on a chain that goes up into the dark. */
+   public boolean sent() {
+      return this.kind() == CAR && this.state() >= LOWERING;
+   }
+
    /** The halls reach far past their entity: culling mods are told so. */
    @Override
    public AABB getBoundingBoxForCulling() {
-      return this.getBoundingBox().inflate(this.kind() <= VOID ? 200.0 : 40.0);
+      return this.getBoundingBox().inflate(this.kind() <= VOID || this.sent() ? 200.0 : 40.0);
    }
 
    @Override
@@ -117,7 +124,7 @@ public class HallProp extends Entity {
       if (this.kind() != CAR || hand != InteractionHand.MAIN_HAND) {
          return InteractionResult.PASS;
       }
-      if (player instanceof ServerPlayer hunter) {
+      if (player instanceof ServerPlayer hunter && this.state() != LOWERING) {
          Ride.up(hunter, this);
       }
       return InteractionResult.sidedSuccess(this.level().isClientSide);

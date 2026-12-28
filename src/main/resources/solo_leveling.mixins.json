@@ -15,6 +15,7 @@
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
     "LevelBlocksMixin",
+    "LivingEntityMixin",
     "MiniBossCapMixin",
     "PlayerEnchantMixin",
     "PostAttackMixin",

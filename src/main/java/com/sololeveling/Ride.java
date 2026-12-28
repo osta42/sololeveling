@@ -185,6 +185,76 @@ public final class Ride {
       level.playSound(null, at, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.5F, 0.6F);
    }
 
+   /** Ticks before the car sent down is seen, and how long it hangs in the air on its way. */
+   static final int SENT = 40;
+   public static final int LOWERS = 140;
+   /** The car sent down to where the last fight ended, and the ticks until it stands. It goes when its floor closes. */
+   private static HallProp sent;
+   private static ServerLevel sentTo;
+   private static BlockPos sentAt;
+   private static int sentFloor, sentLeft;
+
+   /**
+    * The fight has ended far from the car that brought the hunters: one comes down to them out of the dark (owner,
+    * 2026-12-27: "a way back without commands"). {@code at} is the middle of the car, on firm ground.
+    */
+   static void lower(ServerLevel level, int floor, BlockPos at) {
+      recall();
+      if (lift.test(level.getServer().overworld())) {
+         sentTo = level;
+         sentFloor = floor;
+         sentAt = at.immutable();
+         sentLeft = SENT + LOWERS;
+      }
+   }
+
+   /** The floor closes: the car sent down is there no more. */
+   static void recall() {
+      if (sent != null) {
+         sent.discard();
+      }
+      sent = null;
+      sentTo = null;
+      sentLeft = 0;
+   }
+
+   /** The car that was sent down, once it hangs there or stands; otherwise null. */
+   static HallProp sent() {
+      return sent;
+   }
+
+   private static void lowers() {
+      if (sentTo == null || sentLeft <= 0) {
+         return;
+      }
+      sentLeft--;
+      double x = sentAt.getX() + 0.5, y = sentAt.getY(), z = sentAt.getZ() + 0.5;
+      if (sentLeft == LOWERS - 1) {
+         sent = HallProp.place(sentTo, HallProp.CAR, x, y, z + 2.4, HallProp.LOWERING);
+         sentTo.playSound(null, x, y + 12.0, z, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 4.0F, 0.6F);
+      }
+      if (sentLeft < LOWERS && sentLeft > 0) {
+         if (sentLeft % 12 == 0) {
+            sentTo.playSound(null, x, y + 4.0, z, SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 2.5F, 0.5F);
+         }
+         if (sentLeft % 5 == 0) {
+            // where it will stand
+            for (int i = 0; i < 24; i++) {
+               double a = Math.PI * 2 * i / 24;
+               sentTo.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, x + Math.cos(a) * 3.4, y + 0.1, z + Math.sin(a) * 3.4, 1, 0.0, 0.0, 0.0, 0.0);
+            }
+         }
+      }
+      if (sentLeft == 0) {
+         sent.state(HallProp.LOWERED);
+         sentTo.playSound(null, sentAt, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 2.0F, 0.6F);
+         sentTo.playSound(null, sentAt, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 0.8F);
+         for (ServerPlayer player : Floors.hunters(sentFloor)) {
+            player.sendSystemMessage(Component.translatable("spire.solo_leveling.lowered").withColor(0x9FD8FF));
+         }
+      }
+   }
+
    static boolean waits(ServerLevel level, int floor) {
       return lift.test(level.getServer().overworld());
    }
@@ -223,7 +293,7 @@ public final class Ride {
 
    /** The dial of the car on a floor: everyone standing in it goes back up. */
    static void up(ServerPlayer asker, HallProp car) {
-      if (Floors.floor(asker) == 0 || travelling(asker)) {
+      if (Floors.floor(asker) == 0 || travelling(asker) || car.state() == HallProp.LOWERING) {
          return;
       }
       // the leader takes the party along; any other member goes up alone and moves nobody else of it
@@ -328,6 +398,7 @@ public final class Ride {
 
    static void tick(MinecraftServer server) {
       trips(server);
+      lowers();
       ServerLevel overworld = server.overworld();
       if (state == IDLE) {
          // whoever comes near sees the great dial stand at the world's depth
@@ -406,6 +477,7 @@ public final class Ride {
       agreed = new ArrayList<>();
       group = null;
       TRIPS.clear();
+      recall();
       if (Spire.car(event.getServer().overworld())) {
          gate(event.getServer().overworld(), false);
       }

@@ -680,6 +680,12 @@ final class DeepRender {
             case HallProp.CATHEDRAL -> this.cathedral(prop, p, age);
             case HallProp.VOID -> this.island(prop, p, age);
             case HallProp.CAR -> {
+               if (prop.state() == HallProp.LOWERING) {
+                  // out of the dark, slower and slower, swaying a little on its chain
+                  float left = 1 - Math.min(1, since / com.sololeveling.Ride.LOWERS);
+                  stack.translate(0.25 * left * sin(age * 0.05F), 110 * left * left, 0.2 * left * sin(age * 0.037F));
+                  since = 0;
+               }
                // it lands, and the gate goes up
                p.move("gate", 0, 2.9F * ramp(since, 14, 34), 0);
                stack.translate(0.012 * sin(age * 0.9F) * (1 - ramp(since, 0, 20)), 0, 0);
@@ -713,6 +719,12 @@ final class DeepRender {
             }
          }
          boolean hall = prop.kind() <= HallProp.VOID;
+         if (prop.sent()) {
+            DeepArt.Shape cable = DeepArt.shape("cable");
+            if (cable != null) {
+               DeepArt.drawKept(cable, new DeepArt.Pose(cable.skin), stack, buffers, light, OverlayTexture.NO_OVERLAY);
+            }
+         }
          if (hall) {
             DeepArt.draw(shape, p, stack, buffers, this.lights(prop, shape), OverlayTexture.NO_OVERLAY, true);
          } else {

@@ -45,3 +45,15 @@ Two arms of the king that move, four pieces of masonry beside the bed, the knigh
 - Whether the leap catches on pillars; if it does, he lands short and nobody is hurt. He does not leap onto the stair.
 - Whether the rocks and the clap catch on the broken bays round the island.
 - The hands of the island do not move with the hunters they throw: they open and let go.
+
+## The way back up (2026-12-27)
+
+Owner: "okay can we make a way back without commands". Until 2.82.1 the car stayed behind at the cathedral and hunters on the island could only wait ten minutes. Everything below is Claude's pick, for the owner to change. Code: `Ride.lower`, `Ride.recall`, `Floors.deepen`.
+
+- Two seconds after he falls the car comes down on its chain out of the dark, seven seconds long, slower and slower. A ring of light shows where it will stand. Its dial works once it stands.
+- It stands 13 blocks behind the island's middle, inside the 17.5 that are left when the edge has worn away, clear of the chests (up to 6 behind the middle).
+- Its chain is drawn 170 blocks long there, so that nobody sees an end.
+- The dial works as on every floor: the leader takes along who stands in the car, others go alone.
+- As before: ten minutes, the chest's loot comes along, whoever falls off is put back.
+- It goes when the floor closes. If he is felled in the cathedral (only by a command), the car that stands there is the way up.
+- To see it: `bash tools/party-trial.sh home` (two games), `runDeepClient -Ponly=home` (pictures).

@@ -574,6 +574,148 @@ public final class PartyTrial {
       check(on(() -> List.of("host", "guest").stream().allMatch(w -> player(w).getInventory().items.stream().filter(i -> Lore.of(i) == page).count() == 1)), "nobody gets a second one");
    }
 
+   // ---------------------------------------------------------------- the way home from floor 20
+
+   private static final BlockPos ISLE = new BlockPos(0, 0, 13);
+
+   private static BlockPos isle() {
+      return Halls.middle(player("host").serverLevel(), Halls.VOID);
+   }
+
+   /** The numbers of a floor that is open, by name: until, slot, state. */
+   private static java.lang.reflect.Field of(String name) throws ReflectiveOperationException {
+      var f = ((Map<?, ?>)field(Floors.class, "INSTANCES")).get(20).getClass().getDeclaredField(name);
+      f.setAccessible(true);
+      return f;
+   }
+
+   private static long left() {
+      return on(() -> {
+         try {
+            return of("until").getLong(((Map<?, ?>)field(Floors.class, "INSTANCES")).get(20)) - Pocket.level(server).getGameTime();
+         } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+         }
+      });
+   }
+
+   /** Down to floor 20, through the cathedral onto the island, its edge worn away, and he falls: the car comes down. */
+   private static void island(String round) {
+      home(true);
+      go(() -> Floors.setCleared(server, 19));
+      ask(20, null);
+      tell("guest", "yes");
+      arrived(20, 60);
+      check(on(() -> Ride.sent() == null && HallProp.near(player("host").serverLevel(), HallProp.CAR, isle().offset(ISLE), 40.0) == null), "%s: no car stands at the island before the fight", round);
+      go(() -> DeepTrial.pose(player("host"), Halls.CATHEDRAL, 0, 0, -20, 0.0F, FirstPatient.KNIGHT, FirstPatient.TEAR));
+      check(until(20, () -> on(() -> player("host").distanceToSqr(isle().getCenter()) < 900 && player("guest").distanceToSqr(isle().getCenter()) < 900)), "%s: both are taken to the island", round);
+      sleep(8);
+      go(() -> DeepTrial.thin(player("host")));
+      sleep(28);
+      check(on(() -> player("host").serverLevel().getBlockState(isle().offset(21, -1, 0)).isAir()), "%s: the island's edge has worn away", round);
+      go(() -> DeepTrial.fell(player("host")));
+      check(until(8, () -> won(20)), "%s: he has fallen", round);
+      check(until(5, () -> on(() -> Ride.sent() != null && Ride.sent().state() == HallProp.LOWERING)), "%s: the car hangs in the air", round);
+      sleep(3.5);
+      if (round.equals("alone")) {
+         shot("40-home-coming");
+      }
+      check(until(10, () -> on(() -> Ride.sent().state() == HallProp.LOWERED)), "%s: it stands", round);
+      check(heard("host", "spire.solo_leveling.lowered") && heard("guest", "spire.solo_leveling.lowered"), "%s: both are told", round);
+      String gap = on(() -> {
+         for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+               BlockPos at = isle().offset(ISLE).offset(x, 0, z);
+               if (x * x + z * z < 12 && (player("host").serverLevel().getBlockState(at.below()).isAir() || !player("host").serverLevel().getBlockState(at).isAir())) {
+                  return at.toShortString();
+               }
+            }
+         }
+         return "";
+      });
+      check(gap.isEmpty(), "%s: firm ground under all of it and nothing in it %s", round, gap);
+   }
+
+   private static void dial(String who) {
+      tell(who, "dial");
+   }
+
+   private static void intoCar(String who, double x) {
+      as(who, "tp @s " + (isle().getX() + 0.5 + x) + " " + isle().getY() + " " + (isle().getZ() + 12.6) + " 0 10");
+      sleep(1);
+   }
+
+   private static boolean whole(String who) {
+      return on(() -> {
+         ServerPlayer p = player(who);
+         return p.isAlive() && p.getHealth() == p.getMaxHealth() && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && p.onGround() && p.level() == server.overworld()
+            && Math.hypot(p.getX(), p.getZ()) < 16;
+      });
+   }
+
+   private static void back(String who, double seconds, String round) {
+      check(until(seconds, () -> floor(who) == 0), "%s: %s comes back up", round, who);
+      check(until(10, () -> is(who, "dim", "overworld")), "%s: %s sees the basement", round, who);
+      sleep(1);
+      check(whole(who), "%s: %s stands there whole (%s)", round, who, on(() -> player(who).position() + " " + player(who).getHealth()));
+   }
+
+   private static void wayHome() {
+      island("alone");
+      long left = left();
+      check(left > 11000 && left <= 12020, "the ten minutes stay (%d ticks left)", left);
+      // the edge is still no death
+      as("guest", "tp @s " + (isle().getX() + 26) + " " + isle().getY() + " " + isle().getZ());
+      sleep(1);
+      check(until(15, () -> on(() -> player("guest").distanceToSqr(isle().getCenter()) < 400 && player("guest").isAlive() && player("guest").getY() >= isle().getY() - 0.1)), "whoever falls off is put back");
+      shot("41-home-standing");
+      intoCar("host", -1);
+      intoCar("guest", 1);
+      shot("42-home-inside");
+      dial("guest");
+      sleep(2);
+      shot("43-home-riding");
+      back("guest", 12, "alone");
+      check(floor("host") == 20 && on(() -> !Ride.travelling(player("host"))), "alone: the leader is not taken along");
+      check(heard("guest", "spire.solo_leveling.chest.brought"), "alone: the chest's loot came along");
+      check(on(() -> Ride.sent() != null && !Ride.sent().isRemoved()), "alone: the car stays for the other");
+      dial("host");
+      back("host", 12, "alone");
+      check(on(() -> Ride.sent() == null), "alone: with nobody left the car is gone");
+
+      island("together");
+      intoCar("host", -1);
+      intoCar("guest", 1);
+      dial("host");
+      back("host", 12, "together");
+      back("guest", 2, "together");
+      int[] ticks = on(() -> new int[] {CAME.get(player("host").getUUID())[1], CAME.get(player("guest").getUUID())[1]});
+      check(ticks[0] == ticks[1], "together: in the same moment (%d, %d)", ticks[0], ticks[1]);
+
+      island("by the clock");
+      sleep(3);
+      check(floor("host") == 20 && floor("guest") == 20, "by the clock: nobody is moved who does not ask");
+      go(() -> {
+         try {
+            of("until").setLong(((Map<?, ?>)field(Floors.class, "INSTANCES")).get(20), Pocket.level(server).getGameTime() + 60L);
+         } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+         }
+      });
+      back("host", 10, "by the clock");
+      back("guest", 3, "by the clock");
+      check(on(() -> Ride.sent() == null), "by the clock: the car is gone");
+
+      // the next fight
+      home(true);
+      ask(20, null);
+      tell("guest", "yes");
+      arrived(20, 60);
+      check(on(() -> Ride.sent() == null && HallProp.near(player("host").serverLevel(), HallProp.CAR, isle().offset(ISLE), 40.0) == null), "again: no car at the island");
+      check(on(() -> !Floors.mobs(player("host")).isEmpty()), "again: he lies there");
+      home(true);
+   }
+
    private static String word() {
       try (var in = Lore.class.getResourceAsStream("/assets/solo_leveling_lore/lang/en_us.json")) {
          return java.util.Arrays.stream(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\P{L}+")).filter(LoreEnd::right).findFirst().orElseThrow();
@@ -1785,6 +1927,7 @@ public final class PartyTrial {
             part("support", PartyTrial::support);
             part("marks", PartyTrial::marks);
             part("last", PartyTrial::last);
+            part("home", PartyTrial::wayHome);
             }
          }
       } catch (Throwable e) {

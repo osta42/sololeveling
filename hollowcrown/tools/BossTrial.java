@@ -50,6 +50,8 @@ public final class BossTrial {
    private static final boolean SHORT = System.getProperty("hollowcrown.shots.views", "").contains("short"), DEEP = System.getProperty("hollowcrown.shots.views", "").contains("deep"), TIME = System.getProperty("hollowcrown.shots.views", "").contains("time"), LIFT = DEEP || System.getProperty("hollowcrown.shots.views", "").contains("lift");
    /** The bells of the fallen, the ending's flowers and the king's bell (docs/STORY.md). */
    private static final boolean RITE = System.getProperty("hollowcrown.shots.views", "").contains("rite");
+   /** Only the causeway's guard, come upon from the west. */
+   private static final boolean WEST = System.getProperty("hollowcrown.shots.views", "").contains("west");
    private static volatile int tolls;
    private static BlockPos bell;
    private static int slow;
@@ -60,7 +62,7 @@ public final class BossTrial {
    private static final int EVERY = 13, LONGEST = 20 * 240;
    private static float lost, healed;
    private static int counted, far, lastLoss;
-   private static final Case[] CASES = AGAIN ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false)} : TIME ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false)} : LIFT || RITE ? new Case[0] : SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
+   private static final Case[] CASES = WEST ? new Case[] {new Case(0, 0, 0, false)} : AGAIN ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false)} : TIME ? new Case[] {new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(0, 2, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false), new Case(5, -1, 0, false)} : LIFT || RITE ? new Case[0] : SHORT ? new Case[] {new Case(0, 2, 0, false), new Case(5, -1, 0, false)} : new Case[] {new Case(0, 0, 1, false), new Case(0, 1, 2, true), new Case(0, 2, 0, false), new Case(0, 3, 0, true),
          new Case(1, -1, 1, false), new Case(2, -1, 2, false), new Case(3, -1, 1, false), new Case(4, -1, 2, false), new Case(5, -1, 1, false)};
    private static int at = -1, step, t, wait, failures, hits, y;
    private static String name = "start";
@@ -167,7 +169,7 @@ public final class BossTrial {
             fight(player, CASES[at]);
          } else if (RITE) {
             rite(player);
-         } else if (TIME) {
+         } else if (TIME || WEST) {
             end();
          } else {
             if (SHORT) {
