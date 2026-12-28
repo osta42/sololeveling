@@ -39,3 +39,7 @@ Monsters beyond about 67 blocks are not drawn by the game at all. Video settings
 ## Tests
 - `client/BarShots`: pictures `run/client/screenshots/sl-bars-*.png` at 9, 26, 60 and 100 blocks, by day, by night, on snow, at GUI scale 2 and 3, and the checks beside them. Alone: `runSelftestClient -Ponly=bars`; otherwise at the end of the client self-test.
 - Two connected players: `bash tools/party-trial.sh bars`.
+
+**Results, 2026-12-27 on eddiespc, on 2.82.5:** bar test 33 passed, client self-test 486, server self-test (`-Pgates=none`) 1204, none failed. With 80 wounded creatures in sight the bars take 0.5 ms a frame. All distances, night and snow looked at in pictures.
+
+**Not run yet:** the two connected players (compiled only) and a look with shaders in the whole pack. Both need more memory than there is while the owner plays.
