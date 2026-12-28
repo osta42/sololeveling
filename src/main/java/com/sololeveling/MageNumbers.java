@@ -42,8 +42,9 @@ public final class MageNumbers {
       "wizards:fire_meteor", 2.1F,
       "wizards:frost_blizzard", 6.3F,
       "wizards:arcane_barrage", 5.7F,
-      // about 15.5 land; at 5.6 it does the 55,000 it did in real play before its bolts were known as its own (see Spells.summoned): 15.5 puts it at its aim
-      "wizards:fire_hydra", 5.6F,
+      // about 15.5 land, which would put it at its aim. The owner, 2026-12-27: "maybe let's nerf it a bit". 5.6 was 61,000 a cast in the
+      // whole pack; 8.6 is about 40,000, still the strongest scroll
+      "wizards:fire_hydra", 8.6F,
       "wizards:fire_wall", 12.0F,
       "wizards:frost_elemental", 17.9F,
       "wizards:frost_spikes", 0.5F,

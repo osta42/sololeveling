@@ -493,6 +493,15 @@ public final class SelfTest {
       breaker.enchant(guardbreaker, 5);
       this.check("Guardbreaker loads, fits swords and is read from the weapon", guardbreaker.value().canEnchant(breaker) && Mobs.guardbreaker(breaker, level.registryAccess()) == 5
          && !guardbreaker.value().canEnchant(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_HELMET)));
+      // every staff of every mod that is there; with -PwithSpells also the expansion's own and the Wizards'
+      var staffs = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().map(net.minecraft.world.item.ItemStack::new).filter(s -> Mastery.of(s) == Mastery.Weapon.STAFF).toList();
+      var fits = staffs.stream().filter(s -> guardbreaker.value().canEnchant(s) || s.supportsEnchantment(guardbreaker)).toList();
+      var works = staffs.stream().filter(s -> {
+         s.enchant(guardbreaker, 5);
+         return Mobs.guardbreaker(s, level.registryAccess()) != 0;
+      }).toList();
+      this.check("Guardbreaker fits no staff, and does nothing on one that has it (" + staffs.size() + " staffs; fits " + fits + ", works " + works + ")", fits.isEmpty() && works.isEmpty()
+         && (!net.neoforged.fml.ModList.get().isLoaded("sgexpansion") || !staffs.isEmpty()));
       var past = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD);
       past.enchant(guardbreaker, 200);
       this.check("Guardbreaker works past its limit: levels up to 200 are read, each ignores more, never all",

@@ -191,8 +191,11 @@ public final class Mobs {
       return guardbreaker(weapon, source.getEntity().registryAccess());
    }
 
-   /** The level of Guardbreaker on a weapon, 0 without it. */
+   /** The level of Guardbreaker on a weapon, 0 without it. Never on a staff (the owner, 2026-12-27), also one that has it from before. */
    public static int guardbreaker(net.minecraft.world.item.ItemStack held, net.minecraft.core.HolderLookup.Provider registries) {
+      if (Mastery.of(held) == Mastery.Weapon.STAFF) {
+         return 0;
+      }
       return registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).get(GUARDBREAKER_KEY)
          .map(enchantment -> net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(enchantment, held)).orElse(0);
    }

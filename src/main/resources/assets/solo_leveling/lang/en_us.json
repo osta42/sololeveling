@@ -894,7 +894,7 @@
   "hud.solo_leveling.staggered": "STAGGERED",
   "hud.solo_leveling.defence": "DEF %s%%",
   "enchantment.solo_leveling.guardbreaker": "Guardbreaker",
-  "enchantment.solo_leveling.guardbreaker.desc": "Ignores 12% of a monster's defense per level up to V. Higher levels keep adding, a little less each.",
+  "enchantment.solo_leveling.guardbreaker.desc": "Ignores 12% of a monster's defense per level up to V. Higher levels keep adding, a little less each. Does nothing on staffs.",
   "hud.solo_leveling.parry": "PARRY",
   "hud.solo_leveling.stagger": "STAGGER",
   "hud.solo_leveling.ceremony.rank": "NEW RANK",
