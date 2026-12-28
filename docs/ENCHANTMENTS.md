@@ -28,7 +28,7 @@ Alex's Caves and Alex's Mobs, Silent Gear Expansion, Spell Power, Spell Engine, 
 | Sun repair | Photosynthesis |
 | Elytra armour | Plated |
 
-## Level 10 is the top (branch `claude/enchant-caps`, not installed)
+## Level 10 is the top (Solo Leveling 2.82.4, installed 2026-12-27 20:16)
 Owner, 2026-12-27, after playing with level 10 enchantments and Equilibrium armour ("the entirety of the game was a doozy"): "globally level 10 enchants is more then good enough", and "cap them lower to not have redundant levels". This replaces "unlimited" below.
 - `Limitless.TOP` = 10, on the anvil and at the enchanting table. The rest of the two sections below still holds (books, prices, shelves).
 - **Protection enchantments stop at most 70% of a blow for a hunter** (`Limitless.PROTECTION_LIMIT`, `LivingEntityMixin`); the game's limit is 80%. A full set of Protection IV still stops 64%. Falls keep 80%, creatures too.
