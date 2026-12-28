@@ -28,6 +28,9 @@ import net.minecraft.world.phys.Vec3;
  * The First Patient, floor 20: the king the Citadel was built to keep alive. One: frail, in the bed that was his throne,
  * fed by four tubes that guard him while they hold. Two: a knight of crystal whose armour is chipped away. Three: in the
  * Void, winged and too large to reach but for his heart, which lies open after each great attack.
+ *
+ * <p>Since 2026-12-27 (owner: "make the final boss ALOT stronger") he rests less, the knight strings blows together until one
+ * is parried, the tubes on the island mend him while they stand, and in his last half he strikes twice before his heart is bare.
  */
 public final class FirstPatient extends DeepBoss {
    public static final int BED = 1, KNIGHT = 2, RISEN = 3;
@@ -55,6 +58,13 @@ public final class FirstPatient extends DeepBoss {
    /** Hunters this grab closed on; blows of theirs since; near attacks since the last far one; the side he steps to. */
    private int caught, struggle, nears, side = 1;
    private long graspAt, leapAt;
+   /** How much of his usual rest each form takes between attacks; the knight's sinks to the second as he is worn down. */
+   private static final float REST_BED = 0.7F, REST_KNIGHT = 0.8F, REST_KNIGHT_LAST = 0.5F, REST_RISEN = 0.6F;
+   /** The share of his health one tube on the island gives back each second. */
+   private static final float FED = 0.0005F;
+   /** Blows the knight may still string onto this one; whether a new string may begin; whether the risen king has struck once already. */
+   private int more;
+   private boolean fresh = true, once, mending;
 
    /** A hunter in one of his hands. Two at once are more than {@link Holds} knows. */
    private static final class Grip {
@@ -112,9 +122,88 @@ public final class FirstPatient extends DeepBoss {
       return super.kicks() && act != SHELL && act != TEAR && act != ARISE && act != LEAP;
    }
 
-   /** Turned aside, a lunge is over: it does not strike again on the next step. */
+   /** How far through this form he is: 1 at its start, 0 at its end. */
+   private float left() {
+      float top = this.form() == BED ? 1.0F : this.form() == KNIGHT ? FIRST_END : SECOND_END, end = this.form() == BED ? FIRST_END : this.form() == KNIGHT ? SECOND_END : 0.0F;
+      return Mth.clamp((this.getHealth() / this.getMaxHealth() - end) / (top - end), 0.0F, 1.0F);
+   }
+
+   @Override
+   protected void done(int gap) {
+      float rest = this.form() == BED ? REST_BED : this.form() == RISEN ? REST_RISEN : Mth.lerp(this.left(), REST_KNIGHT_LAST, REST_KNIGHT);
+      super.done(Math.round(gap * rest));
+   }
+
+   /**
+    * The knight's blow is over: another follows at once, with its whole warning, while the string lasts. One follow-up, two in his
+    * last half. A parry ends the string, and after a string he rests longer: that is the time to strike.
+    */
+   private void follow(ServerLevel level, int gap) {
+      ServerPlayer target = this.nearest();
+      if (this.fresh) {
+         this.fresh = false;
+         this.more = this.left() < 0.5F ? 2 : this.random.nextFloat() < 0.6F ? 1 : 0;
+      }
+      if (this.more > 0 && target != null) {
+         double d = flat(this.getX(), this.getZ(), target);
+         int next = d < 6.0 ? this.act() == SWEEP ? CLEAVE : SWEEP : d < 14.0 && this.act() != LUNGE ? LUNGE : QUAKE;
+         this.more--;
+         this.last = next;
+         this.side = -this.side;
+         this.act(next);
+         return;
+      }
+      this.done(this.left() < 0.5F ? gap + 22 : gap + 8);
+   }
+
+   /** A great attack of the risen king is over: his heart is bare, but in his last half only after a second one. */
+   private void tire() {
+      if (!this.once && this.left() < 0.5F) {
+         this.once = true;
+         this.act(this.pick(new ArrayList<>(List.of(VOLLEY, CROWN, ROCKS))));
+         return;
+      }
+      this.once = false;
+      this.act(OPEN);
+   }
+
+   /** While tubes stand on the island they mend him, never past where this form began. */
+   private void mend(ServerLevel level) {
+      float top = this.getMaxHealth() * SECOND_END;
+      if (this.feeds.isEmpty() || this.act() == ARISE || !this.isAlive() || this.tickCount % 20 != 0 || this.getHealth() >= top) {
+         return;
+      }
+      if (!this.mending) {
+         this.mending = true;
+         this.say("boss.solo_leveling.patient.mending");
+      }
+      this.setHealth(Math.min(top, this.getHealth() + this.getMaxHealth() * FED * this.feeds.size()));
+      for (HallProp tube : this.feeds) {
+         Fx.motes(level, tube.getX(), tube.getY() + 1.5, tube.getZ(), 10, 0.5, 0.05, PINK);
+      }
+      Fx.motes(level, this.getX(), this.getY() + 3.0, this.getZ(), 12, 1.6, 0.04, PINK);
+   }
+
+   /** In his last half lances also fall where the hunters stand while he does something else, marked as always. */
+   private void lances(ServerLevel level, int t, int until) {
+      if (this.left() >= 0.5F || t < 30 || t > until || t % 40 != 30) {
+         return;
+      }
+      double y = this.home.getY();
+      for (ServerPlayer player : this.hunters(120.0)) {
+         double x = player.getX(), z = player.getZ();
+         this.violet(level, x, y, z, 1.8, 28, 0.6F, 0xD0A8FF, () -> {
+            HallProp.passing(level, HallProp.SPIKE, x, y, z, 4, 26);
+            level.playSound(null, x, y, z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.5F, 0.8F);
+         });
+      }
+   }
+
+   /** Turned aside, a lunge is over: it does not strike again on the next step. And no blow follows one that was parried. */
    @Override
    protected void parried(ServerPlayer player) {
+      this.more = 0;
+      this.fresh = false;
       if (this.act() == LUNGE && this.age < 27) {
          this.age = 27;
       }
@@ -245,6 +334,7 @@ public final class FirstPatient extends DeepBoss {
             }
          }
       }
+      this.mend(level);
       this.edge(level);
    }
 
@@ -372,6 +462,8 @@ public final class FirstPatient extends DeepBoss {
          if (!can.isEmpty()) {
             this.nears = d < 9.0 ? this.nears + 1 : 0;
             this.side = this.random.nextBoolean() ? 1 : -1;
+            this.fresh = true;
+            this.more = 0;
             this.act(this.pick(can));
             return;
          }
@@ -690,7 +782,7 @@ public final class FirstPatient extends DeepBoss {
          level.playSound(null, this.to.x, y, this.to.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 4.0F, 0.5F);
       }
       if (t >= (this.caught > 0 ? 92 : 80)) {
-         this.act(OPEN);
+         this.tire();
       }
    }
 
@@ -744,7 +836,7 @@ public final class FirstPatient extends DeepBoss {
          }
       }
       if (t >= 58) {
-         this.done(16);
+         this.follow(level, 16);
       }
    }
 
@@ -849,7 +941,7 @@ public final class FirstPatient extends DeepBoss {
                }
             }
             if (t >= 46) {
-               this.done(18);
+               this.follow(level, 18);
             }
          }
          case SWEEP -> {
@@ -862,7 +954,7 @@ public final class FirstPatient extends DeepBoss {
                }
             }
             if (t >= 36) {
-               this.done(14);
+               this.follow(level, 14);
             }
          }
          case LUNGE -> {
@@ -878,7 +970,7 @@ public final class FirstPatient extends DeepBoss {
                }
             }
             if (t >= 40) {
-               this.done(16);
+               this.follow(level, 16);
             }
          }
          case QUAKE -> {
@@ -966,7 +1058,7 @@ public final class FirstPatient extends DeepBoss {
                }
             }
             if (t >= 84) {
-               this.act(OPEN);
+               this.tire();
             }
          }
          case HANDS -> {
@@ -988,7 +1080,7 @@ public final class FirstPatient extends DeepBoss {
                }
             }
             if (t >= 108) {
-               this.act(OPEN);
+               this.tire();
             }
          }
          case CROWN -> {
@@ -1017,8 +1109,9 @@ public final class FirstPatient extends DeepBoss {
                   }
                }
             }
+            this.lances(level, t, 130);
             if (t >= 164) {
-               this.act(OPEN);
+               this.tire();
             }
          }
          case ROCKS -> {
@@ -1033,8 +1126,9 @@ public final class FirstPatient extends DeepBoss {
                   this.heave(level, this.by((i % 2 == 0 ? -1 : 1) * (i < 2 ? 6.5 : 4.5), i < 2 ? 11.0 : 6.0, 5.0), at, i, 2.8F, 1.2F, 3.6, true);
                }
             }
+            this.lances(level, t, 80);
             if (t >= 92) {
-               this.act(OPEN);
+               this.tire();
             }
          }
          case CLAP -> {

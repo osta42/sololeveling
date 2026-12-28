@@ -386,8 +386,41 @@ public final class CitadelSpoils {
       return (last ? 385.0 : 360.0) * past(1.0 + Mobs.monsterDamage(hunter), 1.0 + Mobs.monsterDamage(TOP_LEVEL)) / Mobs.gapDamage(level, hunter);
    }
 
-   /** A creature of the descent's floors gets the health and attack of its rank. Called once it has its level. */
+   /**
+    * Everything that fights in the descent has twice the health and hits 15% harder than its rank gives (owner, 2026-12-27: "tune all
+    * mobs with 15 percent more damage and double health"), both bosses too. The last boss has half as much health again and hits
+    * another 30% harder ("make the final boss ALOT stronger up to you"). Neither changes what a kill pays.
+    */
+   static final double DEEP_HEALTH = 2.0, DEEP_DAMAGE = 1.15, LAST_HEALTH = 1.5, LAST_DAMAGE = 1.3;
+   private static final ResourceLocation DESCENT = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "descent");
+
+   /** How many times the health this creature has for being one of the descent's; 1 for any other. */
+   static double descentHealth(net.minecraft.world.entity.LivingEntity entity) {
+      var health = entity.getAttribute(Attributes.MAX_HEALTH);
+      AttributeModifier more = health == null ? null : health.getModifier(DESCENT);
+      return more == null ? 1.0 : 1.0 + more.amount();
+   }
+
+   /** How many times as hard this creature hits for being one of the descent's: counted when a blow arrives, so for areas, thrown things and wounds alike. */
+   static double descentDamage(Mob mob) {
+      return descentHealth(mob) <= 1.0 ? 1.0 : mob instanceof FirstPatient ? DEEP_DAMAGE * LAST_DAMAGE : DEEP_DAMAGE;
+   }
+
+   /** A creature of the descent's floors gets its strength. Called once it has its level. */
    static void deadly(Mob mob, int floor, int hunter) {
+      var health = mob.getAttribute(Attributes.MAX_HEALTH);
+      if (health != null) {
+         health.removeModifier(DESCENT); // the least of each rank is measured without it
+      }
+      ranked(mob, floor, hunter);
+      if (health != null) {
+         health.addOrReplacePermanentModifier(new AttributeModifier(DESCENT, DEEP_HEALTH * (mob instanceof FirstPatient ? LAST_HEALTH : 1.0) - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+         mob.setHealth(mob.getMaxHealth());
+      }
+   }
+
+   /** The health and attack of its rank. */
+   private static void ranked(Mob mob, int floor, int hunter) {
       int level = Mobs.level(mob);
       // three fifths harder by floor 10 and nine tenths by the last, with what the gap in levels adds counted in
       double grown = (floor <= 10 ? 1.0 + 0.6 * (floor - 1) / 9.0 : 1.6 + 0.03 * (floor - 10)) / Mobs.gapDamage(level, hunter);

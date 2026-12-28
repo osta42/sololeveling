@@ -295,7 +295,7 @@ public final class DeepTrial {
       double a = ticks * 0.02, r = risen ? 5.5 : 3.4;
       stand(player, risen ? new Vec3(foe.getX() + Math.sin(a) * 2, foe.getY(), foe.getZ() + r) : new Vec3(foe.getX() + Math.sin(a) * r, foe.getY(), foe.getZ() + Math.cos(a) * r), foe.position());
       foe.invulnerableTime = 0;
-      if (foe.hurt(level.damageSources().playerAttack(player), foe.getMaxHealth() * (crowd ? 0.08F : risen ? 0.02F : 0.012F))) {
+      if (foe.hurt(level.damageSources().playerAttack(player), foe.getMaxHealth() * (crowd ? 0.08F : risen ? 0.006F : 0.012F))) {
          hits++;
       }
       return false;

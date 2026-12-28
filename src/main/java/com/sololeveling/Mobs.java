@@ -252,7 +252,7 @@ public final class Mobs {
       if (level(mob) <= 0 || spared(mob)) {
          return 1.0;
       }
-      return level(mob) >= HARD_FROM && !CitadelSpoils.ours(mob) ? HARDER * LAND_DAMAGE : HARDER;
+      return level(mob) >= HARD_FROM && !CitadelSpoils.ours(mob) ? HARDER * LAND_DAMAGE : HARDER * CitadelSpoils.descentDamage(mob);
    }
 
    /**
