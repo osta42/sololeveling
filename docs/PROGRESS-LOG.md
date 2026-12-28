@@ -2,7 +2,7 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
-## 2026-12-27, 21:15: the Mage a tenth weaker (2.84.1, branch `claude/mage-minus-ten`, not installed)
+## 2026-12-27, 21:15: the Mage a tenth weaker (2.84.1, branch `claude/mage-minus-ten`, installed 21:09)
 All of a Mage's damage times 0.9 (owner). `docs/SKILLS.md`, "The Mage". Compiled only, on the owner's word.
 
 ## 2026-12-27, 21:00: the descent harder and its levels faster, joined with what is installed (2.84.0, branch `claude/joined-2.84.0`, not installed)
