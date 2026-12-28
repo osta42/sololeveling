@@ -1,5 +1,5 @@
 plugins { id 'java-library'; id 'net.neoforged.moddev' }
-version = '0.21.0'
+version = '0.21.1'
 group = 'com.hollowcrown'
 base { archivesName = 'hollow-crown-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -36,6 +36,17 @@ neoForge {
             systemProperty 'hollowcrown.valecheck', 'true'
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx5G'
+        }
+        // Who bars the causeway, with the pack's own creatures (WardenCheck: which jars it needs, and how to run it)
+        wardenServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/wardens')
+            systemProperty 'hollowcrown.proof', 'true'
+            systemProperty 'hollowcrown.proof.sites', 'none'
+            systemProperty 'hollowcrown.wardencheck', 'true'
+            systemProperty 'hollowcrown.wardencheck.again', project.hasProperty('keep').toString()
+            systemProperty 'hollowcrown.seed', '1'
+            jvmArgument '-Xmx3G'
         }
         // Screenshot run: a client opens a normal world, flies to fixed views of the region, saves
         // run/shots/screenshots/hc-*.png and quits. The window opens on the primary display.
@@ -144,6 +155,7 @@ processResources { if (project.hasProperty('noHeight')) { exclude '**/dimension_
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 // every proof run starts from a new world: a kept world would hand back the last run's chunks
 // but -Pkeep, and -Plate: the world the last waste check left, for whoever comes to the cistern after its levers (WasteCheck.late)
+tasks.matching { it.name == 'runWardenServer' }.configureEach { doFirst { if (!project.hasProperty('keep')) project.delete('run/wardens/world') } }
 tasks.matching { it.name == 'runProofServer' }.configureEach { doFirst { if (!project.hasProperty('late') && !project.hasProperty('keep')) project.delete('run/proof/world') } }
 // test clients play no sound (owner, 2026-12-20): every run*Client starts with the master volume at 0
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {

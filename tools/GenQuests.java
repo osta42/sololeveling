@@ -311,7 +311,7 @@ public class GenQuests {
          "The valley is level 95 to 100 and no wings work near the Citadel. The four roads are the good way in."))
          .story(1).task(milestone("land_100")).icon("minecraft:oxeye_daisy").pay(50).reward(give("solo_leveling:mana_vial_supreme", 2)).at(2.5, 0));
       c.add(beat(new Quest("kw_warden", "The Warden of the Road", "The warden on the causeway falls",
-         "Who bars the causeway depends on the side you came from: the Wroughtnaut on the King's Road (west), the Frostmaw on the Bearers' Road (north), Ignis on the Physic Road (east), the Void Blossom on the Mourners' Way (south).",
+         "Who bars the causeway depends on the side you came from: the Frostmaw on the Bearers' Road (north), the Void Blossom on every other road.",
          "Every boss of the Citadel counts for the whole world and stays beaten. Where one fell a bell is left: ring it and that boss comes back, for a friend who missed it or just for the fight. A boss beaten again rests for a day."))
          .task(milestone("citadel_warden")).icon("minecraft:iron_bars").after("cr_heart").pay(40).at(5, 0));
       c.add(beat(new Quest("kw_last", "Maledictus", "The one on the throne falls",

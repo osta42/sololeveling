@@ -84,15 +84,15 @@ The last line can be worked out by a player: a pace a night, the distance on the
 **The bosses of the Citadel**, each somebody's duty gone on too long:
 | Boss | What it was |
 |---|---|
-| Ferrous Wroughtnaut (King's Road) | The heralds' champion, sent in armour to stand by the coffin. The armour still stands |
 | Frostmaw (Bearers' Road) | The beast that drew the king's sledge. The crystal it guards was a child's present, to give to papa |
-| Ignis (Physic Road) | The fire the physicians kept for their irons |
-| Void Blossom (Mourners' Way) | A wreath, laid at the gate in the first winter. It took |
+| Void Blossom (King's Road, Physic Road, Mourners' Way) | A wreath, laid at the gate in the first winter. It took |
 | Possessed Paladin | Swore that nobody would pass until the king walked out |
 | Aptrgangr | Harl Brandt, steward of the hall. Died in the twentieth winter and came to work the next day |
 | Fractured Apostle | Chaplain Thwaite. Half of him prays that the king may live, half that he may not |
 | Withered Abomination | What was cut out of the king in the first ten winters. It was not thrown away |
 | Maledictus | The Regent. A throne must be sat on |
+
+(Until 2026-12-27 the Wroughtnaut and Ignis stood here too; owner: "remove him and ignis from the cirtadel jsut do the plant for the river".)
 
 Their bells bring them back because the big bell taught the small ones.
 

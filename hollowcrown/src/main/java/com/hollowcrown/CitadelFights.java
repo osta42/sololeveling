@@ -48,8 +48,10 @@ final class CitadelFights {
 
    static final int SURFACE = -1000;
    static final Spot[] SPOTS = {
-         // the causeway: the warden of the route the hunter came by (pass, frost, ember, verdant)
-         new Spot(0, "The Gate Warden", 0.5, SURFACE, 168.5, 18, "mowziesmobs:ferrous_wroughtnaut", "mowziesmobs:frostmaw", "cataclysm:ignis", "bosses_of_mass_destruction:void_blossom"),
+         // the causeway: the warden of the route the hunter came by, in Terrain's order: pass, frost, ember, verdant. Since 2026-12-27 the
+         // Void Blossom bars three of them and the Frostmaw keeps the north (owner: "remove him and ignis from the cirtadel jsut do the
+         // plant for the river"). Four entries all the same: the route picks by its number
+         new Spot(0, "The Gate Warden", 0.5, SURFACE, 168.5, 18, "bosses_of_mass_destruction:void_blossom", "mowziesmobs:frostmaw", "bosses_of_mass_destruction:void_blossom", "bosses_of_mass_destruction:void_blossom"),
          new Spot(1, "The Possessed Paladin", 0.5, 0, 58.5, 14, "legendary_monsters:posessed_paladin"),
          new Spot(2, "The Aptrgangr", 0.5, 0, -4.5, 14, "cataclysm:aptrgangr"),
          new Spot(3, "The Fractured Apostle", 2.5, 24, 2.5, 13, "legendary_monsters:fractured_apostle"),
