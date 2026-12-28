@@ -33,7 +33,7 @@ Sizes are width (x) by length (z) by height, in blocks, and may move by about a 
 | 18 | `18-sleeping-city` | The Sleeping City | Void | 190 | 180 x 180 x 90 | His dream of the city above: houses upside down, streets that end in stars | The Citadel, tiny, under a glass dome |
 | 19 | `19-last-corridor` | The Last Corridor | Void | 195 | 70 x 220 x 60 | Floor 2's ward again, torn into floating pieces; every bed is his | The bell from floor 1 rings |
 
-Floors 10 (Great Theatre, level 148) and 20 (Buried Cathedral, then the Void, level 200) are built: see `docs/HOLLOW_CROWN.md`, "As built, step two", pictures in `docs/shots/hollow-crown/descent/`.
+Floors 10 (Great Theatre, level 200) and 20 (Buried Cathedral, then the Void, level 250) are built: see `docs/HOLLOW_CROWN.md`, "As built, step two", pictures in `docs/shots/hollow-crown/descent/`.
 
 ## Threads between floors
 Plan your end of these so that both ends match. Do not plan the other floor.

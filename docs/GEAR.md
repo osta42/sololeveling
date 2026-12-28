@@ -306,3 +306,13 @@ The owner: "for the descent can we tune all mobs with 15 percent more damage and
 - **`pack/config/attributefix/minecraft/generic.max_health.json` must be installed with the jar.** The pack stops all health at 1,000,000, which he would pass with three hunters. Without the file he stops there.
 - The numbers to change: `DEEP_HEALTH`, `DEEP_DAMAGE`, `LAST_HEALTH`, `LAST_DAMAGE`.
 
+
+## The descent's levels climb faster (2026-12-27, Solo Leveling 2.84.0)
+The owner: "increase the mob level ramp a bit too, i wanne be fighting level 200s half way thru the descent". Code: `Floors.mobLevel`; the numbers to change: `HALF`, `HALF_LEVEL`, `LAST_LEVEL`.
+
+- **Floor 1 is 101 as before, floor 10 is 200 (was 148), floor 20 is 250 (was 200).** Eleven levels a floor down to floor 10, five after. The 250 is our pick: the owner named only the 200, and the second half should still climb.
+- **Ordinary creatures grow with it** (worked out, for a level 120 hunter): about 25% more health on floor 10's depth, 22% on floor 15, 20% on floor 19. They shrug off 40% of a blow from floor 10 on (was 30% there, 39% on floor 19), which is as high as defence goes. The set blows of each rank stay; only light blows on the first floors gain.
+- **The two bosses keep the health and blows they had** (about 288,000 and 600,000 on a first descent): by level alone the Surgeon would have had 640,000, more than the last boss, right after both were doubled. Their own numbers in `Deep` are smaller by as much as the level adds. The Surgeon does shrug off 40% now instead of 30%, so he lasts about 17% longer.
+- A kill pays more XP on floors 2 to 9, as a creature far above the hunter always does (at most twice).
+- A hunter above a floor's level still lifts it to their own. Loot, Citadel and gates are unchanged.
+- Not fought in a game at the new levels.

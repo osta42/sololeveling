@@ -569,7 +569,7 @@ Owner: "first of all design step one fully". Sheet: `docs/shots/hollow-crown/des
 | 9 | Forest | 19 | Void |
 | **10** | **The Head Surgeon** | **20** | **The First Patient** |
 
-- Levels run from 101 to 200, a little over five a floor (floor 10 is 148).
+- Levels run from 101 to 250: eleven a floor down to 200 on floor 10, then five (owner, 2026-12-27; was 101 to 200, floor 10 at 148). `docs/GEAR.md`, last section.
 - First-clear XP keeps the old total of 18 levels: half a level for a floor, one for an elite, three for floor 10, five for floor 20 (that is 18: 16 floors make 8, two elites 2). Skill Runes keep their total of 7: three and four.
 - The four Silent Gear boss materials go two to each boss.
 - The landscapes are used as they are for now; sunken versions are step J5.
