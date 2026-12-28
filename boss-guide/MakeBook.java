@@ -179,10 +179,13 @@ public class MakeBook {
       Files.createDirectories(data.resolve("recipe"));
       Files.createDirectories(data.resolve("loot_table"));
       Files.createDirectories(data.resolve("function"));
-      Files.writeString(pack.resolve("pack.mcmeta"), "{\"pack\":{\"pack_format\":48,\"description\":\"Boss Killing Guide: craft it from a book and an iron sword\"}}\n");
+      Files.writeString(pack.resolve("pack.mcmeta"), "{\"pack\":{\"pack_format\":48,\"description\":\"Boss Killing Guide: yours from the start, or crafted from a book and an iron sword\"}}\n");
       Files.writeString(data.resolve("recipe/boss_killing_guide.json"), "{\"type\":\"minecraft:crafting_shapeless\",\"category\":\"misc\",\"ingredients\":[{\"item\":\"minecraft:book\"},{\"item\":\"minecraft:iron_sword\"}],\n\"result\":{\"id\":\"minecraft:written_book\",\"count\":1,\"components\":{\"minecraft:written_book_content\":" + content + "}}}\n");
       Files.writeString(data.resolve("loot_table/book.json"), "{\"type\":\"minecraft:generic\",\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"minecraft:written_book\",\"functions\":[{\"function\":\"minecraft:set_components\",\"components\":{\"minecraft:written_book_content\":" + content + "}}]}]}]}\n");
       Files.writeString(data.resolve("function/give.mcfunction"), "loot give @s loot boss_guide:book\n");
+      // every hunter has it from the start: given once, on the first tick in a world, and never again
+      Files.createDirectories(data.resolve("advancement"));
+      Files.writeString(data.resolve("advancement/spawn_loot.json"), "{\"criteria\":{\"joined\":{\"trigger\":\"minecraft:tick\"}},\"rewards\":{\"loot\":[\"boss_guide:book\"]}}\n");
       System.out.println(bosses.size() + " bosses, " + pages.size() + " pages, " + content.length() / 1024 + " KB");
    }
 }

@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-27, 20:24: the boss killing guide is given at the start, installed
+Owner: "add it to the spawn loot", "yes test and install". One file more in the data pack (`advancement/spawn_loot.json`): once per hunter and world, older worlds too. A first join in a test world put one book in the inventory (without the pack's other mods). Backup `backups/before-boss-guide-spawn-20261227-2024`.
+
 ## 2026-12-27: the boss killing guide as a Minecraft book, installed
 Owner: "make it into a minecraft book with an index", "with all the bosses". A data pack in `boss-guide/` (see its README): 149 bosses, 444 pages, facts read from the mods' code. Every line and all 1,172 links checked outside the game; installed the same day on the owner's yes as `moonlight-global-datapacks/boss-guide-datapack` (remove: delete that folder); not opened in the game yet.
 
