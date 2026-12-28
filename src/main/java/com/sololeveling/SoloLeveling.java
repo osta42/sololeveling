@@ -110,6 +110,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Guide.class);
       NeoForge.EVENT_BUS.register(Party.class);
       NeoForge.EVENT_BUS.register(PartyMarks.class);
+      NeoForge.EVENT_BUS.register(FriendlyFire.class);
       NeoForge.EVENT_BUS.register(RaidRegistry.class);
       NeoForge.EVENT_BUS.register(Bosses.class);
       NeoForge.EVENT_BUS.register(Camps.class);

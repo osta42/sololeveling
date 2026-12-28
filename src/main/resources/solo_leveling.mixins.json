@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "SummonBlowMixin",
+    "SweepMixin",
     "AbstractVillagerMixin",
     "AbstractArrowMixin",
     "AnvilMenuMixin",
@@ -16,6 +17,7 @@
     "LevelBlocksMixin",
     "MiniBossCapMixin",
     "PlayerEnchantMixin",
+    "PostAttackMixin",
     "RecipeUnlockedTriggerMixin",
     "SimpleCriterionTriggerMixin",
     "SmithingTransformRecipeMixin",
@@ -24,6 +26,7 @@
     "SpellExecutionMixin",
     "SpellImpactsMixin",
     "SpellParametersMixin",
+    "SpellRelationsMixin",
     "TagLoaderMixin"
   ],
   "client": [

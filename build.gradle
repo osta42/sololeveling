@@ -5,7 +5,7 @@ base { archivesName = 'solo-leveling-system-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 evaluationDependsOn(':hollowcrown') // the Spire's screenshot run loads Hollow Crown beside this mod
 
-// One name and signature of Spell Engine, hand-written, only to compile SpellImpactsMixin: not in the jar, nothing of Spell Engine's is used or shipped
+// Names and signatures of Spell Engine, hand-written, only to compile SpellImpactsMixin and SpellRelationsMixin: not in the jar, nothing of Spell Engine's is used or shipped
 sourceSets { spellengine }
 dependencies { compileOnly sourceSets.spellengine.output }
 // Names and signatures of Xaero's Minimap, hand-written, only to compile MinimapPingLink: not in the jar, nothing of Xaero's is used or shipped

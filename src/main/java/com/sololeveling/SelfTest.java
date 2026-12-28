@@ -302,6 +302,12 @@ public final class SelfTest {
       this.party(level, player, data);
       this.partyJoin(level, player);
       try {
+         new SelfTestFriendly(level, player, this::check).run();
+      } catch (ReflectiveOperationException e) {
+         LOG.error("friendly fire", e);
+         this.check("friendly fire could be tested", false);
+      }
+      try {
          new SelfTestLore(level, player, this::check).run();
       } catch (java.io.IOException e) {
          throw new IllegalStateException(e);
