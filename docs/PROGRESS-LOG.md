@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-27, evening: enchantments end at level 10 (branch `claude/enchant-caps`, not installed)
+Lower tops where further levels do nothing (Protection 5), and Protection stops at most 70% of a blow for a hunter instead of 80%. `docs/ENCHANTMENTS.md`. Compiled only, on the owner's word.
+
 ## 2026-12-27, 17:05: Fire Hydra toned down, no Guardbreaker on staffs (2.82.1, installed 17:37)
 Hydra 61,265 to 41,004 a cast on the bench of `docs/balance/spells.md`; the owner asked for "a bit". `Mobs.guardbreaker` answers 0 for a staff, and the expansion's staff is off the enchantment's list.
 

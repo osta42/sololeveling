@@ -1541,11 +1541,19 @@ public final class SelfTest {
 
    /** Graded Silent Gear's System bonuses (docs/GEAR.md), set directly since the dev run has no Silent Gear. */
    private void gearGrades(ServerLevel level, FakePlayer player, PlayerData data) {
-      this.check("anvil: five-level enchantments go on, one-level and capped ones stay, a level past the maximum is kept",
-         Limitless.cap(5, 5, false) == 255 && Limitless.cap(1, 1, false) == 1 && Limitless.cap(3, 3, true) == 3 && Limitless.cap(3, 4, true) == 4);
-      this.check("table: Sharpness V at an offer of 45, X at 100, a one-level enchantment stays, a strong offer costs more",
-         Limitless.tableLevel(45, 1, 45, 5, false) == 5 && Limitless.tableLevel(100, 1, 45, 5, false) == 10 && Limitless.tableLevel(300, 25, 25, 1, false) == 1
-            && Limitless.tableLevel(300, 1, 23, 3, true) == 3 && Limitless.price(3, 30) == 3 && Limitless.price(3, 150) == 15);
+      this.check("anvil: five-level enchantments go on to ten, one-level and capped ones stay, a level past the maximum is kept",
+         Limitless.cap(5, 5, false, 10) == 10 && Limitless.cap(1, 1, false, 10) == 1 && Limitless.cap(3, 3, true, 10) == 3 && Limitless.cap(3, 4, true, 10) == 4
+            && Limitless.cap(4, 4, false, 5) == 5 && Limitless.cap(5, 14, false, 10) == 14);
+      var enchantments = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+      this.check("Protection ends at 5, Sharpness at 10, and Protection stops 70% of a blow but still 80% of a fall",
+         Limitless.top(enchantments.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION)) == 5
+            && Limitless.top(enchantments.getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS)) == 10
+            && Limitless.protection(40.0F, player.damageSources().generic()) == 17.5F && Limitless.protection(16.0F, player.damageSources().generic()) == 16.0F
+            && Limitless.protection(20.0F, player.damageSources().fall()) == 20.0F);
+      this.check("table: Sharpness V at an offer of 45, X at 100 and still at 300, a one-level enchantment stays, a strong offer costs more",
+         Limitless.tableLevel(45, 1, 45, 5, false, 10) == 5 && Limitless.tableLevel(100, 1, 45, 5, false, 10) == 10
+            && Limitless.tableLevel(300, 1, 45, 5, false, 10) == 10 && Limitless.tableLevel(300, 25, 25, 1, false, 10) == 1
+            && Limitless.tableLevel(300, 1, 23, 3, true, 10) == 3 && Limitless.price(3, 30) == 3 && Limitless.price(3, 150) == 15);
       this.check("without Silent Gear Expansion a sword has no grade bonuses", GearGrades.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD)).isEmpty());
       var damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
       net.minecraft.resources.ResourceLocation modId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "gear_grade/minecraft/generic.attack_damage");

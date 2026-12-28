@@ -13,7 +13,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Anvils combine past the maximum level and are never "Too Expensive": see {@link Limitless}. */
+/** Anvils combine past the game's maximum level, up to ours, and are never "Too Expensive": see {@link Limitless}. */
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin extends ItemCombinerMenu {
    private AnvilMenuMixin(MenuType<?> type, int id, Inventory inventory, ContainerLevelAccess access) {
@@ -22,7 +22,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 
    @WrapOperation(method = "createResult", require = 2,
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
-   private int sololeveling$noLimit(Enchantment enchantment, Operation<Integer> original) {
+   private int sololeveling$ourLimit(Enchantment enchantment, Operation<Integer> original) {
       return Math.max(original.call(enchantment), Limitless.cap(enchantment, this.player, this.inputSlots.getItem(0), this.inputSlots.getItem(1)));
    }
 

@@ -64,6 +64,12 @@
     {"id": "species:sparing", "required": false},
     {"id": "spiky_enchantment:spiky", "required": false},
     {"id": "stellarity:plated", "required": false},
-    {"id": "thunder_strike_enchantment:thunder_strike", "required": false}
+    {"id": "thunder_strike_enchantment:thunder_strike", "required": false},
+    "minecraft:fire_protection",
+    "minecraft:blast_protection",
+    "minecraft:projectile_protection",
+    "minecraft:depth_strider",
+    {"id": "spell_power:magic_protection", "required": false},
+    {"id": "enchantplus:elytra/kinetic_protection", "required": false}
   ]
 }
