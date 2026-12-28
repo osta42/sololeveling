@@ -287,3 +287,5 @@ The owner: "make ember and voidstone the same as stormite" and "up netherite odd
 - Only newly generated chunks change. Installed 2026-12-25 13:51; not run in a game.
 
 **2026-12-26, 2.76.0 (not installed):** every creature with a level has twice the health of the tables above, the Citadel's six 42,000 to 50,000 (owner: "honestly just double the health of EVERYTHING"; this goes past their "between 21-25k is enogh" of 2026-12-24). Blows and armour limits changed too: `docs/MOB-OVERHAUL.md`, section 2.
+
+## Mixed metals: 5
