@@ -57,3 +57,16 @@ Owner: "okay can we make a way back without commands". Until 2.82.1 the car stay
 - As before: ten minutes, the chest's loot comes along, whoever falls off is put back.
 - It goes when the floor closes. If he is felled in the cathedral (only by a command), the car that stands there is the way up.
 - To see it: `bash tools/party-trial.sh home` (two games), `runDeepClient -Ponly=home` (pictures).
+
+## Much stronger (2026-12-27, Solo Leveling 2.82.6)
+
+Owner: "make the final boss ALOT stronger up to you how to do this". Everything below is Claude's pick, for the owner to change. Every attack keeps its full warning; no new shapes were made.
+
+- **Numbers:** three times the health, 1.5 times the damage (`docs/GEAR.md`, last section).
+- **He rests less:** 70% of the usual pause in bed, 80% down to 50% as a knight the more he is hurt, 60% risen.
+- **The knight strings blows together.** After a cleave, sweep, lunge or leap another blow often follows at once, up to two in his last half. **A parry ends the string.** After a string he rests a little longer: the time to strike.
+- **On the island the tubes mend him:** each gives back 0.05% of his health a second while it stands (about 300 at 600,000), never past where that form began. Cut them first. The System says so once.
+- **In the last half of the island** he makes a second great attack before his heart is bare, and lances fall where hunters stand during the crown and the rocks. Breaking the clap still bares his heart at once.
+- The time his heart lies open is unchanged.
+- To look at in play: whether the whole fight is too long alone, and whether the crown with lances is fair.
+

@@ -1720,6 +1720,20 @@ public final class SelfTest {
       CitadelSpoils.deadly(patient, 20, 200);
       this.check("bosses stay above their floors' leaders and the castle's largest guards at every level (the Patient has " + patient.getMaxHealth() + " at 200)", kings
          && patient.getMaxHealth() >= Math.min(limit, CitadelSpoils.deepHealth(true, 200)) - 1.0);
+      // the owner's double health and 15% (2026-12-27), and more for the last boss; put on once however often it is asked for, and not paid for
+      CitadelSpoils.deadly(surgeon, 10, 150);
+      var small = EntityType.ZOMBIE.create(level);
+      Mobs.setLevel(small, 1);
+      float bare = small.getMaxHealth();
+      double[] hits = {Mobs.harder(small), 0.0, Mobs.harder(surgeon), Mobs.harder(patient)};
+      CitadelSpoils.deadly(small, 1, 100);
+      CitadelSpoils.deadly(small, 1, 100);
+      hits[1] = Mobs.harder(small);
+      this.check("everything in the descent has twice the health, the last boss three times (" + bare + ", " + small.getMaxHealth() + ", " + CitadelSpoils.descentHealth(patient) + ")",
+         Math.abs(small.getMaxHealth() / bare - 2.0F) < 0.001F && small.getHealth() == small.getMaxHealth() && CitadelSpoils.descentHealth(small) == 2.0
+         && CitadelSpoils.descentHealth(surgeon) == 2.0 && CitadelSpoils.descentHealth(patient) == 3.0 && CitadelSpoils.descentHealth(guard) == 1.0);
+      this.check("and hits 15% harder, the last boss half as hard again (" + java.util.Arrays.toString(hits) + ")", Math.abs(hits[0] - 1.2) < 1.0E-9 && Math.abs(hits[1] - 1.38) < 1.0E-9
+         && Math.abs(hits[2] - 1.38) < 1.0E-9 && Math.abs(hits[3] - 1.794) < 1.0E-9 && Math.abs(Mobs.harder(guard) - 1.2) < 1.0E-9);
       CitadelSpoils.Pace spent = new CitadelSpoils.Pace();
       this.check("one blow on a boss has no limit, but uses up the seconds after it", new CitadelSpoils.Pace().lands(5000.0F, 100L) == 5000.0F && spent.lands(14000.0F, 100L) == 14000.0F
          && spent.lands(700.0F, 120L) == 0.0F && spent.lands(700.0F, 200L) == 700.0F

@@ -2,6 +2,8 @@
 
 Taken from the game itself by the self-test, version 2.42.0. In the game: `/system spire stats` on a floor.
 
+**Older than the changes since: health was doubled for every creature on 2026-12-26 and for the descent again in 2.82.6, which also hits 15% harder. The ranks' numbers are in `CitadelSpoils.FloorRank`; `/system spire stats` shows today's health.**
+
 - **Health** is the full number in the pack. **Attack** is the plain blow before your armour; light attacks do about half of it, the heaviest 2.4 to 2.6 times it. **Defence** is the share of your blow it shrugs off.
 - A monster above your own level hits 5% harder for each level, up to double. At level 200 none does.
 - **Number** counts one hunter's floor, with those that come later.

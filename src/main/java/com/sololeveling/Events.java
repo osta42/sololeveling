@@ -88,7 +88,7 @@ public final class Events {
          RaidRegistry.onKill(killer, dead, 0L);
          return;
       }
-      long xp = killXp(category, (float)(dead.getMaxHealth() / Mobs.tougher(dead)), Sys.data(killer).level);
+      long xp = killXp(category, (float)(dead.getMaxHealth() / Mobs.tougher(dead) / CitadelSpoils.descentHealth(dead)), Sys.data(killer).level);
       xp = Math.max(1L, Math.round(xp * Mobs.xpFactor(Mobs.level(dead), Sys.data(killer).level)));
       // even inside a party, by damage dealt between parties; alone, the killer has it all
       Map<UUID, Long> shares = Party.shareKill(killer, dead, xp);

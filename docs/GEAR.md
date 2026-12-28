@@ -295,3 +295,14 @@ The owner: "make ember and voidstone the same as stormite" and "up netherite odd
 - Only newly generated chunks change. Installed 2026-12-25 13:51; not run in a game.
 
 **2026-12-26, 2.76.0 (not installed):** every creature with a level has twice the health of the tables above, the Citadel's six 42,000 to 50,000 (owner: "honestly just double the health of EVERYTHING"; this goes past their "between 21-25k is enogh" of 2026-12-24). Blows and armour limits changed too: `docs/MOB-OVERHAUL.md`, section 2.
+
+## The descent harder, its last boss much harder (2026-12-27, Solo Leveling 2.82.6)
+The owner: "for the descent can we tune all mobs with 15 percent more damage and double health. and then make the final boss ALOT stronger up to you how to do this". Code: `CitadelSpoils.deadly`, `descentHealth`, `descentDamage`.
+
+- **Everything on every floor, the Head Surgeon too: twice the health, 15% more damage.** The damage is counted when a blow arrives, so areas, thrown things and wounds have it as well. Traps and falls of the floors themselves are as they were.
+- **The First Patient, on top of that: half as much health again and 30% more damage.** Together three times the health (about 600,000 on a first descent, was 200,000) and 1.5 times the damage. The Surgeon has about 288,000 (was 144,000). At the 3,500 a second limit that is at least 171 s and 82 s.
+- **What he does more of:** `docs/floors/20-first-patient.md`, "Much stronger".
+- Choices: a kill pays the same XP as before; loot is unchanged; the Citadel and the gates are unchanged; posture grows with health, as it always has.
+- **`pack/config/attributefix/minecraft/generic.max_health.json` must be installed with the jar.** The pack stops all health at 1,000,000, which he would pass with three hunters. Without the file he stops there.
+- The numbers to change: `DEEP_HEALTH`, `DEEP_DAMAGE`, `LAST_HEALTH`, `LAST_DAMAGE`.
+
