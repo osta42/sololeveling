@@ -231,7 +231,7 @@ Keeps `ex_camps3`, `ex_camps10`, `ex_camps28`, `kw_hoards` and the new `kw_linte
 |---|---|
 | `kw_camp` The First Fire | *They came for a funeral. They were told: one night.* |
 | `cr_heart` The Stillvale | *There was a town here. I used to buy my bread in it.* |
-| `kw_warden` The Warden of the Road | *Four came to stand by the coffin. They're still standing.* |
+| `kw_warden` The Warden of the Road | *They came to stand by the coffin. Nobody has told them to stop.* |
 | `kw_last` Maledictus | *Somebody had to keep the throne warm.* |
 | `kw_cleared` Louder | *So why is the bell louder? Lower, if you would.* |
 | `kw_paladin` | *He said nobody would pass until the king walked out. He's a man of his word.* |
