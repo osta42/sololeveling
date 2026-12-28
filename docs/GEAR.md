@@ -288,4 +288,8 @@ The owner: "make ember and voidstone the same as stormite" and "up netherite odd
 
 **2026-12-26, 2.76.0 (not installed):** every creature with a level has twice the health of the tables above, the Citadel's six 42,000 to 50,000 (owner: "honestly just double the health of EVERYTHING"; this goes past their "between 21-25k is enogh" of 2026-12-24). Blows and armour limits changed too: `docs/MOB-OVERHAUL.md`, section 2.
 
-## Mixed metals: 5
+## Mixed metals: 5% weaker (owner, 2026-12-27, a setting, no new jar)
+The owner: "if i take stuff weaker then EQ and put it together it would make sense to make it weaker", "its only a 5 perecent debuff".
+- `property_multiplier = 0.95` under `[compounds.crude_mixer]` in the pack's `config/silentgear-common.toml` (the mod's default is 0.8; the owner had tried 1.4). The old file is beside it as `silentgear-common.toml.before-0.95.bak`.
+- It counts for every alloy made in the Crude Mixer, whatever the metals. Alloy Forge and Super Mixer alloys and single metals are not touched.
+- Read from the code of Silent Gear 4.2.6, not yet seen in the game.
