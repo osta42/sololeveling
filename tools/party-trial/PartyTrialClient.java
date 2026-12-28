@@ -145,6 +145,14 @@ public final class PartyTrialClient {
             var at = new net.minecraft.core.BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
             mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), net.minecraft.core.Direction.WEST, at, false));
          }
+         // a real click on the nearest dial of a lift
+         case "dial" -> {
+            for (var car : mc.level.getEntitiesOfClass(com.sololeveling.HallProp.class, mc.player.getBoundingBox().inflate(5.0))) {
+               if (car.kind() == com.sololeveling.HallProp.CAR) {
+                  mc.gameMode.interact(mc.player, car, net.minecraft.world.InteractionHand.MAIN_HAND);
+               }
+            }
+         }
          case "hold" -> {
             mc.player.getInventory().selected = Integer.parseInt(a[1]);
          }

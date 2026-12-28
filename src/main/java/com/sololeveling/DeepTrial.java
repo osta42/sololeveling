@@ -116,6 +116,27 @@ public final class DeepTrial {
       }
    }
 
+   /** The risen patient nearly beaten, so that all three steps of his island's edge wear away one after the other. */
+   public static void thin(ServerPlayer player) {
+      if (boss(player) instanceof FirstPatient boss && boss.form() == FirstPatient.RISEN) {
+         boss.setHealth(boss.getMaxHealth() * 0.02F);
+      } else {
+         LOG.error(P + "he has not risen");
+      }
+   }
+
+   /** The boss falls now. */
+   public static void fell(ServerPlayer player) {
+      DeepBoss boss = boss(player);
+      if (boss == null) {
+         LOG.error(P + "no boss");
+         return;
+      }
+      boss.invulnerableTime = 0;
+      boss.hurt(boss.damageSources().genericKill(), 1.0E9F);
+      LOG.info(P + "felled: {}", !boss.isAlive());
+   }
+
    /** One of a floor's own views ({@link FloorPlan#views}). */
    public static void view(ServerPlayer player, FloorPlan plan, FloorPlan.View view) {
       look(player, Halls.FLOORS + plan.floor, view.x(), view.y(), view.z(), view.yaw(), view.pitch());

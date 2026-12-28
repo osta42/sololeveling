@@ -470,6 +470,7 @@
   "spire.solo_leveling.cleared.lift": "[System] Floor %s cleared. +%s XP. A chest stands where you came in, for you alone.",
   "spire.solo_leveling.chest.brought": "[System] You left your chest unopened. Its loot came with you. Anything that did not fit is in your ender chest.",
   "spire.solo_leveling.cleared.chest": "[System] Floor %s cleared. +%s XP. A chest has been left for you.",
+  "spire.solo_leveling.lowered": "[System] The lift has come down for you. Its dial takes you back up.",
   "spire.solo_leveling.fell": "[System] Nobody is left standing on floor %s. You are back in the basement. The floor must be fought again.",
   "spire.solo_leveling.down": "[System] You have fallen on floor %s. You watch until the floor ends.",
   "spire.solo_leveling.hall": "[System] You are back up. %2$s of the descent's %3$s floors are cleared.",

@@ -1190,7 +1190,8 @@ public final class FirstPatient extends DeepBoss {
                player.fallDistance = 0.0F;
             }
          }
-         Floors.deepen(20, this.home.offset(0, 0, 8), this.home.offset(0, 0, 3));
+         // the lift comes down behind the hunters, well inside what is left when the edge has worn away (17.5), clear of the chests
+         Floors.deepen(20, this.home.offset(0, 0, 8), this.home.offset(0, 0, 3), this.home.offset(0, 0, 13));
       }
       Vec3 from = this.at(0, -26, -44);
       this.moveTo(from.x, from.y, from.z, 0.0F, 0.0F);

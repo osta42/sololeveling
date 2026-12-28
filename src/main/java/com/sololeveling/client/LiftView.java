@@ -67,7 +67,7 @@ final class LiftView {
       if (phase == SINKING && floor == 10) {
          DeepArt.ready("theatre", "surgeon", "strike");
       } else if (phase == SINKING && floor == 20) {
-         DeepArt.ready("cathedral", "bed", "knight", "risen", "void", "feed0", "feed1", "feed2", "feed3", "spike0", "spike1", "spike2", "spike3", "hand", "lance", "anchor0", "anchor1", "anchor2", "anchor3");
+         DeepArt.ready("cathedral", "bed", "knight", "risen", "void", "cable", "feed0", "feed1", "feed2", "feed3", "spike0", "spike1", "spike2", "spike3", "hand", "lance", "anchor0", "anchor1", "anchor2", "anchor3");
       }
    }
 

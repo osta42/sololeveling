@@ -357,7 +357,7 @@ public final class Halls {
       }
       BlockPos m = middle(level, hall);
       for (HallProp prop : level.getEntitiesOfClass(HallProp.class, new net.minecraft.world.phys.AABB(m).inflate(100.0, 100.0, 100.0).expandTowards(0.0, 0.0, VOID_Z))) {
-         if (prop.kind() != HallProp.CAR) {
+         if (prop.kind() != HallProp.CAR || prop.sent()) {
             prop.discard();
          }
       }

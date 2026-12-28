@@ -3299,6 +3299,25 @@ int levelWas = data.level;
          Ride.up(lead, dial);
          this.check("up again: a member goes alone, the leader takes the others along", alone && Ride.travelling(lead) && Ride.travelling(c));
       }
+      // ---- the car that comes down after the last fight
+      net.minecraft.core.BlockPos where = lead.blockPosition().offset(0, 0, 9);
+      Ride.lower(lead.serverLevel(), 2, where);
+      this.check("sent down: nothing is seen at once", Ride.sent() == null);
+      for (int i = 0; i < Ride.SENT + 5; i++) {
+         Ride.tick(server);
+      }
+      HallProp sent = Ride.sent();
+      this.check("then it hangs over its place, and its dial does nothing yet", sent != null && sent.state() == HallProp.LOWERING && sent.blockPosition().north(2).equals(where));
+      Floors.withdraw(b);
+      if (sent != null && Floors.floor(c) == 2) {
+         Ride.up(c, sent);
+      }
+      for (int i = 0; i < Ride.LOWERS; i++) {
+         Ride.tick(server);
+      }
+      this.check("it stands", sent != null && sent == Ride.sent() && sent.state() == HallProp.LOWERED && !sent.isRemoved());
+      Ride.recall();
+      this.check("and goes when its floor closes", sent != null && sent.isRemoved() && Ride.sent() == null);
       for (FakePlayer member : rest) {
          Floors.withdraw(member);
       }
