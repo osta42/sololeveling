@@ -377,6 +377,9 @@ public final class Jobs {
          event.setAmount(event.getAmount() * MageNumbers.OVERCHANNEL_DAMAGE);
       }
       if (job == Job.MAGE) {
+         if (Mastery.skillDamage) {
+            event.setAmount(event.getAmount() * MageNumbers.skill(Skills.striking));
+         }
          // element marks are a share of a blow that is lowered already, and keep their own amount (MoreSkills.settle)
          event.setAmount(event.getAmount() * MageNumbers.DAMAGE);
       }

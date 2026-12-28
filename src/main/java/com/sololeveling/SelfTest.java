@@ -1156,7 +1156,7 @@ public final class SelfTest {
       var mageSwing = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(near,
          new net.neoforged.neoforge.common.damagesource.DamageContainer(level.damageSources().playerAttack(player), 10.0F));
       Jobs.onHit(mageSwing);
-      this.check("a Mage's sword is a poor one (" + mageSwing.getAmount() + ")", Math.abs(mageSwing.getAmount() - 4.0F) < 1.0E-3);
+      this.check("a Mage's sword is a poor one (" + mageSwing.getAmount() + ")", Math.abs(mageSwing.getAmount() - 4.0F * MageNumbers.DAMAGE) < 1.0E-3);
       Zombie grip = zombieAt.apply(0.0, -6.0);
       spawned.add(grip);
       var caught = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(player,

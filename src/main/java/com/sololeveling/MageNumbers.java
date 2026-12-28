@@ -22,6 +22,21 @@ public final class MageNumbers {
     */
    public static final float DAMAGE = 0.9F;
 
+   /**
+    * What a System skill does in a Mage's hands, over its own formula (owner, 2026-12-27: "buff the system skills as they are far
+    * outclassed, not the full mana bar skill tho"). On the bench, before {@link #DAMAGE}: Lance 14,000, Rimebind 15,000, Ember
+    * Field 24,000 to the end; the general and boss skills 5,000 to 13,000. Last Word, blades and Severance's share stay.
+    */
+   public static float skill(Skills.Skill skill) {
+      return skill == null ? 1.0F : switch (skill) {
+         case ARCANE_LANCE -> 1.75F;
+         case RIMEBIND -> 3.0F;
+         case EMBER_FIELD -> 4.0F;
+         case GRASP, REND, SUNDER, GRAVEWELL, BREAKING_ROAR, CINDERFALL -> 8.0F;
+         default -> 1.0F;
+      };
+   }
+
    // ---------------------------------------------------------------- what a whole cast does on the bench
 
    /** Without a cooldown: this at a cast of one second or less, */
@@ -84,6 +99,13 @@ public final class MageNumbers {
 
    /** Mana, before the Mage's 20% discount: 40 for a quick spell, 100 for one of 8 to 10 seconds, 150 for one of 20 and more. */
    public static final float MANA_QUICK = 50.0F, MANA_SHORT = 125.0F, MANA_LONG = 187.5F;
+
+   /**
+    * With more mana than this in all, an Attack Mage's spells with a cooldown cost more in proportion (all above {@link #MANA_QUICK}), so that
+    * a deep pool cannot repeat a string of them for ever (owner, 2026-12-27: "make scroll spells use mana i was able to string 8 spells").
+    * With the 1,375 of 100 Intelligence: 193 for one of 8 to 10 seconds, 320 for one of 20 and more. Quick spells stay at 40.
+    */
+   public static final float MANA_POOL = 540.0F;
 
    public static final double EMBER_RANGE = 24.0;
    public static final double EMBER_RADIUS = 4.5;

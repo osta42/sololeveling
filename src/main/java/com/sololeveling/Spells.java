@@ -411,7 +411,11 @@ public final class Spells {
    }
 
    private static int cost(PlayerData data, int base) {
-      return Math.round(base * Jobs.manaCostFactor(data)) * (Mage.overchannelled(data) ? MageNumbers.OVERCHANNEL_MANA : 1);
+      float full = base;
+      if (base > MageNumbers.MANA_QUICK && Jobs.of(data) == Jobs.Job.MAGE && !Support.is(data)) {
+         full = MageNumbers.MANA_QUICK + (base - MageNumbers.MANA_QUICK) * Math.max(1.0F, Sys.maxMana(data) / MageNumbers.MANA_POOL);
+      }
+      return Math.round(full * Jobs.manaCostFactor(data)) * (Mage.overchannelled(data) ? MageNumbers.OVERCHANNEL_MANA : 1);
    }
 
    /** The same by its id, on either side; 0 for a spell that costs none. */

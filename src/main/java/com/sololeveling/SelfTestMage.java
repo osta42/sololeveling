@@ -95,8 +95,9 @@ final class SelfTestMage {
       this.check.accept("a quick spell is made to do 2,000 on the bench (" + arcane.factor() + ")", Math.abs(arcane.factor() * 0.7F * MageNumbers.BENCH - 2000.0F) < 1.0F && arcane.quick());
       this.check.accept("one of 10 seconds 10,000, a beam with 20 in all 20,000 for the whole of it", Math.abs(nova.factor() * 0.2F * MageNumbers.BENCH - 10000.0F) < 1.0F
          && beam.ticks() == 25 && Math.abs(beam.factor() * beam.landed() * MageNumbers.BENCH - 20000.0F) < 1.0F && Math.abs(beam.landed() - 5.0F) < 1.0E-3F);
-      this.check.accept("mana: 40 quick, 100 at 10 seconds, 150 at 20, none for an archer's (" + Spells.mana(this.data, nova) + ", " + Spells.mana(this.data, beam) + ")",
-         Spells.mana(this.data, fire) == 40 && Spells.mana(this.data, nova) == 100 && Spells.mana(this.data, beam) == 150 && Spells.mana(this.data, read.get("t:arrow")) == 0);
+      this.check.accept("mana: 40 quick, more at 10 seconds and at 20 the deeper the pool, none for an archer's (" + Spells.mana(this.data, nova) + ", " + Spells.mana(this.data, beam) + ")",
+         Spells.mana(this.data, fire) == 40 && Spells.mana(this.data, nova) == Math.round((50.0F + 75.0F * Math.max(1.0F, Sys.maxMana(this.data) / MageNumbers.MANA_POOL)) * 0.8F)
+            && Spells.mana(this.data, beam) == Math.round((50.0F + 138.0F * Math.max(1.0F, Sys.maxMana(this.data) / MageNumbers.MANA_POOL)) * 0.8F) && Spells.mana(this.data, read.get("t:arrow")) == 0);
       if (Spells.get(net.minecraft.resources.ResourceLocation.parse("wizards:fire_hydra")) != null) {
          Map<String, Cast> hydra = Map.of("wizards:fire_hydra", new Cast(1L));
          this.check.accept("a bolt cast in the hunter's name by a summon that cannot be hurt is the summoning spell's; the Elemental's stays its own",
@@ -311,7 +312,7 @@ final class SelfTestMage {
          Jobs.onHit(attack);
          Mastery.skillDamage = false;
          Support.choose(this.player, 1);
-         this.check.accept("a Mage's damage is a tenth lower (" + attack.getAmount() + ")", near(attack.getAmount(), 90.0F));
+         this.check.accept("a Mage's damage is lowered at the end (" + attack.getAmount() + ")", near(attack.getAmount(), 90.0F));
          var struck = this.blow(this.level.damageSources().playerAttack(this.player), z);
          Mastery.skillDamage = true;
          Jobs.onHit(struck);

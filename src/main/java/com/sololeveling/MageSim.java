@@ -219,9 +219,9 @@ public final class MageSim {
       if (!this.real) {
          this.rules();
       }
-      this.skill(Skills.Skill.ARCANE_LANCE, 8000, 40);
-      this.skill(Skills.Skill.RIMEBIND, 5000, 40);
-      this.skill(Skills.Skill.EMBER_FIELD, 6000, 200);
+      this.skill(Skills.Skill.ARCANE_LANCE, 14000, 40);
+      this.skill(Skills.Skill.RIMEBIND, 15000, 40);
+      this.skill(Skills.Skill.EMBER_FIELD, 24000, 200);
       this.skill(Skills.Skill.LAST_WORD, 15000, 40);
       Map<Element, String> quick = new LinkedHashMap<>();
       quick.put(Element.FIRE, "wizards:fire_scorch");
