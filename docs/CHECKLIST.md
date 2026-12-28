@@ -270,5 +270,5 @@ Plan, map and every choice: `docs/overhaul/VALLEY-JOURNEY.md`. This replaces the
 ## S. The quest book's look (owner, 2026-12-27: the quest menu is "kinda ugly imo", a quick UI overhaul; branch `claude/quest-look`, Solo Leveling 2.85.0)
 Every choice, and what each means in the code: `docs/QUESTS.md`, "The System look". Looks and layout only; no word, id, progress or reward of the book changed.
 - [x] **S1. The book in the System's look**: navy sheet, chapter list always beside the pages with each chapter's progress, five clear page states, the open page as a System panel with task and reward slots.
-- [x] **S2. Installed** 2026-12-27 22:51 on the owner's yes, in the pack; the server's jar is the owner's to upload. The look needs only the player's jar; the boss guide (S3) needs the server's.
+- [x] **S2. Installed** 2026-12-27 22:51 on the owner's yes, in the pack and on the owner's server (uploaded by the owner: "It works"). The look needs only the player's jar; the boss guide (S3) needs the server's.
 - [x] **S3. The Boss Killing Guide given on joining, from the mod itself** (owner: "add the boss manual along with the other spawn books"): `docs/QUESTS.md`, last section.
