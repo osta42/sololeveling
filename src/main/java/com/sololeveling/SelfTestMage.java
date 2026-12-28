@@ -305,11 +305,18 @@ final class SelfTestMage {
 
          // damage
          Zombie z = this.zombie(0.0, 4.0);
+         Support.choose(this.player, 0);
+         var attack = this.blow(this.level.damageSources().playerAttack(this.player), z);
+         Mastery.skillDamage = true;
+         Jobs.onHit(attack);
+         Mastery.skillDamage = false;
+         Support.choose(this.player, 1);
+         this.check.accept("a Mage's damage is a tenth lower (" + attack.getAmount() + ")", near(attack.getAmount(), 90.0F));
          var struck = this.blow(this.level.damageSources().playerAttack(this.player), z);
          Mastery.skillDamage = true;
          Jobs.onHit(struck);
          Mastery.skillDamage = false;
-         this.check.accept("a support does half the damage (" + struck.getAmount() + ")", near(struck.getAmount(), 50.0F));
+         this.check.accept("a support does half of that (" + struck.getAmount() + ")", near(struck.getAmount(), 45.0F));
 
          // a boss's limit a second holds everybody but a Mage's magic
          float magic = this.burst(true), sword = this.burst(false);

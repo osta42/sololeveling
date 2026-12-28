@@ -376,6 +376,10 @@ public final class Jobs {
       } else if (Mage.overchannels(Skills.striking) && Mage.overchannelled(data)) {
          event.setAmount(event.getAmount() * MageNumbers.OVERCHANNEL_DAMAGE);
       }
+      if (job == Job.MAGE) {
+         // element marks are a share of a blow that is lowered already, and keep their own amount (MoreSkills.settle)
+         event.setAmount(event.getAmount() * MageNumbers.DAMAGE);
+      }
       if (Support.is(data)) {
          event.setAmount(event.getAmount() * MageNumbers.SUPPORT_DAMAGE);
       }

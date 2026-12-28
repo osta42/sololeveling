@@ -16,6 +16,12 @@ public final class MageNumbers {
    private MageNumbers() {
    }
 
+   /**
+    * What all of a Mage's damage is multiplied by at the end: spells, a staff's bolts, skills, summons, either path (owner, 2026-12-27:
+    * "nerf the mage damage stats by 10 percent"). The numbers of the bench below are before this. Healing is not touched.
+    */
+   public static final float DAMAGE = 0.9F;
+
    // ---------------------------------------------------------------- what a whole cast does on the bench
 
    /** Without a cooldown: this at a cast of one second or less, */

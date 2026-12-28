@@ -604,7 +604,7 @@ public final class MageSim {
    private void write() {
       StringBuilder s = new StringBuilder("# The Mage's damage, measured\n\nWritten by `gradle --offline -PwithSpells runMageServer` (MageSim). A level 100 Mage, 100 Intelligence, no robes, "
          + "no runes, no critical hits, no combo, a plain staff of the spell's own element (Skyforged, Emberheart, Leviathan, Equilibrium for holy), every stat point spent, one level 100 vindicator 3 blocks away. "
-         + "\"Measured\" is the whole cast on that one creature. \"On the bench\" is the same with the bench's 69.3 spell power, to compare with the aim in MageNumbers.\n\n"
+         + "\"Measured\" is the whole cast on that one creature. \"On the bench\" is the same with the bench's 69.3 spell power, to compare with the aim in MageNumbers. The aim is before the Mage's last factor (`MageNumbers.DAMAGE`, 0.9), so a spell on its aim reads -10%.\n\n"
          + "| Spell | School | Kind | Time | Cooldown | Mana paid | Spell power | Hits | Measured | On the bench | Aim | Off by |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n");
       this.lines.forEach(l -> s.append(l).append('\n'));
       s.append("\n## Cooldown spells outside " + RANGE + "\n\nThe owner tunes these while playing. Everything is in `src/main/java/com/sololeveling/MageNumbers.java`: `SHORT` and `LONG` move all cooldown spells, "

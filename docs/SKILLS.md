@@ -73,6 +73,8 @@ The owner: "Magic ... should be pretty strong, like pretty overpowered ... glass
 ## The Mage (2026-12-26, checklist O22)
 The owner: "we need to full flesh the mage system"; "insane damage such as 5=10k" is fine for cooldown spells, because a Mage is glass and pays with cooldowns and mana; "just leave the numbers ra for now ill tune them later". The 5,000 to 10,000 was the owner's. **2.79.3 doubles it** (2026-12-27: "im using spells and they dont do that much dmage jsut in the hundred maybe they need a buff, the system spells totally dominate the scroll"); how much more is a builder's pick, the owner may change it. Everything else here is a builder's pick. **Every number is in `MageNumbers.java`.** Replaces the Mage's rows in the tables above and below.
 
+**A tenth less since 2.84.1** (owner, 2026-12-27: "nerf the mage damage stats by 10 percent"): all of a Mage's damage is multiplied by 0.9 at the end (`MageNumbers.DAMAGE`): spells, staff bolts, skills, summons and element marks, for both paths. The damage numbers in this section are before it. Choice: healing, shields, mana and cooldowns stay as they were.
+
 **Spell damage** for a level 100 Mage, 100 Intelligence, a plain staff of the spell's element, no robes, runes, critical hits or combo, the whole cast on one creature:
 - No cooldown: 2,000 (a cast of 1 s) to 2,500 (1.5 s). Under 8 s of cooldown: between 2,500 and 10,000.
 - 8 to 10 s of cooldown: 10,000, rising to 20,000 at 20 s and more. The seconds of a held spell count as cooldown.
