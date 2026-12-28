@@ -1863,6 +1863,60 @@ public final class PartyTrial {
       home(true);
    }
 
+   // ---------------------------------------------------------------- health bars over creatures (docs/HEALTH-BARS.md)
+
+   /** This player's own bar over a creature: "full" or "small", its health and most health as this game knows them; empty without one. */
+   private static String barOver(String who, net.minecraft.world.entity.LivingEntity mob) {
+      for (String bar : see(who, "bars").split(";")) {
+         if (bar.startsWith(mob.getId() + ":")) {
+            return bar.substring(bar.indexOf(':') + 1);
+         }
+      }
+      return "";
+   }
+
+   private static boolean right(String who, net.minecraft.world.entity.LivingEntity mob, String kind) {
+      return barOver(who, mob).equals(kind + " " + Math.round(mob.getHealth()) + "/" + Math.round(mob.getMaxHealth()));
+   }
+
+   private static void bars() {
+      home(true);
+      double x = 700.5;
+      List<net.minecraft.world.entity.Mob> foes = new ArrayList<>();
+      go(() -> {
+         server.overworld().setDayTime(6000);
+         for (int i = 0; i < 3; i++) {
+            net.minecraft.world.entity.Mob mob = net.minecraft.world.entity.EntityType.HUSK.create(server.overworld());
+            mob.setNoAi(true);
+            mob.setPersistenceRequired();
+            mob.moveTo(x + (i - 1) * 9, -60, -55.5, 0, 0);
+            Mobs.setLevel(mob, 40 + i * 10);
+            server.overworld().addFreshEntity(mob);
+            foes.add(mob);
+         }
+      });
+      // one looks at the first of them, 56 blocks away; the other stands beside and looks at the last
+      face("host", x - 9, 0.5, 180, 1.0F);
+      face("guest", x + 9, 0.5, 180, 1.0F);
+      check(until(10, () -> right("host", foes.get(0), "full") && right("guest", foes.get(2), "full")), "each has a bar over the creature they aim at (%s / %s)", see("host", "bars"), see("guest", "bars"));
+      check(barOver("host", foes.get(2)).isEmpty() && barOver("guest", foes.get(0)).isEmpty(), "and none over the one the other aims at");
+      go(() -> foes.get(1).hurt(player("guest").damageSources().playerAttack(player("guest")), 9.0F));
+      check(until(3, () -> right("host", foes.get(1), "small") && right("guest", foes.get(1), "small")), "one wounds the third: both see its bar, with the server's health (%s / %s, server %s)", barOver("host", foes.get(1)), barOver("guest", foes.get(1)), foes.get(1).getHealth());
+      go(() -> foes.get(0).hurt(player("host").damageSources().playerAttack(player("host")), 7.0F));
+      check(until(3, () -> right("host", foes.get(0), "full") && right("guest", foes.get(0), "small")), "the whole bar for the one who aims, a small one for the other (%s / %s)", barOver("host", foes.get(0)), barOver("guest", foes.get(0)));
+      shot("12-bars-far");
+      // one who comes later is told of the health as well
+      face("guest", x + 9, 400.5, 180, 1.0F);
+      sleep(2);
+      go(() -> foes.get(2).setHealth(foes.get(2).getMaxHealth() * 0.4F));
+      sleep(1);
+      face("guest", x + 9, 0.5, 180, 1.0F);
+      check(until(10, () -> right("guest", foes.get(2), "full")), "who was away when it was wounded reads the right health on coming back (%s, server %s)", barOver("guest", foes.get(2)), foes.get(2).getHealth());
+      go(() -> foes.forEach(net.minecraft.world.entity.Entity::discard));
+      check(until(3, () -> see("host", "bars").isEmpty() && see("guest", "bars").isEmpty()), "with the creatures gone the bars are too");
+      home(true);
+   }
+
    private static void part(String name, Runnable what) {
       if (!ONLY.isEmpty() && !List.of(ONLY.split(",")).contains(name)) {
          return;
@@ -1926,6 +1980,7 @@ public final class PartyTrial {
             part("boss", PartyTrial::boss);
             part("support", PartyTrial::support);
             part("marks", PartyTrial::marks);
+            part("bars", PartyTrial::bars);
             part("last", PartyTrial::last);
             part("home", PartyTrial::wayHome);
             }

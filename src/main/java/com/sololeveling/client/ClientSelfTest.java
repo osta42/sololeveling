@@ -46,6 +46,8 @@ public class ClientSelfTest {
    private static final Logger LOG = LogUtils.getLogger();
    private static final String P = "[solo_leveling clienttest] ";
    private static final String WORLD = "sl-clienttest";
+   /** Just one part of the test: "bars". */
+   private static final String ONLY = System.getProperty("sololeveling.clienttest.only", "");
    private static final String[] KEYS = {
       "key.category.solo_leveling.system", "key.solo_leveling.status", "gui.solo_leveling.status", "gui.solo_leveling.name", "gui.solo_leveling.rank",
       "gui.solo_leveling.rank.value", "gui.solo_leveling.job", "gui.solo_leveling.title", "gui.solo_leveling.none", "gui.solo_leveling.level",
@@ -109,6 +111,7 @@ public class ClientSelfTest {
    /** The tick the Spire menu views began, or 0 before them. */
    private int menuFrom;
    private int marksFrom;
+   private int barsFrom;
 
    private void check(String what, boolean ok, Object detail) {
       if (ok) {
@@ -192,6 +195,12 @@ public class ClientSelfTest {
    private int spireZ;
 
    private void step(Minecraft mc, int t) {
+      if (ONLY.equals("bars")) {
+         if (BarShots.step(mc, t, (what, ok) -> this.check(what, ok, ""))) {
+            this.finish(mc);
+         }
+         return;
+      }
       MinecraftServer server = mc.getSingleplayerServer();
       PlayerData data = Sys.data(mc.player);
       switch (t) {
@@ -703,7 +712,10 @@ public class ClientSelfTest {
             } else if (this.menuFrom > 0 && this.marksFrom == 0 && SpireMenuShots.step(mc, t - this.menuFrom, (what, ok) -> this.check(what, ok, ""))) {
                // then the party's marks over the world
                this.marksFrom = t;
-            } else if (this.marksFrom > 0 && MarkShots.step(mc, t - this.marksFrom, (what, ok) -> this.check(what, ok, ""))) {
+            } else if (this.marksFrom > 0 && this.barsFrom == 0 && MarkShots.step(mc, t - this.marksFrom, (what, ok) -> this.check(what, ok, ""))) {
+               // then the health bars over creatures
+               this.barsFrom = t;
+            } else if (this.barsFrom > 0 && BarShots.step(mc, t - this.barsFrom, (what, ok) -> this.check(what, ok, ""))) {
                this.finish(mc);
             }
          }

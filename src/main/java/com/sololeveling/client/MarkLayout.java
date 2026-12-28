@@ -73,23 +73,28 @@ final class MarkLayout {
    /** Moves the boxes up or down, the first in the list least, until none lies on another; each goes the shortest way that stays on the screen. */
    static void separate(List<Box> boxes, int height) {
       for (int i = 0; i < boxes.size(); i++) {
-         Box box = boxes.get(i);
-         float want = Math.clamp(box.y, 1.0F, Math.max(1.0F, height - box.h - 1.0F)), best = Float.NaN;
-         for (int c = -1; c < i * 2; c++) {
-            float at = c < 0 ? want : c % 2 == 0 ? boxes.get(c / 2).y - box.h - 1.0F : boxes.get(c / 2).y + boxes.get(c / 2).h + 1.0F;
-            if (at < 0.0F || at + box.h > height || !Float.isNaN(best) && Math.abs(at - want) >= Math.abs(best - want)) {
-               continue;
-            }
-            boolean free = true;
-            for (int j = 0; j < i && free; j++) {
-               free = !box.overlaps(boxes.get(j), at);
-            }
-            if (free) {
-               best = at;
-            }
-         }
-         box.y = Float.isNaN(best) ? want : best;
+         place(boxes, i, height);
       }
+   }
+
+   /** Moves one box, up or down, off all those before it in the list. */
+   static void place(List<Box> boxes, int i, int height) {
+      Box box = boxes.get(i);
+      float want = Math.clamp(box.y, 1.0F, Math.max(1.0F, height - box.h - 1.0F)), best = Float.NaN;
+      for (int c = -1; c < i * 2; c++) {
+         float at = c < 0 ? want : c % 2 == 0 ? boxes.get(c / 2).y - box.h - 1.0F : boxes.get(c / 2).y + boxes.get(c / 2).h + 1.0F;
+         if (at < 0.0F || at + box.h > height || !Float.isNaN(best) && Math.abs(at - want) >= Math.abs(best - want)) {
+            continue;
+         }
+         boolean free = true;
+         for (int j = 0; j < i && free; j++) {
+            free = !box.overlaps(boxes.get(j), at);
+         }
+         if (free) {
+            best = at;
+         }
+      }
+      box.y = Float.isNaN(best) ? want : best;
    }
 
    /** The scale at which one drawn pixel is a whole number of the screen's, so the letters stay sharp: 0 small, 1 normal, 2 large. */

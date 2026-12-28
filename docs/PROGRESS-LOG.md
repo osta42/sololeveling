@@ -8,6 +8,9 @@ Nothing had ever asked about the party when one player hit another. One check no
 ## 2026-12-27, night: the descent harder, its last boss much harder (2.82.6, branch `claude/descent-harder`, not installed)
 Twice the health and 15% more damage for everything there; the First Patient three times and 1.5 times, and he fights differently. Heaviest blow seen in the trial 1,443 before armour at level 160.
 
+## 2026-12-27, night: health bars over creatures (branch `claude/health-bars`, 2.83.0, not installed)
+A whole bar over what is aimed at, a small one over what was just wounded, up to 128 blocks and never through walls; on the HUD, from the values the game sends anyway. `docs/HEALTH-BARS.md`.
+
 ## 2026-12-27, evening: the river's guard, and a way back up from floor 20 (branch `claude/void-way-home`, not installed)
 Hollow Crown 0.21.1: the Void Blossom bars the causeway from west, east and south, the Frostmaw from the north. Solo Leveling 2.82.2: after the last fight the lift comes down to the hunters. Choices: `docs/floors/20-first-patient.md`, last section.
 

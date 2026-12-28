@@ -210,6 +210,15 @@ final class MarkHud {
       }
    }
 
+   /** A place in the world as the last frame's lens sees it; in front of the camera when {@code w} is above 0. Null before the first frame. */
+   static org.joml.Vector4f clip(Vec3 at) {
+      if (camera == null) {
+         return null;
+      }
+      org.joml.Vector4f v = new org.joml.Vector4f((float)(at.x - camera.x), (float)(at.y - camera.y), (float)(at.z - camera.z), 1.0F);
+      return PROJECTION.transform(VIEW.transform(v));
+   }
+
    /** Our bar or marker has the name already: the game's own tag would lie under it. */
    static void onNameTag(RenderNameTagEvent event) {
       Long at = event.getEntity() instanceof Player player ? NAMED.get(player.getUUID()) : null;

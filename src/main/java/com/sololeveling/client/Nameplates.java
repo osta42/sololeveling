@@ -20,7 +20,8 @@ import org.joml.Matrix4f;
  * Enemy level nameplates: a small System plate above every levelled creature, "Lv. 43" and its rank letter in the
  * rank's colour (the same colours as the target frame). Drawn from {@code RenderNameTagEvent}, which every entity renderer
  * fires (GeckoLib's too), so modded mobs get one. It hides behind walls, for invisible creatures, with the GUI hidden and past
- * {@link #RANGE} blocks, and sits above the vanilla name tag when one is shown.
+ * {@link #RANGE} blocks, and sits above the vanilla name tag when one is shown. A creature with a health bar
+ * ({@link MobBars}) has its level there instead.
  */
 final class Nameplates {
    /** Plates fade out from {@link #FADE} blocks and are gone at {@link #RANGE}. */
@@ -34,7 +35,7 @@ final class Nameplates {
 
    static void render(RenderNameTagEvent event) {
       Minecraft mc = Minecraft.getInstance();
-      if (!(event.getEntity() instanceof Mob mob) || mc.player == null || mc.options.hideGui || mob == mc.getCameraEntity()) {
+      if (!(event.getEntity() instanceof Mob mob) || mc.player == null || mc.options.hideGui || mob == mc.getCameraEntity() || MobBars.shown(mob)) {
          return;
       }
       int level = Mobs.level(mob);
