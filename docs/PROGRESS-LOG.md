@@ -2,7 +2,7 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
-## 2026-12-27, 21:30: the Mage's System skills up, scroll spells dearer (2.84.2, branch `claude/mage-minus-ten`, not installed)
+## 2026-12-27, 21:30: the Mage's System skills up, scroll spells dearer (2.84.2, branch `claude/mage-minus-ten`, installed 21:12)
 Skills x1.75 to x8 except Last Word, mana of cooldown spells grows with the pool. `docs/SKILLS.md`, "The Mage". Compiled only.
 
 ## 2026-12-27, 21:15: the Mage a tenth weaker (2.84.1, branch `claude/mage-minus-ten`, installed 21:09)
