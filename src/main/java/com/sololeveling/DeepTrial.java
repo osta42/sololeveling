@@ -125,6 +125,12 @@ public final class DeepTrial {
       }
    }
 
+   /** The test's flat world has a tower and no lift: here it has one. */
+   public static void lift(ServerPlayer player) {
+      Ride.lift = world -> true;
+      leave(player);
+   }
+
    /** The boss falls now. */
    public static void fell(ServerPlayer player) {
       DeepBoss boss = boss(player);

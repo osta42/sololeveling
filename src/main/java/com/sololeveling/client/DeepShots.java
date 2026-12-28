@@ -92,7 +92,7 @@ public final class DeepShots {
       act("void-crown", 60, 3, 3, FirstPatient.CROWN, -40, 0, 3, 6, 180, -14),
       act("void-open", 60, 3, 3, FirstPatient.OPEN, -40, 8, 4, -12, 158, -8),
       // the way home from the island: -Ponly=home
-      new Shot("home-0-before", 60, DeepTrial::leave),
+      new Shot("home-0-before", 60, DeepTrial::lift),
       new Shot("home-0", 100, player -> DeepTrial.enter(player, 20)),
       act("home-1-tear", 400, 2, 2, FirstPatient.TEAR, -20, 0, 4, 4, 180, -16),
       new Shot("home-2-worn", 620, player -> {
