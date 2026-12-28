@@ -1708,7 +1708,7 @@ public final class SelfTest {
          && CitadelSpoils.floorBlow(12.5F, 50.0, 50.0, true, false) == 12.5F && CitadelSpoils.floorBlow(90.0F, 50.0, 50.0, true, false) == 62.0F && Math.abs(CitadelSpoils.floorBlow(144.0F, 50.0, 80.0, true, false) - 99.2F) < 0.01F && CitadelSpoils.floorBlow(50.0F, 50.0, 50.0, true, true) == 25.0F
          && Math.abs(CitadelSpoils.floorBlow(73.75F, 73.75, 73.75, true, true) - 25.0F) < 0.01F);
       this.check("a floor has its own level, or the hunter's if that is higher, and the last floors hit harder than the first", Floors.mobLevel(1, 90) == 101 && Floors.mobLevel(1, 130) == 130
-         && Floors.mobLevel(20, 130) == 200 && CitadelSpoils.leastBlow(90) == 50.0 && CitadelSpoils.leastBlow(195) > 70.0);
+         && Floors.mobLevel(20, 130) == 250 && Floors.mobLevel(10, 130) == 200 && CitadelSpoils.leastBlow(90) == 50.0 && CitadelSpoils.leastBlow(195) > 70.0);
       var surgeon = Deep.SURGEON.get().create(level);
       var patient = Deep.PATIENT.get().create(level);
       Mobs.setLevel(surgeon, Floors.mobLevel(10));
@@ -2753,8 +2753,8 @@ public final class SelfTest {
          landscapes.add(Floors.landscape(f));
          uses[Floors.landscape(f)]++;
       }
-      this.check("twenty floors: bosses on 10 and 20, an elite on the fifth of each ten, levels 101 to 200", Floors.FLOORS == 20 && Floors.guardian(10)
-         && Floors.guardian(20) && !Floors.guardian(15) && Floors.elite(15) && !Floors.elite(10) && Floors.mobLevel(1) == 101 && Floors.mobLevel(20) == 200
+      this.check("twenty floors: bosses on 10 and 20, an elite on the fifth of each ten, levels 101 to 250, 200 half way", Floors.FLOORS == 20 && Floors.guardian(10)
+         && Floors.guardian(20) && !Floors.guardian(15) && Floors.elite(15) && !Floors.elite(10) && Floors.mobLevel(1) == 101 && Floors.mobLevel(10) == 200 && Floors.mobLevel(20) == 250
          && Floors.mobLevel(11) > Floors.mobLevel(10) && Floors.enemies(10) == 1 && Floors.enemies(5) == Floors.count(5) + 1);
       this.check("the six long floors ask for a longer view: 11, 12, 13 and 15 of 10 chunks, 2 and 19 of 12", FloorPlan.all().stream().allMatch(p -> p.sight()
          == (p.floor == 2 || p.floor == 19 ? 12 : p.floor == 11 || p.floor == 12 || p.floor == 13 || p.floor == 15 ? 10 : 0)));

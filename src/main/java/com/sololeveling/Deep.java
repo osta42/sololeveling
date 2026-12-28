@@ -48,12 +48,13 @@ public final class Deep {
       }
       TYPES.register(modBus);
       modBus.addListener(EntityAttributeCreationEvent.class, event -> {
-         // at their floors' levels (148 and 200): about 144,000 and 200,000 health (doubled on the owner's word, 2026-12-26), heaviest blows about 112 and 131 before armour,
+         // at their floors' levels: about 144,000 and 200,000 health (doubled on the owner's word, 2026-12-26), heaviest blows about 112 and 131 before armour,
          // and since 2026-12-27 twice the health and 15% harder again, the last one three times and 50% (CitadelSpoils.deadly);
          // twice that on a hunter who comes straight from the Citadel (Mobs.gapDamage). The Citadel's last boss has 25,000
          // and 180: docs/GEAR.md, "The descent follows the hunter"
-         event.put(SURGEON.get(), boss(881.2, 14.22, 0.27));
-         event.put(PATIENT.get(), boss(550.6, 11.34, 0.25));
+         // their floors went from 148 and 200 to 200 and 250 on 2026-12-27; what they have there stayed the same, so their own numbers are smaller
+         event.put(SURGEON.get(), boss(881.2 * Mobs.healthFactor(148, true) / Mobs.healthFactor(200, true), 14.22 * (1.0 + Mobs.monsterDamage(148)) / (1.0 + Mobs.monsterDamage(200)), 0.27));
+         event.put(PATIENT.get(), boss(550.6 * Mobs.healthFactor(200, true) / Mobs.healthFactor(250, true), 11.34 * (1.0 + Mobs.monsterDamage(200)) / (1.0 + Mobs.monsterDamage(250)), 0.25));
          for (FloorPlan plan : FloorPlan.all()) {
             plan.attributes(event);
          }

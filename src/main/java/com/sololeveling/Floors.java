@@ -204,10 +204,16 @@ public final class Floors {
       return landscape == 0 ? null : Families.Family.at(landscape);
    }
 
-   /** Floor 1 is level 101 and floor 20 level 200, a little over five levels a floor. */
+   /** Floor 1 is level 101, floor {@value #HALF} level 200 and the last 250: eleven levels a floor down to the Surgeon, five after him
+    * (owner, 2026-12-27: "increase the mob level ramp a bit too, i wanne be fighting level 200s half way thru the descent"). */
    public static int mobLevel(int floor) {
-      return Rings.CENTRE_LEVEL + 1 + Math.round((Math.clamp(floor, 1, FLOORS) - 1) * 99.0F / (FLOORS - 1));
+      int at = Math.clamp(floor, 1, FLOORS);
+      return at <= HALF ? Rings.CENTRE_LEVEL + 1 + Math.round((at - 1) * (HALF_LEVEL - Rings.CENTRE_LEVEL - 1) / (float)(HALF - 1))
+         : HALF_LEVEL + Math.round((at - HALF) * (LAST_LEVEL - HALF_LEVEL) / (float)(FLOORS - HALF));
    }
+
+   /** The floor half way down, its level and the last floor's. */
+   static final int HALF = 10, HALF_LEVEL = 200, LAST_LEVEL = 250;
 
    /**
     * The level of a floor's creatures for these hunters: its own, or the strongest hunter's if that is higher (owner,
