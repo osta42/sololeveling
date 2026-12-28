@@ -2,7 +2,7 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
-## 2026-12-27, 21:00: the descent harder and its levels faster, joined with what is installed (2.84.0, branch `claude/joined-2.84.0`, not installed)
+## 2026-12-27, 21:00: the descent harder and its levels faster, joined with what is installed (2.84.0, branch `claude/joined-2.84.0`, installed 21:06)
 The harder descent (2.82.6: twice the health and 15% more damage; the First Patient three times and 1.5 times, and he fights differently) with the party's friendly fire and the health bars, and new levels on the owner's word: 200 on floor 10, 250 on floor 20, the bosses' health as it was (`docs/GEAR.md`, last section). Final code: server self-test without the gates 1265 passed, 0 failed; with the spell mods 1264, 0; client 486, 0. No floor fought at the new levels.
 
 ## 2026-12-27, 20:35: party members cannot hurt each other (2.83.1, installed 20:51)
