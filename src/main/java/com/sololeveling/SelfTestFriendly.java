@@ -170,6 +170,9 @@ final class SelfTestFriendly {
 
    private void every(String when, boolean harm) {
       this.routes().forEach((name, route) -> {
+         if (harm && name.startsWith("the sweep") && ModList.get().isLoaded("bettercombat")) {
+            return; // Better Combat puts its own swings in the place of the game's sweep (allow_vanilla_sweeping)
+         }
          String did = this.result(route);
          this.check.accept("friendly fire, " + when + ": " + name + (harm ? " harms" : " does nothing") + " (" + (did.isEmpty() ? "nothing" : did.trim()) + ")",
             harm != did.isEmpty());

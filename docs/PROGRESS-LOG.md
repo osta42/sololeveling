@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-27, 20:35: party members cannot hurt each other (2.82.3, branch `claude/party-no-friendly-fire`, not installed)
+Nothing had ever asked about the party when one player hit another. One check now, for every mod's blows, with small ones for what damage does not cover (`docs/PARTY-FRIENDLY-FIRE.md`). Server self-test without the gates 1258 passed, 0 failed; with Spell Engine, Better Combat, Wizards and Paladins 1257, 0. Real blows between two hunters who can be hurt; no two real players yet.
+
 ## 2026-12-27, 17:05: Fire Hydra toned down, no Guardbreaker on staffs (2.82.1, installed 17:37)
 Hydra 61,265 to 41,004 a cast on the bench of `docs/balance/spells.md`; the owner asked for "a bit". `Mobs.guardbreaker` answers 0 for a staff, and the expansion's staff is off the enchantment's list.
 
