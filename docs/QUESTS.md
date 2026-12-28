@@ -2,6 +2,22 @@
 
 **Rewritten 2026-12-24: the book as it is now is in `docs/STORY.md`. What follows is history.**
 
+## The System look (2026-12-27, branch `claude/quest-look`, Solo Leveling 2.85.0)
+The owner: the quest menu is "kinda ugly imo", a quick UI overhaul. This replaces "Look: plain guide" of quiz round 1 below for the drawing only; the words, ids, progress and rewards of the book are untouched. Purely client-side.
+
+How it is made: `QuestSkin` draws (on top of `Ui`, the System window's helpers and colours), the hooks in `com.sololeveling.questmixin` call it in place of FTB Quests' own drawing, `assets/ftbquests/ftb_quests_theme.txt` holds the colours and icons FTB still draws itself, `tools/GenQuestSkin.java` makes the node plates and glyphs (`textures/gui/quest`). The hooks have a mixin file of their own that is not required: without FTB Quests nothing loads, and if a later FTB version no longer fits, a hook falls away and that part keeps FTB's look instead of stopping the game. `src/ftb` holds FTB's names and signatures only, to compile against.
+
+Choices, all the session's own picks, to be changed when the owner says so:
+- **The chapter list is always there** beside the pages when the screen is at least 400 wide in GUI pixels (nearly every size and scale); before, it hid behind an arrow. The arrow in its first row puts it away until the game restarts. It takes at most 34% of the width; a longer title is cut with dots and shows whole under the mouse.
+- **Each chapter shows how far it is**: a percentage, a violet tick when done, a gold present while a reward waits, a lock while it has nothing to show. The book's first row shows the whole book.
+- **The open chapter's name and progress** stand over the pages, and a key to the colours at the foot where it fits.
+- **Page states**: locked slate with a lock and a darkened icon; available cyan with a slow glow; in progress cyan with a small bar; reward ready gold, pulsing, with a present; done violet with a tick. The shapes keep their meaning (six-sided story, diamond reading, gear dares).
+- **An open page** is a System panel, wider than before (270 instead of 200), with its state on the upper edge, tasks and rewards in slots (gold while a reward can be taken, violet when done). Long titles break into lines; text no longer runs out of the bottom under a title of two lines.
+- **In edit mode** pages and list headings keep FTB's own drawing, so its editing marks stay.
+- **Left as it was**: the tracker of pinned quests on the HUD, and FTB's completion toasts.
+
+Pictures: `gradle --offline -PwithQuests runQuestShotsClient -Ponly=01-act-1,page-aw_start-wide` (without `-Ponly` all of them); `-wide` is GUI scale 2 in the large window, `-small` GUI scale 2 at 854 by 480.
+
 Owner's polish item 3: a full chapter book walking the whole pack.
 
 ## Installed (2026-12-21 01:33, owner's yes)

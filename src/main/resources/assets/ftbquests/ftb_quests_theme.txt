@@ -1,0 +1,50 @@
+// The quest book in the System's look (docs/QUESTS.md). FTB Quests reads this over its own theme; what is not named here
+// stays as it was. Panels, nodes and rows are drawn by QuestSkin; this file holds the colours and icons FTB draws itself.
+[*]
+text_color:          #EAF6FF
+hover_text_color:    #C8F4FF
+disabled_text_color: #7FA6C4
+
+widget_border:     #402FA8E0
+widget_background: #304FD8FF
+selected_chapter_highlight_1: #604FD8FF
+selected_chapter_highlight_2: #104FD8FF
+
+quest_view_background: #F8081630 + hollow_rectangle:#FF2FA8E0
+quest_view_border:     #602FA8E0
+quest_view_title:      #C8F4FF
+tasks_text_color:      #4FD8FF
+rewards_text_color:    #FFD866
+
+quest_completed_color:   #FFA58BFF
+quest_started_color:     #FF4FD8FF
+quest_not_started_color: #FF4FD8FF
+quest_locked_color:      #FF4A6C88
+
+dependency_line_texture:            solo_leveling:textures/gui/quest/line.png
+dependency_line_completed_color:    #D09A7BFF
+dependency_line_uncompleted_color:  #D04FD8FF
+dependency_line_unavailable_color:  #803A5F80
+dependency_line_requires_color:     #FF4FD8FF
+dependency_line_required_for_color: #FFFFD866
+dependency_line_selected_speed:     0.6
+dependency_line_unselected_speed:   0.0
+dependency_line_thickness:          0.26
+
+check_icon:           solo_leveling:textures/gui/quest/glyph_check.png; color=#BBA6FF
+alert_icon:           solo_leveling:textures/gui/quest/glyph_gift.png; color=#FFD866
+collect_rewards_icon: solo_leveling:textures/gui/quest/glyph_gift.png; color=#FFD866
+pin_icon_on:          solo_leveling:textures/gui/quest/glyph_pin.png; color=#FFD866
+pin_icon_off:         solo_leveling:textures/gui/quest/glyph_pin.png; color=#7FA6C4
+prefs_icon:           solo_leveling:textures/gui/quest/glyph_person.png; color=#C8F4FF
+settings_icon:        solo_leveling:textures/gui/quest/glyph_gear.png; color=#C8F4FF
+editor_icon_on:       solo_leveling:textures/gui/quest/glyph_pencil.png; color=#FFD866
+editor_icon_off:      solo_leveling:textures/gui/quest/glyph_pencil.png; color=#7FA6C4
+undo_icon:            solo_leveling:textures/gui/quest/glyph_undo.png; color=#C8F4FF
+redo_icon:            solo_leveling:textures/gui/quest/glyph_redo.png; color=#C8F4FF
+close_icon:           solo_leveling:textures/gui/quest/glyph_close.png; color=#C8F4FF
+link_icon:            solo_leveling:textures/gui/quest/glyph_link.png; color=#C8F4FF
+hidden_icon:          solo_leveling:textures/gui/quest/glyph_hidden.png; color=#7FA6C4
+lock_icon:            solo_leveling:textures/gui/quest/glyph_lock.png; color=#7FA6C4
+left_arrow:           solo_leveling:textures/gui/quest/glyph_left.png; color=#C8F4FF
+right_arrow:          solo_leveling:textures/gui/quest/glyph_right.png; color=#C8F4FF

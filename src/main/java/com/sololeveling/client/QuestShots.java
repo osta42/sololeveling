@@ -69,6 +69,17 @@ public final class QuestShots {
          }
       }
       v.add(new View("page-fw_open", "fw_open", true));
+      // the scale the owner plays at: the whole window at GUI scale 2
+      for (View view : List.copyOf(v)) {
+         if (List.of("01-act-1", "14-first-steps", "19-wide-world", "page-aw_start", "page-st_gate").contains(view.name())) {
+            v.add(new View(view.name() + "-wide", view.quest(), view.open()));
+         }
+      }
+      String only = System.getProperty("sololeveling.questshots.only", "");
+      if (!only.isEmpty()) {
+         List<String> names = List.of(only.split(","));
+         v.removeIf(view -> !names.contains(view.name()));
+      }
    if (Boolean.getBoolean("sololeveling.packshots.story")) {
       // the story in the whole pack (docs/story/BUILT.md): a new world of the real kind, the Records, a page and the book in the pack's fonts, pieces where they lie
       v.clear();
@@ -240,7 +251,7 @@ public final class QuestShots {
       }
       if (this.tick == 0) {
          mc.getWindow().setWindowed(view.small() ? 854 : 1600, view.small() ? 480 : 900);
-         mc.options.guiScale().set(view.small() ? 2 : 3);
+         mc.options.guiScale().set(view.small() || view.name().endsWith("-wide") ? 2 : 3);
          mc.resizeDisplay();
          try {
             open(view.quest(), view.open());

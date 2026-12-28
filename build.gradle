@@ -10,10 +10,13 @@ sourceSets { spellengine }
 dependencies { compileOnly sourceSets.spellengine.output }
 // Names and signatures of Xaero's Minimap, hand-written, only to compile MinimapPingLink: not in the jar, nothing of Xaero's is used or shipped
 sourceSets { xaero }
+// The same for FTB Quests and FTB Library: only what the quest book skin (questmixin, QuestStates) compiles against
+sourceSets { ftb }
 
 neoForge {
     version = '21.1.268'
     addModdingDependenciesTo(sourceSets.xaero)
+    addModdingDependenciesTo(sourceSets.ftb)
     mods {
         solo_leveling { sourceSet sourceSets.main }
         hollow_crown { sourceSet project(':hollowcrown').sourceSets.main } // only loaded by spireClient
@@ -215,6 +218,7 @@ neoForge {
         questShotsClient {
             client()
             gameDirectory = project.file('run/quests')
+            systemProperty 'sololeveling.questshots.only', (project.findProperty('only') ?: '').toString() // -Ponly=01-act-1,page-aw_start: these pictures alone
             systemProperty 'sololeveling.questshots', 'true'
             jvmArgument '-Xmx4G'
         }
@@ -326,6 +330,7 @@ dependencies {
     }
 }
 dependencies { compileOnly sourceSets.xaero.output }
+dependencies { compileOnly sourceSets.ftb.output }
 // -PwithXaero runs with Xaero's Minimap (copied into libs/ from the pack, not committed), to see the party's pings on it
 dependencies {
     if (project.hasProperty('withXaero')) {

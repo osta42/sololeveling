@@ -266,3 +266,8 @@ Plan, map and every choice: `docs/overhaul/VALLEY-JOURNEY.md`. This replaces the
 - [ ] **R3. The places** (V2 to V8), **cut for now, 27 December** (twelve places, two captains; the Westgate, the Stone Yard, the Barrow and the Choir Steps are built): what is left of Evenholm, four captains. Needs a new world. Owner, 2026-12-27: "Keep it all ruins", no standing houses.
 - [ ] **R3b, cut for now, 27 December. Rocks, little ruins, signposts and street lamps** (V9; the owner's ideas, 2026-12-27).
 - [ ] **R4, cut for now, 27 December. Finds and events** (V10), then each road walked whole (V11).
+
+## S. The quest book's look (owner, 2026-12-27: the quest menu is "kinda ugly imo", a quick UI overhaul; branch `claude/quest-look`, Solo Leveling 2.85.0)
+Every choice, and what each means in the code: `docs/QUESTS.md`, "The System look". Looks and layout only; no word, id, progress or reward of the book changed.
+- [~] **S1. The book in the System's look**: navy sheet, chapter list always beside the pages with each chapter's progress, five clear page states, the open page as a System panel with task and reward slots.
+- [ ] **S2. Installed**: waits for the owner's yes. Client-side only.

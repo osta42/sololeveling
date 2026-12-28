@@ -1,0 +1,26 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.sololeveling.questmixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BookRowMixin",
+    "ChapterPanelMixin",
+    "ChapterRowMixin",
+    "CollectRewardsMixin",
+    "DepArrowMixin",
+    "ExpandMixin",
+    "GroupRowMixin",
+    "QuestButtonMixin",
+    "QuestPanelMixin",
+    "QuestScreenMixin",
+    "QuestThemeMixin",
+    "QuestWindowMixin",
+    "RewardSlotMixin",
+    "TabMixin",
+    "TaskSlotMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
