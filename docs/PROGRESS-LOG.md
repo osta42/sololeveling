@@ -5,8 +5,8 @@ Newest entry first. One entry per clean-up or milestone: what was true on GitHub
 ## 2026-12-29: broken pigs and cows, Quark skins off (branch `claude/quark-pig-cow-skins`, config only)
 Owner screenshots 12:33 showed a pig with eyes on its legs. Quark `Enable Pig` and `Enable Cow` set to false in the instance on the owner's yes (backup `backups/quark-before-pig-cow-skins-off-20261229-1237`) and in `pack/config`. Cause worked out from the files, not yet seen fixed in the game. Friends need the config too: it is each client's own. Why: `docs/QUARK.md`.
 
-## 2026-12-29: weapon skills swing in first person (2.87.1, branch `claude/melee-moves`, not installed)
-Punchy draws the first-person arms and never heard of Spell Engine's skills. `docs/CLASSES.md`, "Weapon moves".
+## 2026-12-29: every weapon skill has its own first-person motion (2.88.0, branch `claude/melee-moves`, installed 12:49)
+Punchy draws the first-person arms and never heard of Spell Engine's skills. 2.87.1 (never installed) borrowed Punchy's clips; 2.88.0 has 37 clips of our own. `docs/CLASSES.md`, "Weapon moves".
 Owed self-tests run: Solo Leveling 1339 and Vael 20, Silent Gear Expansion 2.9.0 all twelve parts, none failed. With `-PwithSpells` the Gradle task still ends as failed: Silent Gear's own game test `fastweaponsscaleenchantmentdamage` expects the flat vanilla Sharpness, and Rogues & Warriors makes it 8% attack damage a level. Not a fault of ours.
 
 ## 2026-12-29: rogue and warrior skills learned from scrolls, held by Silent Gear weapons (Silent Gear Expansion 2.9.0, branch `blade-skills`, installed 2026-12-29)
@@ -490,3 +490,5 @@ The owner's three prompts, built side by side by eleven sessions and joined by t
 2026-12-26, 13:50: Solo Leveling 2.77.0 (Support Mage; a Mage's magic free of the bosses' limit) passed in the whole pack with Silent Gear Expansion 2.8.1, without shaders. New: `tools/support-pack.sh`, a trial with a stand-in friend who is a real player to the server. Three faults were the trial's own (a locked player list, a friend without a network line, a Mage on the wrong path), one was the mod's (a card naming Overchannel twice).
 
 2026-12-27, 11:25: branch `claude/next-round`, from the build of the day (306f384c): the Cistern Deep with its piece and page, the fourth question complete. All 48 gates passed their self-tests on the joined code, in ten groups; all in one run fill the 4 GB of the test game. Not installed.
+
+2026-12-29, 12:45: branch `claude/pinned-done-quests` (Solo Leveling 2.88.1, installed 13:34): finished quests leave FTB Quests' pinned list at the side of the screen (`docs/QUESTS.md`, "Finished pins").

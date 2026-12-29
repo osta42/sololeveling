@@ -526,6 +526,9 @@ public final class Spells {
       }
    }
 
+   /** The skill this client was last allowed to cast: Charge and Shadow Step, say, share the body's animation (SkillHands). */
+   public static String lastTried = "";
+
    private static Object none;
 
    /** Spell Engine's "no cast", which says nothing to the hunter: we have. */

@@ -142,6 +142,10 @@ public final class MageShots {
 
    /** Weapon skills frame by frame, from both cameras, with a log line for each tick an animation runs: -Panims. */
    private void anims() {
+      if ("poses".equals(System.getProperty("sololeveling.mageshots.only"))) {
+         this.poses();
+         return;
+      }
       if ("clips".equals(System.getProperty("sololeveling.mageshots.only"))) {
          // what Punchy's swings look like, to pick from
          for (String clip : "attack_1 attack_2 attack_3 attack_4 attack_5 attack_combo_double_1 attack_combo_double_2 attack_critical attack_mace attack_spear_v2 attack_trident use_trident_throw use_trident_throw_riptide new_punch_attack throw_item attack_test sword_pose hand_in_sword".split(" ")) {
@@ -151,7 +155,7 @@ public final class MageShots {
             }, t -> {
                if (t == 2) {
                   try {
-                     SkillHands.play(SkillHands.Move.of(clip, 1.0F), 1.0F, 0.0F);
+                     SkillHands.play(clip, 0.08F);
                   } catch (ReflectiveOperationException e) {
                      LOG.error(P + "clip " + clip, e);
                   }
@@ -162,18 +166,23 @@ public final class MageShots {
       }
       String katana = "silentgear:katana=silentgear:katana_blueprint", greatsword = "sgexpansion:greatsword=sgexpansion:greatsword_blueprint";
       boolean eyesOnly = "eyes".equals(System.getProperty("sololeveling.mageshots.only"));
-      if ("more".equals(System.getProperty("sololeveling.mageshots.only"))) {
-         // the weapon moves share a cooldown, so a skill or two stands between them
-         this.anim("slam", greatsword, null, false);
-         this.anim("shout", greatsword, "rogues:shout", false);
-         this.anim("broken", greatsword, "rogues:mortal_strike", false);
-         this.anim("held", greatsword, "rogues:last_stand", false);
-         this.anim("vanish", katana, "rogues:vanish", false);
-         this.anim("flurry", "paladins:diamond_claymore", null, false);
-         this.anim("shadow", katana, "rogues:shadow_step", false);
-         this.anim("charge", greatsword, "rogues:charge", false);
-         this.anim("stand", greatsword, "rogues:last_stand", false);
-         this.anim("smash", "minecraft:mace", null, false);
+      if ("all".equals(System.getProperty("sololeveling.mageshots.only"))) {
+         // every skill through the eyes; the weapon moves share a cooldown, so a scroll's skill or two stands between them
+         String claymore = "paladins:diamond_claymore", rapier = "sgexpansion:rapier=sgexpansion:rapier_blueprint", spear = "silentgear:spear=silentgear:spear_blueprint";
+         String[][] all = {{"swift", katana, null}, {"slice", katana, "rogues:slice_and_dice"}, {"shadow", katana, "rogues:shadow_step"}, {"flurry", claymore, null},
+            {"vanish", katana, "rogues:vanish"}, {"mutilate", katana, "rogues:mutilate"}, {"thrust", rapier, null}, {"powder", katana, "rogues:shock_powder"},
+            {"shout", greatsword, "rogues:shout"}, {"impale", spear, null}, {"charge", greatsword, "rogues:charge"}, {"mortal", greatsword, "rogues:mortal_strike"},
+            {"slam", "sgexpansion:warhammer=sgexpansion:warhammer_blueprint", null}, {"throw", greatsword, "rogues:throw"}, {"stand", greatsword, "rogues:last_stand"}, {"whirl", "rogues:diamond_double_axe", null},
+            {"broken", greatsword, "rogues:mortal_strike"}, {"smash", "minecraft:mace", null}, {"trap", katana, "rogues:bear_trap"},
+            {"net", katana, "rogues:throw_net"}, {"cleave", "silentgear:axe=silentgear:axe_blueprint", null}, {"knives", "silentgear:dagger=silentgear:dagger_blueprint", null},
+            {"swipe", "sgexpansion:scythe=sgexpansion:scythe_blueprint", null}};
+         String some = System.getProperty("sololeveling.mageshots.some", "");
+         for (String[] one : all) {
+            if (!some.isEmpty() && !List.of(some.split(",")).contains(one[0])) {
+               continue;
+            }
+            this.anim(one[0], one[1], one[2], false);
+         }
          return;
       }
       for (boolean behind : eyesOnly ? new boolean[] {false} : new boolean[] {true, false}) {
@@ -191,6 +200,39 @@ public final class MageShots {
       }
    }
 
+   /** Our own arm clips by name, from poses.txt in the game directory: a line "view weapon clip" films one clip through, more clips a picture each. */
+   private void poses() {
+      List<String> lines;
+      try {
+         lines = java.nio.file.Files.readAllLines(java.nio.file.Path.of("poses.txt"));
+      } catch (java.io.IOException e) {
+         throw new java.io.UncheckedIOException(e);
+      }
+      for (String line : lines) {
+         String[] part = line.trim().split(" +");
+         if (part.length < 3) {
+            continue;
+         }
+         int clips = part.length - 2, every = clips == 1 ? 1000 : 10;
+         int[] shots = new int[12];
+         for (int i = 0; i < 12; i++) {
+            shots[i] = clips == 1 ? 3 + i * 2 : 11 + i * 10;
+         }
+         this.views.add(new View(part[0], false, p -> {
+            MageStage.armed(p, part[1], null);
+            MageStage.creature(p, 0.0, 2.6, null);
+         }, t -> {
+            if (t >= 2 && (t - 2) % every == 0 && (t - 2) / every < clips) {
+               try {
+                  SkillHands.play(part[2 + (t - 2) / every], 0.08F);
+               } catch (ReflectiveOperationException e) {
+                  LOG.error(P + line, e);
+               }
+            }
+         }, shots));
+      }
+   }
+
    private void anim(String name, String weapon, String skill, boolean behind) {
       this.views.add(new View(name, behind, p -> {
          MageStage.armed(p, weapon, skill);
@@ -198,7 +240,7 @@ public final class MageShots {
       }, t -> {
          Minecraft mc = Minecraft.getInstance();
          KeyMapping key = skill == null ? mc.options.keyUse : mc.options.keyHotbarSlots[1];
-         boolean down = t >= 10 && t < (name.startsWith("held") ? 24 : name.matches("(flurry|smash|stand|mortal|thrust|slam|whirl|impale|throw).*") ? 32 : 14);
+         boolean down = t >= 10 && t < (name.startsWith("held") ? 24 : name.matches("(flurry|smash|stand|mortal|thrust|slam|whirl|impale|throw|net|cleave|trap).*") ? 32 : 14);
          if (t == 10) {
             KeyMapping.click(key.getKey());
          }
@@ -211,7 +253,7 @@ public final class MageShots {
          } catch (ReflectiveOperationException e) {
             LOG.error(P + "no animation state", e);
          }
-      }, 8, 12, 14, 16, 18, 20, 22, 24, 26, 30, 34, 38));
+      }, name.matches("impale|throw|stand|net") ? new int[] {12, 16, 22, 30, 32, 33, 34, 35, 37, 39, 42, 46} : new int[] {8, 12, 14, 16, 18, 20, 22, 24, 26, 30, 34, 38}));
    }
 
    /** Any two weapons as a pair (DualGrip), swung with the real attack key: -Ppairs. */

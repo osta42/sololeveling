@@ -11,6 +11,7 @@
     "DepArrowMixin",
     "ExpandMixin",
     "GroupRowMixin",
+    "PinnedTrackerMixin",
     "QuestButtonMixin",
     "QuestPanelMixin",
     "QuestScreenMixin",
