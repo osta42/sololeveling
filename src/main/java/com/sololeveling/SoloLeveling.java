@@ -78,6 +78,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Quests.class);
       NeoForge.EVENT_BUS.register(Jobs.class);
       NeoForge.EVENT_BUS.register(Mobs.class);
+      NeoForge.EVENT_BUS.register(Dragons.class);
       NeoForge.EVENT_BUS.register(SpawnWatch.class);
       NeoForge.EVENT_BUS.register(Combat.class);
       NeoForge.EVENT_BUS.register(GearGrades.class);
@@ -120,6 +121,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Lore.class);
       NeoForge.EVENT_BUS.register(LoreEnd.class); // before LoreKeep: a named thing on the king's stone
       NeoForge.EVENT_BUS.register(LoreKeep.class);
+      Dragons.init();
       Mobs.init();
       Ores.init();
       Hunts.init();

@@ -90,7 +90,7 @@ public final class Mobs {
     * blows, arrows, areas, thrown things and wounds alike. The one number to change for all of them.
     */
    public static final double HARDER = 1.2;
-   private static final ResourceLocation MODIFIER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "mob_level");
+   static final ResourceLocation MODIFIER = ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "mob_level");
 
    /** 0 = no level. Saved with the creature and sent to every client that sees it. */
    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> LEVEL = SoloLeveling.ATTACHMENTS.register("mob_level",
