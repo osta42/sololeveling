@@ -134,6 +134,8 @@ The owner: "yes better floor rewards". No numbers were given; these are the buil
 - Reward Boxes grow with the hunter since 2.46.0: next section.
 
 ## Reward Boxes (2026-12-24, Solo Leveling 2.46.0)
+**2.85.1 (2026-12-28):** the last box of a stack lost its first find: that find landed in the hand the box had just left, and the game empties the hand after an item that came back empty. The box now hands back what is in the hand; the self-test opens 20 last boxes the way a player does.
+
 The owner: "reward boxes are terrible past the first day of playing so make them scale with teh player level". What is in a box follows the hunter's level when they open it (`BoxLoot.STEPS`, one line a step; the numbers are the builder's).
 
 | Level | Finds | Graded metal | Also |

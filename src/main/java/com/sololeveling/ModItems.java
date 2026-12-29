@@ -86,7 +86,6 @@ public final class ModItems {
       /** Opens with a right click. What is in it follows the hunter's level at that moment ({@link BoxLoot}). */
       @Override
       public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-         ItemStack held = player.getItemInHand(hand);
          if (player instanceof ServerPlayer server) {
             player.getItemInHand(hand).consume(1, player);
             java.util.List<ItemStack> loot = BoxLoot.roll(server.serverLevel(), player.getRandom(), Sys.data(server).level, player);
@@ -98,7 +97,8 @@ public final class ModItems {
             }
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
          }
-         return net.minecraft.world.InteractionResultHolder.sidedSuccess(held, level.isClientSide());
+         // what is in the hand NOW: after the last box a find may already lie there, and the game empties the hand of whoever returns an empty stack
+         return net.minecraft.world.InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
       }
    }
 

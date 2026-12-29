@@ -394,6 +394,27 @@ public final class SelfTest {
             && high.rune() > low.rune() && high.gear() >= low.gear() && high.scroll() >= low.scroll();
       }
       this.check("a Reward Box is better at every rank and again from level 100", grows);
+      // the last box of a stack, opened as a player opens it: its first find lands in the emptied hand and has to stay there (2.85.1)
+      java.util.List<ItemStack> bag = new java.util.ArrayList<>();
+      for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+         bag.add(player.getInventory().getItem(i).copy());
+      }
+      int chosen = player.getInventory().selected, kept = 0;
+      for (int n = 0; n < 20; n++) {
+         player.getInventory().clearContent();
+         player.getInventory().selected = 0;
+         ItemStack box = new ItemStack(ModItems.REWARD_BOX.get());
+         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, box);
+         player.gameMode.useItem(player, player.level(), box, net.minecraft.world.InteractionHand.MAIN_HAND);
+         ItemStack first = player.getMainHandItem();
+         kept += !first.isEmpty() && !first.is(ModItems.REWARD_BOX.get()) ? 1 : 0;
+      }
+      player.getInventory().clearContent();
+      for (int i = 0; i < bag.size(); i++) {
+         player.getInventory().setItem(i, bag.get(i));
+      }
+      player.getInventory().selected = chosen;
+      this.check("the last Reward Box of a stack loses none of its loot (" + kept + " of 20)", kept == 20);
 
       // ---- jobs
       Sys.setLevel(player, 39);

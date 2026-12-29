@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-28: the last Reward Box of a stack keeps its loot (2.85.1, branch `claude/box-loot`, not installed)
+Found from play on the server. `docs/GEAR.md`, "Reward Boxes".
+
 ## 2026-12-27, 22:55: the quest book in the System's look, the boss guide in the mod (2.85.0, branch `claude/quest-look`, installed 22:51)
 First seen in a game this evening; three things fixed from the pictures (tag over the page's title, chapter names cut at GUI scale 3, room above a tall page). The Boss Killing Guide moved from a loose data pack into the jar, because the owner's server never had it. Server self-test without the gates 1268 passed, 0 failed; client 486, 0. `docs/QUESTS.md`.
 
