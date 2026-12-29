@@ -75,6 +75,7 @@ public final class QuestShots {
             v.add(new View(view.name() + "-wide", view.quest(), view.open()));
          }
       }
+      v.add(new View("pins", "#pins", false)); // the pinned quests at the side of the screen
       String only = System.getProperty("sololeveling.questshots.only", "");
       if (!only.isEmpty()) {
          List<String> names = List.of(only.split(","));
@@ -245,6 +246,10 @@ public final class QuestShots {
          this.story(mc, server, view);
          return;
       }
+      if (view.quest().equals("#pins")) {
+         this.pins(mc);
+         return;
+      }
       if (view.quest().startsWith("#")) {
          this.special(mc, server, view);
          return;
@@ -267,6 +272,44 @@ public final class QuestShots {
          this.tick = 0;
          this.index++;
          mc.setScreen(null);
+      }
+   }
+
+   /** Two finished quests and an open one pinned by hand: only the open one may stand at the side of the screen. */
+   private void pins(Minecraft mc) {
+      String[] keys = {"aw_start", "aw_skill", "cr_land30"};
+      try {
+         Class<?> file = Class.forName("dev.ftb.mods.ftbquests.client.ClientQuestFile"), tracker = Class.forName("dev.ftb.mods.ftbquests.client.PinnedQuestsTracker");
+         Object own = file.getField("selfTeamData").get(file.getMethod("getInstance").invoke(null));
+         if (this.tick == 0) {
+            mc.setScreen(null);
+            Method pin = own.getClass().getMethod("setQuestPinned", net.minecraft.world.entity.player.Player.class, long.class, boolean.class);
+            for (String key : keys) {
+               pin.invoke(own, mc.player, id(key), true);
+            }
+         } else if (this.tick == 60) {
+            Object book = file.getMethod("getInstance").invoke(null);
+            Method completed = own.getClass().getMethod("isCompleted", Class.forName("dev.ftb.mods.ftbquests.quest.QuestObject"));
+            StringBuilder done = new StringBuilder();
+            for (String key : keys) {
+               done.append(completed.invoke(own, book.getClass().getMethod("getQuest", long.class).invoke(book, id(key))).equals(true) ? "1" : "0");
+            }
+            java.lang.reflect.Field data = tracker.getDeclaredField("renderData");
+            data.setAccessible(true);
+            Object drawn = data.get(tracker.getField("INSTANCE").get(null));
+            Method ids = drawn.getClass().getDeclaredMethod("lineQuestIds");
+            ids.setAccessible(true);
+            java.util.Set<Object> shown = new java.util.HashSet<>((java.util.Collection<?>)ids.invoke(drawn));
+            boolean right = done.toString().equals("110") && shown.equals(java.util.Set.of(id("cr_land30")));
+            LOG.info(P + "{} finished quests leave the pinned list: done {}, shown {}", right ? "PASS" : "FAIL", done, shown);
+            Screenshot.grab(mc.gameDirectory, "quest-pins.png", mc.getMainRenderTarget(), msg -> LOG.info(P + "screenshot quest-pins.png"));
+         }
+      } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+         LOG.error(P + "FAIL the pinned list", e);
+      }
+      if (++this.tick >= 70) {
+         this.tick = 0;
+         this.index++;
       }
    }
 

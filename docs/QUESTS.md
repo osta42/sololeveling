@@ -14,7 +14,10 @@ Choices, all the session's own picks, to be changed when the owner says so:
 - **Page states**: locked slate with a lock and a darkened icon; available cyan with a slow glow; in progress cyan with a small bar; reward ready gold, pulsing, with a present; done violet with a tick. The shapes keep their meaning (six-sided story, diamond reading, gear dares).
 - **An open page** is a System panel, wider than before (270 instead of 200), with its state on a tag above its upper edge, tasks and rewards in slots (gold while a reward can be taken, violet when done). Long titles break into lines; text no longer runs out of the bottom under a title of two lines.
 - **In edit mode** pages and list headings keep FTB's own drawing, so its editing marks stay.
-- **Left as it was**: the tracker of pinned quests on the HUD, and FTB's completion toasts.
+- **Left as it was**: the look of the pinned quests on the HUD, and FTB's completion toasts.
+
+## Finished pins (2026-12-29, branch `claude/pinned-done-quests`, Solo Leveling 2.87.3)
+The owner: "sidebar quests are completed but dont go away". FTB lists every quest pinned by hand, done or not, and counts on the pin being taken out in the moment the quest is done; a pin that outlives that, or is set on a finished quest, stood there for good. `PinnedTrackerMixin` passes over finished quests, so the list holds open ones only and goes away when none is left. Choice, to be changed when the owner says so: a finished quest leaves even while its reward still waits; the book shows the waiting reward in gold. The pin itself is not deleted, so a quest that is reset stands in the list again.
 
 Pictures: `gradle --offline -PwithQuests runQuestShotsClient -Ponly=01-act-1,page-aw_start-wide` (without `-Ponly` all of them); `-wide` is GUI scale 2 in the large window, `-small` GUI scale 2 at 854 by 480.
 

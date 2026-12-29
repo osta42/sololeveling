@@ -487,3 +487,5 @@ The owner's three prompts, built side by side by eleven sessions and joined by t
 2026-12-26, 13:50: Solo Leveling 2.77.0 (Support Mage; a Mage's magic free of the bosses' limit) passed in the whole pack with Silent Gear Expansion 2.8.1, without shaders. New: `tools/support-pack.sh`, a trial with a stand-in friend who is a real player to the server. Three faults were the trial's own (a locked player list, a friend without a network line, a Mage on the wrong path), one was the mod's (a card naming Overchannel twice).
 
 2026-12-27, 11:25: branch `claude/next-round`, from the build of the day (306f384c): the Cistern Deep with its piece and page, the fourth question complete. All 48 gates passed their self-tests on the joined code, in ten groups; all in one run fill the 4 GB of the test game. Not installed.
+
+2026-12-29, 12:45: branch `claude/pinned-done-quests` (Solo Leveling 2.87.3, not installed): finished quests leave FTB Quests' pinned list at the side of the screen (`docs/QUESTS.md`, "Finished pins").
