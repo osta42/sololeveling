@@ -79,6 +79,13 @@ public final class MageStage {
       player.getInventory().offhand.set(0, weapon(player, off));
    }
 
+   /** A weapon in hand and these skills learned, for the pictures of the skill screen (Silent Gear Expansion 2.9.0). */
+   public static void skills(ServerPlayer player, String weapon, String... skills) {
+      hunter(player, "sgexpansion:skyforged_alloy_ingot", skills);
+      player.getInventory().clearContent();
+      player.setItemInHand(InteractionHand.MAIN_HAND, weapon(player, weapon));
+   }
+
    /** An item by id; "silentgear:katana=silentgear:katana_blueprint" is crafted, with as many ingots and rods as it takes. */
    private static ItemStack weapon(ServerPlayer player, String id) {
       if (id.isEmpty() || !id.contains("=")) {

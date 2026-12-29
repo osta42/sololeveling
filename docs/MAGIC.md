@@ -66,6 +66,13 @@ In a weapon a rune opens skills, learned once from scrolls, slotted by grade and
 - **Light blades** (dagger, twinblades, sword, katana, rapier): the rogue skills (Slice & Dice, Shock Powder, Shadowstep, Vanish, Bear Trap, Mutilate).
 - **Heavy weapons** (greatsword, axes, warhammer, mace, glaive): the warrior skills (Shattering Throw, Throw Net, Charge, Demoralizing Shout, Last Stand, Mortal Strike), or holy, not both. Both kinds count as melee in `Jobs.styleFactor`.
 
+**Built 2026-12-29 for the rogue and warrior skills (Silent Gear Expansion 2.9.0, branch `blade-skills`; the owner: "how do i learn new ones", "Yes, build it").** Builder's picks, the owner can change each:
+- **No rune needed.** Read a scroll by right-click and the skill is known for good, as with a staff's spells. The weapon in the hand fills by itself; `=` opens the skill screen.
+- **Rogue:** sword, katana, machete, dagger, knife, rapier, twinblades, scythe. **Warrior:** axe, mace, spear, greatsword, battleaxe, warhammer, glaive. Chakram, harpoon and trident hold none: right-click throws them. Any job may learn both.
+- **2 slots, 3 from grade C, 4 from A**, fewer than a staff so the last number keys stay for the hotbar. The weapon's own move stays on right-click; the skills are on keys 2 to 5.
+- **Scrolls:** chests had them already; now also the Citadel, the descent and raid bosses (`SpellScrolls.random`). Slice & Dice (leather) and Shattering Throw (iron) can be crafted, with paper and lapis.
+- **Mana** 25 to 45 (Solo Leveling 2.87.0).
+
 To check when built: ranged haste from runes comes on top of the Ranger's 30% and Perception (1.75 times already), so very fast draws must still work; Auto-Fire Hook on Silent Gear bows.
 
 **Sockets today** (sgexpansion `Endgame`): nine runes, 1 socket, 2 from Silent Gear rarity 60, 3 from 100 (iron 20, diamond 70, Skyforged 115), each kind once a piece, five levels at an anvil. A piece stores its runes by id only, so tiers need ids of their own or a second component. No code takes a rune out again: swapping is new.

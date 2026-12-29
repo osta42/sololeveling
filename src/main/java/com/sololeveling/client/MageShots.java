@@ -139,6 +139,9 @@ public final class MageShots {
    /** Any two weapons as a pair (DualGrip), swung with the real attack key: -Ppairs. */
    private void pairs() {
       String katana = "silentgear:katana=silentgear:katana_blueprint", scythe = "sgexpansion:scythe=sgexpansion:scythe_blueprint";
+      this.skills("skills-katana", katana, "rogues:slice_and_dice", "rogues:shadow_step", "rogues:vanish", "rogues:mutilate");
+      this.skills("skills-greatsword", "sgexpansion:greatsword=sgexpansion:greatsword_blueprint", "rogues:throw", "rogues:charge", "rogues:mortal_strike", "rogues:last_stand");
+      this.skills("skills-none", katana);
       this.swing("claymore-alone", "paladins:diamond_claymore", "", true);
       this.swing("claymores", "paladins:diamond_claymore", "paladins:diamond_claymore", true);
       this.swing("claymores-eyes", "paladins:diamond_claymore", "paladins:diamond_claymore", false);
@@ -147,6 +150,23 @@ public final class MageShots {
       this.swing("katanas-eyes", katana, katana, false);
       this.swing("scythes", scythe, scythe, true);
       this.swing("claymore-sword", "paladins:diamond_claymore", "minecraft:diamond_sword", true);
+   }
+
+   /** The bar with the weapon's move and skills, one cast with the second number key, then the skill screen. */
+   private void skills(String name, String weapon, String... skills) {
+      this.views.add(new View(name, false, p -> MageStage.skills(p, weapon, skills), t -> {
+         Minecraft mc = Minecraft.getInstance();
+         if (t == 45 || t == 48) {
+            mc.options.keyHotbarSlots[1].setDown(t == 45);
+            KeyMapping.click(mc.options.keyHotbarSlots[1].getKey());
+         } else if (t == 75) {
+            try {
+               mc.setScreen((Screen)Class.forName("com.sgexpansion.client.StaffSpellScreen").getConstructor().newInstance());
+            } catch (ReflectiveOperationException e) {
+               LOG.error(P + "no skill screen", e);
+            }
+         }
+      }, 40, 52, 60, 90));
    }
 
    private void swing(String name, String main, String off, boolean behind) {
