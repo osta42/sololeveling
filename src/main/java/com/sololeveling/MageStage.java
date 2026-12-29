@@ -86,6 +86,20 @@ public final class MageStage {
       player.setItemInHand(InteractionHand.MAIN_HAND, weapon(player, weapon));
    }
 
+   /** A weapon in hand with its move and, unless null, this skill on it. */
+   public static void armed(ServerPlayer player, String weapon, String skill) {
+      skills(player, weapon, skill == null ? new String[0] : new String[] {skill});
+      if (skill != null) {
+         try {
+            Method write = Class.forName("com.sgexpansion.SpellEngineLink").getDeclaredMethod("write", ItemStack.class, List.class, int.class);
+            write.setAccessible(true);
+            write.invoke(null, player.getMainHandItem(), List.of(ResourceLocation.parse(skill)), 1);
+         } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+         }
+      }
+   }
+
    /** An item by id; "silentgear:katana=silentgear:katana_blueprint" is crafted, with as many ingots and rods as it takes. */
    private static ItemStack weapon(ServerPlayer player, String id) {
       if (id.isEmpty() || !id.contains("=")) {

@@ -194,6 +194,7 @@ public class SoloLevelingClient {
             }
          }
          airMoves(mc);
+         SkillHands.tick(mc);
          while (ACCEPT.consumeClick()) {
             if (!PartyClient.answer(true)) {
                LoreHud.look();

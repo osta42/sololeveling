@@ -57,6 +57,10 @@ public final class MageShots {
 
    public MageShots() {
       Minecraft mc = Minecraft.getInstance();
+      if (Boolean.getBoolean("sololeveling.mageshots.anims")) {
+         this.anims();
+         return;
+      }
       if (Boolean.getBoolean("sololeveling.mageshots.pairs")) {
          this.pairs();
          return;
@@ -134,6 +138,80 @@ public final class MageShots {
          MageStage.creature(p, 2.2, 7.0, null);
          MageStage.creature(p, -2.6, 7.6, null);
       }, t -> key(0, t < hold), shots));
+   }
+
+   /** Weapon skills frame by frame, from both cameras, with a log line for each tick an animation runs: -Panims. */
+   private void anims() {
+      if ("clips".equals(System.getProperty("sololeveling.mageshots.only"))) {
+         // what Punchy's swings look like, to pick from
+         for (String clip : "attack_1 attack_2 attack_3 attack_4 attack_5 attack_combo_double_1 attack_combo_double_2 attack_critical attack_mace attack_spear_v2 attack_trident use_trident_throw use_trident_throw_riptide new_punch_attack throw_item attack_test sword_pose hand_in_sword".split(" ")) {
+            this.views.add(new View("clip-" + clip, false, p -> {
+               MageStage.armed(p, "silentgear:katana=silentgear:katana_blueprint", null);
+               MageStage.creature(p, 0.0, 2.6, null);
+            }, t -> {
+               if (t == 2) {
+                  try {
+                     SkillHands.play(SkillHands.Move.of(clip, 1.0F), 1.0F, 0.0F);
+                  } catch (ReflectiveOperationException e) {
+                     LOG.error(P + "clip " + clip, e);
+                  }
+               }
+            }, 3, 5, 7, 9, 11, 13, 16, 19, 23, 28, 34, 42));
+         }
+         return;
+      }
+      String katana = "silentgear:katana=silentgear:katana_blueprint", greatsword = "sgexpansion:greatsword=sgexpansion:greatsword_blueprint";
+      boolean eyesOnly = "eyes".equals(System.getProperty("sololeveling.mageshots.only"));
+      if ("more".equals(System.getProperty("sololeveling.mageshots.only"))) {
+         // the weapon moves share a cooldown, so a skill or two stands between them
+         this.anim("slam", greatsword, null, false);
+         this.anim("shout", greatsword, "rogues:shout", false);
+         this.anim("broken", greatsword, "rogues:mortal_strike", false);
+         this.anim("held", greatsword, "rogues:last_stand", false);
+         this.anim("vanish", katana, "rogues:vanish", false);
+         this.anim("flurry", "paladins:diamond_claymore", null, false);
+         this.anim("shadow", katana, "rogues:shadow_step", false);
+         this.anim("charge", greatsword, "rogues:charge", false);
+         this.anim("stand", greatsword, "rogues:last_stand", false);
+         this.anim("smash", "minecraft:mace", null, false);
+         return;
+      }
+      for (boolean behind : eyesOnly ? new boolean[] {false} : new boolean[] {true, false}) {
+         String eye = behind ? "" : "-eyes";
+         this.anim("move" + eye, katana, null, behind);
+         this.anim("slice" + eye, katana, "rogues:slice_and_dice", behind);
+         this.anim("mutilate" + eye, katana, "rogues:mutilate", behind);
+         this.anim("shout" + eye, greatsword, "rogues:shout", behind);
+         this.anim("mortal" + eye, greatsword, "rogues:mortal_strike", behind);
+         this.anim("thrust" + eye, "sgexpansion:rapier=sgexpansion:rapier_blueprint", null, behind);
+         this.anim("slam" + eye, greatsword, null, behind);
+         this.anim("whirl" + eye, "sgexpansion:battleaxe=sgexpansion:battleaxe_blueprint", null, behind);
+         this.anim("impale" + eye, "silentgear:spear=silentgear:spear_blueprint", null, behind);
+         this.anim("throw" + eye, greatsword, "rogues:throw", behind);
+      }
+   }
+
+   private void anim(String name, String weapon, String skill, boolean behind) {
+      this.views.add(new View(name, behind, p -> {
+         MageStage.armed(p, weapon, skill);
+         MageStage.creature(p, 0.0, 2.6, null);
+      }, t -> {
+         Minecraft mc = Minecraft.getInstance();
+         KeyMapping key = skill == null ? mc.options.keyUse : mc.options.keyHotbarSlots[1];
+         boolean down = t >= 10 && t < (name.startsWith("held") ? 24 : name.matches("(flurry|smash|stand|mortal|thrust|slam|whirl|impale|throw).*") ? 32 : 14);
+         if (t == 10) {
+            KeyMapping.click(key.getKey());
+         }
+         key.setDown(down);
+         try {
+            Object anim = Class.forName("dev.kosmx.playerAnim.impl.IAnimatedPlayer").getMethod("playerAnimator_getAnimation").invoke(mc.player);
+            if ((Boolean)anim.getClass().getMethod("isActive").invoke(anim)) {
+               LOG.info(P + "{} tick {}: animating, first person {}", name, t, anim.getClass().getMethod("getFirstPersonMode").invoke(anim));
+            }
+         } catch (ReflectiveOperationException e) {
+            LOG.error(P + "no animation state", e);
+         }
+      }, 8, 12, 14, 16, 18, 20, 22, 24, 26, 30, 34, 38));
    }
 
    /** Any two weapons as a pair (DualGrip), swung with the real attack key: -Ppairs. */
@@ -330,6 +408,7 @@ public final class MageShots {
          }
          return;
       }
+      mc.player.getInventory().selected = 0; // a turn of the wheel over the window must not empty the hand
       // 50 ticks for the staff to come up, the level-up banner to go and the world to be drawn
       int t = this.tick++ - 50;
       if (t < 0) {

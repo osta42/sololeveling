@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-29: weapon skills swing in first person (2.87.1, branch `claude/melee-moves`, not installed)
+Punchy draws the first-person arms and never heard of Spell Engine's skills. `docs/CLASSES.md`, "Weapon moves".
+
 ## 2026-12-29: rogue and warrior skills learned from scrolls, held by Silent Gear weapons (Silent Gear Expansion 2.9.0, branch `blade-skills`, installed 2026-12-29)
 `docs/MAGIC.md`, section 2.
 
