@@ -116,3 +116,10 @@ its 1.2 GB of saves, is inside OneDrive (`OneDrive\Desktop\modrinth`). OneDrive 
 change, and region files change constantly while playing: that is a likely cause of the long wait on exit and of
 stutter. Moving the Modrinth folder out of OneDrive, or pausing sync for it, is the owner's call. Not yet reproduced
 with a copy of a large world.
+
+## 2026-12-29: Fantasy Vivid made lighter, Interactive Foliage out
+Owner: "is it possible for the fantasy vivid to be a bit more friendly on framrate without losing any or most of the key visual aspects", then "if the interactive foliage one is tanking remove it". Measured in a copy of the pack, valley forest, 4 chunks, 1080p, with `QcTrial` (it now times the graphics card itself: `CARD` lines; frame rates alone wandered by 20%).
+- With Vivid the card needs about 11 ms a frame by day, 1.2 ms without a shader: the card is the limit there.
+- Saved per frame: `SHADOW_QUALITY=1` about 0.7 to 1.2 ms; `SHADOW_QUALITY=0` 1.9 but it switches off the sun shafts; `DETAIL_QUALITY=0` 1.7 (loses TAA); torchlight 0.6; nebula 0.4; FXAA 0.1 to 0.5; bloom and SSAO next to nothing. `shadowDistance=64` saves nothing and adds haze.
+- **In the pack:** `SHADOW_QUALITY=1`, `FXAA_DEFINE=-1` (TAA stays). Old files: `custom mods/old-mod-versions/shader-settings-2026-12-29`.
+- **Interactive Foliage 2.3.1 disabled in the pack** (`.jar.disabled`): every 6 to 8 s it rebuilt its plants on the render thread for about 3 s (80% of it; 90 fps fell to 50), without a shader and on its "performance" distance too. SWAY stays. Not yet seen: how plants move without it.

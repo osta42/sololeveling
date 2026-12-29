@@ -196,7 +196,50 @@ public final class QcTrial {
       lastFrame = now;
    }
 
+   /** The graphics card's own time for a frame, by time stamps round the drawing: settings compare by it even where the processor is the limit. */
+   private static final int[][] STAMPS = new int[8][];
+   private static int stamp;
+   private static final List<Long> CARD = new ArrayList<>();
+   private static final List<Integer> SECONDS = new ArrayList<>();
+   private static long stepFrom;
+
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void cardFrom(RenderFrameEvent.Pre event) {
+      if (at < 0) {
+         return;
+      }
+      int[] two = STAMPS[stamp % 8];
+      if (two == null) {
+         two = STAMPS[stamp % 8] = new int[] {org.lwjgl.opengl.GL15.glGenQueries(), org.lwjgl.opengl.GL15.glGenQueries(), 0};
+      } else if (two[2] == 1 && measuring) {
+         CARD.add(org.lwjgl.opengl.GL33.glGetQueryObjectui64(two[1], org.lwjgl.opengl.GL15.GL_QUERY_RESULT) - org.lwjgl.opengl.GL33.glGetQueryObjectui64(two[0], org.lwjgl.opengl.GL15.GL_QUERY_RESULT));
+      }
+      two[2] = 0;
+      org.lwjgl.opengl.GL33.glQueryCounter(two[0], org.lwjgl.opengl.GL33.GL_TIMESTAMP);
+   }
+
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void cardTo(RenderFrameEvent.Post event) {
+      int[] two = STAMPS[stamp % 8];
+      if (two != null) {
+         org.lwjgl.opengl.GL33.glQueryCounter(two[1], org.lwjgl.opengl.GL33.GL_TIMESTAMP);
+         two[2] = 1;
+         stamp++;
+      }
+      int second = (int) ((System.nanoTime() - stepFrom) / 1_000_000_000L);
+      while (SECONDS.size() <= second && second < 600) {
+         SECONDS.add(0);
+      }
+      if (second < 600) {
+         SECONDS.set(second, SECONDS.get(second) + 1);
+      }
+   }
+
    private static void report(Step step) {
+      long[] card = CARD.stream().mapToLong(Long::longValue).sorted().toArray();
+      if (card.length > 5) {
+         log("CARD %s: median %.2f ms, fastest fifth %.2f ms; frames in each second since the switch: %s", step.name, card[card.length / 2] / 1e6, card[card.length / 5] / 1e6, SECONDS);
+      }
       long[] f = FRAMES.stream().mapToLong(Long::longValue).sorted().toArray();
       long[] s;
       synchronized (TICKS) {
@@ -415,9 +458,12 @@ public final class QcTrial {
                HollowCrown.LOG.error("[qc] FAIL " + action, e);
             }
          }
+         stepFrom = System.nanoTime();
+         SECONDS.clear();
       }
       if (t == step.settle) {
          FRAMES.clear();
+         CARD.clear();
          TICKS.clear();
          lastFrame = 0;
          DRAWN.clear();
