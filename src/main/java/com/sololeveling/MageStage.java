@@ -72,6 +72,39 @@ public final class MageStage {
       player.setHealth(player.getMaxHealth() * 0.5F);
    }
 
+   /** Two weapons in hand, for the pictures of pairs. */
+   public static void pair(ServerPlayer player, String main, String off) {
+      hunter(player, "sgexpansion:skyforged_alloy_ingot", "wizards:arcane_bolt");
+      player.setItemInHand(InteractionHand.MAIN_HAND, weapon(player, main));
+      player.getInventory().offhand.set(0, weapon(player, off));
+   }
+
+   /** An item by id; "silentgear:katana=silentgear:katana_blueprint" is crafted, with as many ingots and rods as it takes. */
+   private static ItemStack weapon(ServerPlayer player, String id) {
+      if (id.isEmpty() || !id.contains("=")) {
+         return id.isEmpty() ? ItemStack.EMPTY : GearBalance.item(id);
+      }
+      ServerLevel level = player.serverLevel();
+      ItemStack iron = new ItemStack(Items.IRON_INGOT);
+      ItemStack rod = GearBalance.craft(level, "a rod", GearBalance.item("silentgear:rod_blueprint"), iron, iron);
+      for (int ingots = 1; ingots <= 6; ingots++) {
+         for (int rods = 1; rods <= 2; rods++) {
+            java.util.List<ItemStack> grid = new java.util.ArrayList<>(java.util.List.of(GearBalance.item(id.split("=")[1])));
+            grid.addAll(java.util.Collections.nCopies(ingots, iron));
+            grid.addAll(java.util.Collections.nCopies(rods, rod));
+            try {
+               ItemStack made = GearBalance.craft(level, "a weapon", grid.toArray(new ItemStack[0]));
+               if (GearBalance.item(id.split("=")[0]).is(made.getItem())) {
+                  return made;
+               }
+            } catch (RuntimeException e) {
+               // not this many
+            }
+         }
+      }
+      throw new IllegalStateException("could not craft " + id);
+   }
+
    public static void mana(ServerPlayer player, float share) {
       PlayerData data = Sys.data(player);
       data.mana = Sys.maxMana(data) * share;

@@ -82,6 +82,14 @@ For all three:
 - The Ranger has only two skills and is now the least full class.
 - Names: Resolve, Fury, Flow, Gatebreaker, Sanctum, Oathwall, Warpath, Red Harvest, Unbowed, Slipstream, Razor Waltz, Last Dance.
 
+### Any two weapons (owner, 2026-12-28, Solo Leveling 2.86.0)
+"make them all dualwield able with the system". Better Combat refuses a pair with a two-hander in it and hides the off hand. `DualGrip` and the `combatmixin` classes change that:
+- Any two melee weapons are a pair, two-handers too: claymore, greatsword, katana, hammer, scythe, glaive, spear, battleaxe, double axe, twinblades.
+- In a pair each hand swings by itself, with the one-handed form of each move. Damage, reach, angle, timing and sound stay the weapon's own.
+- Better Combat's 20% faster attacks for a pair, Dual Wield mastery and Twin Tempest count for these pairs as for any other.
+- A two-hander alone is untouched. Beside a two-hander, bows, crossbows, staves, wands, shields and tools stay hidden as before.
+- To change: `DualGrip.melee` says what may pair, `DualGrip.move` which swing it gets. No damage cut for two two-handers; if they are too strong in play, that is the number to add.
+
 ## 3. Measured, before and after
 2026-12-26, `gradle --offline runClassServer`, the same run on 2.76.0 (054be6b) and on this branch: `docs/balance/classes-before.md`, `docs/balance/classes.md`. Damage a second at level 100 on the bench, every job skill used the moment it is ready.
 

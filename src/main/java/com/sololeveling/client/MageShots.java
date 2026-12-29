@@ -57,6 +57,10 @@ public final class MageShots {
 
    public MageShots() {
       Minecraft mc = Minecraft.getInstance();
+      if (Boolean.getBoolean("sololeveling.mageshots.pairs")) {
+         this.pairs();
+         return;
+      }
       this.views.add(new View("scroll", false, p -> {
          MageStage.hunter(p, SKY, "wizards:arcane_bolt");
          MageStage.scroll(p, "sgexpansion:thunderclap");
@@ -130,6 +134,40 @@ public final class MageShots {
          MageStage.creature(p, 2.2, 7.0, null);
          MageStage.creature(p, -2.6, 7.6, null);
       }, t -> key(0, t < hold), shots));
+   }
+
+   /** Any two weapons as a pair (DualGrip), swung with the real attack key: -Ppairs. */
+   private void pairs() {
+      String katana = "silentgear:katana=silentgear:katana_blueprint", scythe = "sgexpansion:scythe=sgexpansion:scythe_blueprint";
+      this.swing("claymore-alone", "paladins:diamond_claymore", "", true);
+      this.swing("claymores", "paladins:diamond_claymore", "paladins:diamond_claymore", true);
+      this.swing("claymores-eyes", "paladins:diamond_claymore", "paladins:diamond_claymore", false);
+      this.swing("hammers", "paladins:diamond_great_hammer", "paladins:diamond_great_hammer", true);
+      this.swing("katanas", katana, katana, true);
+      this.swing("katanas-eyes", katana, katana, false);
+      this.swing("scythes", scythe, scythe, true);
+      this.swing("claymore-sword", "paladins:diamond_claymore", "minecraft:diamond_sword", true);
+   }
+
+   private void swing(String name, String main, String off, boolean behind) {
+      int[] shots = {-1, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46};
+      float[] health = {-1.0F};
+      this.views.add(new View(name, behind, p -> {
+         MageStage.pair(p, main, off);
+         MageStage.creature(p, 0.0, 2.4, null);
+      }, t -> {
+         Minecraft mc = Minecraft.getInstance();
+         mc.options.keyAttack.setDown(t < 80);
+         if (t < 80) {
+            KeyMapping.click(mc.options.keyAttack.getKey());
+         }
+         for (var e : mc.level.entitiesForRendering()) {
+            if (e instanceof net.minecraft.world.entity.monster.Husk husk && husk.getHealth() != health[0]) {
+               LOG.info(P + "{} tick {}: husk {} -> {}, hands {} | {}", name, t, health[0], husk.getHealth(), mc.player.getMainHandItem(), mc.player.getOffhandItem());
+               health[0] = husk.getHealth();
+            }
+         }
+      }, shots[1], shots[2], shots[3], shots[4], shots[5], shots[6], shots[7], shots[8], shots[9], shots[10], shots[11], shots[12], shots[13], shots[14]));
    }
 
    private void skill(String name, Skills.Skill skill, boolean behind, int... shots) {

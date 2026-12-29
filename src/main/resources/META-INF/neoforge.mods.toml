@@ -4,7 +4,7 @@ license="All rights reserved"
 
 [[mods]]
 modId="solo_leveling"
-version="2.85.1"
+version="2.86.0"
 displayName="Solo Leveling System"
 description="A hunter's System: levels, ranks, five stats, mana, quests and skills. Built for the custom Silent Gear pack."
 
@@ -14,6 +14,10 @@ config = "solo_leveling.mixins.json"
 # the quest book in the System look: only with FTB Quests; if a later version of it no longer fits, it keeps its own look
 [[mixins]]
 config = "solo_leveling.quests.mixins.json"
+
+# any two melee weapons as a pair, two-handers too: only with Better Combat; if a later version of it no longer fits, its own rule stays
+[[mixins]]
+config = "solo_leveling.combat.mixins.json"
 
 [[dependencies.solo_leveling]]
 modId="neoforge"

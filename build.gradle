@@ -12,11 +12,14 @@ dependencies { compileOnly sourceSets.spellengine.output }
 sourceSets { xaero }
 // The same for FTB Quests and FTB Library: only what the quest book skin (questmixin, QuestStates) compiles against
 sourceSets { ftb }
+// The same for Better Combat: only what DualGrip and combatmixin compile against
+sourceSets { bettercombat }
 
 neoForge {
     version = '21.1.268'
     addModdingDependenciesTo(sourceSets.xaero)
     addModdingDependenciesTo(sourceSets.ftb)
+    addModdingDependenciesTo(sourceSets.bettercombat)
     mods {
         solo_leveling { sourceSet sourceSets.main }
         hollow_crown { sourceSet project(':hollowcrown').sourceSets.main } // only loaded by spireClient
@@ -239,6 +242,7 @@ neoForge {
             client()
             gameDirectory = project.file('run/mageshots')
             systemProperty 'sololeveling.mageshots', 'true'
+            systemProperty 'sololeveling.mageshots.pairs', project.hasProperty('pairs').toString() // -Ppairs: two weapons as a pair instead (DualGrip)
             loadedMods = [mods.solo_leveling]
             jvmArgument '-Xmx4G'
         }
@@ -331,6 +335,7 @@ dependencies {
 }
 dependencies { compileOnly sourceSets.xaero.output }
 dependencies { compileOnly sourceSets.ftb.output }
+dependencies { compileOnly sourceSets.bettercombat.output }
 // -PwithXaero runs with Xaero's Minimap (copied into libs/ from the pack, not committed), to see the party's pings on it
 dependencies {
     if (project.hasProperty('withXaero')) {

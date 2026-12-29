@@ -3075,6 +3075,9 @@ public final class SelfTest {
          cow.hurt(level.damageSources().playerAttack(player), 1.0F);
       }
       this.check("the combo stops at its cap", Mastery.combo(player) == 4);
+      if (net.neoforged.fml.ModList.get().isLoaded("bettercombat") && net.neoforged.fml.ModList.get().isLoaded("paladins")) {
+         SelfTestPairs.run(player, this::check);
+      }
       this.check("one sword is not dual wielding", !Mastery.dualWielding(player));
       player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(Items.IRON_AXE));
       this.check("sword and axe is dual wielding", Mastery.dualWielding(player));

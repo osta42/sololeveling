@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.sololeveling.combatmixin",
+  "plugin": "com.sololeveling.combatmixin.WithBetterCombat",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PairHelperMixin",
+    "PairOffHandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
