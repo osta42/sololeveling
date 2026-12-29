@@ -20,6 +20,8 @@ public abstract class SpellCastingMixin {
    private static void sololeveling$mana(Player player, ItemStack stack, ResourceLocation spell, boolean ammo, CallbackInfoReturnable<Object> info) {
       if (Spells.refused(player, spell)) {
          info.setReturnValue(Spells.noCast());
+      } else if (player.level().isClientSide) {
+         Spells.lastTried = spell.getPath();
       }
    }
 }
