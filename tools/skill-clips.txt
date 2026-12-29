@@ -1,0 +1,254 @@
+# The weapon skills in first person, one motion each (owner, 2026-12-29: "make them unique"). Keys: see tools/skill-clips.pl.
+# NAME is the skill; NAME_cast its wind-up, held until the blow; NAME_1, NAME_2 a skill of two cuts; NAME_pair with a weapon in each hand.
+# A second hand comes from below the screen (m 2 -14 0) and goes back there.
+
+# back to rest after a wind-up that was broken off
+clip rest 0.3
+0 M 0 0 0
+0.3
+
+# Swift Strikes: two level cuts, right to left and back
+clip swift_strikes_1 0.42
+0 M 1 6 -4 G 10 55 0
+0.05 M 1 6 -5 G 10 55 0
+0.12 M 10 5 -13 G 80 0 0
+0.18 M 18 3 -9 G 60 -80 0
+0.27 M 19 1 -6 G 40 -95 0
+0.42 M 0 0 0 G 0 0 0
+clip swift_strikes_2 0.45
+0 M 18 4 -6 G 20 -95 0
+0.08 M 11 6 -13 G 80 -10 0
+0.15 M 0 8 -9 G 50 55 0
+0.25 M -3 9 -5 G 30 65 0
+0.45 M 0 0 0 G 0 0 0
+
+# Flurry: from over the shoulder, a falling cut and a rising one
+clip flurry_cast 0.25 hold
+0 M 0 0 0
+0.25 M 3 11 1 G -20 35 0 C -2 0 0 easeOutCubic
+clip flurry_1 0.5
+0 M 4 13 -2 G -10 25 0
+0.09 M 10 7 -12 G 65 -5 0 C 1 0 0
+0.16 M 17 -1 -9 G 85 -50 0 C 3 0 0
+0.28 M 18 -3 -6 G 80 -60 0
+0.5 M 0 0 0 G 0 0 0 C 0 0 0
+clip flurry_2 0.5
+0 M 17 -1 -7 G 80 -60 0 C 1 0 0
+0.09 M 10 5 -13 G 75 0 0
+0.18 M 1 12 -7 G 20 45 0 C -3 0 0
+0.29 M 0 13 -4 G 0 50 0
+0.5 M 0 0 0 G 0 0 0 C 0 0 0
+
+# Swipe: a wide reaping pull, low, that ends at the hip
+clip swipe 0.55
+0 M -3 2 -2 G 40 75 0
+0.1 M 5 1 -14 G 95 30 0
+0.19 M 17 1 -11 G 95 -50 0 C 0 0 2
+0.3 M 20 2 -2 G 70 -110 0
+0.55 M 0 0 0 G 0 0 0 C 0 0 0
+
+# Cleave: over the right shoulder, down across the body, and the weight stays in it
+clip cleave 0.65
+0 M 1 10 2 G -40 25 0 C -2 0 0
+0.08 M 1 12 2 G -45 25 0 C -3 0 0
+0.17 M 10 3 -13 G 80 -10 0 C 3 0 0
+0.23 M 14 -3 -9 G 105 -30 0 C 5 0 -1
+0.4 M 14 -4 -8 G 105 -32 0 C 2 0 0
+0.65 M 0 0 0 G 0 0 0 C 0 0 0
+
+# Mortal Strike: both hands, straight up and straight down
+clip mortal_strike_cast 0.3 hold
+0 M 0 0 0 m 2 -14 0
+0.3 M 10 11 -4 G -20 0 0 m 10 8 -3 C -4 0 0 easeOutCubic
+clip mortal_strike 0.7
+0 M 10 13 -3 G -40 0 0 m 10 10 -2 C -5 0 0
+0.08 M 11 7 -12 G 55 0 0 m 11 4 -10 C 0 0 0
+0.14 M 11 -1 -11 G 105 0 0 m 11 -4 -8 C 6 0 0
+0.38 M 11 -2 -10 G 108 0 0 m 11 -5 -7 C 3 0 0
+0.7 M 0 0 0 G 0 0 0 m 2 -14 0 C 0 0 0
+
+# Ground Slam: head or point down, lifted with both hands and driven into the ground, which shakes
+clip ground_slam_cast 0.3 hold
+0 M 0 0 0 m 2 -14 0
+0.3 M 10 15 -6 G 175 0 0 m 10 16 -5 C -5 0 0 easeOutCubic
+clip ground_slam 0.85
+0 M 10 16 -6 G 175 0 0 m 10 17 -5 C -6 0 0
+0.1 M 11 2 -9 G 175 0 0 m 11 4 -8 C 8 0 0 easeInQuad
+0.16 M 11 3 -9 m 11 5 -8 C 3 0 2
+0.22 M 11 2 -9 m 11 4 -8 C 6 0 -2
+0.3 C 3 0 1
+0.5 M 11 2 -9 m 11 4 -8 C 2 0 0
+0.85 M 0 0 0 G 0 0 0 m 2 -14 0 C 0 0 0
+
+# Smash: from low at the hip, up under the chin
+clip smash_cast 0.2 hold
+0 M 0 0 0
+0.2 M 3 0 -2 G 95 45 0 C 2 0 0 easeOutCubic
+clip smash 0.6
+0 M 3 0 -4 G 100 40 0 C 2 0 0
+0.09 M 9 3 -13 G 85 0 0 C 1 0 0
+0.17 M 11 11 -10 G 15 0 0 C -6 0 0
+0.3 M 11 13 -6 G -15 0 0 C -4 0 0
+0.6 M 0 0 0 G 0 0 0 C 0 0 0
+
+# Thrust: drawn back beside the hip, then the whole arm behind the point
+clip thrust_cast 0.2 hold
+0 M 0 0 0
+0.2 M 2 3 5 G 78 -4 0 easeOutCubic
+clip thrust 0.5
+0 M 6 5 -6 G 79 -2 0
+0.05 M 10 6 -17 G 80 0 0 C 1 0 0 easeOutCubic
+0.22 M 10 6 -16 G 80 0 0
+0.32 M 7 4 -5 G 60 0 0
+0.5 M 0 0 0 G 0 0 0 C 0 0 0
+
+# Impale: the shaft level at the ear, thrown; the hand comes back up with the weapon
+clip impale_cast 0.25 hold
+0 M 0 0 0
+0.25 M 2 10 3 G 82 0 0 C -1 0 0 easeOutCubic
+clip impale 0.75
+0 M 2 11 4 G 82 0 0
+0.08 M 9 9 -18 G 86 0 0 C 2 0 0
+0.16 M 11 1 -15 G 110 0 0 C 3 0 0
+0.24 M 8 -14 -4 G 90 0 0
+0.48 M 2 -14 0 G 0 0 0 C 0 0 0
+0.75 M 0 0 0
+
+# Shattering Throw: the blade behind the head, end over end out of the hand
+clip throw_cast 0.25 hold
+0 M 0 0 0
+0.25 M 5 10 0 G -45 -20 0 C -2 0 -1 easeOutCubic
+clip throw 0.75
+0 M 5 11 1 G -50 -20 0 C -2 0 -1
+0.09 M 11 8 -15 G 70 0 0 C 1 0 0
+0.17 M 12 0 -13 G 190 0 0 C 4 0 1
+0.24 M 8 -16 -4 G 270 0 0 C 2 0 0
+0.48 M 2 -16 0 P 360 0 0 G 0 0 0 C 0 0 0
+0.75 M 0 0 0
+
+# Whirlwind: round and round at arm's length, out of sight behind the back
+clip whirlwind_cast 0.44 loop
+0 M -4 4 -7 G 80 50 0 C 0 0 -2
+0.1 M 8 4 -14 G 88 0 0 C 0 0 0
+0.2 M 20 3 -8 G 85 -70 0 C 0 0 2
+0.28 M 18 -10 2 G 80 -150 0 C 0 0 1
+0.36 M 2 -12 4 G 80 -230 0 C 0 0 -1
+0.44 M -4 4 -7 G 80 -310 0 C 0 0 -2
+
+# Fan of Knives: arms crossed, then flung open
+clip fan_of_knives 0.5
+0 M 14 7 -5 G 0 -80 0 m 14 6 -4 g 0 -80 0
+0.06 M 15 7 -5 G 0 -85 0 m 15 6 -4 g 0 -85 0
+0.15 M 2 8 -14 G 80 10 0 m 2 8 -14 g 80 10 0
+0.24 M -5 7 -9 G 70 50 0 m -5 7 -9 g 70 50 0
+0.5 M 0 0 0 G 0 0 0 m 2 -14 0 g 0 0 0
+
+# Judgement: the weapon lifted to the sky, then called down on the foe
+clip judgement_cast 0.3 hold
+0 M 0 0 0
+0.3 M 8 9 -6 G 5 0 0 C -5 0 0 easeOutCubic
+clip judgement 0.65
+0 M 8 11 -6 G 0 0 0 C -5 0 0
+0.12 M 10 6 -14 G 75 0 0 C 2 0 0
+0.38 M 10 6 -13 G 75 0 0 C 0 0 0
+0.65 M 0 0 0 G 0 0 0
+
+# Slice & Dice: the blade spun once through the fingers and caught
+clip slice_and_dice 0.7
+0 M 3 5 -5 G 0 0 0
+0.1 M 6 7 -7 G 60 0 0
+0.38 M 7 7 -7 G 350 0 0 easeInOutSine
+0.46 M 6 5 -8 G 374 0 0
+0.54 M 5 4 -7 P 360 0 0 G 0 0 0
+0.7 M 0 0 0
+
+# Mutilate: a cross cut into the foe, one stroke down each way; with two weapons both at once and out again
+clip mutilate 0.62
+0 M 3 12 -3 G 0 30 0
+0.07 M 10 5 -13 G 80 0 0
+0.13 M 18 -1 -8 G 85 -60 0
+0.2 M 17 8 -7 G 20 -50 0
+0.28 M 10 5 -13 G 80 0 0
+0.35 M 0 -2 -8 G 90 60 0
+0.42 M -1 -3 -6 G 85 62 0
+0.62 M 0 0 0 G 0 0 0
+clip mutilate_pair 0.62
+0 M 3 12 -3 G 0 30 0 m 3 12 -3 g 0 30 0
+0.07 M 10 5 -13 G 80 0 0 m 10 4 -11 g 80 0 0
+0.13 M 18 -1 -8 G 85 -60 0 m 18 -2 -6 g 85 -60 0
+0.22 M 17 2 -6 G 60 -70 0 m 17 1 -4 g 60 -70 0
+0.3 M 9 5 -13 G 80 0 0 m 9 4 -12 g 80 0 0
+0.37 M -3 7 -8 G 60 55 0 m -3 7 -8 g 60 55 0
+0.62 M 0 0 0 G 0 0 0 m 2 -14 0 g 0 0 0
+
+# Shadow Step: the blade turned over in the hand and driven down into the back in front of you
+clip shadow_step 0.6
+0 M 3 4 -3 G 60 0 0
+0.1 M 6 13 -4 G 165 0 0 C -2 0 0
+0.18 M 6 14 -4 G 165 0 0
+0.25 M 11 3 -13 G 150 0 0 C 3 0 0 easeInQuad
+0.38 M 11 3 -12 G 150 0 0 C 2 0 0
+0.6 M 0 0 0 G 0 0 0 C 0 0 0
+
+# Vanish: forearms crossed before the eyes, then everything drops out of sight
+clip vanish 1.0
+0 M 0 0 0 m 2 -14 0
+0.12 M 13 9 -4 G 0 -50 0 m 13 7 -5 C 0 0 0 easeOutCubic
+0.3 M 13 9 -4 G 0 -50 0 m 13 7 -5 C 1 0 0
+0.42 M 8 -18 2 G 40 -20 0 m 8 -16 2 C 4 0 0 easeInQuad
+0.72 M 2 -18 2 G 0 0 0 m 2 -14 0 C 2 0 0
+1.0 M 0 0 0 G 0 0 0 C 0 0 0
+
+# Shock Powder: the free hand dashes a pouch to the ground
+clip shock_powder 0.6
+0 M 0 0 0 m 2 -14 0
+0.12 M -2 1 2 m 6 11 -2 C -2 0 0
+0.24 M -3 0 2 m 12 0 -13 C 4 0 0 easeInQuad
+0.36 M -2 0 1 m 12 -5 -10 C 2 0 0
+0.6 M 0 0 0 m 2 -14 0 C 0 0 0
+
+# Bear Trap: a look down, and the free hand sets it
+clip bear_trap 0.8
+0 M 0 0 0 m 2 -14 0
+0.18 M -3 -2 2 m 10 4 -9 C 7 0 0
+0.3 M -3 -2 2 m 10 0 -11 C 9 0 0
+0.45 M -3 -2 2 m 10 1 -11 C 8 0 0
+0.8 M 0 0 0 m 2 -14 0 C 0 0 0
+
+# Throw Net: the free hand swings it out from the side
+clip throw_net_cast 0.2 hold
+0 M 0 0 0 m 2 -14 0
+0.2 M -2 0 1 m 0 6 1 C 0 0 -1 easeOutCubic
+clip throw_net 0.55
+0 M -2 0 1 m -1 7 1 C 0 0 -2
+0.12 M -2 0 1 m 14 8 -14 C 0 0 2
+0.24 M -1 0 0 m 17 4 -10 C 0 0 1
+0.55 M 0 0 0 m 2 -14 0 C 0 0 0
+
+# Shout: fists drawn in, then both arms thrown wide and the head back
+clip shout 1.0
+0 M 4 4 -3 m 2 -10 0
+0.12 M 9 6 -3 G 10 0 0 m 9 6 -3 C 3 0 0
+0.24 M -2 12 -7 G 0 35 0 m -2 12 -7 C -7 0 0 easeOutBack
+0.42 M -2 11 -7 G 0 34 0 m -2 11 -7 C -6 0 1
+0.6 M -2 12 -7 G 0 35 0 m -2 12 -7 C -6 0 -1
+1.0 M 0 0 0 G 0 0 0 m 2 -14 0 C 0 0 0
+
+# Charge: behind the shoulder, the free arm out as a ram, the weapon trailing
+clip charge 0.95
+0 M 0 0 0 m 2 -14 0
+0.14 M -1 1 4 G 20 60 0 m 9 7 -5 r 0 -30 0 C 3 0 0 easeOutCubic
+0.32 M -1 2 4 m 9 8 -6 C 2 0 1
+0.5 M -1 1 4 m 9 7 -5 C 3 0 -1
+0.68 M -1 2 4 m 9 8 -6 C 2 0 0
+0.95 M 0 0 0 G 0 0 0 m 2 -14 0 r 0 0 0 C 0 0 0
+
+# Last Stand: down on the planted weapon with both hands, then up with it
+clip last_stand_cast 0.45 hold
+0 M 0 0 0 m 2 -14 0
+0.45 M 11 5 -7 G 180 0 0 m 11 7 -6 C 7 0 0 easeOutCubic
+clip last_stand 0.95
+0 M 11 5 -7 G 180 0 0 m 11 7 -6 C 7 0 0
+0.2 M 10 9 -9 G 0 0 0 m 10 6 -8 C -5 0 0 easeOutBack
+0.55 M 10 10 -9 G 0 0 0 m 10 7 -8 C -4 0 0
+0.95 M 0 0 0 G 0 0 0 m 2 -14 0 C 0 0 0

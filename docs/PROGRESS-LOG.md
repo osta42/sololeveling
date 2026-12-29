@@ -2,8 +2,8 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
-## 2026-12-29: weapon skills swing in first person (2.87.1, branch `claude/melee-moves`, not installed)
-Punchy draws the first-person arms and never heard of Spell Engine's skills. `docs/CLASSES.md`, "Weapon moves".
+## 2026-12-29: every weapon skill has its own first-person motion (2.88.0, branch `claude/melee-moves`, installed 12:49)
+Punchy draws the first-person arms and never heard of Spell Engine's skills. 2.87.1 (never installed) borrowed Punchy's clips; 2.88.0 has 37 clips of our own. `docs/CLASSES.md`, "Weapon moves".
 Owed self-tests run: Solo Leveling 1339 and Vael 20, Silent Gear Expansion 2.9.0 all twelve parts, none failed. With `-PwithSpells` the Gradle task still ends as failed: Silent Gear's own game test `fastweaponsscaleenchantmentdamage` expects the flat vanilla Sharpness, and Rogues & Warriors makes it 8% attack damage a level. Not a fault of ours.
 
 ## 2026-12-29: rogue and warrior skills learned from scrolls, held by Silent Gear weapons (Silent Gear Expansion 2.9.0, branch `blade-skills`, installed 2026-12-29)

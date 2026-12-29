@@ -243,6 +243,7 @@ neoForge {
             gameDirectory = project.file(project.hasProperty("anims") ? "run/skillanims-${project.property("anims")}" : "run/mageshots")
             systemProperty "sololeveling.mageshots.anims", project.hasProperty("anims").toString() // -Panims=punchy (the pack's Punchy, copied into run/skillanims-punchy/mods) or plain: do the weapon skills animate
             systemProperty "sololeveling.mageshots.only", (project.findProperty("only") ?: "").toString() // -Ponly=clips: Punchy's swings one by one
+            systemProperty "sololeveling.mageshots.some", (project.findProperty("some") ?: "").toString() // -Ponly=all -Psome=slam,whirl: only these
             systemProperty 'sololeveling.mageshots', 'true'
             systemProperty 'sololeveling.mageshots.pairs', project.hasProperty('pairs').toString() // -Ppairs: two weapons as a pair instead (DualGrip)
             loadedMods = [mods.solo_leveling]
