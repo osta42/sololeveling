@@ -2,10 +2,10 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
-## 2026-12-29: rogue and warrior skills learned from scrolls, held by Silent Gear weapons (Silent Gear Expansion 2.9.0, branch `blade-skills`, not installed)
+## 2026-12-29: rogue and warrior skills learned from scrolls, held by Silent Gear weapons (Silent Gear Expansion 2.9.0, branch `blade-skills`, installed 2026-12-29)
 `docs/MAGIC.md`, section 2.
 
-## 2026-12-28: Silent Gear katanas and four more get their moves; moves cost mana (2.87.0, branch `claude/melee-moves`, not installed)
+## 2026-12-28: Silent Gear katanas and four more get their moves; moves cost mana (2.87.0, branch `claude/melee-moves`, installed 2026-12-29)
 `docs/CLASSES.md`, "Weapon moves". Compiled only.
 
 ## 2026-12-28: any two melee weapons as a pair, two-handers too (2.86.0, branch `claude/dual-wield-all`, installed untested on the owner's word)
