@@ -2,7 +2,7 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
-## 2026-12-28: any two melee weapons as a pair, two-handers too (2.86.0, branch `claude/dual-wield-all`, not installed)
+## 2026-12-28: any two melee weapons as a pair, two-handers too (2.86.0, branch `claude/dual-wield-all`, installed untested on the owner's word)
 `docs/CLASSES.md`, "Any two weapons". New: checks and pictures against the real Better Combat (`-PwithSpells`, `-Ppairs`).
 
 ## 2026-12-28: the last Reward Box of a stack keeps its loot (2.85.1, branch `claude/box-loot`, not installed)
