@@ -153,6 +153,11 @@ final class SelfTestMage {
       this.clear();
       Zombie held = this.zombie(0.0, 4.0);
       Mage.landed(this.player, held, fire, new Cast(0L), 40.0F);
+      JsonObject strikes = JsonParser.parseString("{\"school\":\"spell_power:physical_melee\",\"active\":{},\"cost\":{\"cooldown\":{\"duration\":8.0}}}").getAsJsonObject();
+      JsonObject whirl = JsonParser.parseString("{\"school\":\"spell_power:physical_melee\",\"active\":{\"cast\":{\"type\":\"CHANNEL\",\"duration\":8.0}},\"cost\":{\"cooldown\":{\"duration\":30.0}}}").getAsJsonObject();
+      JsonObject perk = JsonParser.parseString("{\"school\":\"spell_power:physical_melee\",\"type\":\"MODIFIER\"}").getAsJsonObject();
+      this.check.accept("a sword's move costs 25 mana, the longest 45, a perk of the skill tree none", Spells.read("rpg_series:swift_strikes", strikes).mana() == 25
+         && Spells.read("rpg_series:whirlwind", whirl).mana() == 45 && Spells.read("skill_tree_rpgs:perk", perk).mana() == 0);
       Spell hail = Spells.read("t:hail", file("spell_power:frost", 1.0F, "{\"duration\":5.0,\"type\":\"CHANNEL\",\"channel\":{\"ticks\":25}}", 10.0F, ""));
       Cast hold = new Cast(0L);
       for (int i = 0; i < 25; i++) {

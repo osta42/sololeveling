@@ -97,6 +97,8 @@ public final class MageNumbers {
       return 20.0F + 3.0F * intelligence + 10.0F * level + 63.7F * staff;
    }
 
+   /** A melee weapon's move or a rogue's or warrior's skill: this at {@link #SKILL_FROM} seconds of cooldown, rising to the long one at {@link #SKILL_TO}. */
+   public static final float SKILL_MANA = 25.0F, SKILL_MANA_LONG = 45.0F, SKILL_FROM = 8.0F, SKILL_TO = 30.0F;
    /** Mana, before the Mage's 20% discount: 40 for a quick spell, 100 for one of 8 to 10 seconds, 150 for one of 20 and more. */
    public static final float MANA_QUICK = 50.0F, MANA_SHORT = 125.0F, MANA_LONG = 187.5F;
 

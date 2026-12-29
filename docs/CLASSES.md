@@ -90,6 +90,12 @@ For all three:
 - A two-hander alone is untouched. Beside a two-hander, bows, crossbows, staves, wands, shields and tools stay hidden as before.
 - To change: `DualGrip.melee` says what may pair, `DualGrip.move` which swing it gets. No damage cut for two two-handers; if they are too strong in play, that is the number to add.
 
+### Weapon moves (owner, 2026-12-28, Solo Leveling 2.87.0)
+The owner: "why cant i use the puffer fish sword skills with the silent gear stuff", "it should use mana and stuff i also dotn know how to ues different melee skills from the same mod".
+- Spell Engine gives each kind of melee weapon one move, on right-click (the number key 1 when something in either hand has a right-click of its own, such as a shield). The Weapon Skills tree (Skill Tree, on Puffish Skills) only makes a move better.
+- It knows weapons by name, so the katana, machete, rapier, scythe and Silent Gear's spear had none. `data/silentgear` and `data/sgexpansion` `spell_assignments` give them theirs: katana and machete Swift Strikes, spear Impale, rapier Thrust, scythe Swipe. Chakram, harpoon and trident keep their own throw.
+- The moves, and the rogue and warrior skills (`rogues:`), cost mana: 25 at 8 s of cooldown to 45 at 30 s and more, in fives (`MageNumbers.SKILL_MANA`), like the System's own skills. They cost nothing before.
+
 ## 3. Measured, before and after
 2026-12-26, `gradle --offline runClassServer`, the same run on 2.76.0 (054be6b) and on this branch: `docs/balance/classes-before.md`, `docs/balance/classes.md`. Damage a second at level 100 on the bench, every job skill used the moment it is ready.
 

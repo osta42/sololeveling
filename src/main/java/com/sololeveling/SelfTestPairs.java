@@ -50,6 +50,26 @@ final class SelfTestPairs {
       hold(player, mainWas, offWas);
    }
 
+   /** Every Silent Gear weapon that swings has the move of its kind, and the moves cost mana. */
+   static void moves(BiConsumer<String, Boolean> check) {
+      String[][] want = {{"silentgear:katana", "swift_strikes"}, {"silentgear:machete", "swift_strikes"}, {"silentgear:sword", "swift_strikes"}, {"silentgear:spear", "impale"},
+         {"silentgear:dagger", "fan_of_knives"}, {"silentgear:mace", "smash"}, {"silentgear:axe", "cleave"}, {"sgexpansion:rapier", "thrust"}, {"sgexpansion:scythe", "swipe"},
+         {"sgexpansion:greatsword", "flurry"}, {"sgexpansion:glaive", "thrust"}, {"sgexpansion:warhammer", "ground_slam"}, {"sgexpansion:battleaxe", "cleave"},
+         {"sgexpansion:twinblades", "swift_strikes"}};
+      for (String[] one : want) {
+         Object container = null;
+         try {
+            container = Class.forName("net.spell_engine.internals.container.SpellAssignments").getMethod("containerForItem", ResourceLocation.class)
+               .invoke(null, ResourceLocation.parse(one[0]));
+         } catch (ReflectiveOperationException e) {
+            // told below
+         }
+         Spells.Spell move = Spells.get(ResourceLocation.parse("rpg_series:" + one[1]));
+         check.accept(one[0] + " has " + one[1] + " (" + (move == null ? "?" : move.mana()) + " mana): " + container, container != null
+            && container.toString().contains("rpg_series:" + one[1]) && move != null && move.mana() >= 25 && move.mana() <= 45);
+      }
+   }
+
    private static void pair(Player player, ItemStack main, ItemStack off, BiConsumer<String, Boolean> check) {
       hold(player, main, off);
       boolean moves = true;

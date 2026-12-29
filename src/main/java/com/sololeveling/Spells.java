@@ -74,8 +74,9 @@ public final class Spells {
    /**
     * One spell. {@code cast} and {@code cooldown} are in seconds; {@code landed} is how many times the caster's power one
     * whole cast does to one target; {@code hits} in how many blows; {@code pays} whether it costs mana.
+    * {@code skill}: a move of a melee weapon (right-click), which costs like the System's own skills, not like magic.
     */
-   public record Spell(String id, Element element, boolean active, boolean channel, float cast, float cooldown, float landed, int hits, int ticks, boolean pays) {
+   public record Spell(String id, Element element, boolean active, boolean channel, float cast, float cooldown, float landed, int hits, int ticks, boolean pays, boolean skill) {
       /** Cooldown, and the seconds of a held spell. */
       public float wait_() {
          return this.cooldown + (this.channel ? this.cast : 0.0F);
@@ -103,6 +104,9 @@ public final class Spells {
 
       /** Its mana before the job's discount and Overchannel. */
       public int mana() {
+         if (this.skill) {
+            return Math.round(lerp(this.cooldown, MageNumbers.SKILL_FROM, MageNumbers.SKILL_TO, MageNumbers.SKILL_MANA, MageNumbers.SKILL_MANA_LONG) / 5.0F) * 5;
+         }
          float wait = this.wait_();
          return !this.pays ? 0 : Math.round(wait <= 0.0F ? MageNumbers.MANA_QUICK : wait < MageNumbers.SHORT_FROM
             ? lerp(wait, 0.0F, MageNumbers.SHORT_FROM, MageNumbers.MANA_QUICK, MageNumbers.MANA_SHORT)
@@ -131,7 +135,7 @@ public final class Spells {
    }
 
    private static Map<String, Spell> table = Map.of();
-   /** Spells that strike around their caster and need no target. */
+   /** Spells that go off without a target: those around their caster, and the moves of melee weapons. */
    private static java.util.Set<String> areas = java.util.Set.of();
    /** A summoned caster's kind, and the spell that summons it. */
    private static Map<String, String> summoners = Map.of();
@@ -321,7 +325,7 @@ public final class Spells {
       files.forEach((id, file) -> {
          try {
             spells.put(id, read(id, file));
-            if (GsonHelper.getAsString(child(file, "target"), "type", "").equals("AREA")) {
+            if (GsonHelper.getAsString(child(file, "target"), "type", "").equals("AREA") || melee(id, file) && !GsonHelper.getAsBoolean(child(child(file, "target"), "aim"), "required", false)) {
                around.add(id);
             }
             for (JsonElement impact : list(file, "impacts")) {
@@ -362,6 +366,11 @@ public final class Spells {
       return from.has(name) && from.get(name).isJsonArray() ? from.getAsJsonArray(name) : new JsonArray();
    }
 
+   /** The moves of melee weapons (Swift Strikes, Flurry, ...) and the rogue and warrior skills. */
+   private static boolean melee(String id, JsonObject file) {
+      return id.startsWith("rogues:") || GsonHelper.getAsString(file, "school", "").startsWith("spell_power:physical_melee");
+   }
+
    /** Reads one spell's file. What it does to one target: its coefficients, times the seconds of a beam, the ticks of a cloud or its missiles. */
    static Spell read(String id, JsonObject file) {
       boolean active = file.has("active") && GsonHelper.getAsString(file, "type", "ACTIVE").equals("ACTIVE");
@@ -395,7 +404,7 @@ public final class Spells {
       Element element = Element.of(GsonHelper.getAsString(file, "school", ""));
       // every spell of magic, and any other that asked for a rune
       boolean pays = active && (element != Element.OTHER || rune(GsonHelper.getAsString(child(child(file, "cost"), "item"), "id", "")));
-      return new Spell(id, element, active, channel, seconds, cooldown, landed, blows * ticks, ticks, pays);
+      return new Spell(id, element, active, channel, seconds, cooldown, landed, blows * ticks, ticks, pays, active && !pays && melee(id, file));
    }
 
    // ---------------------------------------------------------------- mana

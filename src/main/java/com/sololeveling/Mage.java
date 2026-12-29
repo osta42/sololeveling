@@ -46,7 +46,7 @@ public final class Mage {
    private static final Spell EMBER = own("ember_field", Element.FIRE, MageNumbers.MARK_HITS);
    private static final Spell WORD = own("last_word", Element.OTHER, 1);
    /** What a mark deals when it is set off: no spell to the combo, and leaves no mark. */
-   private static final Spell REACTION = new Spell("solo_leveling:mark", Element.OTHER, false, false, 0.0F, 0.0F, 0.0F, 1, 1, false);
+   private static final Spell REACTION = new Spell("solo_leveling:mark", Element.OTHER, false, false, 0.0F, 0.0F, 0.0F, 1, 1, false, false);
 
    /** What two elements make of each other. */
    public enum Pair {
@@ -124,7 +124,7 @@ public final class Mage {
    }
 
    private static Spell own(String id, Element element, int hits) {
-      return new Spell("solo_leveling:" + id, element, true, false, 0.0F, 20.0F, 0.0F, hits, 1, false);
+      return new Spell("solo_leveling:" + id, element, true, false, 0.0F, 20.0F, 0.0F, hits, 1, false, false);
    }
 
    static boolean is(Player player) {
