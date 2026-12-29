@@ -13,6 +13,7 @@ Quark itself stays: Lushier requires it, and Forgotten, Wraith and Foxhound are 
 | Food Tooltips (part of Improved Tooltips) | AppleSkin |
 | Auto Walk Keybind, Back Button Keybind, Camera | no key set in the pack |
 | Pickarang, Tiny Potato, Abacus, Parrot Eggs, Grab Chickens, Poison Potato Usage, Usage Ticker | filler |
+| Variant Animal Textures: Enable Pig, Enable Cow (owner, 2026-12-29) | Quark skins are 64x32, the Fresh Animations extension models for pigs and cows need 64x64: eyes on the legs, see-through sides. Fresh Animations has its own variants. Turn back on only if that extension pack goes |
 
 **Never turn off** Midori, Glimmering Weald, Crabs, Stonelings, Azalea Wood, Ancient Wood: Lushier uses their blocks and items. World features stay so new land matches land already generated.
 

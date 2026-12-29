@@ -126,6 +126,7 @@
 | Design | `DESIGN.md` (core systems, phases 1 to 5), `docs/HOLLOW_CROWN.md` (region, camps, Spire, death), `docs/RAIDS.md` (found dungeons, gates), `docs/SKILLS.md` (all 26 skills and their numbers), `docs/FAMILIES.md`, `docs/STRUCTURES.md`, `docs/GEAR.md` (Silent Gear tied to the System) |
 
 ## 3. What is in the pack right now
+- **Config change 2026-12-29 12:37 on the owner's yes: Quark pig and cow skins off** (broken pig models; `docs/QUARK.md`; backup `backups/quark-before-pig-cow-skins-off-20261229-1237`). Not yet seen in the game; friends need the config too.
 - **Installed 2026-12-25 13:51 on the owner's yes ("Install it"): Silent Gear Expansion 2.6.2** (ores, end of `docs/GEAR.md`; `osta42/sgexpansion`, branch `trim-content`). Backup `backups/before-sge-2.6.2-20261225-1351`; 2.6.1 renamed `.jar.disabled`. Not run in a game.
 - **2026-12-24 15:31: Solo Leveling 2.42.1** (from d30415d, the head of `mc-1.21.1`) with Hollow Crown 0.16.1, on the owner's yes. Backup `backups/before-sl-2.42.1-20261224`. 226 active jars. Settings changed with it: view distance 8, dragon keys on Ctrl, three emotes without a key (backup `backups/options-before-keys-view-20261224-1359.txt`). Boss damage limits 500.
 - **2026-12-24 08:08: Hollow Crown 0.16.1 and Solo Leveling 2.42.0 with the quest book** (top of this file). 226 active jars.

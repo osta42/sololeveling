@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-29: broken pigs and cows, Quark skins off (branch `claude/quark-pig-cow-skins`, config only)
+Owner screenshots 12:33 showed a pig with eyes on its legs. Quark `Enable Pig` and `Enable Cow` set to false in the instance on the owner's yes (backup `backups/quark-before-pig-cow-skins-off-20261229-1237`) and in `pack/config`. Cause worked out from the files, not yet seen fixed in the game. Friends need the config too: it is each client's own. Why: `docs/QUARK.md`.
+
 ## 2026-12-29: weapon skills swing in first person (2.87.1, branch `claude/melee-moves`, not installed)
 Punchy draws the first-person arms and never heard of Spell Engine's skills. `docs/CLASSES.md`, "Weapon moves".
 Owed self-tests run: Solo Leveling 1339 and Vael 20, Silent Gear Expansion 2.9.0 all twelve parts, none failed. With `-PwithSpells` the Gradle task still ends as failed: Silent Gear's own game test `fastweaponsscaleenchantmentdamage` expects the flat vanilla Sharpness, and Rogues & Warriors makes it 8% attack damage a level. Not a fault of ours.
