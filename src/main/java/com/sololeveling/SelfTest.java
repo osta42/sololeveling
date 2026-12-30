@@ -40,6 +40,7 @@ public final class SelfTest {
       ServerLevel level = event.getServer().overworld();
       level.setChunkForced(0, 0, true);
       level.getChunk(0, 0);
+      SelfTestMounts.prepare(event.getServer());
       // and the patch of open air the new skills are tried in
       for (int i = -1; i <= 1; i++) {
          for (int k = -1; k <= 1; k++) {
@@ -82,6 +83,17 @@ public final class SelfTest {
    }
 
    private void run(ServerLevel level) {
+      if (Boolean.getBoolean("sololeveling.mountcheck")) {
+         // mounts called and taken along (runMountCheckServer), over many ticks, nothing else
+         this.balanceRunning = true;
+         SelfTestMounts mounts = new SelfTestMounts(level.getServer(), this::check);
+         mounts.run();
+         mounts.far(() -> {
+            LOG.info("[sololeveling selftest] {}: {} passed, {} failed", this.failed == 0 ? "PASSED" : "FAILED", this.passed, this.failed);
+            finished = true;
+         });
+         return;
+      }
       if (Boolean.getBoolean("sololeveling.gearcheck")) {
          GearCheck.run(level); // Silent Gear beside the class mods (runGearCheckServer), nothing else
          return;
@@ -313,6 +325,7 @@ public final class SelfTest {
          LOG.error("dragons", e);
          this.check("tamed dragons could be tested", false);
       }
+      new SelfTestMounts(level.getServer(), this::check).run();
       try {
          new SelfTestLore(level, player, this::check).run();
       } catch (java.io.IOException e) {

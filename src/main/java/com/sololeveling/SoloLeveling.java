@@ -121,6 +121,7 @@ public class SoloLeveling {
       NeoForge.EVENT_BUS.register(Lore.class);
       NeoForge.EVENT_BUS.register(LoreEnd.class); // before LoreKeep: a named thing on the king's stone
       NeoForge.EVENT_BUS.register(LoreKeep.class);
+      NeoForge.EVENT_BUS.register(Mounts.class);
       Dragons.init();
       Mobs.init();
       Ores.init();
@@ -135,6 +136,7 @@ public class SoloLeveling {
       modBus.addListener(ModItems::creativeTab);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SoloLeveling::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Party::commands);
+      NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Mounts::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Lore::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, Camps::commands);
       NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, SealedGates::commands);

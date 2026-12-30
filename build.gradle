@@ -108,6 +108,17 @@ neoForge {
             loadedMods = [mods.solo_leveling]
             jvmArgument "-Xmx3G"
         }
+        // /mount and mounts through waystones (SelfTestMounts.far): unloaded land, real dragons, real waystones; "[sololeveling selftest]" in the log
+        //   gradle --offline -PwithDragons -PwithWaystones runMountCheckServer
+        mountCheckServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/mounts')
+            systemProperty 'sololeveling.selftest', 'true'
+            systemProperty 'sololeveling.mountcheck', 'true'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'solo_leveling'
+            loadedMods = [mods.solo_leveling]
+            jvmArgument '-Xmx3G'
+        }
         // red card and Sharpness on Silent Gear (GearCheck), against the same jars; -PwithOldGear=silent: Silent Gear alone, =expansion: with ours
         gearCheckServer {
             type = "gameTestServer"
@@ -375,5 +386,11 @@ tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.confi
 dependencies {
     if (project.hasProperty('withDragons')) {
         runtimeOnly fileTree('libs/dragons') { include '*.jar' }
+    }
+}
+// -PwithWaystones runs with Waystones and Balm (copied into libs/waystones/ from the pack, not committed), for runMountCheckServer
+dependencies {
+    if (project.hasProperty('withWaystones')) {
+        runtimeOnly fileTree('libs/waystones') { include '*.jar' }
     }
 }
