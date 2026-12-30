@@ -119,6 +119,7 @@ final class AshLordTest {
       lord.invulnerableTime = 0;
       check.accept(what + " sees nobody beyond its ground and takes nothing from there", lord.hunters(200.0).isEmpty() && !lord.hurt(blow, 500.0F) && lord.getHealth() == full);
       player.setPos(x, player.getY(), player.getZ());
+      lord.setPos(player.getX() + 5.0, player.getY(), player.getZ()); // back beside its hunter: Crake may have stepped away in the 200 ticks above (see below)
       check.accept(what + " sees the hunter on it", lord.hunters(200.0).contains(player));
       // a party
       FakePlayer friend = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(UUID.nameUUIDFromBytes("ash-friend".getBytes()), "AshFriend"));

@@ -141,7 +141,10 @@ final class SelfTestDragons {
          this.give(young, Items.SADDLE);
          this.give(mine, Items.SADDLE);
       }
-      double flat = this.fed(young, food), grown = this.fed(mine, food);
+      double flat = this.fed(young, food);
+      // the owner is level 1 for the young one: without this the grown one shrinks mid-meal whenever its look at its owner falls on that tick (1 run in 40)
+      this.tame(mine, 100);
+      double grown = this.fed(mine, food);
       this.check.accept(name + ": food heals as many times more as its health has grown (" + flat + " at level 1, " + grown + " at 100)", flat > 0.0 && near(grown, flat * Dragons.health(100)));
 
       this.tame(mine, 50);

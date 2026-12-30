@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-29: the dragon damage fix joined with `/mount`, pets and calm rings (2.93.1, branch `claude/dragon-fix-joined`, installed 23:56)
+Learned: three self-test checks failed at random, none of them the game's fault, all settled. The grown dragon was fed while its owner was still level 1 from the young one's turn (it shrank when its 40-tick look fell there); Lord Crake could have stepped out of sight of the hunter; a stray zombie in reach was counted by Twin Tempest's cuts.
+
 ## 2026-12-29: `/mount`, and mounts through waystones (2.93.0, branch `claude/mount-call`, installed 23:23 joined with 2.92.0)
 Asked for by the owner. `docs/MOUNTS.md`. `runMountCheckServer` with the real Saint's Dragons and Waystones: 123 passed, 0 failed: all eight dragons from another dimension, four mounts out of unloaded land and that land looked at again, six ridden waystone trips. The full self-test with real dragons: 1599 passed, 2 failed on the joined version, and the same 2 fail on the installed 2.89.0 without this change: Atroxiia is not healed by the food the check gives it, and a fire burst does about 100 where the check expects about 75 (`SelfTestDragons`).
 Learned: in a self-test the overworld counts as the Spire's space, so `Floors.strays` sends every survival player home once a second; and a test server's ticks run flat out, so waiting for land to load needs real time.

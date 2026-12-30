@@ -3195,6 +3195,11 @@ int levelWas = data.level;
          + Skills.handDamage(player, net.minecraft.world.InteractionHand.OFF_HAND) + ")",
          Skills.handDamage(player, net.minecraft.world.InteractionHand.OFF_HAND) > Skills.handDamage(player, net.minecraft.world.InteractionHand.MAIN_HAND));
       net.minecraft.world.phys.Vec3 ahead = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, player.getYRot());
+      // the cuts are counted: a slime or animal of the test world that wandered into reach would count too
+      for (var stray : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(8.0), e -> e != cow)) {
+         LOG.info("[sololeveling selftest] cleared a stray {} beside the hunter", stray.getType());
+         stray.discard();
+      }
       cow.setPos(player.getX() + ahead.x * 2.0, player.getY(), player.getZ() + ahead.z * 2.0);
       cow.setHealth(cow.getMaxHealth());
       float tempestMana = data.mana;

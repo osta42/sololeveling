@@ -295,4 +295,4 @@ Every choice (anywhere but gates and the Spire, free, 30 seconds between calls, 
 - [x] **W2. Room to stand** for a mount that a waystone sets down in something solid, rider and all. Tested with real waystones.
 - [~] **W3. Installed** in the pack 2026-12-29 23:23 on the owner's yes, joined with pets in party and the calm rings. The friends' server still needs the jar.
 - [ ] **W4. Owner's choice:** `transportPets = "ENABLED"` in the waystones settings, so that every tamed pet standing near comes along by itself. Off until they say so.
-- [ ] **W5. The two dragon checks that fail since 2.89.0** (T1): find out whether the check or the dragon code is wrong.
+- [x] **W5. The two dragon checks that fail since 2.89.0** (T1): find out whether the check or the dragon code is wrong. Settled 2026-12-29: the food check was wrong, the fire burst was a real fault; both in 2.93.1, installed 23:56.
