@@ -277,4 +277,5 @@ Every choice, and what each means in the code: `docs/QUESTS.md`, "The System loo
 Every choice, what was left out and why, how to switch: `docs/SHADERS.md`, "Fantasy Ultimate". A settings file only, beside Fantasy Vivid, which stays as it is.
 - [x] **T1. The preset** 2026-12-29: made, loaded in a test client without shader errors, photographed against Vivid.
 - [x] **T2. Installed** 2026-12-29 19:53 on the owner's yes ("Yes, add it"): one new file in `shaderpacks/`, nothing replaced, not switched on. Backup: `world-backups/shader-settings-2026-12-29-1953`.
-- [ ] **T3. Room in the graphics driver's shader store:** waits on the owner's yes (`docs/SHADERS.md`, "Loading").
+- [x] **T3. Room in the graphics driver's shader store** 2026-12-29 22:44, on the owner's yes ("Yes, clear them"): two old folders cleared, 318 MB of 1 GB in use after.
+- [ ] **T4. First run in the whole pack** (owner): does the second change into a dimension load in seconds? If not, see `docs/SHADERS.md`, "Loading".
