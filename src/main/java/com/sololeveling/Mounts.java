@@ -33,6 +33,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -45,11 +46,15 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -69,7 +74,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class Mounts {
    /** Seconds between two calls that worked. */
    public static final int COOLDOWN = 30;
-   /** How far from the hunter a landing place is looked for, in blocks, sideways and up or down. */
+   /** How much air there may be between a called mount and its hunter, and how far up or down from them it may stand, in blocks. */
+   public static final double GAP = 3.0, STEP = 3.0;
+   /** How far from a waystone or a wall free ground is looked for, in blocks, sideways and up or down. */
    public static final int REACH = 24, RISE = 6;
    /** Ticks a far-away place may take to load before the call is given up. */
    private static final int PATIENCE = 200;
@@ -322,6 +329,59 @@ public final class Mounts {
       return open != null ? open : wet;
    }
 
+   /**
+    * Where a called mount lands: right at its hunter (owner, 2026-12-30: "it should teleport directly to the player").
+    * Beside them and touching, in front if it can: first on level ground, then on a slope or among leaves; and where there
+    * is no such place, on the very spot the hunter stands on. Null in a space too small for it, or high in the air.
+    */
+   static Vec3 beside(ServerLevel level, Entity mount, ServerPlayer player) {
+      double near = (mount.getBbWidth() + player.getBbWidth()) / 2.0 + 0.1;
+      double feet = Mth.floor(player.getY() * 2.0 + 0.01) / 2.0;
+      for (boolean rough : new boolean[] {false, true}) {
+         for (double gap = 0.0; gap <= GAP; gap += 0.5) {
+            for (int i = 0; i < 16; i++) {
+               // straight ahead first, then further and further round to both sides
+               double angle = (player.getYRot() + 90.0F) * Mth.DEG_TO_RAD + Math.PI / 8.0 * ((i & 1) == 0 ? -i / 2 : (i + 1) / 2);
+               double cos = Math.cos(angle), sin = Math.sin(angle), out = (near + gap) / Math.max(Math.abs(cos), Math.abs(sin));
+               double x = player.getX() + cos * out, z = player.getZ() + sin * out;
+               for (int k = 0; k <= STEP * 4.0; k++) {
+                  double y = feet + 0.5 * ((k & 1) == 0 ? -k / 2 : (k + 1) / 2);
+                  if (lands(level, mount, x, y, z, rough)) {
+                     return new Vec3(x, y, z);
+                  }
+               }
+            }
+         }
+      }
+      for (double up = 0.0; up <= STEP; up += 0.5) {
+         if (lands(level, mount, player.getX(), feet + up, player.getZ(), true)) {
+            return new Vec3(player.getX(), feet + up, player.getZ());
+         }
+      }
+      return null;
+   }
+
+   /** Whether all of it fits here with something to stand on. Rough: any ground at all or water will do, and leaves do not hinder it. */
+   private static boolean lands(ServerLevel level, Entity mount, double x, double y, double z, boolean rough) {
+      AABB box = mount.getDimensions(mount.getPose()).makeBoundingBox(x, y, z).deflate(0.01);
+      if (!level.hasChunksAt(Mth.floor(box.minX), Mth.floor(box.minZ), Mth.floor(box.maxX), Mth.floor(box.maxZ)) || !level.getWorldBorder().isWithinBounds(box)) {
+         return false;
+      }
+      boolean ground = rough ? level.getFluidState(BlockPos.containing(x, y, z)).is(FluidTags.WATER) || !open(level, box.move(0.0, -0.6, 0.0), false)
+         : stands(level, mount, x, y, z, mount.getBbWidth() / 3.0);
+      return ground && (rough ? open(level, box, true) : level.noCollision(mount, box))
+         && BlockPos.betweenClosedStream(box.inflate(0.0, 1.0, 0.0)).noneMatch(p -> level.getFluidState(p).is(FluidTags.LAVA));
+   }
+
+   private static boolean open(ServerLevel level, AABB box, boolean throughLeaves) {
+      VoxelShape body = Shapes.create(box);
+      return BlockPos.betweenClosedStream(box.expandTowards(0.0, -0.5, 0.0)).noneMatch(p -> { // a fence reaches into the block above it
+         BlockState state = level.getBlockState(p);
+         return !(throughLeaves && state.is(BlockTags.LEAVES))
+            && Shapes.joinIsNotEmpty(state.getCollisionShape(level, p).move(p.getX(), p.getY(), p.getZ()), body, BooleanOp.AND);
+      });
+   }
+
    /** Most of it has ground beneath: the middle and four places round it are asked, so that nothing big perches on a waystone or a wall. */
    private static boolean stands(ServerLevel level, Entity mount, double x, double y, double z, double out) {
       int held = 0;
@@ -437,7 +497,7 @@ public final class Mounts {
          return Result.TAKEN;
       }
       ServerLevel to = player.serverLevel();
-      Vec3 room = room(to, mount, player.position(), player.getBoundingBox().inflate(0.5));
+      Vec3 room = beside(to, mount, player);
       if (room == null) {
          return Result.NO_ROOM;
       }

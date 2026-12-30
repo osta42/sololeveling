@@ -2,6 +2,10 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-30: a called mount lands right at its hunter (2.93.2, branch `claude/mount-beside`, not installed)
+Asked for by the owner after `/mount` on the server put the dragon 25 blocks away. `docs/MOUNTS.md`.
+Learned: the landing search wanted flat, clear ground in sight for the dragon's whole body, which slopes and trees seldom have. Two wild Atroxiias stood near and look the same as the owner's; `/data get entity` on the server's console, with the owner's id, told them apart.
+
 ## 2026-12-29: the dragon damage fix joined with `/mount`, pets and calm rings (2.93.1, branch `claude/dragon-fix-joined`, installed 23:56)
 Learned: three self-test checks failed at random, none of them the game's fault, all settled. The grown dragon was fed while its owner was still level 1 from the young one's turn (it shrank when its 40-tick look fell there); Lord Crake could have stepped out of sight of the hunter; a stray zombie in reach was counted by Twin Tempest's cuts.
 

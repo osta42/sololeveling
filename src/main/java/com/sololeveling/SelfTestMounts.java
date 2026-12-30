@@ -206,6 +206,11 @@ final class SelfTestMounts {
       return ((ServerLevel)entity.level()).noCollision(entity, box.deflate(0.01)) && !((ServerLevel)entity.level()).noBlockCollision(entity, box.move(0.0, -0.6, 0.0));
    }
 
+   /** At most this much air between the two, on every side. */
+   private boolean close(Entity mount, double air) {
+      return mount.getBoundingBox().inflate(air).intersects(this.owner.getBoundingBox());
+   }
+
    private Entity mine(UUID id) {
       return this.owner.serverLevel().getEntity(id);
    }
@@ -228,7 +233,7 @@ final class SelfTestMounts {
       this.check.accept(what + " is there once (" + this.count(id) + ")", this.count(id) == 1);
       String changed = changed(before, saved(came));
       this.check.accept(what + " keeps all that is saved with it, but for " + changed, changed.isEmpty());
-      this.check.accept(what + " stands free on the ground near its owner (" + came.position() + ")", this.fits(came) && came.distanceTo(this.owner) < Mounts.REACH + 1.0
+      this.check.accept(what + " stands free on the ground near its owner (" + came.position() + ")", this.fits(came) && this.close(came, 0.5)
          && !came.getBoundingBox().intersects(this.owner.getBoundingBox()));
       return came;
    }
@@ -301,6 +306,7 @@ final class SelfTestMounts {
       Entity came = this.comes("a tamed " + kind, this.dragon(kind, this.nether, X, X + 6, "Cinder"));
       try {
          this.check.accept(kind + " keeps its levels", came instanceof TamableAnimal d && Mobs.level(d) == 40 && d.getData(Dragons.OWNER_LEVEL) == 100 && d.isOwnedBy(this.owner));
+         this.lands(kind, came);
          // as a waystone leaves it: in a wall, its owner on its back
          BlockPos wall = BlockPos.containing(X + 0.5, Y, X + 12.5);
          BlockPos.betweenClosed(wall.offset(-1, 0, 0), wall.offset(1, 5, 0)).forEach(p -> this.over.setBlock(p, Blocks.STONE.defaultBlockState(), 2));
@@ -315,6 +321,66 @@ final class SelfTestMounts {
          this.owner.stopRiding();
          this.owner.moveTo(X + 0.5, Y, X + 0.5, 0.0F, 0.0F);
          came.discard();
+      }
+   }
+
+   /** The land of 2026-12-30, where a dragon came down 25 blocks away: slopes, trees and narrow places. */
+   private void lands(String kind, Entity mount) {
+      int width = (int)Math.ceil(mount.getBbWidth()), tall = (int)Math.ceil(mount.getBbHeight());
+      List<BlockPos> put = new ArrayList<>();
+      java.util.function.BiConsumer<BlockPos, net.minecraft.world.level.block.state.BlockState> set = (p, state) -> {
+         this.over.setBlock(p, state, 2);
+         put.add(p.immutable());
+      };
+      Runnable clear = () -> {
+         put.forEach(p -> this.over.setBlock(p, Blocks.AIR.defaultBlockState(), 2));
+         put.clear();
+      };
+      try {
+         this.check.accept(kind + " lands in front of its owner", this.call(mount.getUUID().toString()) == Mounts.Result.OK && mount.getZ() > this.owner.getZ() && this.close(mount, 0.5));
+         // a hillside: one block up for every two to the east, in steps
+         for (int x = -30; x <= 30; x++) {
+            for (int z = -14; z <= 14; z++) {
+               for (int y = 0; y < Math.floorDiv(x, 2); y++) {
+                  set.accept(new BlockPos(X + x, Y + y, X + z), Blocks.STONE.defaultBlockState());
+               }
+            }
+         }
+         this.owner.moveTo(X + 10.5, Y + 5, X + 0.5, 0.0F, 0.0F);
+         Mounts.Result result = this.call(mount.getUUID().toString());
+         this.check.accept(kind + " comes right to its owner on a hillside (" + result + ", " + mount.position() + ")", result == Mounts.Result.OK && this.close(mount, Mounts.GAP + 0.5));
+         clear.run();
+         // a thicket: leaves everywhere round the owner
+         this.owner.moveTo(X + 0.5, Y, X + 0.5, 0.0F, 0.0F);
+         for (BlockPos p : BlockPos.betweenClosed(X - 14, Y, X - 14, X + 14, Y + 6, X + 14)) {
+            if (Math.abs(p.getX() - X) > 1 || Math.abs(p.getZ() - X) > 1) {
+               set.accept(p, Blocks.OAK_LEAVES.defaultBlockState());
+            }
+         }
+         result = this.call(mount.getUUID().toString());
+         this.check.accept(kind + " comes right to its owner among leaves (" + result + ", " + mount.position() + ")", result == Mounts.Result.OK && this.close(mount, Mounts.GAP + 0.5));
+         clear.run();
+         // a yard just wide enough for it alone
+         int half = width / 2 + 1;
+         for (BlockPos p : BlockPos.betweenClosed(X - half - 4, Y, X - half - 4, X + half + 4, Y + tall + 4, X + half + 4)) {
+            if (Math.abs(p.getX() - X) > half || Math.abs(p.getZ() - X) > half) {
+               set.accept(p, Blocks.STONE.defaultBlockState());
+            }
+         }
+         result = this.call(mount.getUUID().toString());
+         this.check.accept(kind + " comes to the spot its owner stands on when there is no other (" + result + ", " + mount.position() + ")", result == Mounts.Result.OK && this.fits(mount) && this.close(mount, 0.5));
+         // no space at all: a shaft of one block
+         clear.run();
+         Vec3 stood = mount.position();
+         for (BlockPos p : BlockPos.betweenClosed(X - 14, Y, X - 14, X + 14, Y + 8, X + 14)) {
+            if (p.getX() != X || p.getZ() != X) {
+               set.accept(p, Blocks.STONE.defaultBlockState());
+            }
+         }
+         this.check.accept(kind + " stays away from a shaft it does not fit in", this.call(mount.getUUID().toString()) == Mounts.Result.NO_ROOM && mount.position().equals(stood));
+      } finally {
+         clear.run();
+         this.owner.moveTo(X + 0.5, Y, X + 0.5, 0.0F, 0.0F);
       }
    }
 
@@ -410,7 +476,7 @@ final class SelfTestMounts {
          }
          String changed = changed(before[0], saved(came));
          this.check.accept(what + " keeps all that is saved with it, but for " + changed, changed.isEmpty());
-         this.check.accept(what + " stands free near its owner (" + came.position() + ")", this.fits(came) && came.distanceTo(this.owner) < Mounts.REACH + 1.0);
+         this.check.accept(what + " stands free near its owner (" + came.position() + ")", this.fits(came) && this.close(came, 0.5));
       });
       this.step(what + ": its old land is let go", 1200, () -> this.waited > 40 && !level.hasChunk(chunk, chunk), () -> force(level, chunk, 1, true));
       this.step(what + ": its old land is looked at again", 200, () -> this.waited > 60, () -> {
