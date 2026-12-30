@@ -282,7 +282,13 @@ public final class Mobs {
 
    @SubscribeEvent
    public static void onJoin(EntityJoinLevelEvent event) {
-      if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || level(mob) > 0) {
+      if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob)) {
+         return;
+      }
+      if (level(mob) > 0) {
+         if (event.loadedFromDisk() && CalmRings.settle(mob)) {
+            event.setCanceled(true);
+         }
          return;
       }
       if (mob instanceof AshLord lord) {
@@ -302,7 +308,9 @@ public final class Mobs {
       double distance = Rings.ENABLED ? Rings.distance(level, mob.getX(), mob.getZ()) : -1.0;
       int base = levelFor(playerLevel, distance, level.dimension() == Level.NETHER, level.dimension() == Level.END, category);
       // a guard has just the land's level: nobody builds a golem to have it roll badly
-      setLevel(mob, guard ? base : rollLevel(base, mob.getRandom().nextFloat(), mob.getRandom().nextFloat()));
+      int rolled = guard ? base : rollLevel(base, mob.getRandom().nextFloat(), mob.getRandom().nextFloat());
+      // the two outer rings hold their creatures to the land; a boss there is a structure's or a hunter's own summons and stays itself
+      setLevel(mob, guard || category == Events.Category.BOSS ? rolled : CalmRings.level(mob, rolled));
    }
 
    /** The level to show for anything alive: a creature's own, or a hunter's. */

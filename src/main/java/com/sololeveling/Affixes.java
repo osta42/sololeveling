@@ -203,7 +203,7 @@ public final class Affixes {
                REGENERATING.add(mob);
             }
          }
-      } else if (RANDOM_ROLLS && Mobs.level(mob) > 0) {
+      } else if (RANDOM_ROLLS && Mobs.level(mob) > 0 && (CalmRings.at(mob) != CalmRings.Calm.HOME || Events.category(mob) == Events.Category.BOSS)) {
          apply(mob, pick(count(Events.category(mob), mob.getRandom().nextFloat()), mob.getRandom()));
       }
    }
