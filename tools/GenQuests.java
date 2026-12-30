@@ -476,7 +476,7 @@ public class GenQuests {
          .task(milestone("raids_50")).icon("minecraft:netherite_sword").after("ga_raids10").optional().pay(50).reward(give("solo_leveling:reward_box", 2)).at(5, 2.5));
       c.add(new Quest("ga_hunts10", "Tracker", "Finish 10 hunts", "They come to you, wherever you live.")
          .task(milestone("hunts_10")).icon("minecraft:spectral_arrow").pay(25).at(7.5, 2.5));
-      c.add(new Quest("ga_rank_c", "C Rank", "Reach C rank", "From level 25, with a boss raid cleared. Take the trial from the Status page.")
+      c.add(new Quest("ga_rank_c", "C Rank", "Reach C rank", "From level 25. Take the trial from the Status page.")
          .task(milestone("rank_c")).icon("minecraft:lapis_lazuli").pay(20).at(0, 5));
       c.add(new Quest("ga_rank_b", "B Rank", "Reach B rank", "From level 40. Each rank asks for the boss of a harder raid first.")
          .task(milestone("rank_b")).icon("minecraft:amethyst_shard").after("ga_rank_c").pay(30).reward(give("solo_leveling:reward_box", 1)).at(2.5, 5));

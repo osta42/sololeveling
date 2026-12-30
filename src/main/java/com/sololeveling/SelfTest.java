@@ -813,12 +813,7 @@ public final class SelfTest {
       int pointsBefore = data.points;
       this.check("three waves cleared: rank D", Sys.rank(data) == Rank.D && !Trials.active(player) && data.num("trial.wave") == 0);
       data.level = 30;
-      this.check("rank C is closed until some boss raid is cleared", Trials.needsBossRaid(data, Rank.C) && !Trials.needsBossRaid(data, Rank.D) && !Trials.begin(player)
-         && !Trials.active(player));
-      data.num("raid.boss.best", Rank.E.ordinal() + 1);
-      this.check("any boss raid opens C, but B asks for one of its own rank", !Trials.needsBossRaid(data, Rank.C) && Trials.needsBossRaid(data, Rank.B));
-      data.num("raid.boss.best", Rank.B.ordinal() + 1);
-      this.check("a cleared B-rank boss raid opens C and B, not A", !Trials.needsBossRaid(data, Rank.C) && !Trials.needsBossRaid(data, Rank.B) && Trials.needsBossRaid(data, Rank.A));
+      this.check("no rank asks for a boss raid: a D hunter of level 30 has cleared none", data.num("raid.cleared") == 0 && Raids.log(data).stream().noneMatch(Raids.Entry::cleared));
       this.check("the next trial is C", Trials.next(data) == Rank.C && Trials.begin(player));
       var left = Trials.wave(player);
       player.setPos(player.getX() + 100.0, player.getY(), player.getZ());
@@ -4011,7 +4006,6 @@ int levelWas = data.level;
       RaidRegistry.scan(level, seat);
       this.check("the boss's death clears it", Raids.state(data) == Raids.NONE && Raids.log(data).getFirst().cleared() && Raids.log(data).getFirst().boss() == Raids.BOSS_DEAD
          && seat.cleared());
-      this.check("and counts as a boss raid of its rank for the rank trials", Raids.bossRaidCleared(data, Rank.A) && !Raids.bossRaidCleared(data, Rank.S));
       net.minecraft.nbt.CompoundTag saved = RaidRegistry.write(new net.minecraft.nbt.CompoundTag());
       RaidRegistry.read(saved);
       RaidRegistry.Instance reread = RaidRegistry.open(level, seatId, seatDef, box, chunk);

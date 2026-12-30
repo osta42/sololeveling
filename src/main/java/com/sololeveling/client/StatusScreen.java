@@ -249,9 +249,7 @@ public class StatusScreen extends Screen {
       Rank nextRank = com.sololeveling.Trials.next(data);
       if (nextRank != null) {
          boolean running = data.num("trial.wave") > 0;
-         // without the boss raid the chip says what is missing; pressing it has the System explain
-         boolean locked = !running && com.sololeveling.Trials.needsBossRaid(data, nextRank);
-         Component chip = Component.translatable(running ? "gui.solo_leveling.trial.running" : locked ? (nextRank == Rank.C ? "gui.solo_leveling.trial.locked.any" : "gui.solo_leveling.trial.locked") : "gui.solo_leveling.trial.begin", nextRank.name());
+         Component chip = Component.translatable(running ? "gui.solo_leveling.trial.running" : "gui.solo_leveling.trial.begin", nextRank.name());
          // after the rank, but never nearer the level box than 10 pixels; a chip too long for that goes up beside
          // the name instead (the owner saw "RANK C TRIAL" touching the box)
          int rankEnd = x + PAD + 44 + this.font.width(Component.translatable("gui.solo_leveling.rank.value", rank.name()));
@@ -264,9 +262,9 @@ public class StatusScreen extends Screen {
             chipY = cy - 2;
          }
          boolean hovered = !running && this.over(cx, chipY, cx + cw, chipY + 11);
-         g.fill(cx, chipY, cx + cw, chipY + 11, Ui.alpha(nextRank.color, running || locked && !hovered ? 0x18 : hovered ? 0x70 : 0x38));
-         g.renderOutline(cx, chipY, cw, 11, Ui.alpha(nextRank.color, running || locked ? 0x60 : 0xFF));
-         Ui.text(g, this.font, chip, cx + 4, chipY + 2, running ? Ui.DIM : hovered ? Ui.BRIGHT : locked ? Ui.DIM : nextRank.color);
+         g.fill(cx, chipY, cx + cw, chipY + 11, Ui.alpha(nextRank.color, running ? 0x18 : hovered ? 0x70 : 0x38));
+         g.renderOutline(cx, chipY, cw, 11, Ui.alpha(nextRank.color, running ? 0x60 : 0xFF));
+         Ui.text(g, this.font, chip, cx + 4, chipY + 2, running ? Ui.DIM : hovered ? Ui.BRIGHT : nextRank.color);
          if (!running) {
             this.hit(cx, chipY, cx + cw, chipY + 11, shift -> {
                this.action(Actions.RANK_TRIAL, 0, 0);

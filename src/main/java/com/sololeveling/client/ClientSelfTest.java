@@ -78,7 +78,7 @@ public class ClientSelfTest {
    private int oldScale;
    private int demoMob;
    private final java.util.List<net.minecraft.server.level.ServerBossEvent> demoBars = new java.util.ArrayList<>();
-   /** Rank, rank.set and raid.boss.best before the rank C trial shots. */
+   /** Rank and rank.set before the rank C trial shots. */
    private int[] savedRank = new int[3];
    /** The main hand before the Art slot shots, put back after. */
    private volatile ItemStack savedHand = ItemStack.EMPTY;
@@ -597,34 +597,25 @@ public class ClientSelfTest {
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   PlayerData d = Sys.data(player);
-                  this.savedRank = new int[] {d.num("rank"), d.num("rank.set"), d.num("raid.boss.best")};
+                  this.savedRank = new int[] {d.num("rank"), d.num("rank.set")};
                   d.num("rank", Rank.D.ordinal());
                   d.num("rank.set", 1);
-                  d.num("raid.boss.best", 1);
                   player.syncData(SoloLeveling.DATA);
                });
                mc.setScreen(new StatusScreen(StatusScreen.Page.STATUS));
             } else if (t == 334 + 15 * (pages.length - 1)) {
                this.check("the set key swaps back to set 1", com.sololeveling.Skills.activeSet(data) == 0, com.sololeveling.Skills.activeSet(data));
-               this.check("the rank C trial is offered", com.sololeveling.Trials.next(data) == Rank.C && !com.sololeveling.Trials.needsBossRaid(data, Rank.C), "");
+               this.check("the rank C trial is offered", com.sololeveling.Trials.next(data) == Rank.C, "");
                shoot(mc, "sl-status-trial-c-scale2.png");
                this.scale(mc, 3);
             } else if (t == 340 + 15 * (pages.length - 1)) {
                shoot(mc, "sl-status-trial-c-scale3.png");
-               server.execute(() -> {
-                  ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                  Sys.data(player).num("raid.boss.best", 0);
-                  player.syncData(SoloLeveling.DATA);
-               });
-            } else if (t == 346 + 15 * (pages.length - 1)) {
-               shoot(mc, "sl-status-trial-locked-scale3.png");
                mc.setScreen(null);
                server.execute(() -> {
                   ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                   PlayerData d = Sys.data(player);
                   d.num("rank", this.savedRank[0]);
                   d.num("rank.set", this.savedRank[1]);
-                  d.num("raid.boss.best", this.savedRank[2]);
                   player.syncData(SoloLeveling.DATA);
                });
             } else if (t == 365 + 15 * (pages.length - 1)) {

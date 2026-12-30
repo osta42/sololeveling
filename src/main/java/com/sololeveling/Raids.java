@@ -102,11 +102,6 @@ public final class Raids {
       return entries;
    }
 
-   /** Whether the hunter has cleared a boss raid of this rank or a higher one. */
-   public static boolean bossRaidCleared(PlayerData data, Rank rank) {
-      return data.num("raid.boss.best") > rank.ordinal();
-   }
-
    /** m:ss, or h:mm:ss from an hour up. */
    public static String clock(long ticks) {
       long seconds = Math.max(0L, ticks) / 20L;
@@ -338,8 +333,6 @@ public final class Raids {
          now - data.time("raid.since"), data.extra.getLong("raid.xp"), data.num("raid.boss"));
       if (cleared && entry.boss() == BOSS_DEAD) {
          GearGrades.bossDrop(player, Rank.values()[Math.clamp(entry.rank(), 0, Rank.values().length - 1)]);
-         // the highest rank of boss raid this hunter has cleared, kept as rank + 1 so that 0 means none: rank trials ask for it
-         data.num("raid.boss.best", Math.max(data.num("raid.boss.best"), entry.rank() + 1));
       }
       Families.Family family = Families.Family.at(data.num("raid.family"));
       ListTag log = data.extra.getList("raid.log", Tag.TAG_COMPOUND).copy();

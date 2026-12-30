@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-30: rank trials without the boss raid (2.93.3, branch `claude/trial-only`, not installed)
+Asked for by the owner after a B trial that needed a boss raid sent them round the map. `Trials.needsBossRaid`, the record `raid.boss.best`, the locked chip and its messages are gone. Boss raids keep their drops. Built only: the owner was playing, so the self-test is still owed.
+
 ## 2026-12-29: the dragon damage fix joined with `/mount`, pets and calm rings (2.93.1, branch `claude/dragon-fix-joined`, installed 23:56)
 Learned: three self-test checks failed at random, none of them the game's fault, all settled. The grown dragon was fed while its owner was still level 1 from the young one's turn (it shrank when its 40-tick look fell there); Lord Crake could have stepped out of sight of the hunter; a stray zombie in reach was counted by Twin Tempest's cuts.
 

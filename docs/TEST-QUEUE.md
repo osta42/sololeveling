@@ -59,3 +59,5 @@ Order: T28 first, then T26, T27, T22; both on the testing PC only (owner, 2026-1
 - Then: wait for the Mage's final report (it adds the four-piece bonuses of the lightning runes), merge `claude/mage-final-f731a1` into `claude/party-menus` and sgexpansion `mage-lightning-sets` (cut from `trial-mage` 020dac0, takes the place of `unified-magic`) into `merged-update`, set the expansion's version to 2.8.0, bring `claude/boss-damage-fix` level.
 - Then `tools/final-round.sh`: `light` from the party-menus folder, `pack` from the test-round folder. Any failure: mend it, run it and its neighbours again.
 - All passed: results to the coordinating session, then `tools/install-update.sh` (first without GO, then `GO=yes`), only with the owner's game closed and enough usage left to finish and check it. Owner's words: "install it once all the tests pass" and "keep going and install it once the mage is merged".
+
+- [ ] **T37. The self-tests of 2.93.3** (branch `claude/trial-only`, 2026-12-30), when the owner is not playing: `runSelftestServer` (a D hunter of level 30 with no raid cleared can begin the C trial) and `runSelftestClient` (picture `sl-status-trial-c-scale3.png`).

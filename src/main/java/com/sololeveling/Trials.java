@@ -34,7 +34,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Rank-up trials (phase 5). A rank is no longer handed out with the level: once the level is high enough the hunter
- * starts a trial from the Status page and must clear three waves of enemies of the new rank within four minutes,
+ * starts a trial from the Status page (nothing else is asked: owner, 2026-12-30) and must clear three waves of enemies of the new rank within four minutes,
  * without dying or walking away. Hunters who already held a rank before trials existed keep it.
  */
 public final class Trials {
@@ -97,11 +97,6 @@ public final class Trials {
       return data.level >= next.level ? next : null;
    }
 
-   /** From rank B up a trial is open only to a hunter who has cleared a boss raid of that rank or higher. For rank C any boss raid will do: few of them are ranked that low. */
-   public static boolean needsBossRaid(PlayerData data, Rank rank) {
-      return rank.ordinal() >= Rank.C.ordinal() && !Raids.bossRaidCleared(data, rank == Rank.C ? Rank.E : rank);
-   }
-
    public static boolean active(ServerPlayer player) {
       return ACTIVE.containsKey(player.getUUID());
    }
@@ -122,10 +117,6 @@ public final class Trials {
       if (level.getDifficulty() == Difficulty.PEACEFUL || now < data.time("trial.retry") && data.time("trial.retry") - now <= RETRY_TICKS) {
          PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.TRIAL_REFUSED, level.getDifficulty() == Difficulty.PEACEFUL ? 0 : 1,
             (int)Math.max(0L, (data.time("trial.retry") - now) / 20L)));
-         return false;
-      }
-      if (needsBossRaid(data, rank)) {
-         PacketDistributor.sendToPlayer(player, new Net.SystemMessage(Net.SystemMessage.TRIAL_REFUSED, rank == Rank.C ? 3 : 2, rank.ordinal()));
          return false;
       }
       Trial trial = new Trial(player, rank, now + TIME_LIMIT);
