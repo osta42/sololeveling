@@ -287,6 +287,7 @@ public final class SelfTest {
       this.work(level, player, data);
       this.jobsPlus(level, player, data);
       this.hunts(level, player, data);
+      this.calmRings(level, player, data);
       this.affixes(level, player, data);
       this.gearGrades(level, player, data);
       this.milestones(level, player, data);
@@ -1417,6 +1418,80 @@ public final class SelfTest {
       Hunts.close(player, true);
       this.check("a mark that slips away is gone and the hunt is closed", second != null && second.isRemoved() && !Hunts.open(player));
       Sys.setLevel(player, levelWas);
+   }
+
+   /** The Halemark and the Fallows stay calm for a strong hunter; from the Palereach inwards nothing changes. */
+   private void calmRings(ServerLevel level, FakePlayer player, PlayerData data) {
+      this.check("the Halemark is home, the Fallows mild, the Palereach and further in without limits", CalmRings.at(30000.0) == CalmRings.Calm.HOME && CalmRings.at(90000.0) == CalmRings.Calm.HOME
+         && CalmRings.at(29999.0) == CalmRings.Calm.MILD && CalmRings.at(23250.0) == CalmRings.Calm.MILD && CalmRings.at(23249.0) == CalmRings.Calm.NONE && CalmRings.at(0.0) == CalmRings.Calm.NONE);
+      int levelWas = data.level;
+      net.minecraft.core.BlockPos near = player.blockPosition().offset(3, 0, 0);
+      Sys.setLevel(player, 61);
+      try {
+         CalmRings.forced = 31000.0;
+         this.check("no hunt, calamity or rift opens at home, whatever the hunter", Hunts.start(player, Hunts.MARKED) == null && Hunts.start(player, Hunts.CALAMITY) == null && !Gates.open(player, true));
+         this.check("wild big creatures stay out at home, ordinary ones come", this.kept(level, EntityType.ZOMBIE, near, MobSpawnType.NATURAL) && this.kept(level, EntityType.ENDERMAN, near, MobSpawnType.NATURAL)
+            && !this.kept(level, EntityType.RAVAGER, near, MobSpawnType.PATROL) && !this.kept(level, EntityType.WITHER_SKELETON, near, MobSpawnType.NATURAL));
+         this.check("a spawner or a summons still makes a big one", this.kept(level, EntityType.WITHER_SKELETON, near, MobSpawnType.SPAWNER) && this.kept(level, EntityType.RAVAGER, near, MobSpawnType.COMMAND));
+         net.minecraft.world.entity.Mob zombie = EntityType.ZOMBIE.create(level);
+         zombie.moveTo(near.getX() + 0.5, near.getY(), near.getZ() + 0.5);
+         this.check("a wild creature at home is level 1 even on a surge", CalmRings.level(zombie, 7) == 1);
+         zombie.finalizeSpawn(level, level.getCurrentDifficultyAt(near), MobSpawnType.NATURAL, null);
+         Mobs.setLevel(zombie, 60);
+         Affixes.apply(zombie, Affixes.Affix.SWIFT.bit());
+         this.check("a strong one saved at home comes back at level 1 with no affix", !CalmRings.settle(zombie) && Mobs.level(zombie) == 1 && Affixes.mask(zombie) == 0);
+         Mobs.setLevel(zombie, 60);
+         zombie.setCustomName(net.minecraft.network.chat.Component.literal("Kept"));
+         this.check("a named one is left alone", !CalmRings.settle(zombie) && Mobs.level(zombie) == 60);
+         net.minecraft.world.entity.Mob ravager = EntityType.RAVAGER.create(level);
+         ravager.moveTo(near.getX() + 0.5, near.getY(), near.getZ() + 0.5);
+         ravager.finalizeSpawn(level, level.getCurrentDifficultyAt(near), MobSpawnType.NATURAL, null);
+         this.check("a big wild one saved at home goes", CalmRings.settle(ravager));
+
+         CalmRings.forced = 25000.0; // the Fallows, land level 17
+         int land = Rings.zoneLevel(25000.0);
+         this.check("in the Fallows wild creatures stop at the land's level", land > 1 && CalmRings.level(zombie, 40) == land && CalmRings.level(zombie, 3) == 3
+            && !this.kept(level, EntityType.RAVAGER, near, MobSpawnType.NATURAL));
+         net.minecraft.world.entity.Mob mark = Hunts.startAt(player, EntityType.VINDICATOR, near, Hunts.MARKED);
+         this.check("a hunt there is the land's level for a level 61 hunter", mark != null && Mobs.level(mark) == land && data.num("hunt.level") == land);
+         if (mark != null) {
+            Affixes.apply(mark, 0);
+            long before = data.xp;
+            mark.hurt(level.damageSources().playerAttack(player), 1.0E9F);
+            long paid = data.xp - before;
+            this.check("and pays by the mark's level (" + paid + ")", !mark.isAlive() && data.level == 61 && paid >= Hunts.reward(land, Hunts.MARKED) && paid < Hunts.reward(61, Hunts.MARKED));
+         }
+         Hunts.close(player, false);
+         Gates.openAt(player, player.position().add(6.0, 0.0, 0.0), Rank.of(land), false, false);
+         net.minecraft.world.phys.Vec3 stood = player.position();
+         player.setPos(stood.x + 6.0, stood.y, stood.z);
+         Gates.stepNow(player);
+         this.check("a rift there holds creatures of the land's level at most", !Gates.wave(player).isEmpty() && Gates.wave(player).stream().allMatch(mob -> Mobs.level(mob) <= land));
+         CalmRings.forced = 31000.0;
+         Gates.stepNow(player);
+         this.check("and it closes when the hunter comes home", Gates.state(player) == 0 && Gates.wave(player).isEmpty());
+         player.setPos(stood.x, stood.y, stood.z);
+         this.check("a calamity or a mark above the Fallows ends there, a fitting hunt goes on; home ends all, further in none", !CalmRings.huntFits(CalmRings.Calm.MILD, Hunts.CALAMITY, 10)
+            && !CalmRings.huntFits(CalmRings.Calm.MILD, Hunts.MARKED, 73) && CalmRings.huntFits(CalmRings.Calm.MILD, Hunts.MARKED, 22) && !CalmRings.huntFits(CalmRings.Calm.HOME, Hunts.MARKED, 1)
+            && CalmRings.huntFits(CalmRings.Calm.NONE, Hunts.CALAMITY, 87));
+
+         CalmRings.forced = 20000.0; // the Palereach
+         net.minecraft.world.entity.Mob calamity = Hunts.startAt(player, EntityType.VINDICATOR, near, Hunts.CALAMITY);
+         this.check("from the Palereach inwards nothing is held back", calamity != null && Mobs.level(calamity) == 87 && CalmRings.level(zombie, 99) == 99
+            && this.kept(level, EntityType.RAVAGER, near, MobSpawnType.NATURAL));
+      } finally {
+         CalmRings.forced = -1.0;
+         Hunts.close(player, false);
+         Gates.close(player);
+         Sys.setLevel(player, levelWas);
+      }
+   }
+
+   /** Whether a creature of this kind coming this way passes the calm rings. */
+   private boolean kept(ServerLevel level, EntityType<? extends net.minecraft.world.entity.Mob> type, net.minecraft.core.BlockPos at, MobSpawnType reason) {
+      var event = new net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent(type.create(level), level, at.getX(), at.getY(), at.getZ(), level.getCurrentDifficultyAt(at), reason, null, null);
+      CalmRings.onSpawn(event);
+      return !event.isSpawnCancelled();
    }
 
    private void affixes(ServerLevel level, FakePlayer player, PlayerData data) {

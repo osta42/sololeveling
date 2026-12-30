@@ -492,3 +492,5 @@ The owner's three prompts, built side by side by eleven sessions and joined by t
 2026-12-27, 11:25: branch `claude/next-round`, from the build of the day (306f384c): the Cistern Deep with its piece and page, the fourth question complete. All 48 gates passed their self-tests on the joined code, in ten groups; all in one run fill the 4 GB of the test game. Not installed.
 
 2026-12-29, 12:45: branch `claude/pinned-done-quests` (Solo Leveling 2.88.1, installed 13:34): finished quests leave FTB Quests' pinned list at the side of the screen (`docs/QUESTS.md`, "Finished pins").
+
+2026-12-29, 23:00: branch `claude/calm-rings` (Solo Leveling 2.91.0, not installed): no hunts, calamities, rifts or big wild creatures in the Halemark, the Fallows held to the land's level (`docs/CALM-RINGS.md`).

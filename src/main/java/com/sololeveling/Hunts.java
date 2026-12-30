@@ -137,8 +137,15 @@ public final class Hunts {
    public static Mob start(ServerPlayer player, int tier) {
       ServerLevel level = (net.minecraft.server.level.ServerLevel) player.level();
       BlockPos spot = findSpot(level, player);
-      if (spot == null) {
+      if (spot == null || CalmRings.at(player) == CalmRings.Calm.HOME) {
          return null;
+      }
+      CalmRings.Calm calm = CalmRings.at(level, spot.getX(), spot.getZ());
+      if (calm == CalmRings.Calm.HOME) {
+         return null;
+      }
+      if (calm == CalmRings.Calm.MILD || CalmRings.at(player) == CalmRings.Calm.MILD) {
+         tier = MARKED; // no calamities in the Fallows, nor over their edge
       }
       List<EntityType<?>> types = pool(level, tier == CALAMITY ? CALAMITIES : TARGETS);
       if (types.isEmpty() && tier == CALAMITY) {
@@ -168,7 +175,7 @@ public final class Hunts {
       mob.setCustomName(name);
       mob.setCustomNameVisible(true);
       PlayerData data = Sys.data(player);
-      int mobLevel = levelFor(data.level, tier);
+      int mobLevel = Math.min(levelFor(data.level, tier), Math.min(CalmRings.cap(level, spot.getX(), spot.getZ()), CalmRings.cap(level, player.getX(), player.getZ())));
       OPEN.put(player.getUUID(), new Open(mob.getUUID(), level.getGameTime() + DURATION, tier));
       if (!level.addFreshEntity(mob)) {
          OPEN.remove(player.getUUID());
@@ -232,8 +239,14 @@ public final class Hunts {
       long now = level.getGameTime();
       Open open = OPEN.get(player.getUUID());
       if (open != null) {
+         int markLevel = Sys.data(player).num("hunt.level");
          if (now >= open.until()) {
             close(player, true);
+         } else if (!CalmRings.huntFits(CalmRings.at(player), open.tier(), markLevel)
+            || level.getEntity(open.mark()) instanceof Mob stray && !CalmRings.huntFits(CalmRings.at(stray), open.tier(), markLevel)) {
+            // nobody brings a hunt home to weaker hunters
+            close(player, false);
+            player.sendSystemMessage(Component.translatable("hunt.solo_leveling.calm"));
          } else if (level.getEntity(open.mark()) instanceof Mob mark) {
             // where the mark is now, for the tracker when it is out of sight
             PlayerData at = Sys.data(player);
@@ -286,7 +299,8 @@ public final class Hunts {
          return;
       }
       PlayerData data = Sys.data(hunter);
-      long xp = reward(data.level, tier);
+      // a mark held down to calm land pays by its own level, so weak ones are no quick levels for a strong hunter
+      long xp = reward(Math.min(data.level, Math.max(1, data.num("hunt.level"))), tier);
       Sys.addXp(hunter, xp);
       data.add("hunt.kills", 1);
       hunter.sendSystemMessage(Component.translatable(tier == CALAMITY ? "hunt.solo_leveling.done.calamity" : "hunt.solo_leveling.done", xp));

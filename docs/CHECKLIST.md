@@ -276,3 +276,7 @@ Every choice, and what each means in the code: `docs/QUESTS.md`, "The System loo
 ## T. Tamed dragons (owner, 2026-12-29: "how can we stop the dragons from getting outscaled as our pets"; branch `claude/dragon-pets`, Solo Leveling 2.89.0)
 Numbers and choices: `docs/DRAGONS.md`.
 - [~] **T1. Damage, health and food healing follow the owner's level.** Built and compiled; installed 2026-12-29 16:23 untested on the owner's word; self-test with real dragons owed; not on the server yet.
+
+## U. Calm outer rings (owner, 2026-12-29: weaker friends could not live beside a strong hunter's hunts; branch `claude/calm-rings`, Solo Leveling 2.91.0)
+Rules and choices: `docs/CALM-RINGS.md`.
+- [~] **U1. The Halemark calm, the Fallows held to the land's level, the Palereach and further in unchanged.** Built; server self-test 1,287/0. Not installed; a look in the whole pack owed.

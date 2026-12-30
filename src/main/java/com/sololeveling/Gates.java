@@ -68,6 +68,8 @@ public final class Gates {
       int state = WAITING;
       int wave;
       long until;
+      /** The highest level its creatures may have: the land's in the Fallows, no limit further in. */
+      final int cap;
 
       Gate(ServerPlayer player, Vec3 at, Rank rank, boolean red, boolean outranks, long until) {
          this.player = player;
@@ -77,6 +79,15 @@ public final class Gates {
          this.red = red;
          this.outranks = outranks;
          this.until = until;
+         this.cap = CalmRings.cap(this.level, at.x, at.z);
+      }
+
+      int hunterLevel() {
+         return Math.min(Sys.data(this.player).level, this.cap);
+      }
+
+      int mobLevel(int wave, boolean lord) {
+         return Math.min(Gates.mobLevel(this.hunterLevel(), this.rank, wave, lord), this.cap);
       }
 
       int waves() {
@@ -143,10 +154,20 @@ public final class Gates {
    /** Opens a gate for the player somewhere near. Returns false if there was no place for one. */
    public static boolean open(ServerPlayer player, boolean forceRed) {
       BlockPos spot = Hunts.findSpot(player.serverLevel(), player);
-      if (spot == null) {
+      if (spot == null || CalmRings.at(player) == CalmRings.Calm.HOME) {
          return false;
       }
+      CalmRings.Calm calm = CalmRings.at(player.serverLevel(), spot.getX(), spot.getZ());
+      if (calm == CalmRings.Calm.HOME || calm == CalmRings.Calm.NONE && CalmRings.at(player) == CalmRings.Calm.MILD) {
+         return false; // over the edge of the ring: another place next time
+      }
       var random = player.getRandom();
+      if (calm == CalmRings.Calm.MILD) {
+         // the land's rank at most, never one above the hunter, never red
+         int level = Math.min(Sys.data(player).level, CalmRings.cap(player.serverLevel(), spot.getX(), spot.getZ()));
+         openAt(player, Vec3.atBottomCenterOf(spot), Rank.of(level), false, false);
+         return true;
+      }
       int hunterLevel = Sys.data(player).level;
       Rank rank = rankFor(hunterLevel, random.nextFloat());
       openAt(player, Vec3.atBottomCenterOf(spot), rank, forceRed || random.nextFloat() < RED_CHANCE, rank != Rank.of(hunterLevel));
@@ -236,19 +257,18 @@ public final class Gates {
    private static void nextWave(Gate gate) {
       gate.wave++;
       gate.mobs.clear();
-      PlayerData data = Sys.data(gate.player);
       List<EntityType<? extends Mob>> pool = pool(gate.rank);
       int size = waveSize(gate.rank, gate.wave);
       boolean last = gate.wave == gate.waves();
       for (int i = 0; i < size; i++) {
-         Mob mob = spawn(gate, pool.get(gate.level.getRandom().nextInt(pool.size())), i, size, mobLevel(data.level, gate.rank, gate.wave, false));
+         Mob mob = spawn(gate, pool.get(gate.level.getRandom().nextInt(pool.size())), i, size, gate.mobLevel(gate.wave, false));
          if (mob != null) {
             gate.mobs.add(mob);
          }
       }
       if (last) {
          EntityType<?> type = lordType(gate.level, gate.rank);
-         Mob lord = spawn(gate, type, 0, 1, mobLevel(data.level, gate.rank, gate.wave, true));
+         Mob lord = spawn(gate, type, 0, 1, gate.mobLevel(gate.wave, true));
          if (lord != null) {
             AttributeInstance health = lord.getAttribute(Attributes.MAX_HEALTH);
             if (health != null) {
@@ -277,11 +297,10 @@ public final class Gates {
    /** A gate nobody entered breaks: one wave comes out with no reward behind it, and the gate is gone. */
    private static void dungeonBreak(Gate gate) {
       gate.wave = 1;
-      PlayerData data = Sys.data(gate.player);
       List<EntityType<? extends Mob>> pool = pool(gate.rank);
       int size = waveSize(gate.rank, 2);
       for (int i = 0; i < size; i++) {
-         Mob mob = spawn(gate, pool.get(gate.level.getRandom().nextInt(pool.size())), i, size, mobLevel(data.level, gate.rank, 2, false));
+         Mob mob = spawn(gate, pool.get(gate.level.getRandom().nextInt(pool.size())), i, size, gate.mobLevel(2, false));
          if (mob != null) {
             // these are loose in the world now: no longer the gate's to take back
             mob.getPersistentData().remove(TAG);
@@ -294,7 +313,7 @@ public final class Gates {
    private static void clear(Gate gate) {
       ServerPlayer player = gate.player;
       PlayerData data = Sys.data(player);
-      long xp = reward(data.level, gate.outranks, gate.red);
+      long xp = reward(gate.hunterLevel(), gate.outranks, gate.red);
       Sys.addXp(player, xp);
       data.add("gate.cleared", 1);
       GearGrades.bossDrop(player, gate.rank);
@@ -316,6 +335,11 @@ public final class Gates {
       ServerPlayer player = gate.player;
       long now = gate.level.getGameTime();
       if (player.hasDisconnected() || player.level() != gate.level) {
+         return true;
+      }
+      if (CalmRings.at(player) == CalmRings.Calm.HOME) {
+         // home is calm: no rift goes on there, and none breaks
+         player.sendSystemMessage(Component.translatable("gate.solo_leveling.calm"));
          return true;
       }
       if (gate.state == WAITING) {
