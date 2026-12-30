@@ -275,7 +275,7 @@ Every choice, and what each means in the code: `docs/QUESTS.md`, "The System loo
 
 ## T. Tamed dragons (owner, 2026-12-29: "how can we stop the dragons from getting outscaled as our pets"; branch `claude/dragon-pets`, Solo Leveling 2.89.0)
 Numbers and choices: `docs/DRAGONS.md`.
-- [~] **T1. Damage, health and food healing follow the owner's level.** Built and compiled; installed 2026-12-29 16:23 untested on the owner's word; self-test with real dragons owed; not on the server yet.
+- [~] **T1. Damage, health and food healing follow the owner's level.** Built and compiled; installed 2026-12-29 16:23 untested on the owner's word; self-test with real dragons run the same night, two checks failed; settled on `claude/dragon-selftest-fix` (1508 passed, 0 failed), whose fire burst fix is not installed; not on the server yet.
 
 ## V. Pets and mounts (owner, 2026-12-29: "make any pets or mounts immune to any damage from you", "show then as a party member", "move the boss bar as you mount"; branch `claude/pets-in-party`, Solo Leveling 2.92.0)
 Every choice, for the owner to change: `docs/PETS.md`.

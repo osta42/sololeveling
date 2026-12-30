@@ -135,7 +135,13 @@ final class SelfTestDragons {
          near(mine.getMaxHealth(), plain * Dragons.health(100)) && near(mine.getHealth(), mine.getMaxHealth() / 2.0) && near(bite, 10.0 * Dragons.damage(100)));
 
       Item food = name.equals("nulljaw") ? Items.CHORUS_FRUIT : Items.COD;
-      double flat = this.fed(this.tame(this.make(name, 0), 1), food), grown = this.fed(mine, food);
+      TamableAnimal young = this.tame(this.make(name, 0), 1);
+      if (name.equals("atroxiia")) {
+         // its owner's hand gets "needs a saddle" for everything, food too, until it wears one (DragonSaddleInteractionHelper)
+         this.give(young, Items.SADDLE);
+         this.give(mine, Items.SADDLE);
+      }
+      double flat = this.fed(young, food), grown = this.fed(mine, food);
       this.check.accept(name + ": food heals as many times more as its health has grown (" + flat + " at level 1, " + grown + " at 100)", flat > 0.0 && near(grown, flat * Dragons.health(100)));
 
       this.tame(mine, 50);
@@ -151,12 +157,16 @@ final class SelfTestDragons {
       this.check.accept(name + ": its own blast does it no added harm (" + own + ")", own <= 5.01);
    }
 
+   private void give(TamableAnimal dragon, Item item) {
+      this.owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, 4));
+      this.owner.setShiftKeyDown(false);
+      this.owner.interactOn(dragon, InteractionHand.MAIN_HAND);
+   }
+
    private double fed(TamableAnimal dragon, Item food) {
       dragon.setHealth(dragon.getMaxHealth() * 0.3F);
       float before = dragon.getHealth();
-      this.owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(food, 4));
-      this.owner.setShiftKeyDown(false);
-      this.owner.interactOn(dragon, InteractionHand.MAIN_HAND);
+      this.give(dragon, food);
       NeoForge.EVENT_BUS.post(new EntityTickEvent.Pre(dragon));
       return dragon.getHealth() - before;
    }
