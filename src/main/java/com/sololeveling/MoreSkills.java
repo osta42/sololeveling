@@ -312,10 +312,10 @@ public final class MoreSkills {
 
    // ---------------------------------------------------------------- helpers
 
-   /** Creatures a skill may strike: alive, not a player, not the hunter's own pet. */
+   /** Creatures a skill may strike: alive, not a player, not a pet or mount of the hunter or their party. */
    static List<LivingEntity> foes(ServerPlayer player, AABB box) {
       return player.level().getEntitiesOfClass(LivingEntity.class, box, e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof Player)
-         && !(e instanceof OwnableEntity pet && player.getUUID().equals(pet.getOwnerUUID())));
+         && !FriendlyFire.pet(player, e));
    }
 
    /** The creature in the crosshair within range and in sight, or null. */
@@ -324,7 +324,7 @@ public final class MoreSkills {
       Vec3 look = player.getLookAngle();
       AABB box = player.getBoundingBox().expandTowards(look.scale(range)).inflate(1.5);
       EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, eye.add(look.scale(range)), box,
-         e -> e instanceof LivingEntity l && l.isAlive() && !e.isSpectator() && !(e instanceof Player), range * range);
+         e -> e instanceof LivingEntity l && l.isAlive() && !e.isSpectator() && !(e instanceof Player) && !FriendlyFire.pet(player, e), range * range);
       return hit != null && hit.getEntity() instanceof LivingEntity target && player.hasLineOfSight(target) ? target : null;
    }
 

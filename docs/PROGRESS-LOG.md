@@ -2,9 +2,12 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
-## 2026-12-29: `/mount`, and mounts through waystones (2.90.0, branch `claude/mount-call`, not installed)
-Asked for by the owner. `docs/MOUNTS.md`. `runMountCheckServer` with the real Saint's Dragons and Waystones: 123 passed, 0 failed: all eight dragons from another dimension, four mounts out of unloaded land and that land looked at again, six ridden waystone trips. The full self-test with real dragons: 1410 passed, 2 failed, and the same 2 fail on the installed 2.89.0 without this change: Atroxiia is not healed by the food the check gives it, and a fire burst does about 100 where the check expects about 75 (`SelfTestDragons`).
+## 2026-12-29: `/mount`, and mounts through waystones (2.93.0, branch `claude/mount-call`, installed 23:23 joined with 2.92.0)
+Asked for by the owner. `docs/MOUNTS.md`. `runMountCheckServer` with the real Saint's Dragons and Waystones: 123 passed, 0 failed: all eight dragons from another dimension, four mounts out of unloaded land and that land looked at again, six ridden waystone trips. The full self-test with real dragons: 1599 passed, 2 failed on the joined version, and the same 2 fail on the installed 2.89.0 without this change: Atroxiia is not healed by the food the check gives it, and a fire burst does about 100 where the check expects about 75 (`SelfTestDragons`).
 Learned: in a self-test the overworld counts as the Spire's space, so `Floors.strays` sends every survival player home once a second; and a test server's ticks run flat out, so waiting for land to load needs real time.
+
+## 2026-12-29: pets safe from their hunter, in the party list; the dragon's bar off the health bars (2.92.0, branch `claude/pets-in-party`, installed 23:18 with the calm rings)
+Asked for by the owner. `docs/PETS.md`, tests and pictures there.
 
 ## 2026-12-29: tamed dragons grow with their owner (2.89.0, branch `claude/dragon-pets`, installed 16:23 untested)
 Asked for by the owner ("Build it"). `docs/DRAGONS.md`. Compiled; tests with real dragons owed.
@@ -496,3 +499,5 @@ The owner's three prompts, built side by side by eleven sessions and joined by t
 2026-12-27, 11:25: branch `claude/next-round`, from the build of the day (306f384c): the Cistern Deep with its piece and page, the fourth question complete. All 48 gates passed their self-tests on the joined code, in ten groups; all in one run fill the 4 GB of the test game. Not installed.
 
 2026-12-29, 12:45: branch `claude/pinned-done-quests` (Solo Leveling 2.88.1, installed 13:34): finished quests leave FTB Quests' pinned list at the side of the screen (`docs/QUESTS.md`, "Finished pins").
+
+2026-12-29, 23:00: branch `claude/calm-rings` (Solo Leveling 2.91.0, installed 23:11): no hunts, calamities, rifts or big wild creatures in the Halemark, the Fallows held to the land's level (`docs/CALM-RINGS.md`).

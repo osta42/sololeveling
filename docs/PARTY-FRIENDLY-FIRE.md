@@ -32,7 +32,7 @@ What a blow's damage does not cover has a check of its own, with the same questi
 - **Hurting yourself** (your own explosion or potion) is as before, and so are monsters and players outside the party.
 - An explosion or wind charge of a friend **does not push** a member either. A wind charge still lifts whoever threw it.
 - **Arrows still stop at a friend** and drop, without harm. They do not fly through.
-- **Pets as targets are as before:** this is about hunters. A member can still hit another member's wolf.
+- **Pets and mounts are safe too** since 2.92.0 (2026-12-29): one's own, and those of the party. `docs/PETS.md`
 - Not covered, as the game does not keep who did it: lava or fire somebody placed, falling blocks, cactus, and lightning that an enchantment calls without a name.
 
 ## Tests

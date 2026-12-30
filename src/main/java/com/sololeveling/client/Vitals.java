@@ -85,7 +85,11 @@ final class Vitals {
       return mc.getCameraEntity() instanceof Player player ? player : null;
    }
 
+   /** The mount whose health takes the place of food; a dragon with its own bar on screen ({@link DragonHud}) leaves food there. */
    private static LivingEntity mountWithHealth(Player player) {
+      if (DragonHud.ridden(Minecraft.getInstance()) != null) {
+         return null;
+      }
       return player.getVehicle() instanceof LivingEntity living && living.showVehicleHealth() ? living : null;
    }
 
@@ -165,11 +169,9 @@ final class Vitals {
 
    private static void mount(GuiGraphics g, DeltaTracker delta) {
       Minecraft mc = Minecraft.getInstance();
-      if (mc.options.hideGui || !(mc.getCameraEntity() instanceof Player player)) {
-         return;
-      }
-      LivingEntity mount = mountWithHealth(player);
+      LivingEntity mount = !mc.options.hideGui && mc.getCameraEntity() instanceof Player player ? mountWithHealth(player) : null;
       if (mount == null) {
+         DragonHud.room(mc);
          return;
       }
       int x = g.guiWidth() / 2 + 91 - W;
@@ -178,6 +180,7 @@ final class Vitals {
       float max = Math.max(1.0F, mount.getMaxHealth());
       bar(g, mc.font, x, y, mount.getHealth() / max, 0.0F, 0.0F, MOUNT, 0xFF2FA8E0, false, Component.translatable("hud.solo_leveling.bar.mount"),
          Component.literal(CombatHud.amount(mount.getHealth()) + "/" + CombatHud.amount(max)), null, System.currentTimeMillis());
+      DragonHud.room(mc);
    }
 
    /** A colour whose brightness swings with time. */

@@ -495,7 +495,7 @@ public final class Skills {
       Vec3 end = eye.add(player.getLookAngle().scale(range));
       AABB box = player.getBoundingBox().expandTowards(player.getLookAngle().scale(range)).inflate(1.5);
       EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, end, box, e -> e instanceof LivingEntity l && l.isAlive() && !e.isSpectator()
-, range * range);
+         && !FriendlyFire.pet(player, e), range * range);
       if (hit == null || !(hit.getEntity() instanceof LivingEntity target) || !player.hasLineOfSight(target)) {
          return false;
       }
@@ -535,7 +535,7 @@ public final class Skills {
       double radius = rendRadius(level);
       float damage = 4.0F + Jobs.power(player) * 3.0F + 0.6F * level;
       for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 2.0, radius),
-         e -> e != player && e.isAlive() && !(e instanceof Player))) {
+         e -> e != player && e.isAlive() && !(e instanceof Player) && !FriendlyFire.pet(player, e))) {
          hurt(player, target, damage, Skill.REND);
          Vec3 away = target.position().subtract(player.position());
          target.knockback(0.9, -away.x, -away.z);
@@ -714,7 +714,7 @@ public final class Skills {
       Vec3 dir = flatLook(player);
       int hit = 0;
       for (LivingEntity target : world.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(TEMPEST_REACH, 1.5, TEMPEST_REACH),
-         e -> e != player && e.isAlive() && !(e instanceof Player))) {
+         e -> e != player && e.isAlive() && !(e instanceof Player) && !FriendlyFire.pet(player, e))) {
          Vec3 to = target.position().subtract(player.position());
          Vec3 flat = new Vec3(to.x, 0.0, to.z);
          if (flat.lengthSqr() > TEMPEST_REACH * TEMPEST_REACH || flat.lengthSqr() > 0.25 && flat.normalize().dot(dir) < 0.3) {

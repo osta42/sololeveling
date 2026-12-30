@@ -1,6 +1,6 @@
 # Mounts that travel with you: `/mount` and waystones
 
-Owner, 2026-12-29: "can we also make a command to teleport mounts thru waystones i have a pet dragon". Branch `claude/mount-call`, from the installed `claude/dragon-pets`; Solo Leveling 2.90.0, class `Mounts`. No new world.
+Owner, 2026-12-29: "can we also make a command to teleport mounts thru waystones i have a pet dragon". Branch `claude/mount-call`; Solo Leveling 2.93.0, installed 2026-12-29 23:23, class `Mounts`. No new world.
 
 ## What the Waystones mod does by itself (21.1.48, read from its code)
 | Animal | Comes along? |

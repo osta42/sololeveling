@@ -1148,6 +1148,14 @@ public class StatusScreen extends Screen {
          nx += this.font.width(m.name()) + 5;
          if (me) {
             Ui.text(g, this.font, Component.translatable("gui.solo_leveling.party.you"), nx, ry + 4, Ui.DIM);
+            nx += this.font.width(Component.translatable("gui.solo_leveling.party.you")) + 5;
+         }
+         // the pets that are with them, after the name
+         String pets = String.join(", ", PartyClient.pets.stream().filter(pet -> pet.owner().equals(m.id())).map(pet -> pet.name().getString()).toList());
+         int petRoom = right - 80 - nx - 10;
+         if (online && !pets.isEmpty() && petRoom > 20) {
+            PartyClient.paw(g, nx, ry + 4, Vitals.MOUNT[0]);
+            Ui.text(g, this.font, Component.literal(this.font.width(pets) > petRoom ? this.font.plainSubstrByWidth(pets, petRoom - 6) + ".." : pets), nx + 10, ry + 4, Ui.DIM);
          }
          if (online) {
             Ui.textRight(g, this.font, Component.translatable("gui.solo_leveling.party.level", m.level(), rank.name()), right, ry + 4, color);

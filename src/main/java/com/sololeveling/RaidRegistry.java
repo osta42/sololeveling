@@ -76,6 +76,11 @@ public final class RaidRegistry {
    public static final float MAX_HIT_SHARE = 0.6F;
    private static final String TAG = "solo_leveling.raid";
    /** Items a hunter dropped dying in a raid carry their owner's id under this key. */
+   /** Whether a raid counts this creature as its own. */
+   static boolean owns(Mob mob) {
+      return mob.getPersistentData().contains(TAG);
+   }
+
    static final String CORPSE_TAG = "solo_leveling.corpse";
    /** The Corpse mod's corpse, found by name so that no compile dependency is needed. */
    static final ResourceLocation CORPSE = ResourceLocation.fromNamespaceAndPath("corpse", "corpse");

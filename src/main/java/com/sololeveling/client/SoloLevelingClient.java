@@ -140,6 +140,7 @@ public class SoloLevelingClient {
       Net.client = SystemHud::onMessage;
       Net.clientPrompt = PartyClient::onPrompt;
       Net.clientParty = PartyClient::onState;
+      Net.clientPets = PartyClient::onPets;
       Net.clientBosses = BossLadder::onList;
       Net.clientCampMap = CampHud::onMap;
       Net.clientMark = RaidMarks::onMark;

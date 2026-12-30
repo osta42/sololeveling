@@ -277,10 +277,22 @@ Every choice, and what each means in the code: `docs/QUESTS.md`, "The System loo
 Numbers and choices: `docs/DRAGONS.md`.
 - [~] **T1. Damage, health and food healing follow the owner's level.** Built and compiled; installed 2026-12-29 16:23 untested on the owner's word; self-test with real dragons owed; not on the server yet.
 
-## U. Mounts that travel along (owner, 2026-12-29: "can we also make a command to teleport mounts thru waystones i have a pet dragon"; branch `claude/mount-call`, Solo Leveling 2.90.0)
+## V. Pets and mounts (owner, 2026-12-29: "make any pets or mounts immune to any damage from you", "show then as a party member", "move the boss bar as you mount"; branch `claude/pets-in-party`, Solo Leveling 2.92.0)
+Every choice, for the owner to change: `docs/PETS.md`.
+- [x] **V1. No harm to one's own pets and mounts**, by any weapon, spell or area; the party's pets are safe too.
+- [x] **V2. Pets in the party list**, three of one's own, two of each member; no place, no share.
+- [x] **V3. The ridden dragon's bar stands above the System's bars.**
+- [~] **V4. Installed** 2026-12-29 23:18 on the owner's yes, joined with the calm rings. Owed: the server and all clients together, and a look with two real players.
+
+
+## U. Calm outer rings (owner, 2026-12-29: weaker friends could not live beside a strong hunter's hunts; branch `claude/calm-rings`, Solo Leveling 2.91.0)
+Rules and choices: `docs/CALM-RINGS.md`.
+- [~] **U1. The Halemark calm, the Fallows held to the land's level, the Palereach and further in unchanged.** Built; server self-test 1,287/0. Installed 2026-12-29 23:11 on the owner's yes; the server still needs it; a look in the whole pack owed.
+
+## W. Mounts that travel along (owner, 2026-12-29: "can we also make a command to teleport mounts thru waystones i have a pet dragon"; branch `claude/mount-call`, Solo Leveling 2.93.0)
 Every choice (anywhere but gates and the Spire, free, 30 seconds between calls, last one ridden first, never two of one animal): `docs/MOUNTS.md`.
-- [x] **U1. `/mount`, `/mount list`, `/mount <name>`** for every player: from any distance or dimension. Tested with real dragons.
-- [x] **U2. Room to stand** for a mount that a waystone sets down in something solid, rider and all. Tested with real waystones.
-- [ ] **U3. Install** in the pack and on the friends' server: waits for the owner's yes.
-- [ ] **U4. Owner's choice:** `transportPets = "ENABLED"` in the waystones settings, so that every tamed pet standing near comes along by itself. Off until they say so.
-- [ ] **U5. The two dragon checks that fail since 2.89.0** (T1): find out whether the check or the dragon code is wrong.
+- [x] **W1. `/mount`, `/mount list`, `/mount <name>`** for every player: from any distance or dimension. Tested with real dragons.
+- [x] **W2. Room to stand** for a mount that a waystone sets down in something solid, rider and all. Tested with real waystones.
+- [~] **W3. Installed** in the pack 2026-12-29 23:23 on the owner's yes, joined with pets in party and the calm rings. The friends' server still needs the jar.
+- [ ] **W4. Owner's choice:** `transportPets = "ENABLED"` in the waystones settings, so that every tamed pet standing near comes along by itself. Off until they say so.
+- [ ] **W5. The two dragon checks that fail since 2.89.0** (T1): find out whether the check or the dragon code is wrong.

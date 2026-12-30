@@ -25,9 +25,15 @@ final class PartyClient {
    static final int PROMPT_H = 56;
    static final int GREEN = 0xFF6BE59A;
    static final int RED = 0xFFFF6B6B;
+   /** A pet's frame: narrower and lower than a member's, set in under the hunter it stands with. */
+   static final int PET_W = 96, PET_H = 20;
+   /** What the frames leave free at the bottom of the screen. */
+   private static final int FOOT = 44;
    private static final Net.PartyState NONE = new Net.PartyState(0, List.of(), List.of(), 0);
 
    static Net.PartyState state = NONE;
+   /** This hunter's pets, then the other members'. */
+   static List<Net.PetList.Pet> pets = List.of();
    /** Parties near enough to join, as of the last time the Party page asked. */
    static List<Net.PartyState.Near> near = List.of();
    static Net.Prompt prompt;
@@ -52,6 +58,12 @@ final class PartyClient {
       }
    }
 
+   static void onPets(Net.PetList next) {
+      if (!hold) {
+         pets = next.pets();
+      }
+   }
+
    static void onPrompt(Net.Prompt next) {
       if (next.kind() == Party.PROMPT_CLOSE) {
          if (prompt != null && prompt.id() == next.id()) {
@@ -70,6 +82,7 @@ final class PartyClient {
 
    static void clear() {
       state = NONE;
+      pets = List.of();
       near = List.of();
       prompt = null;
    }
@@ -111,21 +124,83 @@ final class PartyClient {
 
    // ---------------------------------------------------------------- HUD
 
-   /** Draws a frame for every other member from y down, and returns where the next box may start. */
+   /**
+    * Draws this hunter's pets, then a frame for every other member with theirs under it, from y down. Returns where the next box
+    * may start. Where the screen is too low for all, the members come first and the last pets are left out.
+    */
    static int frames(GuiGraphics g, Minecraft mc, int y) {
-      if (state.id() == 0 || mc.player == null || mc.gui.getDebugOverlay().showDebugScreen()) {
+      if (state.id() == 0 && pets.isEmpty() || mc.player == null || mc.gui.getDebugOverlay().showDebugScreen()) {
          return y;
       }
       UUID self = mc.player.getUUID();
       boolean checking = (state.flags() & Net.PartyState.CHECKING) != 0;
+      int others = (int)state.members().stream().filter(member -> !member.id().equals(self)).count();
+      int room = petRoom(g.guiHeight(), y, others);
+      for (Net.PetList.Pet pet : pets) {
+         if (pet.owner().equals(self) && room > 0) {
+            pet(g, mc.font, pet, 6, y, Ui.CYAN);
+            y += PET_H + 2;
+            room--;
+         }
+      }
       for (Net.PartyState.Member member : state.members()) {
          if (member.id().equals(self)) {
             continue;
          }
          frame(g, mc.font, member, 6, y, checking);
          y += FRAME_H + 3;
+         for (Net.PetList.Pet pet : pets) {
+            if (pet.owner().equals(member.id()) && member.is(Net.PartyState.ONLINE) && room > 0) {
+               pet(g, mc.font, pet, 6 + FRAME_W - PET_W, y - 1, rank(member.rank()).color);
+               y += PET_H + 2;
+               room--;
+            }
+         }
       }
       return y;
+   }
+
+   /** How many pets there is room for under y beside so many members. */
+   static int petRoom(int height, int y, int others) {
+      return Math.max(0, (height - FOOT - y - others * (FRAME_H + 3)) / (PET_H + 2));
+   }
+
+   /** One pet: a paw, gold while somebody rides it, its name and level, and its health in the colour of a mount's. */
+   private static void pet(GuiGraphics g, Font font, Net.PetList.Pet pet, int x, int y, int accent) {
+      boolean down = pet.is(Net.PetList.DOWN);
+      g.fillGradient(x, y, x + PET_W, y + PET_H, 0xB00A1C36, 0xB0030A16);
+      g.renderOutline(x, y, PET_W, PET_H, Ui.alpha(accent, 0x70));
+      g.fill(x, y, x + 2, y + PET_H, down ? Ui.FAINT : accent);
+      paw(g, x + 5, y + 4, down ? Ui.FAINT : pet.is(Net.PetList.RIDDEN) ? Ui.GOLD : Vitals.MOUNT[0]);
+      Component level = pet.level() > 0 && !down ? Component.translatable("hud.solo_leveling.level", pet.level()) : Component.empty();
+      int right = x + PET_W - 5, nx = x + 15;
+      g.drawString(font, level, right - font.width(level), y + 3, Ui.DIM, true);
+      int room = right - nx - (pet.level() > 0 && !down ? font.width(level) + 4 : 0);
+      String name = pet.name().getString();
+      if (font.width(name) > room) {
+         name = font.plainSubstrByWidth(name, room - font.width("..")) + "..";
+      }
+      g.drawString(font, name, nx, y + 3, down ? Ui.DIM : Ui.TEXT, true);
+      if (down) {
+         // the bar's place says it, small
+         g.pose().pushPose();
+         g.pose().translate(nx, y + 12.5F, 0.0F);
+         g.pose().scale(0.75F, 0.75F, 1.0F);
+         g.drawString(font, Component.translatable("gui.solo_leveling.party.fallen"), 0, 0, RED, true);
+         g.pose().popPose();
+      } else {
+         Ui.bar(g, x + 5, y + 13, PET_W - 10, 4, pet.health(), Vitals.MOUNT[0], Vitals.MOUNT[1]);
+      }
+   }
+
+   /** A paw print, 7 by 7: four toes and a pad. */
+   static void paw(GuiGraphics g, int x, int y, int color) {
+      g.fill(x, y + 2, x + 1, y + 4, color);
+      g.fill(x + 2, y, x + 3, y + 2, color);
+      g.fill(x + 4, y, x + 5, y + 2, color);
+      g.fill(x + 6, y + 2, x + 7, y + 4, color);
+      g.fill(x + 2, y + 3, x + 5, y + 5, color);
+      g.fill(x + 1, y + 5, x + 6, y + 7, color);
    }
 
    private static void frame(GuiGraphics g, Font font, Net.PartyState.Member member, int x, int y, boolean checking) {
