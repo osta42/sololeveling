@@ -276,4 +276,5 @@ Every choice, and what each means in the code: `docs/QUESTS.md`, "The System loo
 ## T. Fantasy Ultimate, the best-picture shader setting (owner, 2026-12-29: "a new fntasy shader preset ... for the BEST visuals possible"; branch `claude/fantasy-shader`)
 Every choice, what was left out and why, how to switch: `docs/SHADERS.md`, "Fantasy Ultimate". A settings file only, beside Fantasy Vivid, which stays as it is.
 - [x] **T1. The preset** 2026-12-29: made, loaded in a test client without shader errors, photographed against Vivid.
-- [ ] **T2. Install:** waits on the owner's yes. One new file in `shaderpacks/`, nothing replaced.
+- [x] **T2. Installed** 2026-12-29 19:53 on the owner's yes ("Yes, add it"): one new file in `shaderpacks/`, nothing replaced, not switched on. Backup: `world-backups/shader-settings-2026-12-29-1953`.
+- [ ] **T3. Room in the graphics driver's shader store:** waits on the owner's yes (`docs/SHADERS.md`, "Loading").

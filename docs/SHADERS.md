@@ -25,6 +25,8 @@ Owner: "wanna create a new fntasy shader preset bui doff vibrant but its not wor
 
 **File:** `pack/shaderpacks/Fantasy Ultimate.txt`. It starts from Vivid and keeps the owner's own calmer plant sway (`WAVING_I=0.25`, `WAVING_I_RAIN_MULT=25`, `WAVING_SPEED=0.25`, set in their game, not in the Vivid file).
 
+**Installed** 2026-12-29 19:53. The owner's live settings from before are in `world-backups/shader-settings-2026-12-29-1953`.
+
 **To switch:** Video Settings, Shader Packs, choose ComplementaryUnbound + EuphoriaPatches, open its settings, "Import settings from file", choose `Fantasy Ultimate.txt`, Apply. Back again: the same with `Fantasy Vivid.txt`. That file does not hold the calmer plant sway, so set the three lines above again or import a copy of the live settings instead.
 
 ### Choices (all free to change)
