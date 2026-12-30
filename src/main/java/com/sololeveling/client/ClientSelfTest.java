@@ -201,6 +201,12 @@ public class ClientSelfTest {
          }
          return;
       }
+      if (ONLY.equals("pets")) {
+         if (PetShots.step(mc, t, (what, ok) -> this.check(what, ok, ""))) {
+            this.finish(mc);
+         }
+         return;
+      }
       MinecraftServer server = mc.getSingleplayerServer();
       PlayerData data = Sys.data(mc.player);
       switch (t) {

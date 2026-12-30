@@ -276,3 +276,10 @@ Every choice, and what each means in the code: `docs/QUESTS.md`, "The System loo
 ## T. Tamed dragons (owner, 2026-12-29: "how can we stop the dragons from getting outscaled as our pets"; branch `claude/dragon-pets`, Solo Leveling 2.89.0)
 Numbers and choices: `docs/DRAGONS.md`.
 - [~] **T1. Damage, health and food healing follow the owner's level.** Built and compiled; installed 2026-12-29 16:23 untested on the owner's word; self-test with real dragons owed; not on the server yet.
+
+## U. Pets and mounts (owner, 2026-12-29: "make any pets or mounts immune to any damage from you", "show then as a party member", "move the boss bar as you mount"; branch `claude/pets-in-party`, Solo Leveling 2.91.0)
+Every choice, for the owner to change: `docs/PETS.md`.
+- [x] **U1. No harm to one's own pets and mounts**, by any weapon, spell or area; the party's pets are safe too.
+- [x] **U2. Pets in the party list**, three of one's own, two of each member; no place, no share.
+- [x] **U3. The ridden dragon's bar stands above the System's bars.**
+- [ ] **U4. Install** (owner's yes; the server and all clients together), then look at it with two real players.

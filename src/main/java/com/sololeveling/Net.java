@@ -361,6 +361,49 @@ public final class Net {
    public static java.util.function.Consumer<PartyState> clientParty = state -> {
    };
 
+   /**
+    * Server to client, when something in it has changed: the pets and mounts this hunter's party list shows, their own first
+    * ({@link PartyPets}). Apart from {@link PartyState}, so that no pet is ever counted as a member.
+    */
+   public record PetList(java.util.List<Pet> pets) implements CustomPacketPayload {
+      public static final int RIDDEN = 1;
+      public static final int DOWN = 2;
+
+      /** owner: the hunter it stands with; health: the share it has left. */
+      public record Pet(java.util.UUID owner, net.minecraft.network.chat.Component name, int level, float health, int flags) {
+         public boolean is(int flag) {
+            return (this.flags & flag) != 0;
+         }
+      }
+
+      public static final Type<PetList> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(SoloLeveling.MODID, "party_pets"));
+      public static final StreamCodec<RegistryFriendlyByteBuf, PetList> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+         buf.writeVarInt(p.pets.size());
+         for (Pet pet : p.pets) {
+            buf.writeUUID(pet.owner);
+            net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, pet.name);
+            buf.writeVarInt(pet.level);
+            buf.writeFloat(pet.health);
+            buf.writeVarInt(pet.flags);
+         }
+      }, buf -> {
+         int size = Math.min(buf.readVarInt(), 64);
+         java.util.List<Pet> pets = new java.util.ArrayList<>(size);
+         for (int i = 0; i < size; i++) {
+            pets.add(new Pet(buf.readUUID(), net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readFloat(), buf.readVarInt()));
+         }
+         return new PetList(pets);
+      });
+
+      @Override
+      public Type<PetList> type() {
+         return TYPE;
+      }
+   }
+
+   public static java.util.function.Consumer<PetList> clientPets = list -> {
+   };
+
    /** Set by the client entry point: opens the floor menu. */
    public static java.util.function.Consumer<SpireMenu> clientMenu = menu -> {
    };
@@ -608,6 +651,7 @@ static void register(RegisterPayloadHandlersEvent event) {
       registrar.playToClient(SpireLook.TYPE, SpireLook.STREAM_CODEC, (payload, context) -> clientLook.accept(payload));
       registrar.playToClient(Prompt.TYPE, Prompt.STREAM_CODEC, (payload, context) -> clientPrompt.accept(payload));
       registrar.playToClient(PartyState.TYPE, PartyState.STREAM_CODEC, (payload, context) -> clientParty.accept(payload));
+      registrar.playToClient(PetList.TYPE, PetList.STREAM_CODEC, (payload, context) -> clientPets.accept(payload));
       registrar.playToClient(CampMap.TYPE, CampMap.STREAM_CODEC, (payload, context) -> clientCampMap.accept(payload));
       registrar.playToClient(BossList.TYPE, BossList.STREAM_CODEC, (payload, context) -> clientBosses.accept(payload));
       registrar.playToClient(Mark.TYPE, Mark.STREAM_CODEC, (payload, context) -> clientMark.accept(payload));

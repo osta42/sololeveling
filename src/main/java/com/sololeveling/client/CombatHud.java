@@ -107,7 +107,7 @@ final class CombatHud {
       if (forcedTarget != null) {
          target = forcedTarget;
          targetSeen = now;
-      } else if (mc.crosshairPickEntity instanceof LivingEntity living && living.isAlive() && !(living instanceof ArmorStand) && !living.isInvisibleTo(mc.player)) {
+      } else if (mc.crosshairPickEntity instanceof LivingEntity living && living.isAlive() && living != mc.player.getVehicle() && !(living instanceof ArmorStand) && !living.isInvisibleTo(mc.player)) {
          target = living;
          targetSeen = now;
       }

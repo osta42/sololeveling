@@ -149,6 +149,11 @@ public final class Dragons {
       }
    }
 
+   /** The dragon whose nameless blow is landing now, or null. */
+   static LivingEntity striker(net.minecraft.world.level.Level level) {
+      return level.isClientSide() ? null : striking;
+   }
+
    public static void struck(LivingEntity dragon) {
       if (!dragon.level().isClientSide()) {
          striking = null;

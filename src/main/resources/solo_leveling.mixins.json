@@ -15,6 +15,7 @@
     "DragonBlastMixin",
     "DragonFireBodyMixin",
     "DragonGungnirMixin",
+    "DragonHurtMixin",
     "DragonUltimateMixin",
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
@@ -37,6 +38,7 @@
   "client": [
     "AnvilScreenMixin",
     "ClientHooksMixin",
+    "DragonHudMixin",
     "EnchantmentScreenMixin",
     "GuiGraphicsMixin",
     "IntegratedServerMixin",

@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-29: pets safe from their hunter, in the party list; the dragon's bar off the health bars (2.91.0, branch `claude/pets-in-party`, not installed)
+Asked for by the owner. `docs/PETS.md`, tests and pictures there.
+
 ## 2026-12-29: tamed dragons grow with their owner (2.89.0, branch `claude/dragon-pets`, installed 16:23 untested)
 Asked for by the owner ("Build it"). `docs/DRAGONS.md`. Compiled; tests with real dragons owed.
 

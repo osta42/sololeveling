@@ -458,7 +458,7 @@ public final class Combat {
       float damage = plungeDamage(Skills.handDamage(player, InteractionHand.MAIN_HAND), fallen);
       int hit = 0;
       for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(PLUNGE_RADIUS, 1.5, PLUNGE_RADIUS),
-         e -> e != player && e.isAlive() && !(e instanceof Player) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand))) {
+         e -> e != player && e.isAlive() && !(e instanceof Player) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand) && !FriendlyFire.pet(player, e))) {
          if (target.hurt(level.damageSources().playerAttack(player), damage)) {
             hit++;
             addPosture(target, damage * 1.5F, player);
@@ -541,7 +541,7 @@ public final class Combat {
       int hit = 0;
       for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
          new net.minecraft.world.phys.AABB(middle, middle).inflate(2.4, 1.2, 2.4),
-         e -> e instanceof Mob && e.isAlive())) {
+         e -> e instanceof Mob && e.isAlive() && !FriendlyFire.pet(player, e))) {
          Vec3 to = target.position().subtract(player.position());
          double along = to.x * ahead.x + to.z * ahead.z;
          double across = to.x * ahead.z - to.z * ahead.x;

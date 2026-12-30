@@ -308,6 +308,12 @@ public final class SelfTest {
          this.check("friendly fire could be tested", false);
       }
       try {
+         new SelfTestPets(level, player, this::check).run();
+      } catch (ReflectiveOperationException e) {
+         LOG.error("pets", e);
+         this.check("pets could be tested", false);
+      }
+      try {
          new SelfTestDragons(level, player, this::check).run();
       } catch (ReflectiveOperationException e) {
          LOG.error("dragons", e);
