@@ -1,6 +1,6 @@
 # Calm rings: the Halemark and the Fallows
 
-**Status: Solo Leveling 2.91.0, branch `claude/calm-rings` (from the installed `claude/dragon-pets`, 2.89.0). Server self-test 1,287 passed, 0 failed (without the sweep of the 48 gates, which this does not touch). Not installed, not played in the whole pack. No new world needed.** Code: `CalmRings.java`.
+**Status: Solo Leveling 2.91.0, branch `claude/calm-rings` (from the installed `claude/dragon-pets`, 2.89.0). Server self-test 1,287 passed, 0 failed (without the sweep of the 48 gates, which this does not touch). Installed 2026-12-29 23:11 on the owner's yes, not yet played in the whole pack; the server still needs the jar. No new world needed.** Code: `CalmRings.java`.
 
 The owner, 2026-12-29: "the starter ring is supposed to be super weak, even tho i am level 61 i cant have my weaker friends fight my hunts or calamities"; "once im at home in the halemark its supposed to be chill without anything being a threat, big mob or not"; "we just have to make the first ring and second a bit more accomodation"; from the Palereach inwards "basically no limiters". It also keeps a calm place for after the ending and for less skilled players.
 

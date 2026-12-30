@@ -279,4 +279,4 @@ Numbers and choices: `docs/DRAGONS.md`.
 
 ## U. Calm outer rings (owner, 2026-12-29: weaker friends could not live beside a strong hunter's hunts; branch `claude/calm-rings`, Solo Leveling 2.91.0)
 Rules and choices: `docs/CALM-RINGS.md`.
-- [~] **U1. The Halemark calm, the Fallows held to the land's level, the Palereach and further in unchanged.** Built; server self-test 1,287/0. Not installed; a look in the whole pack owed.
+- [~] **U1. The Halemark calm, the Fallows held to the land's level, the Palereach and further in unchanged.** Built; server self-test 1,287/0. Installed 2026-12-29 23:11 on the owner's yes; the server still needs it; a look in the whole pack owed.
