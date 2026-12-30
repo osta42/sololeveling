@@ -269,7 +269,9 @@ public final class Mobs {
          float blow = Wounds.ticking ? event.getAmount() : CitadelSpoils.blow(mob, event.getSource(), event.getAmount());
          event.setAmount((float)(blow * harder(mob) * gapDamage(level(mob), Sys.data(hunter).level)));
       }
-      if (source != null && !(victim instanceof Player) && level(victim) >= HARD_FROM
+      // a tamed dragon's damage is worked out to meet the defence (Dragons.damage), so its blows that name nobody meet it too
+      boolean struck = source != null || Dragons.tamed(Dragons.striker(victim.level())) != null;
+      if (struck && !(victim instanceof Player) && level(victim) >= HARD_FROM
          && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          event.setAmount((float)(event.getAmount() * (1.0 - defence(level(victim), guardbreaker(event.getSource())))));
       }

@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-29: the two failing dragon checks settled (branch `claude/dragon-selftest-fix`, not installed)
+Fire burst: a fault in the mod. A tamed dragon's blows that name nobody passed over the defence of creatures from level 50 on; now they meet it (`Mobs.onLevelledDamage`). Atroxiia's food: a fault in the test. The dragon mod takes no food from the owner of an Atroxiia without a saddle; the test now saddles it. The server self-test with the real dragons, without the gates: 1508 passed, 0 failed.
+
 ## 2026-12-29: pets safe from their hunter, in the party list; the dragon's bar off the health bars (2.91.0, branch `claude/pets-in-party`, not installed)
 Asked for by the owner. `docs/PETS.md`, tests and pictures there.
 

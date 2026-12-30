@@ -18,12 +18,13 @@ Owner, 2026-12-29: "how can we stop the dragons from getting outscaled as our pe
 - **Damage** follows creatures' health and defence without the doubling of 2026-12-26, times `DAMAGE_SHARE` (0.5): about 5 Raevyx bites for a same-level zombie at every level. Never below x1. Biting, breath, fireballs and abilities, ridden or not.
 - **Health** follows creatures' damage. A dragon whose own level already gives more keeps that: nothing is ever taken away. The share of health it has left stays the same when its owner levels.
 - **Food** heals as many times more as the dragon's health has grown, by either level.
+- **An Atroxiia without a saddle takes no food from its owner's hand.** That is the dragon mod's own doing: it answers "needs a saddle" before it looks at the food. With a saddle on, food heals it, and grows as above.
 - **Ignivorus' ridden ultimate** left it at a set 50 health; now at the same share of its health.
 - **Not scaled:** wild dragons (owner, 2026-12-26: ignore them), blows on players and on tamed animals, Cindervane's crash damage to itself, the Regeneration of a Hearty Meal.
 - Varasuchus: its land level's attack bonus is taken off once its owner's is as large, or both would count.
 
 ## Code
-Three attacks name no attacker (Atroxiia's Gungnir stab, Cindervane's burning body, the burst of a fire breath): `DragonGungnirMixin`, `DragonFireBodyMixin` and `DragonBlastMixin` tell `Dragons` whose they are; `DragonUltimateMixin` is the ultimate's price. If the dragon mod is updated and a method is gone, that one attack just stops growing.
+Three attacks name no attacker (Atroxiia's Gungnir stab, Cindervane's burning body, the burst of a fire breath): `DragonGungnirMixin`, `DragonFireBodyMixin` and `DragonBlastMixin` tell `Dragons` whose they are; `DragonUltimateMixin` is the ultimate's price. If the dragon mod is updated and a method is gone, that one attack just stops growing. These blows meet a creature's defence (level 50 and up) like every other blow of the dragon, since the damage is worked out to meet it. Until 2026-12-29 they skipped it and landed too hard by that share (`Mobs.onLevelledDamage`).
 
 ## Tests
-`SelfTestDragons`, all eight dragons: `gradle --offline -PwithDragons :runSelftestServer -Pgates=none` (jars in `libs/dragons`, copied from the pack: Saint's Dragons, GeckoLib, AttributeFix, Bookshelf, Prickle).
+`SelfTestDragons`, all eight dragons: `gradle --offline -PwithDragons :runSelftestServer -Pgates=none` (jars in `libs/dragons`, copied from the pack: Saint's Dragons, GeckoLib, AttributeFix, Bookshelf, Prickle). 2026-12-29 on `claude/dragon-selftest-fix`: 1508 passed, 0 failed.
