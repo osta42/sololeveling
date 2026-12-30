@@ -1,0 +1,10 @@
+water|minecraft:overworld|-3213.5 67 -1098.5 178 5|3000
+forest|minecraft:overworld|-5837.5 121 -3242.5 150 5|4500
+sunset|minecraft:overworld|-3213.5 65 -1098.5 80 -6|12550
+night|minecraft:overworld|-3213.5 65 -1098.5 20 -14|17500
+nightforest|minecraft:overworld|-5837.5 121 -3242.5 100 -6|17500
+woods|minecraft:overworld|-5850 109 -3262 -85 -4|900
+village|minecraft:overworld|-5820 72 -3085 165 2|14500
+hall|minecraft:overworld|-5773 202.5 -3291 90 4|3000
+nether|minecraft:the_nether|-63.5 87.0 60.5 -120 -2|6000
+end|minecraft:the_end|0 75 70 180 -8|6000

@@ -272,3 +272,8 @@ Every choice, and what each means in the code: `docs/QUESTS.md`, "The System loo
 - [x] **S1. The book in the System's look**: navy sheet, chapter list always beside the pages with each chapter's progress, five clear page states, the open page as a System panel with task and reward slots.
 - [x] **S2. Installed** 2026-12-27 22:51 on the owner's yes, in the pack and on the owner's server (uploaded by the owner: "It works"). The look needs only the player's jar; the boss guide (S3) needs the server's.
 - [x] **S3. The Boss Killing Guide given on joining, from the mod itself** (owner: "add the boss manual along with the other spawn books"): `docs/QUESTS.md`, last section.
+
+## T. Fantasy Ultimate, the best-picture shader setting (owner, 2026-12-29: "a new fntasy shader preset ... for the BEST visuals possible"; branch `claude/fantasy-shader`)
+Every choice, what was left out and why, how to switch: `docs/SHADERS.md`, "Fantasy Ultimate". A settings file only, beside Fantasy Vivid, which stays as it is.
+- [x] **T1. The preset** 2026-12-29: made, loaded in a test client without shader errors, photographed against Vivid.
+- [ ] **T2. Install:** waits on the owner's yes. One new file in `shaderpacks/`, nothing replaced.

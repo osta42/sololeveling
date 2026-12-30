@@ -1,0 +1,34 @@
+cmd forceload add -5800 -3300 -5760 -3270
+wait 60
+cmd fill -5800 200 -3300 -5770 212 -3282 minecraft:deepslate_bricks hollow
+cmd fill -5799 200 -3299 -5771 200 -3283 minecraft:polished_deepslate
+cmd fill -5799 200 -3292 -5771 200 -3290 minecraft:polished_blackstone
+cmd fill -5790 200 -3298 -5780 200 -3296 minecraft:water
+cmd fill -5790 199 -3298 -5780 199 -3296 minecraft:prismarine
+cmd fill -5800 204 -3297 -5800 209 -3285 minecraft:purple_stained_glass
+cmd fill -5798 203 -3282 -5794 209 -3282 minecraft:light_blue_stained_glass
+cmd fill -5790 203 -3282 -5786 209 -3282 minecraft:magenta_stained_glass
+cmd fill -5782 203 -3282 -5778 209 -3282 minecraft:glass
+cmd fill -5796 201 -3294 -5796 211 -3294 minecraft:quartz_pillar
+cmd fill -5788 201 -3294 -5788 211 -3294 minecraft:quartz_pillar
+cmd fill -5796 201 -3288 -5796 211 -3288 minecraft:quartz_pillar
+cmd fill -5788 201 -3288 -5788 211 -3288 minecraft:quartz_pillar
+cmd setblock -5792 211 -3291 minecraft:lantern[hanging=true]
+cmd setblock -5784 211 -3291 minecraft:soul_lantern[hanging=true]
+cmd setblock -5794 201 -3298 minecraft:soul_campfire
+cmd setblock -5798 201 -3298 minecraft:amethyst_block
+cmd setblock -5798 202 -3298 minecraft:amethyst_cluster
+cmd setblock -5797 201 -3298 minecraft:amethyst_cluster
+cmd setblock -5798 201 -3297 minecraft:large_amethyst_bud
+cmd setblock -5798 201 -3291 minecraft:enchanting_table
+cmd fill -5799 201 -3289 -5799 203 -3287 minecraft:bookshelf
+cmd fill -5799 201 -3295 -5799 203 -3293 minecraft:bookshelf
+cmd setblock -5791 201 -3284 minecraft:gold_block
+cmd setblock -5792 201 -3284 minecraft:iron_block
+cmd setblock -5791 202 -3284 minecraft:purple_candle[candles=4,lit=true]
+cmd setblock -5792 202 -3284 minecraft:cyan_candle[candles=4,lit=true]
+cmd setblock -5778 201 -3298 minecraft:sea_lantern
+cmd setblock -5776 201 -3298 minecraft:crying_obsidian
+cmd setblock -5787 201 -3285 minecraft:redstone_torch
+cmd setblock -5796 202 -3293 minecraft:wall_torch[facing=south]
+cmd setblock -5788 202 -3293 minecraft:wall_torch[facing=south]

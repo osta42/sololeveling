@@ -1,0 +1,16 @@
+// A camera for shader presets: see docs/SHADERS.md. Never part of any mod in the pack.
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.148' }
+version = '1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = '21.1.268'
+    mods { shadershots { sourceSet sourceSets.main } }
+    runs { shots {
+        client()
+        gameDirectory = project.file('run')
+        jvmArgument '-Xmx4G'
+        programArguments.addAll '--width', '1600', '--height', '900'
+    } }
+}
+dependencies { compileOnly fileTree('run/mods') { include 'iris-*.jar', 'sodium-*.jar' } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
