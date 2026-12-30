@@ -2,6 +2,10 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2026-12-29: `/mount`, and mounts through waystones (2.90.0, branch `claude/mount-call`, not installed)
+Asked for by the owner. `docs/MOUNTS.md`. `runMountCheckServer` with the real Saint's Dragons and Waystones: 123 passed, 0 failed: all eight dragons from another dimension, four mounts out of unloaded land and that land looked at again, six ridden waystone trips. The full self-test with real dragons: 1410 passed, 2 failed, and the same 2 fail on the installed 2.89.0 without this change: Atroxiia is not healed by the food the check gives it, and a fire burst does about 100 where the check expects about 75 (`SelfTestDragons`).
+Learned: in a self-test the overworld counts as the Spire's space, so `Floors.strays` sends every survival player home once a second; and a test server's ticks run flat out, so waiting for land to load needs real time.
+
 ## 2026-12-29: tamed dragons grow with their owner (2.89.0, branch `claude/dragon-pets`, installed 16:23 untested)
 Asked for by the owner ("Build it"). `docs/DRAGONS.md`. Compiled; tests with real dragons owed.
 

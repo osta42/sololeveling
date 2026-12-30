@@ -295,9 +295,7 @@ public final class Mounts {
                   || !level.getWorldBorder().isWithinBounds(box)) {
                   continue;
                }
-               // the middle of it has to stand on something; that is the cheap question, so it comes first
-               AABB under = new AABB(x - width / 4.0, y - 0.6, z - width / 4.0, x + width / 4.0, y - 0.01, z + width / 4.0);
-               boolean ground = !level.noBlockCollision(mount, under);
+               boolean ground = stands(level, mount, x, y, z, width / 3.0);
                boolean water = level.getFluidState(BlockPos.containing(x, y, z)).is(FluidTags.WATER);
                if (!ground && !water || (water || !ground) && wet != null || !level.noCollision(mount, box)) {
                   continue;
@@ -322,6 +320,16 @@ public final class Mounts {
          }
       }
       return open != null ? open : wet;
+   }
+
+   /** Most of it has ground beneath: the middle and four places round it are asked, so that nothing big perches on a waystone or a wall. */
+   private static boolean stands(ServerLevel level, Entity mount, double x, double y, double z, double out) {
+      int held = 0;
+      for (int i = 0; i < 5; i++) {
+         double px = x + (i == 1 ? out : i == 2 ? -out : 0.0), pz = z + (i == 3 ? out : i == 4 ? -out : 0.0);
+         held += level.noBlockCollision(mount, new AABB(px - 0.1, y - 0.6, pz - 0.1, px + 0.1, y - 0.01, pz + 0.1)) ? 0 : 1;
+      }
+      return held >= 3;
    }
 
    // ---------------------------------------------------------------- the call

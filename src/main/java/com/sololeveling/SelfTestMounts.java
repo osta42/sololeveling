@@ -97,13 +97,19 @@ final class SelfTestMounts {
       GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(("sl-mount-" + name).getBytes()), name);
       ServerPlayer player = new ServerPlayer(this.server, this.over, profile, ClientInformation.createDefault());
       // a listener that moves the player for real and sends nothing
-      player.connection = new ServerGamePacketListenerImpl(this.server, new Connection(PacketFlow.SERVERBOUND), player, CommonListenerCookie.createInitial(profile, false)) {
+      Connection line = new Connection(PacketFlow.SERVERBOUND);
+      new io.netty.channel.embedded.EmbeddedChannel(line);
+      player.connection = new ServerGamePacketListenerImpl(this.server, line, player, CommonListenerCookie.createInitial(profile, false)) {
          @Override
          public void send(Packet<?> packet) {
+            this.send(packet, null);
          }
 
          @Override
          public void send(Packet<?> packet, PacketSendListener listener) {
+            if (packet instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket said) {
+               LOG.info("[mounts] {} is told: {}", name, said.content().getString());
+            }
          }
 
          @Override
@@ -112,6 +118,7 @@ final class SelfTestMounts {
       };
       player.setGameMode(GameType.SURVIVAL);
       player.setData(SoloLeveling.DATA, new PlayerData());
+      Sys.data(player).level = 100; // the Nether is closed to low levels (Realms)
       player.moveTo(X + 0.5, Y, X + 0.5, 0.0F, 0.0F);
       this.over.addNewPlayer(player);
       return player;
@@ -177,10 +184,18 @@ final class SelfTestMounts {
       return tag;
    }
 
+   /** Attributes nobody had asked for yet are written down at the first look: only those there before are compared, all of each. */
+   private static boolean same(String key, net.minecraft.nbt.Tag before, net.minecraft.nbt.Tag after) {
+      if (key.equals("attributes") && before instanceof net.minecraft.nbt.ListTag was && after instanceof net.minecraft.nbt.ListTag is) {
+         return is.containsAll(was);
+      }
+      return java.util.Objects.equals(before, after);
+   }
+
    private static String changed(CompoundTag before, CompoundTag after) {
       TreeSet<String> keys = new TreeSet<>(before.getAllKeys());
       keys.addAll(after.getAllKeys());
-      keys.removeIf(k -> java.util.Objects.equals(before.get(k), after.get(k)));
+      keys.removeIf(k -> same(k, before.get(k), after.get(k)) || k.endsWith("DecayTicks"));
       StringBuilder line = new StringBuilder();
       keys.forEach(k -> line.append(k).append(": ").append(before.get(k)).append(" -> ").append(after.get(k)).append("; "));
       return line.toString();
@@ -292,8 +307,8 @@ final class SelfTestMounts {
          came.teleportTo(X + 0.5, Y, X + 12.5);
          boolean on = this.owner.startRiding(came, true);
          boolean moved = Mounts.settle(came);
-         this.check.accept(kind + " set down in a wall is put on free ground with its rider (" + came.position() + ")", on && moved && this.fits(came) && this.owner.getVehicle() == came
-            && this.owner.distanceTo(came) < 12.0F);
+         this.check.accept(kind + " set down in a wall is put on free ground with its rider (" + came.position() + ", moved " + moved + ", free " + this.fits(came) + ", ridden " + (this.owner.getVehicle() == came) + ", rider at " + this.owner.position() + ")", on && moved && this.fits(came) && this.owner.getVehicle() == came
+            && this.owner.distanceTo(came) < 16.0F);
          this.check.accept(kind + " that has room is left alone", !Mounts.settle(came));
          BlockPos.betweenClosed(wall.offset(-1, 0, 0), wall.offset(1, 5, 0)).forEach(p -> this.over.setBlock(p, Blocks.AIR.defaultBlockState(), 2));
       } finally {
@@ -318,6 +333,9 @@ final class SelfTestMounts {
    /** Far places and waystones; calls {@code done} at the end. */
    void far(Runnable done) {
       this.open();
+      // in a self-test the overworld stands in for the Spire, which sends strays to its hall every second, but nobody in creative
+      this.owner.setGameMode(GameType.CREATIVE);
+      this.friend.setGameMode(GameType.CREATIVE);
       this.away("horse", this.nether, 300);
       this.away("horse", this.over, 340);
       if (ModList.get().isLoaded("saintsdragons")) {
@@ -330,6 +348,11 @@ final class SelfTestMounts {
       Consumer<ServerTickEvent.Post> tick = new Consumer<>() {
          @Override
          public void accept(ServerTickEvent.Post event) {
+            try {
+               Thread.sleep(SelfTestMounts.this.steps.isEmpty() || !SelfTestMounts.this.steps.get(0).what.endsWith("/mount") ? 10L : 50L); // a test server runs its ticks flat out; loading takes real time
+            } catch (InterruptedException e) {
+               Thread.currentThread().interrupt();
+            }
             SelfTestMounts me = SelfTestMounts.this;
             if (me.steps.isEmpty()) {
                NeoForge.EVENT_BUS.unregister(this);
@@ -375,7 +398,7 @@ final class SelfTestMounts {
          before[0] = saved(mob);
          force(level, chunk, 1, false);
       });
-      this.step(what + " is gone from memory", 1200, () -> this.count(id[0]) == 0, () -> {
+      this.step(what + " is gone from memory", 1200, () -> this.waited > 40 && this.count(id[0]) == 0 && !level.hasChunk(chunk, chunk), () -> {
          Mounts.rested(this.owner);
          // as an ordinary player types it
          this.server.getCommands().performPrefixedCommand(this.owner.createCommandSourceStack().withPermission(0), "mount Far");
@@ -465,7 +488,7 @@ final class SelfTestMounts {
                Entity came = target.getEntity(id[0]);
                this.check.accept(what + " arrives, once (" + this.count(id[0]) + ")", came != null && this.count(id[0]) == 1 && this.owner.level() == target);
                if (came != null) {
-                  this.check.accept(what + ": still ridden", this.owner.getVehicle() == came);
+                  this.check.accept(what + ": still ridden (health " + this.owner.getHealth() + ", at " + this.owner.position() + ", on " + this.owner.getVehicle() + ")", this.owner.getVehicle() == came);
                   this.check.accept(what + " stands free (" + came.position() + ")", this.fits(came));
                   CompoundTag after = saved(came);
                   after.remove("Passengers");

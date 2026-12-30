@@ -39,6 +39,10 @@ Waystones puts everything on the same spot half a block from the stone, so a big
 - Dead mounts leave the list. So does a dragon put into the dragon mod's own binder; let out, it is back on it.
 - A mount tamed before this version is on the list once it has been loaded near anyone.
 
+## Known
+- Someone below the level a dimension asks for (Nether 30, End 60) who rides through a waystone into it is held back by the System, but Waystones has already sent the mount. `/mount` brings it back.
+- On Ignivorus the rider sits some 12 blocks ahead of its middle; room is looked for the dragon, not for the rider.
+
 ## On a server
 The server does all of it, so it needs the jar. A player's game needs it for the texts.
 
