@@ -1,0 +1,17 @@
+# Crowds of 40 standing still: what each kind of creature costs, with the shader (twice, to see the spread) and without
+start 0 200 300 0 10
+#! arrive | 25 | 5 | rd:8 ; cmd:difficulty normal ; cmd:gamerule doMobSpawning false ; cmd:gamerule doDaylightCycle false ; cmd:gamerule doWeatherCycle false ; cmd:weather clear ; cmd:time set 6000 ; at:300 +20 900 0 15 ; cmd:kill @e[type=!player]
+#! empty-on1 | 5 | 8 | clear
+#! geo-on1 | 5 | 8 | crowd:40 born_in_chaos_v1:decaying_zombie,born_in_chaos_v1:dread_hound,born_in_chaos_v1:zombie_bruiser,graveyard:ghoul,graveyard:revenant,mowziesmobs:umvuthana,born_in_chaos_v1:skeleton_demoman,graveyard:acolyte
+#! own-on1 | 5 | 8 | crowd:40 cataclysm:ignited_revenant,cataclysm:ignited_berserker,cataclysm:deepling_brute,legendary_monsters:haunted_knight,legendary_monsters:haunted_guard,mutantmonsters:mutant_zombie,mutantmonsters:mutant_skeleton,grimoireofgaia:minotaur
+#! vanilla-on1 | 5 | 8 | crowd:40 minecraft:zombie,minecraft:skeleton,minecraft:creeper,minecraft:spider,minecraft:pillager,minecraft:vindicator,minecraft:witch,minecraft:husk
+#! empty-on2 | 5 | 8 | clear
+#! geo-on2 | 5 | 8 | crowd:40 born_in_chaos_v1:decaying_zombie,born_in_chaos_v1:dread_hound,born_in_chaos_v1:zombie_bruiser,graveyard:ghoul,graveyard:revenant,mowziesmobs:umvuthana,born_in_chaos_v1:skeleton_demoman,graveyard:acolyte
+#! own-on2 | 5 | 8 | crowd:40 cataclysm:ignited_revenant,cataclysm:ignited_berserker,cataclysm:deepling_brute,legendary_monsters:haunted_knight,legendary_monsters:haunted_guard,mutantmonsters:mutant_zombie,mutantmonsters:mutant_skeleton,grimoireofgaia:minotaur
+#! vanilla-on2 | 5 | 8 | crowd:40 minecraft:zombie,minecraft:skeleton,minecraft:creeper,minecraft:spider,minecraft:pillager,minecraft:vindicator,minecraft:witch,minecraft:husk
+#! shader-off | 8 | 1 | clear ; shader:off
+#! empty-off | 5 | 8 | clear
+#! geo-off | 5 | 8 | crowd:40 born_in_chaos_v1:decaying_zombie,born_in_chaos_v1:dread_hound,born_in_chaos_v1:zombie_bruiser,graveyard:ghoul,graveyard:revenant,mowziesmobs:umvuthana,born_in_chaos_v1:skeleton_demoman,graveyard:acolyte
+#! own-off | 5 | 8 | crowd:40 cataclysm:ignited_revenant,cataclysm:ignited_berserker,cataclysm:deepling_brute,legendary_monsters:haunted_knight,legendary_monsters:haunted_guard,mutantmonsters:mutant_zombie,mutantmonsters:mutant_skeleton,grimoireofgaia:minotaur
+#! vanilla-off | 5 | 8 | crowd:40 minecraft:zombie,minecraft:skeleton,minecraft:creeper,minecraft:spider,minecraft:pillager,minecraft:vindicator,minecraft:witch,minecraft:husk
+#! end | 1 | 1 | clear

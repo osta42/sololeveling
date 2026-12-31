@@ -27,6 +27,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * and takes it out again. The steps are the lines that begin with "#!" in the views file:
  *   #! name | seconds to settle | seconds to measure | action ; action
  * Actions: cmd:<command>  floor:<n>  view:<n>,<which>  fight:<n>  leave  at:<x y z yaw pitch> (y may be +above the ground)
+ *          crowd:<count> <id,id,...> (standing still before the hunter, in the same places every time)  clear (takes it away)
  *          rd:<chunks>  sim:<chunks>  shader:<file or off>   opt:<shader option=value,...>  gfx:<0 to 2>  go:<blocks a tick>  gui:<on|off>
  * Each step logs "[qc] ..." with frame times, server ticks and memory, and saves qc-<name>.png. Whenever the server
  * stands still for longer than 0.4 s its thread is sampled, and what it was doing is logged.
@@ -226,6 +227,9 @@ public final class QcTrial {
             log("halls kept: cannot say (%s)", e);
          }
       }
+      Map<String, Integer> near = new java.util.TreeMap<>();
+      mc.level.entitiesForRendering().forEach(e -> near.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum));
+      log("creatures the client has: %s; %s", near, mc.levelRenderer.getEntityStatistics());
       log("RESULT %s: fps %.0f, 1%% low %.0f, median %.1f ms, worst %.0f ms, over 50 ms %d of %d; server tick mean %.1f p95 %.1f max %.0f ms (%d ticks in %.1f s); heap %d of %d MB, gc total %d ms; rd %d sim %d; %s; at %s; %s",
          step.name, f.length / total, low, f[f.length / 2] / 1e6, f[f.length - 1] / 1e6, over50, f.length,
          s.length == 0 ? 0 : Arrays.stream(s).average().orElse(0) / 1e6, s.length == 0 ? 0 : s[(int) (s.length * 0.95)] / 1e6, s.length == 0 ? 0 : s[s.length - 1] / 1e6, s.length, total,
@@ -307,6 +311,36 @@ public final class QcTrial {
                player.teleportTo(server.overworld(), x, y, z, Set.of(), yaw, pitch);
             });
          }
+         case "clear" -> onServer(server, player -> clear());
+         case "crowd" -> onServer(server, player -> {
+            clear();
+            String[] p = with.split("\\s+"), ids = p[1].split(",");
+            int count = Integer.parseInt(p[0]), wide = 8;
+            double a = Math.toRadians(look == null ? player.getYRot() : look[0]), fx = -Math.sin(a), fz = Math.cos(a);
+            net.minecraft.server.level.ServerLevel level = player.serverLevel();
+            for (int i = 0; i < count; i++) {
+               String id = ids[i % ids.length];
+               var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.ResourceLocation.parse(id));
+               net.minecraft.world.entity.Entity one = type.isEmpty() ? null : type.get().create(level);
+               if (one == null) {
+                  log("FAIL no such creature: %s", id);
+                  continue;
+               }
+               double ahead = 10 + i / wide * 5, side = (i % wide - (wide - 1) / 2.0) * 4;
+               one.moveTo(player.getX() + fx * ahead - fz * side, player.getY() - 4, player.getZ() + fz * ahead + fx * side, (float) Math.toDegrees(a) + 180, 0);
+               one.setInvulnerable(true);
+               one.setSilent(true);
+               one.setNoGravity(true);
+               if (one instanceof net.minecraft.world.entity.Mob mob) {
+                  mob.setNoAi(true);
+                  mob.setPersistenceRequired();
+               }
+               if (level.addFreshEntity(one)) {
+                  CROWD.add(one);
+               }
+            }
+            log("crowd of %d asked, %d stand", count, CROWD.size());
+         });
          case "leave" -> onServer(server, player -> trial().getMethod("leave", ServerPlayer.class).invoke(null, player));
          case "floor" -> onServer(server, player -> trial().getMethod("enter", ServerPlayer.class, int.class).invoke(null, player, Integer.parseInt(with)));
          case "fight" -> {
@@ -348,6 +382,13 @@ public final class QcTrial {
          float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderFogColor();
          fog = String.format("fog %.0f to %.0f, alpha %.2f", com.mojang.blaze3d.systems.RenderSystem.getShaderFogStart(), com.mojang.blaze3d.systems.RenderSystem.getShaderFogEnd(), c[3]);
       }
+   }
+
+   private static final List<net.minecraft.world.entity.Entity> CROWD = new ArrayList<>();
+
+   private static void clear() {
+      CROWD.forEach(net.minecraft.world.entity.Entity::discard);
+      CROWD.clear();
    }
 
    private interface Work {
