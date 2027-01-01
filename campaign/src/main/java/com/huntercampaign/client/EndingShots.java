@@ -37,17 +37,17 @@ final class EndingShots {
    private record Shot(String name, String spot, double ahead, double side, double up, String to, double toAhead, double toSide, String step, String mark, String won, int ticks) {
    }
 
-   private static final List<Shot> SHOTS = List.of(
+   private static final List<Shot> SHOTS = java.util.stream.Stream.of(
       new Shot("01-wall", "ash.wall", -14, 0, 0, "ash.wall", 10, 0, "", "", "", 40),
       new Shot("02-edge", "ash.edge", -3, 2, 0, "ash.edge", 20, 0, "c6_inn", "", "", 60),
       new Shot("03-inn", "ash.inn", -10, 0, 0, "ash.inn", 6, 0, "", "", "", 40),
-      new Shot("04-fire", "ash.fire", -4, -1, 0, "ash.fire", 1, 1, "c6_night", "", "", 160),
+      new Shot("04-fire", "ash.fire", -1, -2, 0, "ash.fire", 1, 1, "c6_night", "", "", 160),
       new Shot("05-street", "ash.street", -6, 0, 0, "ash.street", 10, 0, "c6_town", "", "", 60),
       new Shot("06-tents", "ash.tents", -5, 0, 0, "ash.tents", 4, 0, "", "", "", 40),
       new Shot("07-crooked", "ash.crooked", -4, 0, 0, "ash.crooked", 6, 0, "", "", "", 40),
       new Shot("08-shoal", "ash.shoal", -3, 0, 0, "ash.ray", 0, 0, "c6_ray", "", "", 80),
       new Shot("09-foot", "ash.foot", -5, 0, 0, "ash.foot", 3, 0, "c6_foot", "", "vael", 120),
-      new Shot("10-pass", "vale.mouth", -6, 0, 0, "vale.mouth", 2, 0, "c7_pass", "", "", 140),
+      new Shot("10-pass", "vale.mouth", -3, 0, 0, "vale.mouth", 6, 0, "c7_pass", "", "", 140),
       new Shot("11-westgate", "vale.gate", -8, 0, 0, "vale.gate", 10, 0, "c7_west", "", "", 60),
       new Shot("12-front", "keep.front", -6, 0, 0, "keep.front", 4, 0, "c7_bridge", "", "", 120),
       new Shot("13-warden", "keep.warden", -6, 0, 0, "keep.warden", 20, 0, "", "", "", 40),
@@ -58,10 +58,10 @@ final class EndingShots {
       new Shot("18-upper", "keep.upper", -4, 0, 0, "keep.upper", 6, 0, "", "", "", 40),
       new Shot("19-throne", "keep.throne", -4, 0, 0, "keep.steps", 0, 0, "", "", "", 40),
       new Shot("20-greer", "keep.throne", 0, 0, 0, "keep.steps", 0, 2, "c7_throne", "greer", "boss.3 boss.4 boss.5", 150),
-      new Shot("21-who", "keep.stone", 8, 0, 0, "keep.hall", 2, 3, "c7_who", "", "", 120),
+      new Shot("21-who", "keep.stone", 2, 0, 0, "keep.hall", 2, 0, "c7_who", "", "", 120),
       new Shot("22-lift", "lift.hall", -4, 0, 0, "lift.wait", 0, 0, "c8_down", "", "", 160),
       new Shot("23-wait", "lift.hall", 0, -2, 0, "lift.wait", 0, 0, "c8_5", "", "floor.1", 80),
-      new Shot("24-out", "keep.front", -5, 0, 0, "keep.front", 2, 0, "c8_up", "outside", "floor.5 floor.10 floor.12 floor.15 floor.18 floor.19 floor.20", 160));
+      new Shot("24-out", "keep.front", -3, 0, 0, "keep.front", 6, 1, "c8_up", "outside", "floor.5 floor.10 floor.12 floor.15 floor.18 floor.19 floor.20", 160)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", ".*"))).toList();
    private int titled, stood, at, t, answered, in, waited;
    private static volatile int asked, answeredBy;
    private static volatile boolean there;

@@ -19,6 +19,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** For the pictures of chapters 6 to 8 at their real places (client/EndingShots): plays a scene there, and looks whether spots and people stand well. */
 public final class EndingView {
+   private static final Set<String> MAPPED = Set.of();
+
    private EndingView() {
    }
 
@@ -90,10 +92,27 @@ public final class EndingView {
       boolean good = EndingSpots.free(level, at.at(), 0) != null;
       Campaign.LOG.info("[ending land] {} {} at {} on {}, in {}, roof {}", good ? "ok  " : "FAIL", spot, p.toShortString(), level.getBlockState(p.below()).getBlock().getName().getString(), level.getBlockState(p).getBlock().getName().getString(),
          level.canSeeSky(p.above()) ? "none" : "yes");
+      for (BlockPos q : BlockPos.withinManhattan(p, 24, 8, 24)) {
+         if (level.getBlockState(q).is(net.minecraft.tags.BlockTags.CAMPFIRES)) {
+            Campaign.LOG.info("[ending land] fire {} from {}: {}", level.getBlockState(q).getValue(net.minecraft.world.level.block.CampfireBlock.LIT) ? "lit" : "out", spot, q.subtract(p).toShortString());
+            break;
+         }
+      }
+      if (MAPPED.contains(spot)) {
+         for (int z = -14; z <= 14; z++) {
+            StringBuilder row = new StringBuilder();
+            for (int x = -18; x <= 18; x++) {
+               int h = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX() + x, p.getZ() + z) - p.getY();
+               row.append(x == 0 && z == 0 ? " @@" : String.format("%3d", Math.max(-9, Math.min(99, h))));
+            }
+            Campaign.LOG.info("[ending land] map {} {}", String.format("%3d", z), row);
+         }
+      }
       for (Mob one : level.getEntitiesOfClass(Mob.class, new AABB(p).inflate(20.0, 8.0, 20.0))) {
          AABB box = one.getBoundingBox();
          boolean in = !level.noCollision(one, box.deflate(0.05)), hangs = level.noCollision(one, box.move(0.0, -0.6, 0.0));
-         Campaign.LOG.info("[ending land] {} {} by {} at {}{}{}", in || hangs ? "FAIL" : "ok  ", one.getName().getString(), spot, one.blockPosition().toShortString(), in ? " in a wall" : "", hangs ? " in the air" : "");
+         boolean sees = EndingSpots.sees(level, at.at(), one.position());
+         Campaign.LOG.info("[ending land] {} {} by {} at {}{}{}{}", in || hangs || !sees ? "FAIL" : "ok  ", one.getName().getString(), spot, one.blockPosition().toShortString(), in ? " in a wall" : "", hangs ? " in the air" : "", sees ? "" : ", hidden from the spot");
       }
    }
 

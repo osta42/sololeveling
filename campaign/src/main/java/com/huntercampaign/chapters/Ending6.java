@@ -83,7 +83,7 @@ final class Ending6 {
    }
 
    private static void road() {
-      Scene s = scene("c6_inn", "ash.inn");
+      Scene s = Scene.of("c6_inn").needs("ash.inn", "ash.edge").stand(p -> EndingWords.read(p.hunter));
       s.way("ash.inn");
       s.until("on the road", p -> {
          if (p.at("ash.edge", 24.0) && p.notes.putIfAbsent("edge", 1) == null) {
@@ -103,12 +103,12 @@ final class Ending6 {
       s.until("in the court", p -> p.at("ash.inn", 26.0));
       s.sky(13600L, 500, 13000L, 22800L);
       s.when("e.ruddock=work", w -> {
-         w.stand(p -> EndingFolk.bring(p, "ansel", "ash.fire", 0.0, 2.0, Stance.STIR));
+         w.stand(p -> EndingFolk.bring(p, "ansel", "ash.fire", 1.0, 2.0, Stance.STIR));
          w.way("@ansel");
          EndingFolk.talk(w, "ansel", "c6_ansel", "c6.host");
       });
       s.when("e.ruddock=walk", w -> {
-         w.stand(p -> EndingFolk.bring(p, "ruddock", "ash.fire", 0.0, 2.0, Stance.STAND));
+         w.stand(p -> EndingFolk.bring(p, "ruddock", "ash.fire", 1.0, 2.0, Stance.STAND));
          w.way("@ruddock");
          EndingFolk.talk(w, "ruddock", "c6_ruddock", "c6.host");
       });
@@ -120,9 +120,9 @@ final class Ending6 {
          });
       });
       s.mark("fire");
-      s.act(p -> lay(p, "cup", new ItemStack(Items.FLOWER_POT), "A cup, still warm", Thing.BLOCK, "ash.fire", -1.0, -1.0));
-      s.act(p -> lay(p, "bill", new ItemStack(Items.PAPER), "The bill", Thing.FLAT, "ash.fire", -2.0, 1.0));
-      s.when("e.cold=friend", w -> w.act(p -> lay(p, "scarf", named(new ItemStack(Items.RED_WOOL), "A scarf"), "FOR THE ENORMOUS ONE", Thing.SACK, "ash.fire", -2.0, 2.0)));
+      s.act(p -> lay(p, "cup", new ItemStack(Items.FLOWER_POT), "A cup, still warm", Thing.BLOCK, "ash.fire", 0.0, -2.0));
+      s.act(p -> lay(p, "bill", new ItemStack(Items.PAPER), "The bill", Thing.FLAT, "ash.fire", -1.0, -3.0));
+      s.when("e.cold=friend", w -> w.act(p -> lay(p, "scarf", named(new ItemStack(Items.RED_WOOL), "A scarf"), "FOR THE ENORMOUS ONE", Thing.SACK, "ash.fire", -1.0, -1.0)));
       s.way("ash.fire");
       s.until("by the fire", p -> p.at("ash.fire", 5.0));
       s.talk("tess", "c6_fire", "c6.after").free("tess");

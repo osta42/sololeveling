@@ -324,6 +324,7 @@ final class Ending7 {
             EndingFolk.bring(p, "wat", "keep.hall", 9.0, 7.0, Stance.STAND);
          }
       });
+      s.act(p -> EndingFolk.look(p));
       s.way().pause(30);
       EndingFolk.talk(s, "tess", "c7_who", "c7.with");
       for (String who : java.util.List.of("marrit", "ruddock", "greer", "ivo")) {

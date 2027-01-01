@@ -51,7 +51,9 @@ final class EndingFolk {
    }
 
    static Mob bring(Play p, String who, String spot, double ahead, double side, float turn, Stance stance) {
-      Spots.Spot at = EndingSpots.by(p.level(), p.spot(spot), ahead, side, turn);
+      Spots.Spot on = p.spot(spot);
+      // a seat is a seat; anywhere else nobody stands where somebody stands already
+      Spots.Spot at = spot.startsWith("town.table") && ahead == 0.0 && side == 0.0 ? new Spots.Spot(on.at(), on.yaw() + turn) : apart(p, who, on, ahead, side, turn);
       if (who.equals("ruddock")) {
          ruddock(p, at);
       }
@@ -62,6 +64,40 @@ final class EndingFolk {
          folk.hold(stance);
       }
       return one;
+   }
+
+   private static Spots.Spot apart(Play p, String who, Spots.Spot on, double ahead, double side, float turn) {
+      Spots.Spot first = EndingSpots.by(p.level(), on, ahead, side, turn), hidden = null;
+      // first where one can be seen from the spot and nobody stands, ring by ring about the place meant
+      for (int r = 0; r <= 4; r++) {
+         for (int i = 0; i < (r == 0 ? 1 : 8); i++) {
+            double a = Math.PI / 4.0 * i;
+            Spots.Spot at = EndingSpots.by(p.level(), on, ahead + Math.cos(a) * r * 1.6, side + Math.sin(a) * r * 1.6, turn);
+            AABB room = new AABB(at.at(), at.at()).inflate(0.7, 1.5, 0.7);
+            if (at.at().distanceToSqr(on.at()) < 1.0 && ahead * ahead + side * side > 1.0
+               || !p.level().getEntitiesOfClass(Mob.class, room, one -> one instanceof Ruddock ? !who.equals("ruddock") : one instanceof Folk folk && !folk.who().equals(of(who))).isEmpty()) {
+               continue;
+            }
+            if (Math.abs(at.at().y - on.at().y) < 2.6 && EndingSpots.sees(p.level(), on.at(), at.at())) {
+               return at;
+            }
+            hidden = hidden == null ? at : hidden;
+         }
+      }
+      return hidden == null ? first : hidden;
+   }
+
+   /** Whoever is near turns to the hunter. */
+   static void look(Play p) {
+      AABB near = p.hunter.getBoundingBox().inflate(24.0, 6.0, 24.0);
+      p.level().getEntitiesOfClass(Folk.class, near).forEach(one -> one.face(p.hunter));
+      for (Ruddock he : p.level().getEntitiesOfClass(Ruddock.class, near)) {
+         Vec3 to = p.hunter.position().subtract(he.position());
+         float yaw = (float)Math.toDegrees(Math.atan2(to.z, to.x)) - 90.0F;
+         he.setYRot(yaw);
+         he.setYBodyRot(yaw);
+         he.setYHeadRot(yaw);
+      }
    }
 
    /** Ruddock, on his feet and with nobody to fight. */
@@ -79,6 +115,7 @@ final class EndingFolk {
       he.readAdditionalSaveData(tag);
       he.setInvulnerable(true);
       p.prop(he, at.at(), at.yaw()); // gone with the scene
+      he.setData(com.sololeveling.Mobs.LEVEL, 0); // a cook has no level over his head
    }
 
    static void stance(Play p, String who, Stance stance) {

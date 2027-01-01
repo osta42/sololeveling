@@ -36,17 +36,17 @@ final class EndingSpots {
       PLANS.add(new Plan("ash.wall", "pass-edge", 1.064, 0, 0, SURFACE, -90));
       PLANS.add(new Plan("ash.edge", "pass-edge", 1, 5, 3, SURFACE, -90));
       PLANS.add(new Plan("ash.inn", "caravanserai", 1, 10, 9, 0, -90));
-      PLANS.add(new Plan("ash.fire", "caravanserai", 1, 18, 18, 0, -45));
+      PLANS.add(new Plan("ash.fire", "caravanserai", 1, 20, 19, 0, 180));
       PLANS.add(new Plan("ash.street", "waiting-town", 1, 14, 2, 0, 90));
-      PLANS.add(new Plan("ash.tents", "waiting-town", 1, 36, 32, 0, 45));
+      PLANS.add(new Plan("ash.tents", "waiting-town", 1, 35, 33, SURFACE, 0));
       PLANS.add(new Plan("ash.crooked", "waiting-town", 1, 1, -3, 0, 180));
       PLANS.add(new Plan("ash.shoal", "rays-shoal", 1, 0, 56, SURFACE, 180));
       PLANS.add(new Plan("ash.ray", "rays-shoal", 1, 0, -4, SURFACE, 180));
       PLANS.add(new Plan("ash.foot", "pass-foot", 1, 5, 3, SURFACE, -90));
       // the valley and the castle (chapter 7)
-      PLANS.add(new Plan("vale.mouth", "pass-mouth", 1, 5, 3, SURFACE, -90));
+      PLANS.add(new Plan("vale.mouth", "pass-mouth", 1, -10, 1, SURFACE, -90));
       PLANS.add(new Plan("vale.gate", "westgate", 1, 0, 0, 0, -90));
-      PLANS.add(new Plan("keep.front", "", 1, 0, 214, SURFACE, 180));
+      PLANS.add(new Plan("keep.front", "", 1, 0, 224, SURFACE, 180));
       PLANS.add(new Plan("keep.warden", "", 1, 0, 168, SURFACE, 180));
       PLANS.add(new Plan("keep.court", "", 1, 0, 58, 1, 180));
       PLANS.add(new Plan("keep.door", "", 1, 0, 14, 1, 0));
@@ -174,6 +174,12 @@ final class EndingSpots {
       return (low.isEmpty() || low.max(net.minecraft.core.Direction.Axis.Y) <= 0.1) && on.getFluidState().isEmpty() && !on.is(net.minecraft.tags.BlockTags.FIRE) && !(on.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock)
          && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty() && level.getBlockState(p.above()).getFluidState().isEmpty()
          && under.isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) && !under.hasBlockEntity(); // not on a barrel or an oven
+   }
+
+   /** From head to head, with nothing solid between. */
+   static boolean sees(ServerLevel level, Vec3 from, Vec3 to) {
+      return level.clip(new net.minecraft.world.level.ClipContext(from.add(0.0, 1.5, 0.0), to.add(0.0, 1.5, 0.0), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+         net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
    }
 
    /** So far ahead of a spot (as it looks) and to its right, on free ground; the spot itself if there is none. */

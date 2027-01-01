@@ -143,3 +143,10 @@ State of 1 January 2027.
 **Words of earlier chapters** are read in one table, `EndingWords`, anew at each step: `ruddock.end`, `foes.cold`, `c2.wat`, `c3.phial`, `c3.book`, `c4.bell` (chapter 4 had not fixed its word yet), `ivo.end`. Whoever jumps in without them gets a story that holds together.
 
 **To look at it:** `/campaign play <step>` as with chapter 1. Test: `bash campaign/tools/tests.sh ending`. Pictures at the real places: `:campaign:runViewsClient -Pviews=ending -Pdir=land`.
+
+### At the real places
+Looked at on the land of seed 3220, with Hollow Crown in the test game: 24 pictures, one or two for each place from the mist to the lift hall. All 24 spots lie on firm ground and nobody stands in a wall.
+- Put right after the first pictures: the fire scene stood in a dark corner (now before the hearth of the corner room); two people stood in the same place; before the castle the crowd stood inside the hollow stairs; at the pass the spot lay on the edge of a tent platform.
+- People now stand only where they can be seen from the spot, and no two on the same place.
+- **The camps on the road are empty** unless the hunter takes the System's offer to clear them. So a talk there is not disturbed; if the hunter has accepted, the fight comes first.
+- For these pictures the world was on Peaceful and the bosses were only said to be won.
