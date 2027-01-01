@@ -1,0 +1,33 @@
+{
+  "who": "Tess",
+  "start": "letter",
+  "nodes": {
+    "letter": {
+      "say": ["I opened it. The one on top has no address. Listen."],
+      "answers": [{"say": "(Listen.)", "to": "read"}]
+    },
+    "read": {
+      "say": [
+        "\"Tess, I'm not ill and I'm not mad.\"",
+        "\"Somebody is ringing and nobody goes to the door. You'd go. You know you would.\"",
+        "\"I.\""
+      ],
+      "answers": [{"say": "(Say nothing.)", "to": "would"}]
+    },
+    "would": {
+      "say": ["...He's right. I would.", "Emptyfold. Three days. You don't have to."],
+      "answers": [
+        {"say": "I know.", "set": {"home.said": "know"}},
+        {"say": "When do we start?", "set": {"home.said": "when"}},
+        {"say": "I was going anyway.", "set": {"home.said": "anyway"}}
+      ]
+    }
+  },
+  "passing": {
+    "road": ["Slowly. I want to see it from the hill."],
+    "table": ["Somebody has put every table in town end to end. Sit. Eat. You're late for it."],
+    "bread": ["That's his flour. That's our flour. It tastes better for having been away."],
+    "trial": ["Your window will want to test you soon. Mine would, if I had one. Tomorrow."],
+    "osbert": ["I can feel the music in the table. Somebody is flat."]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "who": "Tess",
+  "start": "house",
+  "nodes": {
+    "house": {
+      "say": ["The old post house. It's empty. You can have it.", "Don't ask me about it yet."],
+      "answers": [
+        {"say": "Whose was it?", "to": "yet"},
+        {"say": "I'll take it. Thank you.", "to": "thanks"},
+        {"say": "It has no door.", "to": "door"}
+      ]
+    },
+    "yet": {"say": ["That's what 'yet' was for."], "answers": [{"say": "All right."}]},
+    "thanks": {"say": ["Thank me when you've seen the roof."], "answers": [{"say": "There's a roof?"}]},
+    "door": {"say": ["It has a hole where a door goes. That's most of a door."], "answers": [{"say": "I've slept in worse."}]}
+  },
+  "passing": {
+    "road": ["It's not far. Nothing's far, if you don't count the hills."],
+    "wait": ["I'm not carrying you as well.", "Take your time. The town's been there two hundred years.", "This way. The other way is just more hedge."],
+    "count": ["Count the smoke. That's how many of us there are."],
+    "nine": ["Nine. There's room for sixty."],
+    "gate": ["Here we are. Wipe your feet, it makes them nervous when people don't."],
+    "founders": ["The founders' post. One stroke for everybody who first came here. The children rub it for luck."],
+    "sign": ["The sign. There was more on it once. Nobody remembers what, and paint costs money."],
+    "smithy": ["The smithy. Cold. Marrit's at the Pit. Everybody who owes is at the Pit."],
+    "post": ["And that's Osbert. He's deaf. Let him see your mouth."],
+    "sold": ["We sold it. One winter's bread. It was a good bell, and it was good bread."],
+    "osbert.nod": ["New boots. Welcome. Stay away from the soup."],
+    "square": ["Listen. ...No. Exactly. Come back to the square with me."]
+  }
+}

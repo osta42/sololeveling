@@ -1,0 +1,20 @@
+{
+  "who": "The ledger",
+  "start": "names",
+  "nodes": {
+    "names": {
+      "say": ["(Everybody's name, and what they owe. It is never less than the line above.)", "(Cobb, Marrit: one anvil, and the interest on it.)"],
+      "answers": [{"say": "(Turn to M.)", "to": "marlow"}]
+    },
+    "marlow": {
+      "say": ["\"Marlow, I. Passed through. Paid nobody. Would not stay. Went to Emptyfold.\""],
+      "answers": [{"say": "(Show Tess.)", "to": "tess", "set": {"pit.ledger": "read"}}, {"say": "(Take the book.)", "to": "tess", "set": {"pit.ledger": "read"}}]
+    },
+    "tess": {
+      "who": "Tess",
+      "say": ["That's two years ago. That's his week.", "He was here. I was half an hour away, being angry with him."],
+      "answers": [{"say": "Now we know where he went.", "to": "now"}, {"say": "(Put a hand on her shoulder.)", "to": "now"}]
+    },
+    "now": {"who": "Tess", "say": ["Emptyfold. All right. First him down there."], "answers": [{"say": "First him."}]}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "who": "The cook", "start": "back",
+  "nodes": {
+    "back": {
+      "say": ["My pot! Where was it? Was it the badger?"],
+      "answers": [
+        {"say": "It was the badger.", "if": "side.pot=badger", "to": "badger"},
+        {"say": "It was the sexton. He's hungry.", "if": "side.pot=tell", "to": "sexton"},
+        {"say": "(Put the pot on the table.)", "to": "quiet"}
+      ]
+    },
+    "badger": {"say": ["A big one, was it. Big enough to wash up after itself.", "I might leave the back step light on. For the badger."], "answers": [{"say": "He'd like that.", "set": {"side.pot": "done.badger"}, "do": "scenes.pot"}]},
+    "sexton": {"say": ["He's sat at that corner table for thirty years. I thought he'd found somewhere better.", "There isn't anywhere better! Give me that. I'm taking it over to him, and he can be as proud as he likes."], "answers": [{"say": "Be firm with him.", "set": {"side.pot": "done.told"}, "do": "scenes.pot"}]},
+    "quiet": {"say": ["You're not going to tell me. All right.", "It's been washed. So it's somebody who minds."], "answers": [{"say": "(Say nothing.)", "set": {"side.pot": "done.quiet"}, "do": "scenes.pot"}]}
+  }
+}

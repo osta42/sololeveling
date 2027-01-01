@@ -1,0 +1,20 @@
+{
+  "who": "Osbert",
+  "start": "hand",
+  "nodes": {
+    "hand": {
+      "say": ["Put your hand here. You'll think I'm a silly old man. Wait for it."],
+      "answers": [{"say": "(Put your hand on the wood.)", "set": {"post.hand": "yes"}}]
+    }
+  },
+  "passing": {
+    "early": ["Midnight, he said. Sit with me a while. I won't talk.", "It gets dark by itself. You only have to wait for it."],
+    "wake": ["Up. It's time. Mind the third stair, there isn't one."],
+    "soft": ["Ah."],
+    "sad": ["Yes. I thought it might be."],
+    "calling": ["...Yes."],
+    "tess": ["Say that again."],
+    "two": ["Ruddock heard it before any of us. He'll know where they go. So that's two things he has of ours."],
+    "letters": ["These were in the bag too. Five letters, two years late. You're the post now. See what you think."]
+  }
+}
