@@ -8,9 +8,11 @@
 #   chapter1 to chapter5, ending    the chapter's own test, in a flat world where the other mods may spawn what they like
 #   land1 land2 chapters 1 and 2 on the real land, from the place the town has there
 #   places      pictures of chapters 6 to 8 at their real places (Peaceful, nothing is fought)
-#   ash         the wall at levels 84 and 85, and chapter 6 with the real Vael
+#   ash         the wall of fog below and at level 85, and chapter 6 with the real Vael
 #   castle      chapter 7 with the real six bosses
 #   bell        chapter 8 with the real eight floors, the ending, and home
+#   wall, home  only the wall of fog; only the last floor and the ending
+#   road        ash, castle and bell in one game (an hour and a half)
 #   all         everything above
 # OPT=...  more for client/PackTrial and chapters/PackRoad: calm (no monsters by themselves), rd=12, words=town|walk, from=STEP, to=STEP
 # SHADERS=1  a part with shaders from the beginning. LIMIT=90m  how long a part may take. Exit 1 if a part failed.
@@ -51,6 +53,8 @@ part() {
     places) args=(-Ptrial=watch -Pviews=ending) ;;
     ash) OPT="from=c5_wall,to=c7_pass,$OPT"; args=(-Ptrial=road) ;;
     castle) OPT="from=c7_pass,to=c8_down,$OPT"; args=(-Ptrial=road) ;;
+    wall) OPT="from=c5_wall,to=c6_mist,$OPT"; args=(-Ptrial=road) ;;
+    home) OPT="from=c8_20,$OPT"; args=(-Ptrial=road) ;;
     bell) OPT="from=c8_down,$OPT"; args=(-Ptrial=road) ;;
     road) args=(-Ptrial=road) ;;
     *) echo "no part $name"; return 1 ;;
@@ -72,7 +76,7 @@ bad=0
 case "$1" in
   setup) setup "$2"; exit ;;
   jars) jars; exit ;;
-  ""|-h|--help) sed -n '2,19p' "$0"; exit ;;
+  ""|-h|--help) sed -n "2,18p" "$0"; exit ;;
   all) set -- look chapter1 chapter2 chapter3 chapter4 chapter5 ending land1 land2 places ash castle bell ;;
 esac
 keep="$OPT"

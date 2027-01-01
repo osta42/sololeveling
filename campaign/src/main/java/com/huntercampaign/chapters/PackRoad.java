@@ -114,7 +114,7 @@ public final class PackRoad {
       EndingSpots.all(level);
       level.setDayTime(3000L);
       gear(from.equals("c5_wall") ? 80 : from.startsWith("c8") ? 100 : from.startsWith("c7") ? 90 : 85);
-      if (from.startsWith("c8")) {
+      if (until.equals("end")) { // the last evening is in the town
          for (String place : List.of("town", "road")) {
             Places.ALL.get(place).build(level);
          }
