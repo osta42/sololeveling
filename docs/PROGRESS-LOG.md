@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2027-01-01, overnight: all eight chapters have a foundation (branch `claude/campaign`, nothing installed)
+Built by one builder per chapter, joined by the lead, 12 tests in games of their own. Learned: random affixes can land on a story boss and heal it faster than it is hurt (now nobody of the campaign gets any); cloth and tents of stacked wool look cheap, thin hanging sheets do not; making new land is what freezes the game, not building, so the map is to be shipped finished; a fixed wait in a test becomes a random failure when the PC is busy, so wait for the event.
+
 ## 2027-01-01: the campaign begins to be built (branch `claude/campaign`, nothing installed)
 A third mod, `hunter_campaign` in `campaign/`: Tess, talks with answers, goal line, journal, title cards, Ruddock. Seed 3220 chosen from 24,000. Learned: a FakePlayer neither dies nor teleports nor can be hurt unless told to (`RuddockTest.Hunter`); Solo Leveling builds round the centre of a flat test world, so a field at y 100 is not bare; NeoForge ignores the amount passed on by an overridden `actuallyHurt`.
 
