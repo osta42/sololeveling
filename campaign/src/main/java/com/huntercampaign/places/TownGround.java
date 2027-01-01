@@ -29,6 +29,7 @@ final class TownGround extends SavedData {
    /** The middle of the town it was built round, as a long; the post house is never built a second time. */
    long middle = Long.MIN_VALUE;
    boolean posthouse;
+   long[] smoke = {};
    /** Places whose trees have been felled; what has been taken away from the road ({@link Road#cart}). */
    final Set<String> cleared = new HashSet<>(), gone = new HashSet<>();
 
@@ -86,6 +87,7 @@ final class TownGround extends SavedData {
       }
       tag.getList("parts", 8).forEach(part -> g.parts.add(part.getAsString()));
       g.middle = tag.getLong("middle");
+      g.smoke = tag.getLongArray("smoke");
       g.posthouse = tag.getBoolean("posthouse");
       tag.getList("cleared", 8).forEach(name -> g.cleared.add(name.getAsString()));
       tag.getList("gone", 8).forEach(name -> g.gone.add(name.getAsString()));
@@ -104,6 +106,7 @@ final class TownGround extends SavedData {
       tag.putLongArray("heights", values);
       tag.put("parts", list(this.parts));
       tag.putLong("middle", this.middle);
+      tag.putLongArray("smoke", this.smoke);
       tag.putBoolean("posthouse", this.posthouse);
       tag.put("cleared", list(this.cleared));
       tag.put("gone", list(this.gone));

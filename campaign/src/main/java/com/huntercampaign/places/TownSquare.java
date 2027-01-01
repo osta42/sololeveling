@@ -23,8 +23,8 @@ final class TownSquare {
       this.founders(0, -1);
       this.bell(9, -6);
       this.well(-10, -4);
-      this.stall(-9, 6, Blocks.BROWN_WOOL, Blocks.WHITE_WOOL, true);
-      this.stall(11, 4, Blocks.LIGHT_GRAY_WOOL, Blocks.GRAY_WOOL, false);
+      this.stall(-9, 6, Blocks.RED_CARPET, Blocks.WHITE_CARPET, true);
+      this.stall(11, 4, Blocks.LIGHT_GRAY_CARPET, Blocks.GRAY_CARPET, false);
       this.table();
       this.sign();
       this.lamps();
@@ -68,7 +68,7 @@ final class TownSquare {
          }
       }
       for (int y = g + 1; y <= g + 6; y++) {
-         this.k.set(x, y, z, TownKit.log(y == g + 1 ? Blocks.DARK_OAK_LOG : Blocks.STRIPPED_OAK_LOG, Direction.Axis.Y));
+         this.k.set(x, y, z, TownKit.log(y == g + 1 ? Blocks.DARK_OAK_LOG : Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
       }
       for (int a = -2; a <= 1; a++) {
          this.k.set(x + a, g + 7, z, TownKit.log(Blocks.DARK_OAK_LOG, Direction.Axis.X));
@@ -123,8 +123,13 @@ final class TownSquare {
             for (int h = 1; post && h <= (b > 0 ? 3 : 2); h++) {
                this.k.set(x + a, g + h, z + b, Blocks.SPRUCE_FENCE);
             }
+            // a light frame, and cloth on it in stripes, or what is left of it
             if (used || post || TownKit.chance(x + a, 9, z + b) > 0.35) {
-               this.k.set(x + a, g + (b > 0 ? 4 : 3), z + b, (a & 1) == 0 ? one : two);
+               int top = g + (b > 0 ? 4 : 3);
+               this.k.set(x + a, top, z + b, TownKit.slab(Blocks.SPRUCE_SLAB, true));
+               if (used || TownKit.chance(x + a, 10, z + b) > 0.5) {
+                  this.k.set(x + a, top + 1, z + b, (a & 1) == 0 ? one : two);
+               }
             }
          }
          if (Math.abs(a) < 2 && (used || a == 0)) {
@@ -179,7 +184,7 @@ final class TownSquare {
 
    /** By the south gate, where one comes in: the name, and after it boards the paint has left. */
    private void sign() {
-      int x = 21, z = 59, g = this.k.g(x, z);
+      int x = 15, z = 66, g = this.k.g(x, z);
       for (int a = -2; a <= 2; a++) {
          boolean post = Math.abs(a) == 2;
          for (int y = g + 1; y <= g + 4; y++) {

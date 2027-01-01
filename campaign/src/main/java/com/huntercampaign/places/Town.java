@@ -35,6 +35,7 @@ public final class Town {
 
    static void init() {
       Places.ALL.put("town", Town::build);
+      net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Town::smoke);
    }
 
    // ---------------------------------------------------------------- for others
@@ -67,9 +68,27 @@ public final class Town {
       }
       TownKit before = draw(level, land.parts), after = draw(level, parts);
       after.change(before, TownWorks::posthouse);
+      after.kindle();
       land.parts.clear();
       land.parts.addAll(parts);
       land.setDirty();
+   }
+
+   /** From afar the fires' own smoke is a thread; to hunters out there each chimney gives some more, so that it can be counted from the hill. */
+   private static void smoke(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+      if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD || level.getGameTime() % 5 != 0 || level.players().isEmpty()) {
+         return;
+      }
+      for (long at : TownGround.of(level).smoke) {
+         BlockPos p = BlockPos.of(at);
+         for (net.minecraft.server.level.ServerPlayer hunter : level.players()) {
+            double far = Math.hypot(hunter.getX() - p.getX(), hunter.getZ() - p.getZ());
+            if (far > 45 && far < 300 && level.isLoaded(p) && level.getBlockState(p).is(Blocks.CAMPFIRE)) {
+               level.sendParticles(hunter, net.minecraft.core.particles.ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5, 0, 0.0, 0.07, 0.0, 1.0);
+               level.sendParticles(hunter, net.minecraft.core.particles.ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, p.getX() + 0.5, p.getY() + 1.2, p.getZ() + 0.5, 1, 0.25, 0.3, 0.25, 0.004);
+            }
+         }
+      }
    }
 
    static BlockPos middle(ServerLevel level) {
@@ -99,12 +118,14 @@ public final class Town {
       TownGround land = TownGround.of(level);
       TownKit kit = draw(level, land.parts);
       kit.place("town", land.posthouse ? TownWorks::posthouse : null);
+      kit.kindle();
       land.posthouse = true;
       land.setDirty();
    }
 
    static TownKit draw(ServerLevel level, Set<String> parts) {
       TownKit k = new TownKit(level, middle(level));
+      k.bounds = (x, z) -> !Road.mine(x, z);
       Town town = new Town(k, parts);
       town.ground();
       town.streets();
@@ -219,8 +240,16 @@ public final class Town {
    }
 
    private static final TownKit.Stuff COBBLES = TownKit.mix(Blocks.COBBLESTONE, Blocks.ANDESITE, Blocks.STONE_BRICKS, Blocks.COBBLESTONE, Blocks.GRAVEL, Blocks.MOSSY_COBBLESTONE);
-   private static final TownKit.Stuff GRAVEL = TownKit.mix(Blocks.GRAVEL, Blocks.DIRT_PATH, Blocks.COBBLESTONE, Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.GRAVEL);
-   private static final TownKit.Stuff TRODDEN = TownKit.mix(Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.DIRT_PATH, Blocks.GRAVEL);
+   /** A carted road: stones left in the earth, in patches. */
+   private static final TownKit.Stuff GRAVEL = (x, y, z) -> {
+      double c = TownKit.noise(x, 8, z, 4) * 0.75 + TownKit.chance(x, 8, z) * 0.25;
+      return (c < 0.4 ? Blocks.COBBLESTONE : c < 0.58 ? Blocks.GRAVEL : c < 0.66 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState();
+   };
+   /** Trodden earth in patches, not block by block. */
+   private static final TownKit.Stuff TRODDEN = (x, y, z) -> {
+      double c = TownKit.noise(x, 7, z, 4) * 0.8 + TownKit.chance(x, 7, z) * 0.2;
+      return (c < 0.56 ? Blocks.DIRT_PATH : c < 0.7 ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState();
+   };
 
    /** A street's column, with half steps where it climbs. in: how far from its edge. */
    static void pave(TownKit k, int x, int z, int kind, double in) {
@@ -229,7 +258,10 @@ public final class Town {
       if (in < 0.55 && TownKit.chance(x, 1, z) < 0.3) {
          return; // the grass comes in from the edges
       }
-      boolean half = Math.floorMod(h, 2) == 1;
+      boolean half = false;
+      for (int a = -1; a <= 1 && Math.floorMod(h, 2) == 1; a++) {
+         half |= k.g(x + a, z) > g || k.g(x, z + a) > g || k.g(x + 2 * a, z) > g || k.g(x, z + 2 * a) > g;
+      }
       BlockState s = (kind == 0 ? COBBLES : kind == 1 ? GRAVEL : TRODDEN).at(x, g, z);
       if (half) {
          // a path does not bear a slab
@@ -264,13 +296,16 @@ public final class Town {
       for (Street s : STREETS) {
          for (int i = 0; i + 3 < s.line.length; i += 2) {
             double ax = s.line[i], az = s.line[i + 1], dx = s.line[i + 2] - ax, dz = s.line[i + 3] - az, len = Math.hypot(dx, dz);
-            for (double at = 0; at < len; at += 2) {
+            for (double at = 0; at < len; at += 1) {
                for (int side = -1; side <= 1; side += 2) {
                   double nx = -dz / len * side, nz = dx / len * side;
                   Direction out = Math.abs(nx) > Math.abs(nz) ? nx > 0 ? Direction.EAST : Direction.WEST : nz > 0 ? Direction.SOUTH : Direction.NORTH;
                   double slant = Math.max(Math.abs(nx), Math.abs(nz));
                   for (int back = 0; back < 2 * 6 && n < 40; back++) {
                      Shape shape = SHAPES[Math.floorMod(n * 4 + 1 + back / 2 * 4, SHAPES.length)];
+                     if (az + dz * at / len > 34 && (shape.floors > 1 || has(shape, Extra.STEEP))) {
+                        continue; // low roofs on the side of the hill, or they would hide the town
+                     }
                      double off = (s.half + shape.d + 1.8 + back % 2 * 2 + (shape.w * Math.sqrt(1 - slant * slant)) * 0.9 + (has(shape, Extra.PORCH) ? 1.5 : 0)) / slant;
                      int x = (int) Math.round(ax + dx * at / len + (out.getStepX() != 0 ? Math.signum(nx) * off : 0)), z = (int) Math.round(az + dz * at / len + (out.getStepZ() != 0 ? Math.signum(nz) * off : 0));
                      Plan p = new Plan(n, x, z, out.getOpposite(), shape.w, shape.d, shape.floors, Math.floorMod(n * 5 + n / 6, 6), State.SHUT, "", EnumSet.of(shape.extras[0], shape.extras));
@@ -302,7 +337,7 @@ public final class Town {
    /** The ground it needs with its eaves, its additions, and a way round it. */
    private boolean fits(Plan p) {
       TownTurn t = new TownTurn(this.k, p.x(), p.z(), p.front());
-      int u0 = -p.w() - (p.has(Extra.LEAN) ? 4 : 1), u1 = p.w() + (p.has(Extra.WING) ? 6 : 1), v0 = -p.d() - (p.has(Extra.BACKLEAN) ? 4 : 1), v1 = p.d() + (p.has(Extra.PORCH) ? 4 : 2);
+      int u0 = -p.w() - (p.has(Extra.LEAN) ? 4 : p.has(Extra.ALONG) ? 2 : 1), u1 = p.w() + (p.has(Extra.WING) ? 6 : p.has(Extra.ALONG) ? 2 : 1), v0 = -p.d() - (p.has(Extra.BACKLEAN) ? 4 : p.has(Extra.ALONG) ? 1 : 2), v1 = p.d() + (p.has(Extra.PORCH) ? 4 : 2);
       for (int u = u0; u <= u1; u++) {
          for (int v = v0; v <= v1; v++) {
             int x = t.x(u, v), z = t.z(u, v);

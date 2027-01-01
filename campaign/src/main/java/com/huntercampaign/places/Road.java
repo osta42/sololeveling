@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  */
 public final class Road {
    /** From far out, between hedges, over the hill, to the town. */
-   static final double[] HEDGE = {170, 151, 152, 149, 130, 141, 106, 135, 86, 124, 66, 113, 52, 100, 43, 85, 31, 70};
+   static final double[] HEDGE = {170, 151, 152, 149, 130, 142, 112, 139, 94, 134, 76, 126, 62, 114, 51, 102, 45, 88, 36, 78, 32, 72};
    /** From the town's north end to where the Pit's own road begins. */
    static final double[] PIT = {-31, -80, -40, -104, -56, -130, -61, -160, -74, -188, -77, -208, -92, -225, -88, -240, -82, -251};
    private static final double HALF = 2.2;
-   private static final int WRECK_X = 104, WRECK_Z = 137;
+   private static final int WRECK_X = 118, WRECK_Z = 141;
 
    private Road() {
    }
@@ -60,15 +60,16 @@ public final class Road {
    }
 
    /** Ours and not the town's. */
-   private static boolean mine(int x, int z) {
+   static boolean mine(int x, int z) {
       return !Town.mine(x, z) && (z > 60 && TownKit.lift(x, z) > 0.2 || far(x, z) < 9);
    }
 
    static TownKit draw(ServerLevel level, java.util.Set<String> gone) {
       TownKit k = new TownKit(level, Town.middle(level));
+      k.bounds = (x, z) -> !Town.mine(x, z);
       Road road = new Road();
       for (int x = -110; x <= 182; x++) {
-         for (int z = -256; z <= 166; z++) {
+         for (int z = -256; z <= 180; z++) {
             if (mine(x, z)) {
                Town.ground(k, x, z);
             }
@@ -86,7 +87,7 @@ public final class Road {
          road.wreck(k);
       }
       for (int x = -110; x <= 182; x++) {
-         for (int z = -256; z <= 166; z++) {
+         for (int z = -256; z <= 180; z++) {
             if (mine(x, z)) {
                TownGreen.grass(k, x, z);
             }
@@ -97,7 +98,7 @@ public final class Road {
 
    private void pave(TownKit k) {
       for (int x = -110; x <= 182; x++) {
-         for (int z = -256; z <= 166; z++) {
+         for (int z = -256; z <= 180; z++) {
             double a = TownKit.far(x, z, HEDGE), b = TownKit.far(x, z, PIT), in = HALF + 0.7 * (TownKit.noise(x, 5, z, 5) - 0.5) - Math.min(a, b);
             if (in > 0 && mine(x, z) && k.water(x, z) == null) {
                // two ruts and grass between them
@@ -115,18 +116,18 @@ public final class Road {
    /** Banks and hedges on both sides of the first stretch, a ditch along the south-west one. */
    private void hedges(TownKit k) {
       for (int x = 72; x <= 182; x++) {
-         for (int z = 104; z <= 166; z++) {
+         for (int z = 104; z <= 180; z++) {
             if (!mine(x, z)) {
                continue;
             }
             double d = TownKit.far(x, z, HEDGE);
             // which side: the sign of the cross product with the road's general way there
             boolean south = z > line(x);
-            double along = TownKit.ramp(74, 90, x);
+            double along = TownKit.ramp(88, 104, x);
             int g = k.g(x, z);
-            if (south && d > 2.9 && d < 5.4 && along > 0.5) {
+            if (south && d > 2.5 && d < 5.7 && along > 0.5) {
                // the ditch: two deep in the middle, wet
-               int deep = d > 3.5 && d < 4.9 ? 2 : 1;
+               int deep = d > 3.6 && d < 4.8 ? 2 : 1;
                for (int y = g - deep + 1; y <= g; y++) {
                   k.set(x, y, z, TownKit.AIR);
                }
@@ -138,7 +139,7 @@ public final class Road {
                k.keep(x, z);
                continue;
             }
-            double from = south ? 5.8 : 3.4;
+            double from = south ? 6.0 : 3.4;
             double thick = 1.6 + 0.9 * TownKit.noise(x, 44, z, 6);
             if (d >= from && d < from + thick && TownKit.noise(x, 45, z, 8) * along > 0.2) {
                k.keep(x, z);
@@ -156,7 +157,7 @@ public final class Road {
          }
       }
       // here and there a tree stands in the hedge
-      for (int[] at : new int[][]{{92, 118}, {117, 130}, {141, 137}, {159, 142}, {98, 142}, {126, 150}, {148, 158}}) {
+      for (int[] at : new int[][]{{99, 128}, {121, 132}, {141, 137}, {159, 142}, {106, 143}, {129, 149}, {148, 158}}) {
          if (mine(at[0], at[1])) {
             TownGreen.tree(k, at[0], at[1], 1, 0.7 + 0.3 * TownKit.chance(at[0], 49, at[1]));
          }
@@ -175,7 +176,7 @@ public final class Road {
 
    /** The top: a milestone, a log to sit on, one old thorn that the wind has bent. */
    private void hill(TownKit k) {
-      int x = 46, z = 96, g = k.g(x + 2, z + 4);
+      int x = 40, z = 90, g = k.g(x + 2, z + 4);
       k.foot(x + 2, z + 4, g, TownHouse.RUBBLE);
       k.set(x + 2, g + 1, z + 4, Blocks.STONE_BRICKS);
       k.set(x + 2, g + 2, z + 4, Blocks.MOSSY_COBBLESTONE_WALL);
@@ -185,7 +186,7 @@ public final class Road {
          k.keep(lx, lz);
          k.set(lx, lg + 1, lz, TownKit.log(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X));
       }
-      TownGreen.tree(k, 60, 92, 1, 0.55);
+      TownGreen.tree(k, 62, 100, 1, 0.55);
    }
 
    /** The last bend before the Pit: one man's post with a brazier, a stool and a pot of soup he has not got. */
@@ -240,6 +241,9 @@ public final class Road {
       k.set(x - 1, y + 1, z, TownKit.stair(Blocks.DARK_OAK_STAIRS, Direction.EAST));
       k.set(x + 1, y + 1, z, TownKit.stair(Blocks.DARK_OAK_STAIRS, Direction.WEST));
       k.set(x, y + 1, z, TownKit.slab(Blocks.DARK_OAK_SLAB, false));
+      k.set(x - 1, y - 1, z, TownKit.under(Blocks.DARK_OAK_STAIRS, Direction.EAST));
+      k.set(x + 1, y - 1, z, TownKit.under(Blocks.DARK_OAK_STAIRS, Direction.WEST));
+      k.set(x, y - 1, z, TownKit.slab(Blocks.DARK_OAK_SLAB, true));
    }
 
    /** Heading west, the bench in front, a lantern on a pole, canvas over the load. */
@@ -304,10 +308,20 @@ public final class Road {
             k.set(x + a, g + 1, z + 1, TownKit.AIR);
          }
       }
-      // the wheels on the side that is up, and the shafts, broken
-      k.set(x + 1, g + 2, z - 1, TownKit.lid(Blocks.DARK_OAK_TRAPDOOR, Direction.NORTH, false));
-      wheel(k, x - 1, g + 1, z - 1);
-      wheel(k, x + 9, k.g(x + 9, 131) + 1, 131);
+      // on its side: one wheel lies in the air over its axle, the other has rolled off and leans by the road; the shafts are broken
+      for (int y = g + 1; y <= g + 3; y++) {
+         k.set(x + 1, y, z - 2, TownKit.log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y));
+      }
+      for (int i = -1; i <= 1; i++) {
+         for (int b = -3; b <= -1; b++) {
+            if (i != 0 || b != -2) {
+               k.set(x + 1 + i, g + 3, z + b, i != 0 && b != -2 ? TownKit.lid(Blocks.DARK_OAK_TRAPDOOR, Direction.NORTH, false) : TownKit.slab(Blocks.DARK_OAK_SLAB, false));
+            }
+         }
+      }
+      k.set(x - 2, g + 1, z - 1, TownKit.log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y));
+      k.set(x - 2, g + 2, z - 1, Blocks.SPRUCE_FENCE);
+      wheel(k, x + 9, k.g(x + 9, 136) + 2, 136);
       for (int a = 4; a <= 6; a++) {
          k.soft(x - a, g + 1, z - 1, TownKit.lid(Blocks.SPRUCE_TRAPDOOR, Direction.WEST, false));
       }
@@ -316,14 +330,14 @@ public final class Road {
          for (int b = -6; b <= 1; b++) {
             double d = Math.hypot(a * 0.7, b + 2) + 1.5 * TownKit.chance(x + a, 60, z + b);
             int h = k.g(x + a, z + b);
-            if (d < 3.4 && k.free(x + a, h + 1, z + b) && !k.free(x + a, h, z + b) && k.get(x + a, h, z + b).canOcclude()) {
+            if (d < 2.3 && k.free(x + a, h + 1, z + b) && !k.free(x + a, h, z + b) && k.get(x + a, h, z + b).canOcclude()) {
                k.set(x + a, h + 1, z + b, Blocks.SNOW);
                k.keep(x + a, z + b);
             }
          }
       }
       k.set(x + 5, k.g(x + 5, z - 2) + 1, z - 2, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
-      k.set(x - 5, k.g(x - 5, z - 4) + 1, z - 4, Blocks.WHITE_WOOL);
+      k.set(x - 5, k.g(x - 5, z - 4) + 1, z - 4, Blocks.WHITE_CARPET);
    }
 
    private void spots(TownKit k) {
@@ -331,10 +345,10 @@ public final class Road {
       Town.spot(k, "road.load", WRECK_X + 3, WRECK_Z - 4, 90);
       Town.spot(k, "road.tess", WRECK_X + 5, WRECK_Z, 90);
       for (int i = 0; i < 3; i++) {
-         Town.spot(k, "road.tollmen." + (i + 1), 84 - i * 3, 124 + (i == 1 ? -3 : -1 - i), -70);
+         Town.spot(k, "road.tollmen." + (i + 1), 99 - i * 3, 133 - i, -75);
       }
       ditch(k);
-      Town.spot(k, "road.hill", 44, 92, 155);
+      Town.spot(k, "road.hill", 39, 91, 156);
       Town.spot(k, "road.pitbend", -92, -224, -20);
    }
 
@@ -344,7 +358,7 @@ public final class Road {
          for (int z = (int) line(x) + 3; z < line(x) + 7; z++) {
             int g = k.g(x, z);
             BlockState floor = k.get(x, g - 2, z);
-            if (k.get(x, g - 1, z) != null && k.free(x, g - 1, z) && k.free(x, g, z) && floor != null && floor.canOcclude()) {
+            if (k.get(x, g - 1, z) != null && k.free(x, g - 1, z) && k.free(x, g, z) && floor != null && floor.is(Blocks.COARSE_DIRT)) {
                k.spot("road.ditch", x + 0.5, g - 1, z + 0.5, -100);
                return;
             }

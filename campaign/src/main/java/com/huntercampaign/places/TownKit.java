@@ -45,13 +45,17 @@ final class TownKit {
    final TownGround land;
    /** How many houses stand in it. */
    int roofs;
+   /** Fires in the chimneys' heads. */
+   final List<BlockPos> smoke = new ArrayList<>();
+   /** Eye and aim inside the rooms, for pictures. */
+   final List<double[]> rooms = new ArrayList<>();
    final Long2ObjectOpenHashMap<BlockState> plan = new Long2ObjectOpenHashMap<>();
    /** Columns cleared of everything natural from this height up. */
    private final Long2IntOpenHashMap open = new Long2IntOpenHashMap();
    /** Columns nothing may be planted on: streets, doors, yards. */
    private final Long2IntOpenHashMap kept = new Long2IntOpenHashMap();
    final Map<String, Spots.Spot> spots = new TreeMap<>();
-   private final Map<BlockPos, String[]> words = new java.util.LinkedHashMap<>();
+   final Map<BlockPos, String[]> words = new java.util.LinkedHashMap<>();
 
    TownKit(ServerLevel level, BlockPos o) {
       this.level = level;
@@ -73,23 +77,22 @@ final class TownKit {
    /** The water's top block, or null. */
    Integer water(int x, int z) {
       Integer w = this.land.water(this.level, this.o.getX() + x, this.o.getZ() + z);
-      return w == null ? null : w - this.o.getY();
+      // the raised land fills the pools and the shore's corners it runs over
+      return w == null || lift(x, z) > 1.2 && this.g(x, z) > w - this.o.getY() ? null : w - this.o.getY();
    }
 
    private final Long2IntOpenHashMap graded = new Long2IntOpenHashMap();
 
    /** What the builders add to the land's height: the hill, and the slope the town lies on. */
    static double lift(double x, double z) {
-      double slope = 6.5 * ramp(-34, 46, x) * (1 - ramp(56, 92, x)) * (1 - ramp(62, 112, Math.abs(z + 4)));
+      double slope = 5.0 * ramp(-34, 46, x) * (1 - ramp(56, 92, x)) * (1 - ramp(62, 112, Math.abs(z + 4)));
       // the gorge to the east stays as it is
       double gorge = ramp(8, 30, far(x, z, 62, 34, 100, 2, 142, -56));
-      double d = Math.hypot((x - HILL_X) * 0.9, z - HILL_Z) / 50.0, hill = d >= 1 ? 0 : 17.0 * (1 - d * d) * (1 - d * d);
-      double shoulder = Math.hypot(x - 84, (z - 88) * 1.1) / 42.0;
-      hill = Math.max(hill, shoulder >= 1 ? 0 : 8.0 * (1 - shoulder * shoulder) * (1 - shoulder * shoulder));
-      return slope * gorge + hill + 1.2 * (slope > 0.5 ? noise(x, 9, z, 17) - 0.5 : 0) * gorge;
+      double d = Math.hypot((x - HILL_X) * 0.94, z - HILL_Z) / 62.0, hill = d >= 1 ? 0 : 26.0 * (1 - d * d) * (1 - d * d);
+      return slope * gorge + hill + 1.2 * (slope > 0.5 ? noise(x, 9, z, 17) - 0.5 : 0) * gorge * ramp(16, 26, Math.hypot(x, z));
    }
 
-   static final int HILL_X = 50, HILL_Z = 100;
+   static final int HILL_X = 49, HILL_Z = 105;
 
    static double ramp(double from, double to, double at) {
       return smooth(Mth.clamp((at - from) / (to - from), 0.0, 1.0));
@@ -159,7 +162,17 @@ final class TownKit {
 
    // ---------------------------------------------------------------- drawing
 
+   /** Columns that belong to this drawing: the town and the road meet without either laying the other's stones anew. */
+   interface Bounds {
+      boolean has(int x, int z);
+   }
+
+   Bounds bounds = (x, z) -> true;
+
    void set(int x, int y, int z, BlockState s) {
+      if (!this.bounds.has(x, z)) {
+         return;
+      }
       this.plan.put(key(x, y, z), s);
    }
 
@@ -188,6 +201,9 @@ final class TownKit {
    }
 
    void clear(int x, int z, int from) {
+      if (!this.bounds.has(x, z)) {
+         return;
+      }
       long key = key(x, 0, z);
       this.open.put(key, Math.min(from, this.open.getOrDefault(key, 999)));
    }
@@ -338,6 +354,12 @@ final class TownKit {
    }
 
    /** All of it; with skip, all but those blocks (the post house, once it is the player's). */
+   /** Remembers which chimneys smoke. */
+   void kindle() {
+      this.land.smoke = this.smoke.stream().mapToLong(p -> p.offset(this.o).asLong()).toArray();
+      this.land.setDirty();
+   }
+
    void place(String name, java.util.function.LongPredicate skip) {
       if (this.land.cleared.add(name)) {
          this.fell();
@@ -377,6 +399,10 @@ final class TownKit {
       this.spots.forEach((spot, s) -> Spots.set(this.level, spot, s.at().add(this.o.getX(), this.o.getY(), this.o.getZ()), s.yaw()));
    }
 
+   private static boolean joins(BlockState s) {
+      return s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock;
+   }
+
    private void put(Long2ObjectOpenHashMap<BlockState> blocks, java.util.function.LongPredicate skip) {
       BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
       long[] keys = blocks.keySet().toLongArray();
@@ -398,29 +424,40 @@ final class TownKit {
             net.minecraft.world.Clearable.tryClear(this.level.getBlockEntity(p));
             this.level.setBlock(p, s, QUIET);
          }
-         if (s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock) {
+         if (joins(s)) {
             shaped.add(p.immutable());
          }
       }
-      for (long key : keys) {
-         for (Direction way : Direction.values()) {
-            long next = BlockPos.offset(key, way);
-            BlockState s = blocks.containsKey(next) ? null : this.plan.get(next);
-            if (s != null && (s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock) && (skip == null || !skip.test(next))) {
-               shaped.add(BlockPos.of(next).offset(this.o));
+      // what stands beside a change may have to join on anew, and what stands beside that
+      it.unimi.dsi.fastutil.longs.LongOpenHashSet near = new it.unimi.dsi.fastutil.longs.LongOpenHashSet(keys);
+      for (int ring = 0; ring < 2; ring++) {
+         for (long key : near.toLongArray()) {
+            for (Direction way : Direction.values()) {
+               long next = BlockPos.offset(key, way);
+               BlockState s = near.contains(next) ? null : this.plan.get(next);
+               if (s != null && (skip == null || !skip.test(next)) && near.add(next) && joins(s)) {
+                  shaped.add(BlockPos.of(next).offset(this.o));
+               }
             }
          }
       }
-      // fences, panes, walls and the corners of stairs find their neighbours
-      for (BlockPos at : shaped) {
-         BlockState s = this.level.getBlockState(at), to = Block.updateFromNeighbourShapes(s, this.level, at);
-         if (to != s && !to.isAir()) {
-            this.level.setBlock(at, to, QUIET);
+      // stairs turn their corners first, for what fences and panes hold on to depends on that; then those, from below, twice because walls lean on walls
+      shaped.sort(java.util.Comparator.<BlockPos>comparingInt(BlockPos::getY).thenComparing(java.util.Comparator.naturalOrder()));
+      for (int pass = 0; pass < 3; pass++) {
+         for (BlockPos at : shaped) {
+            BlockState s = this.level.getBlockState(at);
+            if (s.getBlock() instanceof StairBlock != (pass == 0) || !joins(s)) {
+               continue;
+            }
+            BlockState to = Block.updateFromNeighbourShapes(s, this.level, at);
+            if (to != s && !to.isAir()) {
+               this.level.setBlock(at, to, QUIET);
+            }
          }
       }
       this.words.forEach((at, lines) -> {
          if (blocks.containsKey(at.asLong()) && this.level.getBlockEntity(at.offset(this.o)) instanceof SignBlockEntity sign) {
-            SignText text = new SignText();
+            SignText text = new SignText().setColor(net.minecraft.world.item.DyeColor.WHITE);
             for (int n = 0; n < Math.min(4, lines.length); n++) {
                text = text.setMessage(n, Component.literal(lines[n]));
             }

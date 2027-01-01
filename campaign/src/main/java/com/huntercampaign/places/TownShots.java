@@ -80,11 +80,29 @@ final class TownShots {
          }
          return;
       }
+      if (mc.level == null) {
+         // the game asks for a copy first, or warns of the land's pack; this is a copy already
+         int skip = mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen ? 1 : mc.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen ? 0 : -1;
+         if (skip >= 0 && ++titled % 20 == 0) {
+            List<net.minecraft.client.gui.components.Button> buttons = new ArrayList<>();
+            mc.screen.children().forEach(c -> {
+               if (c instanceof net.minecraft.client.gui.components.Button b) {
+                  buttons.add(b);
+               }
+            });
+            Campaign.LOG.info("[town shots] past the screen: {}", mc.screen.getTitle().getString());
+            buttons.get(skip).onPress();
+         }
+      }
       if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || ++in < 60) {
          return;
       }
       MinecraftServer server = mc.getSingleplayerServer();
       mc.mouseHandler.releaseMouse();
+      if (mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) {
+         mc.player.respawn();
+         mc.setScreen(null);
+      }
       if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
          mc.setScreen(null);
       }
@@ -131,6 +149,11 @@ final class TownShots {
          }
          return;
       }
+      ServerPlayer first = server.getPlayerList().getPlayers().getFirst();
+      first.setGameMode(GameType.CREATIVE);
+      first.setInvulnerable(true);
+      first.getAbilities().flying = true;
+      first.onUpdateAbilities();
       long began = System.nanoTime();
       BlockPos at = land() ? null : new BlockPos(3000, 0, 3000); // away from the Spire, which stands at 0, 0
       if (at != null) {
@@ -140,7 +163,18 @@ final class TownShots {
       long town = System.nanoTime();
       Places.ALL.get("road").build(level);
       Campaign.LOG.info("[town shots] built: town {} ms, road {} ms", (town - began) / 1000000, (System.nanoTime() - town) / 1000000);
-      TownCheck.run(level).forEach(line -> Campaign.LOG.info("[town shots] {}", line));
+      List<String> faults = TownCheck.run(level);
+      Campaign.LOG.info("[town shots] {} faults at the spots", faults.size());
+      faults.forEach(line -> Campaign.LOG.info("[town shots] {}", line));
+      TownCheck.sum(level);
+      Places.ALL.get("town").build(level);
+      Places.ALL.get("road").build(level);
+      Campaign.LOG.info("[town shots] built again: {} blocks differ", TownCheck.differ(level).size());
+      Town.stage(level, 1);
+      Town.stage(level, 0);
+      List<String> off = TownCheck.differ(level);
+      Campaign.LOG.info("[town shots] to the evening and back: {} blocks differ", off.size());
+      off.stream().limit(20).forEach(line -> Campaign.LOG.info("[town shots] {}", line));
       try {
          for (String line : Files.readAllLines(server.getServerDirectory().resolve("town-views.txt"))) {
             String[] w = line.trim().split("\\s+");
@@ -154,6 +188,12 @@ final class TownShots {
          }
       } catch (IOException e) {
          Campaign.LOG.warn("[town shots] no views", e);
+      }
+      int room = 0;
+      if (Files.exists(server.getServerDirectory().resolve("town-rooms.txt"))) {
+         for (double[] r : Town.draw(level, Set.of()).rooms) {
+            VIEWS.add(new View("room-" + room++, r[0], r[1] + 200, r[2], r[3], r[4] + 200, r[5], 3000L, 0));
+         }
       }
       ready = true;
    }
@@ -173,6 +213,7 @@ final class TownShots {
       hunter.getAbilities().flying = true;
       hunter.onUpdateAbilities();
       hunter.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 1, 0, false, false));
+      hunter.setHealth(hunter.getMaxHealth());
       hunter.teleportTo(level, x, y - hunter.getEyeHeight(), z, Set.of(), yaw, pitch);
    }
 

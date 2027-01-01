@@ -152,8 +152,9 @@ final class TownWorks {
       for (int v = -d - 1; v <= -d; v++) {
          t.foot(0, v, v < -d ? f + 5 : f - 1, brick);
          if (works) {
-            t.set(0, top, v, Blocks.HAY_BLOCK);
-            t.set(0, top + 1, v, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
+            if (v == -d) {
+               TownHouse.smoke(t, 0, top + 1, v);
+            }
          }
       }
       // the tools, where Marrit left them
