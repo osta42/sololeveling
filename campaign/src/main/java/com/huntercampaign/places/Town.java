@@ -240,8 +240,16 @@ public final class Town {
    }
 
    private static final TownKit.Stuff COBBLES = TownKit.mix(Blocks.COBBLESTONE, Blocks.ANDESITE, Blocks.STONE_BRICKS, Blocks.COBBLESTONE, Blocks.GRAVEL, Blocks.MOSSY_COBBLESTONE);
-   private static final TownKit.Stuff GRAVEL = TownKit.mix(Blocks.GRAVEL, Blocks.DIRT_PATH, Blocks.COBBLESTONE, Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.GRAVEL);
-   private static final TownKit.Stuff TRODDEN = TownKit.mix(Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.DIRT_PATH, Blocks.GRAVEL);
+   /** A carted road: stones left in the earth, in patches. */
+   private static final TownKit.Stuff GRAVEL = (x, y, z) -> {
+      double c = TownKit.noise(x, 8, z, 4) * 0.75 + TownKit.chance(x, 8, z) * 0.25;
+      return (c < 0.4 ? Blocks.COBBLESTONE : c < 0.58 ? Blocks.GRAVEL : c < 0.66 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState();
+   };
+   /** Trodden earth in patches, not block by block. */
+   private static final TownKit.Stuff TRODDEN = (x, y, z) -> {
+      double c = TownKit.noise(x, 7, z, 4) * 0.8 + TownKit.chance(x, 7, z) * 0.2;
+      return (c < 0.56 ? Blocks.DIRT_PATH : c < 0.7 ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState();
+   };
 
    /** A street's column, with half steps where it climbs. in: how far from its edge. */
    static void pave(TownKit k, int x, int z, int kind, double in) {

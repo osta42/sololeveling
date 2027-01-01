@@ -55,7 +55,7 @@ final class TownKit {
    /** Columns nothing may be planted on: streets, doors, yards. */
    private final Long2IntOpenHashMap kept = new Long2IntOpenHashMap();
    final Map<String, Spots.Spot> spots = new TreeMap<>();
-   private final Map<BlockPos, String[]> words = new java.util.LinkedHashMap<>();
+   final Map<BlockPos, String[]> words = new java.util.LinkedHashMap<>();
 
    TownKit(ServerLevel level, BlockPos o) {
       this.level = level;
@@ -77,7 +77,8 @@ final class TownKit {
    /** The water's top block, or null. */
    Integer water(int x, int z) {
       Integer w = this.land.water(this.level, this.o.getX() + x, this.o.getZ() + z);
-      return w == null ? null : w - this.o.getY();
+      // the raised land fills the pools and the shore's corners it runs over
+      return w == null || lift(x, z) > 1.2 && this.g(x, z) > w - this.o.getY() ? null : w - this.o.getY();
    }
 
    private final Long2IntOpenHashMap graded = new Long2IntOpenHashMap();
@@ -88,7 +89,7 @@ final class TownKit {
       // the gorge to the east stays as it is
       double gorge = ramp(8, 30, far(x, z, 62, 34, 100, 2, 142, -56));
       double d = Math.hypot((x - HILL_X) * 0.94, z - HILL_Z) / 62.0, hill = d >= 1 ? 0 : 26.0 * (1 - d * d) * (1 - d * d);
-      return slope * gorge + hill + 1.2 * (slope > 0.5 ? noise(x, 9, z, 17) - 0.5 : 0) * gorge;
+      return slope * gorge + hill + 1.2 * (slope > 0.5 ? noise(x, 9, z, 17) - 0.5 : 0) * gorge * ramp(16, 26, Math.hypot(x, z));
    }
 
    static final int HILL_X = 49, HILL_Z = 105;
@@ -456,7 +457,7 @@ final class TownKit {
       }
       this.words.forEach((at, lines) -> {
          if (blocks.containsKey(at.asLong()) && this.level.getBlockEntity(at.offset(this.o)) instanceof SignBlockEntity sign) {
-            SignText text = new SignText();
+            SignText text = new SignText().setColor(net.minecraft.world.item.DyeColor.WHITE);
             for (int n = 0; n < Math.min(4, lines.length); n++) {
                text = text.setMessage(n, Component.literal(lines[n]));
             }

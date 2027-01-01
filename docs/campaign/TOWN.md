@@ -11,7 +11,7 @@ Middle of the square: -30141, -3165 (`SEED.md`). Coordinates below count from th
 | | Where |
 |---|---|
 | **Square** | 0, 0. Founders' post (fifteen strokes on each side, sixty in all), well, bell post with an empty hook, two market stalls, room for the long table |
-| **South street** | To the south gate at 28, 62, past the town's sign, up the hill at 58, 112 (24 blocks high, made for the view) |
+| **South street** | To the south gate at 28, 62, past the town's sign at 15, 66, up the hill at 49, 105 (26 blocks high, made for the view) |
 | **North street** | Towards the Toll Pit; the toll comes in this way |
 | **East street** | Inwards; the last lamp, and the place where somebody may stand |
 | **West street** | Down to the lake and a landing stage |
@@ -48,7 +48,12 @@ Later chapters add a name to `Town.PARTS` and draw it where `this.parts.contains
 - **The toll men** come from the hill's side, twenty steps from the ditch.
 
 ## Choices
-- The land is raised a little: the town's slope (5 blocks), the hill (24). The meadow is flat as a table there, and there was no hill to see it from.
+- The land is raised a little: the town's slope (5 blocks), the hill (26). The meadow is flat as a table there, and there was no hill to see it from.
 - Cracks and holes in the ground under the town are filled; the gorge east of it stays.
 - The inn counts as one of the nine.
 - No story twist stands in the scenery.
+
+## Tests
+- Field test `town` (own flat field): every spot set, free, on the ground and walkable, every sign standing; nine and twelve chimneys; about forty roofs; the same blocks when built again, after stage 1 and back, and after the carts are taken away and brought back; the post house left alone. Nothing is left out of the comparison.
+- Pictures with `-Pviews=town -Pdir=land` run the same spot check, the second build and the stage round trip on the real land of seed 3220.
+- Town and road each draw only on their own columns (`TownKit.bounds`); what crosses that border is cut off, so keep new things clear of it.

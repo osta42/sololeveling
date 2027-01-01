@@ -330,14 +330,14 @@ public final class Road {
          for (int b = -6; b <= 1; b++) {
             double d = Math.hypot(a * 0.7, b + 2) + 1.5 * TownKit.chance(x + a, 60, z + b);
             int h = k.g(x + a, z + b);
-            if (d < 3.4 && k.free(x + a, h + 1, z + b) && !k.free(x + a, h, z + b) && k.get(x + a, h, z + b).canOcclude()) {
+            if (d < 2.3 && k.free(x + a, h + 1, z + b) && !k.free(x + a, h, z + b) && k.get(x + a, h, z + b).canOcclude()) {
                k.set(x + a, h + 1, z + b, Blocks.SNOW);
                k.keep(x + a, z + b);
             }
          }
       }
       k.set(x + 5, k.g(x + 5, z - 2) + 1, z - 2, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.WEST));
-      k.set(x - 5, k.g(x - 5, z - 4) + 1, z - 4, Blocks.WHITE_WOOL);
+      k.set(x - 5, k.g(x - 5, z - 4) + 1, z - 4, Blocks.WHITE_CARPET);
    }
 
    private void spots(TownKit k) {
