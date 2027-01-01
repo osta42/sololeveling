@@ -1,9 +1,14 @@
 {"who": "Greer", "start": "start", "nodes": {
   "start": {"say": ["Sit. It's still warm. One might as well get something out of them.", "I've been as far as the wall, you know. Twice. It won't have me. Not yet, it says, in its way."],
-    "answers": [{"say": "What's behind it?", "to": "behind"}, {"say": "Are you afraid of it?", "to": "afraid"}, {"say": "We could go together.", "to": "together"}]},
+    "answers": [{"say": "What's behind it?", "to": "behind"}, {"say": "Are you afraid of it?", "to": "afraid"}, {"say": "We could go together.", "to": "together"}, {"say": "Emptyfold came this way. You saw them.", "if": "!c4.village", "to": "saw"}]},
+  "saw": {"say": ["...Yes. Two winters ago. All of them, singing, and Ivo with them.", "I gave them soup. He stayed two weeks, for the crane and the chair. They wouldn't even sit down."], "answers": [{"say": "And you let them go on?", "to": "let"}, {"say": "You told Wat: we'll see.", "to": "told"}]},
+  "let": {"say": ["I stood in the road and asked them not to. They said I was kind, and walked round me."], "answers": [{"say": "And you told Wat: we'll see.", "to": "told"}]},
+  "told": {"say": ["I did. I knew which road they'd taken, and I said: we'll see.", "I told myself he'd had enough for one night."], "answers": [{"say": "And the real reason?", "to": "reason"}, {"say": "(Wait.)", "to": "reason"}]},
+  "reason": {"say": ["Tess would have gone straight to the wall, and you with her. I wanted you here first.", "It wasn't a lie. It's what one says instead of one."], "answers": [{"say": "Tell Tess.", "to": "tell", "set": {"c4.village": "asked"}}, {"say": "You should have said.", "to": "tell", "set": {"c4.village": "asked"}}]},
+  "tell": {"say": ["Yes. At breakfast. I'd sooner try the wall again."], "answers": [{"say": "We could do that together.", "to": "together"}, {"say": "(Hold your hands to the warm slag.)", "to": "sleep"}]},
   "behind": {"say": ["Whoever it is that says well done. I should like a word with them."], "answers": [{"say": "We could go together.", "to": "together"}, {"say": "So should I.", "to": "sleep"}]},
   "afraid": {"say": ["Of being late. Not of the wall."], "answers": [{"say": "We could go together.", "to": "together"}, {"say": "Late for what?", "to": "late"}]},
   "late": {"say": ["...Ask me that when it's finished, too."], "answers": [{"say": "All right.", "to": "sleep"}]},
   "together": {"say": ["...Yes. I had rather hoped you'd say that before I had to ask."], "answers": [{"say": "Then it's settled.", "to": "sleep", "set": {"c4.together": "yes"}}]},
-  "sleep": {"say": ["Go and sleep. Tomorrow I've something horrid for us to do."], "answers": [{"say": "Good night."}]}
+  "sleep": {"say": ["Go and sleep. Tomorrow I've something horrid for us to do."], "answers": [{"say": "Good night."}, {"say": "One more thing. Emptyfold. You saw them.", "if": "!c4.village", "to": "saw"}]}
 }}
