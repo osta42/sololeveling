@@ -63,9 +63,9 @@ public final class EndingTest {
    }
 
    private static final List<Run> RUNS = List.of(
-      new Run("work", Map.of("ruddock.end", "work", "foes.cold", "friend", "c2.wat", "town", "c3.medicine", "greer", "c4.bell", "broken", "c5.ivo", "asked", "past", "mender", "e.cistern", "yes"), "greer", true, "better"),
-      new Run("town", Map.of("ruddock.end", "town", "foes.cold", "beaten", "c2.wat", "greer", "c3.medicine", "town", "c4.bell", "broken", "c5.ivo", "home", "past", "quiet"), "marrit", false, "gone"),
-      new Run("walk", Map.of("ruddock.end", "walk", "foes.cold", "sneaked", "c2.wat", "town", "c3.medicine", "town", "c4.bell", "used", "c5.ivo", "stays", "past", "soldier"), "ruddock", true, "gone"));
+      new Run("work", Map.of("ruddock.end", "work", "foes.cold", "friend", "c2.wat", "town", "c3.phial", "greer", "c4.bell", "broken", "ivo.end", "leads", "past", "mender", "e.cistern", "yes"), "greer", true, "better"),
+      new Run("town", Map.of("ruddock.end", "town", "foes.cold", "beaten", "c2.wat", "greer", "c3.phial", "town", "c4.bell", "broken", "ivo.end", "home", "past", "quiet"), "marrit", false, "gone"),
+      new Run("walk", Map.of("ruddock.end", "walk", "foes.cold", "sneaked", "c2.wat", "town", "c3.phial", "town", "c4.bell", "used", "ivo.end", "stays", "past", "soldier"), "ruddock", true, "gone"));
    private static final List<String> ROAD = List.of("c6_mist", "c6_inn", "c6_night", "c6_town", "c6_ray", "c6_foot", "c7_pass", "c7_west", "c7_bridge", "c7_doors", "c7_up", "c7_throne", "c7_who",
       "c8_down", "c8_5", "c8_10", "c8_12", "c8_15", "c8_18", "c8_19", "c8_20", "c8_up", "c8_home", "c8_ring");
    /** Where the hunter goes at a step, one after the other, again and again. */
@@ -269,6 +269,12 @@ public final class EndingTest {
          Talk.close(hunter);
          return;
       }
+      if (inStep % 12 == 0) {
+         // the spots of the field lie 44 blocks from each other, and the town far from all of them
+         for (Mob one : level.getEntitiesOfClass(Mob.class, hunter.getBoundingBox().inflate(130.0, 40.0, 130.0))) {
+            MET.add(step + " " + (one instanceof Folk folk ? folk.who() : one instanceof com.huntercampaign.Ruddock ? "ruddock" : one instanceof com.huntercampaign.Tess ? "tess" : ""));
+         }
+      }
       if (Talk.talking(hunter)) {
          NODES.add(Talk.node(hunter));
          if (++talked % 8 == 0) {
@@ -344,10 +350,6 @@ public final class EndingTest {
       if (!near.isEmpty()) {
          Entity one = near.get(used++ % near.size());
          EndingBridge.call(Stage.class.getName(), "used", null, new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, Entity.class}, hunter, one);
-      }
-      for (Mob one : level.getEntitiesOfClass(Mob.class, hunter.getBoundingBox().inflate(16.0))) {
-         String who = one instanceof Folk folk ? folk.who() : one instanceof com.huntercampaign.Ruddock ? "ruddock" : one instanceof com.huntercampaign.Tess ? "tess" : "";
-         MET.add(step + " " + who);
       }
    }
 

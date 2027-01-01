@@ -4,17 +4,17 @@
   "nodes": {
     "start": {
       "say": ["Well struck. I was going to be first. I had a speech.", "Look at it. Nobody's sat on that for longer than anyone remembers. I've been jealous of an empty chair."],
-      "answers": [{"say": "Why did you want it so much?", "to": "why"}, {"say": "Who is C.?", "to": "corin"}]
+      "answers": [{"say": "How is he?", "to": "corin"}, {"say": "You're not here to stop us?", "to": "stop"}]
     },
-    "why": {"say": ["I didn't want the chair. I wanted whoever rings never to stop."], "answers": [{"say": "Why?", "to": "corin"}]},
+    "stop": {"say": ["I've tried that with you. My back foot still hurts."], "answers": [{"say": "How is he?", "to": "corin"}]},
     "corin": {
-      "say": ["Corin. My brother. Nine years ill. Every night I give him what I've won that day, and every morning he opens his eyes.", "I thought: if the bell stops, this stops. And then he does."],
+      "say": ["Corin? I still give it to him, every night, whatever I've won that day. And every morning he opens his eyes.", "I thought: if the bell stops, this stops. And then he does. You know all that."],
       "answers": [{"say": "And now?", "to": "now"}]
     },
     "now": {
       "say": [
         "He asked me to sit down, last week. He said: Greer, I'm tired. He's been saying it for years. I'd always answered: not tonight.",
-        {"if": "e.medicine=greer", "say": "What you gave us in Madder put him on his feet. And the first thing he did with them was to walk to my chair and say so."},
+        {"if": "e.medicine=greer", "say": "What you gave me in Madder put him on his feet. And the first thing he did with them was to walk to my chair and say so."},
         "I'd like to come down with you. Not to stop you. I'd like to see somebody do it."
       ],
       "answers": [

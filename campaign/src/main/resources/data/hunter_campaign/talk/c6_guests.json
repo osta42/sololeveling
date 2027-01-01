@@ -12,10 +12,10 @@
     },
     "what": {"say": ["Black coats on every hook. You don't wear that to a wedding."], "answers": [{"say": "A funeral, then.", "to": "funeral"}]},
     "last": {
-      "say": ["Fresh ink. That's Greer's hand. \"Averill, two nights. One for me. One for C.\""],
-      "answers": [{"say": "Who is C.?", "to": "c"}]
+      "say": ["Fresh ink. That's Greer's hand. \"Averill. Two beds.\""],
+      "answers": [{"say": "Two? She rides alone.", "to": "two"}]
     },
-    "c": {"say": ["She never told us. She never told us there was anybody."], "answers": [{"say": "And the others? What did they come for?", "to": "funeral"}]},
+    "two": {"say": ["She always books for him, too. She said so, in the Yard. As if he'd only gone to see to the horse."], "answers": [{"say": "And the others? What did they come for?", "to": "funeral"}]},
     "funeral": {"say": ["Right. So there was a funeral. And afterwards you go home. Everybody knows that bit.", "...Unless it hasn't started."], "answers": [{"say": "After all this time?", "to": "time"}]},
     "time": {"say": ["Come on. I want to be out of here before somebody offers me a room."], "answers": [{"say": "One night?"}]}
   }

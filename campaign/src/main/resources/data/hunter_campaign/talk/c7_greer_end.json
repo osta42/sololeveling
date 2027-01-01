@@ -3,7 +3,7 @@
   "start": "start",
   "nodes": {
     "start": {
-      "say": ["He's called Corin. My brother. Nine years.", "He asked me to stop, in the winter. He said: I'm tired, Greer. And I said: not tonight."],
+      "say": ["...The back foot doesn't come. You know the rest.", "He asked me to stop, in the winter. He said: I'm tired, Greer. And I said: not tonight."],
       "answers": [{"say": "And the next night?", "to": "next"}, {"say": "(Sit down beside her.)", "to": "next"}]
     },
     "next": {

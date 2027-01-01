@@ -4,20 +4,20 @@
   "nodes": {
     "start": {
       "say": [
-        {"if": "e.ivo=home", "say": "Ivo's at home, eating for three. I ought to be there."},
-        {"if": "e.ivo=stays", "say": "He wouldn't come. So I'll go and stop the thing he's waiting for."},
+        {"if": "e.ivo=home", "say": "Ivo'll lift his head tonight, at home. And not get up. I want him to have one night off."},
+        {"if": "e.ivo=stays", "say": "He's sitting on the other side of that, stirring. He won't leave until it's open. So let's go and open it."},
         {"if": "e.ivo=asked", "say": "He's walking them home. All of them. He said one of us should see what it was."}
       ],
       "answers": [
         {"say": "You don't have to come.", "to": "have"},
-        {"say": "Why are you coming?", "to": "why"},
+        {"say": "What will you do when we find it?", "to": "why"},
         {"say": "Stay close.", "to": "close"}
       ]
     },
     "have": {"say": ["I know I don't. That's what makes it a nice walk."], "answers": [{"say": "After you.", "to": "shroud"}]},
     "why": {"say": ["Somebody rang my brother out of his own house. I'd like a word."], "answers": [{"say": "One word?", "to": "shroud"}]},
-    "close": {"say": ["Any closer and you'd be carrying me."], "answers": [{"say": "Ready?", "to": "shroud"}]},
-    "shroud": {"say": ["It let him in to the elbow. Then it gave him his arm back. Politely.", "Go on. I'll hold your sleeve."], "answers": [{"say": "Hold tight."}]}
+    "close": {"say": ["Any closer and you'd be carrying me."], "answers": [{"say": "Later, maybe.", "to": "shroud"}]},
+    "shroud": {"say": ["I came in on your sleeve. I'd like it noted that I've let go of it again.", "There's a road. Roads go to roofs."], "answers": [{"say": "Noted."}]}
   },
   "passing": {
     "known": ["It doesn't know you yet. Go and get known. I'll be here, looking at fog."],

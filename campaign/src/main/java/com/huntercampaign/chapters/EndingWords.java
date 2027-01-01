@@ -21,13 +21,13 @@ final class EndingWords {
       new Word("e.ruddock", List.of("ruddock.end"), Map.of(), "work"),
       new Word("e.cold", List.of("foes.cold"), Map.of(), "sneaked"),
       // 2: where Wat lives: town or greer
-      new Word("e.wat", List.of("c2.wat", "wat.home", "c2.choice", "wat"), Map.of("threescore", "town", "home", "town", "tess", "town"), "town"),
+      new Word("e.wat", List.of("c2.wat"), Map.of("threescore", "town", "home", "town", "tess", "town"), "town"),
       // 3: who got the medicine: greer or town
-      new Word("e.medicine", List.of("c3.medicine", "c3.choice", "medicine"), Map.of("madder", "town", "hesper", "town"), "town"),
+      new Word("e.medicine", List.of("c3.phial", "c3.medicine", "c3.choice"), Map.of("madder", "town", "hesper", "town"), "town"),
       // 4: Greer's own work: broken or used
-      new Word("e.work", List.of("c4.bell", "c4.choice", "c4.end"), Map.of("break", "broken", "use", "used", "once", "used"), "broken"),
+      new Word("e.work", List.of("c4.bell", "c4.choice", "c4.end", "c4.work"), Map.of("break", "broken", "use", "used", "once", "used"), "broken"),
       // 5: home, stays or asked
-      new Word("e.ivo", List.of("c5.ivo", "c5.choice", "ivo.end"), Map.of("bring", "home", "stay", "stays", "ask", "asked", "leads", "asked"), "asked"));
+      new Word("e.ivo", List.of("ivo.end", "c5.ivo"), Map.of("bring", "home", "stay", "stays", "ask", "asked", "leads", "asked"), "asked"));
 
    private EndingWords() {
    }

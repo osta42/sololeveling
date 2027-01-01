@@ -62,26 +62,23 @@ final class Ending6 {
       return stack;
    }
 
+   /** Chapter 5 ends with the mist behind one. Whoever stands outside all the same is told what is missing. */
    private static void mist() {
-      Scene s = scene("c6_mist", "ash.wall");
-      s.way("ash.wall");
-      s.until("before the mist", p -> EndingWatch.won(p.hunter, "mist") || p.at("ash.wall", 40.0));
-      s.act(p -> p.actor("tess"));
-      s.run("talk c6_mist", 0, p -> {
-         if (!EndingWatch.won(p.hunter, "mist")) {
-            p.open("tess", "c6_mist");
-         }
-      }, p -> !p.talking(), Play::hush);
-      s.free("tess").mark("through");
+      Scene s = Scene.of("c6_mist").needs("ash.edge", "ash.edge").stand(p -> EndingWords.read(p.hunter));
       s.way("ash.edge");
       s.until("through the mist", p -> {
-         if (p.age == 40 && EndingWatch.level(p.hunter) < com.sololeveling.Mistward.LEVEL && !EndingWatch.won(p.hunter, "mist")) {
-            p.say("tess", "c6_mist", "known");
+         if (p.age == 60 && !EndingWatch.won(p.hunter, "mist")) {
+            p.way("ash.wall");
+            if (EndingWatch.level(p.hunter) < com.sololeveling.Mistward.LEVEL) {
+               p.aim("Reach level 85: then the mist lets you in");
+               p.say("tess", "c6_mist", "known");
+            }
          }
          return EndingWatch.won(p.hunter, "mist");
       });
-      s.way().pause(40).card("CHAPTER SIX", "THE ASH").pause(90);
-      s.say("tess", "c6_mist", "far");
+      s.aim("").way().pause(40).card("CHAPTER SIX", "THE ASH").pause(90);
+      s.say("tess", "c6_mist", "far").pause(20);
+      s.talk("tess", "c6_mist").free("tess");
       s.done().add();
    }
 

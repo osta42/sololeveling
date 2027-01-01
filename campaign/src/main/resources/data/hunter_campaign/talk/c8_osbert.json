@@ -8,8 +8,8 @@
     },
     "what": {
       "say": [
-        {"if": "e.work=broken", "say": "Greer's bell, what was left of it. Enough for a small one. Marrit said: it's had a good cry, now it can work."},
-        {"if": "e.work=used", "say": "Greer's bell. It had a crack after that one stroke. Marrit melted it down, and there was enough for a small one."},
+        {"if": "e.work=broken", "say": "The shards from the Yard. Four hundred people's pans. Marrit said: they've lain about long enough, now they can work."},
+        {"if": "e.work=used", "say": "The tongue of Greer's. It hung by the smithy and had nothing to do. Marrit said: there's a small bell in that."},
         "It reaches as far as the fields. I didn't want it to reach any further."
       ],
       "answers": [{"say": "It's beautiful.", "to": "ring"}, {"say": "You've polished that hook for it.", "to": "hook"}]

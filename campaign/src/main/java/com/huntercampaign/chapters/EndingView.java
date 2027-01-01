@@ -1,0 +1,84 @@
+package com.huntercampaign.chapters;
+
+import com.huntercampaign.Campaign;
+import com.huntercampaign.Company;
+import com.huntercampaign.Story;
+import com.huntercampaign.Talk;
+import com.huntercampaign.places.Spots;
+import com.huntercampaign.scenes.Stage;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** For the pictures of chapters 6 to 8 at their real places (client/EndingShots): plays a scene there, and looks whether spots and people stand well. */
+public final class EndingView {
+   private EndingView() {
+   }
+
+   /** Floors and bosses count as won as far as these names say, so that nothing but the scene is there. */
+   public static void begin(ServerPlayer hunter, Map<String, String> words) {
+      EndingWatch.pretend = new HashSet<>(Set.of("mist"));
+      words.forEach(Story.of(hunter)::set);
+      com.sololeveling.Sys.data(hunter).level = 99;
+      EndingSpots.all(hunter.serverLevel());
+      EndingWords.read(hunter);
+      Set<java.util.UUID> tested = EndingBridge.tested();
+      if (tested != null) {
+         tested.add(hunter.getUUID());
+      }
+      Company.join(hunter);
+   }
+
+   public static void won(List<String> what) {
+      EndingWatch.pretend.addAll(what);
+   }
+
+   public static List<String> spots() {
+      return EndingSpots.names();
+   }
+
+   /** Puts the hunter by a spot, which is then set exactly as soon as the land is there. */
+   public static boolean go(ServerPlayer hunter, String spot, double ahead, double side, double up) {
+      Spots.Spot at = Spots.get(hunter.serverLevel(), spot);
+      if (at == null) {
+         return false;
+      }
+      Vec3 to = at.at().add(Vec3.directionFromRotation(0.0F, at.yaw()).scale(ahead)).add(Vec3.directionFromRotation(0.0F, at.yaw() + 90.0F).scale(side)).add(0.0, up, 0.0);
+      hunter.teleportTo(to.x, to.y, to.z);
+      EndingSpots.near(hunter);
+      return true;
+   }
+
+   public static void play(ServerPlayer hunter, String step, String mark) {
+      Talk.close(hunter);
+      EndingBridge.call(Stage.class.getName(), "jump", null, new Class<?>[] {ServerPlayer.class, String.class, String.class}, hunter, step, mark);
+   }
+
+   public static Vec3 look(ServerPlayer hunter, String spot, double ahead, double side) {
+      Spots.Spot at = Spots.get(hunter.serverLevel(), spot);
+      return at == null ? null : at.at().add(Vec3.directionFromRotation(0.0F, at.yaw()).scale(ahead)).add(Vec3.directionFromRotation(0.0F, at.yaw() + 90.0F).scale(side));
+   }
+
+   /** Said in the log: where the plan had a spot and where it lies, and whether everybody about it stands on ground and in no wall. */
+   public static void judge(ServerPlayer hunter, String spot) {
+      ServerLevel level = hunter.serverLevel();
+      Spots.Spot at = Spots.get(level, spot);
+      BlockPos p = BlockPos.containing(at.at());
+      boolean good = EndingSpots.free(level, at.at(), 0) != null;
+      Campaign.LOG.info("[ending land] {} {} at {} on {}, in {}, roof {}", good ? "ok  " : "FAIL", spot, p.toShortString(), level.getBlockState(p.below()).getBlock().getName().getString(), level.getBlockState(p).getBlock().getName().getString(),
+         level.canSeeSky(p.above()) ? "none" : "yes");
+      for (Mob one : level.getEntitiesOfClass(Mob.class, new AABB(p).inflate(20.0, 8.0, 20.0))) {
+         AABB box = one.getBoundingBox();
+         boolean in = !level.noCollision(one, box.deflate(0.05)), hangs = level.noCollision(one, box.move(0.0, -0.6, 0.0));
+         Campaign.LOG.info("[ending land] {} {} by {} at {}{}{}", in || hangs ? "FAIL" : "ok  ", one.getName().getString(), spot, one.blockPosition().toShortString(), in ? " in a wall" : "", hangs ? " in the air" : "");
+      }
+   }
+
+}
