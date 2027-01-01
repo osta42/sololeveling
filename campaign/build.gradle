@@ -5,10 +5,13 @@ base { archivesName = 'hunter-campaign-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 evaluationDependsOn(':') // Solo Leveling: its windows, levels and damage
 
+// Empty on purpose: the whole pack runs with our three mods as built jars (campaign/tools/pack-trial.sh), nothing from source
+sourceSets { pack }
 dependencies { compileOnly project(':').sourceSets.main.output }
 
 neoForge {
     version = '21.1.268'
+    addModdingDependenciesTo(sourceSets.pack)
     mods {
         hunter_campaign { sourceSet sourceSets.main }
         solo_leveling { sourceSet project(':').sourceSets.main }
@@ -44,6 +47,20 @@ neoForge {
             systemProperty 'huntercampaign.views', project.findProperty('views') ?: ''
             jvmArgument '-Xmx5G'
         }
+        // The whole pack, our three mods as jars in <packDir>/mods: bash campaign/tools/pack-trial.sh <part>
+        //   -Ptrial=look|field|land|boss|...   -Pfield=<a field test>   -Pviews=<a picture run>   -Popt=<more, for PackTrial>
+        packTrialClient {
+            client()
+            sourceSet = sourceSets.pack
+            loadedMods = []
+            gameDirectory = project.file(project.findProperty('packDir') ?: 'run/pack')
+            systemProperty 'huntercampaign.pack', project.findProperty('trial') ?: ''
+            systemProperty 'huntercampaign.pack.opt', project.findProperty('opt') ?: ''
+            systemProperty 'huntercampaign.field', project.findProperty('field') ?: ''
+            systemProperty 'huntercampaign.views', project.findProperty('views') ?: ''
+            systemProperty 'huntercampaign.runs', project.findProperty('runs') ?: ''
+            jvmArgument '-Xmx8G'
+        }
         // pictures of Tess and of a talk: run/shots/screenshots/campaign-*.png
         //   bash hollowcrown/tools/test-game.sh :campaign:runTessShotsClient
         tessShotsClient {
@@ -61,7 +78,7 @@ tasks.matching { it.name == 'runFieldServer' }.configureEach { doFirst { project
 // test clients play no sound (owner, 2026-12-20)
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {
     doFirst {
-        def folder = it.name == 'runViewsClient' ? (project.findProperty('dir') ?: 'views') : 'shots'
+        def folder = it.name == 'runViewsClient' ? (project.findProperty('dir') ?: 'views') : it.name == 'runPackTrialClient' ? 'pack' : 'shots'
         def options = project.file("run/${folder}/options.txt")
         def lines = options.exists() ? options.readLines('UTF-8').findAll { !it.startsWith('soundCategory_master:') } : []
         options.parentFile.mkdirs()
