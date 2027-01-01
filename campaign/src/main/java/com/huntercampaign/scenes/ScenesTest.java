@@ -447,6 +447,12 @@ public final class ScenesTest {
    public static Vec3 sight() {
       Play p = Stage.of(hunter);
       Vec3 eyes = hunter.getEyePosition();
+      if (hunter.getRootVehicle() != hunter) {
+         return eyes.add(Vec3.directionFromRotation(6.0F, hunter.getRootVehicle().getYRot()).scale(8.0));
+      }
+      if (step.equals("tollmen") && inStep < 150) {
+         return eyes.add(hunter.getLookAngle().scale(8.0)); // as they wake, so it is seen
+      }
       if (p != null) {
          for (Mob one : p.cast.values().stream().filter(one -> !one.isRemoved() && one.distanceTo(hunter) > 1.5 && one.distanceTo(hunter) < 24.0).sorted(java.util.Comparator.comparingDouble(one -> one.distanceTo(hunter))).toList()) {
             if (one.hasLineOfSight(hunter)) {
@@ -992,8 +998,13 @@ public final class ScenesTest {
    private static void after(String done) {
       Story story = story();
       switch (done) {
-         case "cart" -> check("the cart is gone, its light too, and the hunter stands in the ditch (" + near() + ")", !hunter.isPassenger() && hunter.position().distanceTo(Spots.get(level, "road.ditch").at()) < 3.0
+         case "cart" -> {
+            check("the cart is gone, its light too, and the hunter stands in the ditch (" + near() + ")", !hunter.isPassenger() && hunter.position().distanceTo(Spots.get(level, "road.ditch").at()) < 3.0
             && level.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.Horse.class, new AABB(hunter.blockPosition()).inflate(30.0)).isEmpty() && !story.get("past").isEmpty());
+            Vec3 eyes = hunter.getEyePosition(), to = eyes.add(hunter.getLookAngle().scale(20.0));
+            double free = level.clip(new net.minecraft.world.level.ClipContext(eyes, to, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, hunter)).getLocation().distanceTo(eyes);
+            check("they wake looking out of the ditch, not at its wall (" + (int)free + " blocks free)", free > 6.0);
+         }
          case "tollmen" -> check("armed with the " + run.weapon + ", level " + Sys.data(hunter).level, story.get("weapon").equals(run.weapon) && !hunter.getMainHandItem().isEmpty() && thing("axe") == null);
          case "town" -> check("the whole town is about (" + People.loaded(level).size() + ")", People.loaded(level).size() >= 12);
          case "toll" -> check("one blow, and the hunter lies there", KEPT.containsKey("down"));
