@@ -38,6 +38,9 @@
   "entity.hunter_campaign.ruddock": "Ruddock",
   "campaign.tess.down": "Hold use to help her up",
   "campaign.journal": "Journal",
+  "campaign.journal.story": "Story so far",
+  "campaign.journal.people": "People",
+  "campaign.journal.nobody": "Nobody yet.",
   "campaign.journal.none": "Nothing to do but look and listen.",
   "key.hunter_campaign.journal": "Open the journal",
   "key.categories.hunter_campaign": "Hunter Campaign"

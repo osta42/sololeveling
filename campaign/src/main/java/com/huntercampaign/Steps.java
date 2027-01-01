@@ -169,6 +169,7 @@ public final class Steps {
 
    static void send(ServerPlayer hunter, boolean fresh) {
       PacketDistributor.sendToPlayer(hunter, state(hunter, fresh));
+      Who.send(hunter);
    }
 
    public static void fell(ServerPlayer hunter, int ticks) {
@@ -197,6 +198,7 @@ public final class Steps {
             wrong.add(step.id + ": its goal or its entry is too long, or empty");
          }
       }
+      wrong.addAll(Who.faults());
       return wrong;
    }
 }
