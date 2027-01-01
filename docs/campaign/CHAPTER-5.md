@@ -272,6 +272,8 @@ Names are the builder's own. The other twenty are seen as tents, smoke and voice
 - The system shows no mark over the people of the side stories (the stage keeps those to chapter 1).
 - Ivo does not yet stand in Threescore after `ivo.end=home` or `leads`. That belongs to the town and to chapters 7 and 8.
 - "Where were we?" lines are not connected to Tess.
+- The people said to be forty are the twelve with names; the rest are their tents.
+
 
 **Choices made while building**
 - The wall is Hollow Crown's own and nothing of it is changed: it opens by itself at level 85. Before it, the campaign gives exactly the XP that is missing.
