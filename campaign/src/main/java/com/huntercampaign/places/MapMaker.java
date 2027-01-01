@@ -458,6 +458,18 @@ public final class MapMaker {
       data.putInt("SpawnZ", (int)Math.floor(cart.at().z));
       data.putFloat("SpawnAngle", cart.yaw());
       data.remove("Player");
+      // a test server turns the game's experiments on; a world with them warns whoever opens it, and its villagers trade differently
+      List<String> experiments = List.of("bundle", "trade_rebalance");
+      net.minecraft.nbt.ListTag features = new net.minecraft.nbt.ListTag(), on = new net.minecraft.nbt.ListTag(), off = new net.minecraft.nbt.ListTag();
+      features.add(net.minecraft.nbt.StringTag.valueOf("minecraft:vanilla"));
+      data.put("enabled_features", features);
+      CompoundTag packs = data.getCompound("DataPacks");
+      packs.getList("Enabled", net.minecraft.nbt.Tag.TAG_STRING).stream().filter(one -> !experiments.contains(one.getAsString())).forEach(on::add);
+      experiments.forEach(one -> off.add(net.minecraft.nbt.StringTag.valueOf(one)));
+      packs.put("Enabled", on);
+      packs.put("Disabled", off);
+      data.put("DataPacks", packs);
+      log("packs of the world: {}", on);
       tag.put("Data", data);
       NbtIo.writeCompressed(tag, file);
    }
