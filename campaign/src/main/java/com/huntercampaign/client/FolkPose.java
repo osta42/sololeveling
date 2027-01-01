@@ -246,7 +246,7 @@ public final class FolkPose {
             float up = beat > 150.0F ? 0.0F : blow < 0.62F ? ease(blow / 0.62) : 1.0F - ease((blow - 0.62) / 0.1);
             float ring = beat > 150.0F || blow < 0.72F ? 0.0F : sin((blow - 0.72) * 60.0) * 0.06F * (1.0F - blow) * 4.0F;
             float looks = beat > 150.0F ? sin(Math.PI * (beat - 150.0) / 40.0) : 0.0F;
-            right(j, -0.75 - 1.35 * up, -0.28, 0.05, -0.55 - 0.95 * up + ring);
+            right(j, -0.75 - 1.1 * up, -0.28, 0.05, -0.55 - 0.95 * up + ring);
             left(j, -0.9 - 0.3 * looks, 0.25, 0, -0.45 - 0.7 * looks);
             j[BX] = 0.3F - 0.16F * up - 0.12F * looks;
             j[BY] = 0.16F * up;
@@ -503,6 +503,7 @@ public final class FolkPose {
       body.turn("hip", 0, j[HIPY], 0);
       body.turn("torso", j[BX], j[BY], j[BZ]);
       float free = s == Stance.ASLEEP ? 0.0F : s == Stance.LISTEN ? 0.35F : 1.0F;
+      headYaw = Math.clamp(headYaw, -1.25F, 1.25F);
       body.turn("head", j[HX] + headPitch * free * 0.9F, j[HY] - j[BY] * 0.8F + headYaw * free, j[HZ]);
       if (l.child) {
          body.size("head", 1.24F, 1.24F, 1.24F);
@@ -535,7 +536,7 @@ public final class FolkPose {
          if (upright) {
             body.turn("thing", -arm + (l.thing == Look.Thing.ROD ? 0.22F : 0.0F), 0, -j[RZ]);
          } else if (l.thing == Look.Thing.HAMMER || l.thing == Look.Thing.LADLE) {
-            body.turn("thing", s == Stance.HAMMER ? 0.25F : s == Stance.STIR ? 0.95F : s == Stance.STAND ? 0.35F : 0.5F, 0, 0);
+            body.turn("thing", s == Stance.HAMMER ? 1.0F : s == Stance.STIR ? 2.3F : s == Stance.STAND ? 0.35F : 0.5F, 0, 0);
          } else if (l.thing == Look.Thing.RAG) {
             body.turn("thing", -arm * 0.85F, 0, sin(age * 0.33) * 0.2F);
          } else if (l.thing == Look.Thing.BOOK) {
@@ -570,6 +571,7 @@ public final class FolkPose {
       if (l.tails > 0) {
          float back = Math.max(0.0F, Math.max(right, left) + (right > left ? j[AK] : j[CK]) * 0.25F);
          boolean low = s.low();
+         body.show("tail_back", !s.seated() && s != Stance.GROUND);
          body.turn("tail_right", Math.min(0.0F, right) - 0.04F, 0, low ? 0.1F : 0.02F);
          body.turn("tail_left", Math.min(0.0F, left) - 0.04F, 0, low ? -0.1F : -0.02F);
          body.turn("tail_back", low ? s == Stance.KNEEL || s == Stance.YIELD || s == Stance.GARDEN ? 0.55F : 1.25F : back * 0.8F + 0.05F + fast * 0.12F + air, 0, 0);

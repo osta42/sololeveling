@@ -139,6 +139,10 @@ public final class PeopleTest {
       return People.loaded(level).stream().filter(f -> !f.told() && !ready.test(f)).map(f -> f.who() + "@" + f.day.at() + f.position().subtract(X, Y, Z)).toList().toString();
    }
 
+   private static boolean dry(Folk f) {
+      return !People.life(f.who()).minds() || f.gone() || f.day.arrived() && f.day.at().contains("inn");
+   }
+
    private static JsonObject talk(String id) {
       try (var in = new InputStreamReader(PeopleTest.class.getResourceAsStream("/data/hunter_campaign/talk/" + id + ".json"), StandardCharsets.UTF_8)) {
          return JsonParser.parseReader(in).getAsJsonObject().getAsJsonObject("passing");
@@ -282,6 +286,9 @@ public final class PeopleTest {
       });
       // ---- days
       once(() -> {
+         for (BlockPos p : BlockPos.betweenClosed(X + 20, Y, Z + 2, X + 24, Y + 3, Z + 6)) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+         }
          for (int i = 1; i <= 12; i++) {
             set("home." + i, -36 + i * 5, -20, 0.0F);
          }
@@ -321,8 +328,8 @@ public final class PeopleTest {
          check("later in the day many are somewhere else (" + moved + ")", moved > 8);
          People.loaded(level).forEach(f -> f.day.rain = true);
       });
-      within(900, "rain sends in those who mind it, and not Osbert", () -> People.loaded(level).stream().allMatch(f -> f.day.arrived() && (!People.life(f.who()).minds() || f.gone() || f.day.at().contains("inn"))) && !folk("osbert").gone(),
-         () -> late(f -> f.day.arrived() && (!People.life(f.who()).minds() || f.gone() || f.day.at().contains("inn"))));
+      within(900, "rain sends in those who mind it, and not Osbert", () -> People.loaded(level).stream().allMatch(PeopleTest::dry) && !folk("osbert").gone(),
+         () -> late(PeopleTest::dry));
       once(() -> {
          People.loaded(level).forEach(f -> f.day.rain = false);
          hour(18000);

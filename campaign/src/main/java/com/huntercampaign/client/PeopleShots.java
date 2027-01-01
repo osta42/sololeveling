@@ -59,12 +59,12 @@ final class PeopleShots {
       VIEWS.add(new View("ansel-4-garden", "ansel", Stance.GARDEN, 45, 2.5, -0.3));
       VIEWS.add(new View("posy-4-draw", "posy", Stance.DRAW, 40, 2.0, -0.5));
       VIEWS.add(new View("cook-4-stir", "cook", Stance.STIR, 25, 2.6, 0));
-      VIEWS.add(new View("row-1", "row:1:11", Stance.STAND, 0, 7.5, 0.2));
-      VIEWS.add(new View("row-2", "row:12:22", Stance.STAND, 0, 7.5, 0.2));
-      VIEWS.add(new View("row-3-back", "row:1:11", Stance.STAND, 180, 7.5, 0.2));
-      VIEWS.add(new View("row-4-far", "row:1:22", Stance.STAND, 0, 13, 0.6));
+      VIEWS.add(new View("row-1", "row:1:11", Stance.STAND, 0, 5.0, 0.2));
+      VIEWS.add(new View("row-2", "row:12:22", Stance.STAND, 0, 5.0, 0.2));
+      VIEWS.add(new View("row-3-back", "row:1:11", Stance.STAND, 180, 5.0, 0.2));
+      VIEWS.add(new View("row-4-far", "row:1:22", Stance.STAND, 0, 10, 0.4));
       VIEWS.add(new View("walk", "walk", Stance.STAND, 0, 5.5, 0.1));
-      VIEWS.add(new View("table", "table", Stance.EAT, 0, 5.0, 1.4));
+      VIEWS.add(new View("table", "table", Stance.EAT, 0, 3.4, 1.9));
    }
 
    private int titled, in, t;
@@ -104,7 +104,7 @@ final class PeopleShots {
          mc.setScreen(null);
          server.execute(() -> this.place(server.getPlayerList().getPlayers().getFirst(), view));
       }
-      float pitch = view.who.equals("table") ? 22.0F : 6.0F;
+      float pitch = view.who.equals("table") ? 34.0F : 6.0F;
       mc.player.setYRot(0.0F);
       mc.player.yRotO = 0.0F;
       mc.player.setXRot(pitch);

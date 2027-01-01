@@ -241,7 +241,7 @@ public final class FolkSkin {
          case "whisker_right", "whisker_left":
             return wall && y > h - 1.2 * noise(px, 3, seed) ? 0 : shade(this.hair(px, py, seed, false), 1.02);
          case "nose":
-            return mix(this.skin(px, py, seed, side == BOTTOM ? 0.86 : side == TOP ? 1.0 : front ? 1.06 : 0.96), 0xc8604c, wall && y > h - 1.2 ? (l.age >= 2 ? 0.28 : 0.1) : 0);
+            return mix(this.skin(px, py, seed, side == BOTTOM ? 0.86 : side == TOP ? 0.78 : front ? 1.06 : 0.96), 0xc8604c, wall && y > h - 1.2 ? (l.age >= 2 ? 0.28 : 0.1) : 0);
          case "ear_right", "ear_left":
             return Math.hypot(x - w / 2.0, (y - h / 2.0) * 0.7) < 0.5 && (side == RIGHT || side == LEFT) ? mix(this.skin(px, py, seed, 0.85), 0x9a5a48, 0.4) : mix(this.skin(px, py, seed, 1.0), 0xc8705a, 0.14);
          case "glasses": {
@@ -504,7 +504,7 @@ public final class FolkSkin {
       if (l.bareArms && down > 3.3) {
          int c = this.skin(px, py, seed, 0.98);
          if (l.who.equals("marrit")) { // sparks leave marks
-            c = noise(px, py, 41) > 0.965 ? mix(c, 0xe0b090, 0.55) : mix(c, 0x2c211c, 0.35 * soft(px, py, 6, seed) * Math.clamp((down - 5) / 5, 0, 1));
+            c = noise(px, py, 41) > 0.985 ? mix(c, 0xe0b090, 0.3) : mix(c, 0x2c211c, 0.35 * soft(px, py, 6, seed) * Math.clamp((down - 5) / 5, 0, 1));
          }
          if (l.bandage && in(down, 6.4, 9.6)) {
             return shade(LINEN, (Math.floorMod((int)((down + x * 0.35) * 3), 3) == 0 ? 0.74 : 0.95) * (0.95 + 0.08 * noise(px, py, seed)));
@@ -1106,8 +1106,7 @@ public final class FolkSkin {
             thick = l.child || l.woman ? 0.15 : 0.2 + this.id % 3 * 0.06;
          }
       }
-      double by = ey + lift + (x > 4 && l.who.equals("marrit") ? 0.16 : 0) - (1.95 - m) * -tilt;
-      by = ey + lift - (m - 1.95) * -tilt * -1;
+      double by = ey + lift + (x > 4 && l.who.equals("marrit") ? 0.16 : 0) + (m - 1.95) * tilt;
       if (in(m, 1.0, 2.95) && Math.abs(by) < thick * (1.1 - 0.25 * Math.abs(m - 1.7)) && (thick < 0.4 || noise(px, py, 3) > 0.12)) {
          return l.cut == Look.Hair.TUFTS && l.who.equals("osbert") ? shade(l.hair, 0.9 + 0.1 * noise(px, py, 2)) : shade(l.hair, l.age >= 3 ? 0.78 : 0.66);
       }

@@ -21,7 +21,7 @@ Few names, as the outline wants: the townspeople are called by what they do. Chi
 Folk osbert = People.make(level, "osbert", Spots.get(level, "town.bellpost")); // there, standing, waiting to be told
 osbert.hold(Stance.PALM);                          // a pose, until another one
 osbert.walk(spot).hold(Stance.SIT);                // goes there, then sits; osbert.there() says when
-osbert.walk(at, yaw, 1.8);                         // pace: 1 a stroll, 1.8 a run
+osbert.walk(at, yaw, 2.2);                         // pace: 1 a stroll (2 blocks a second), 2.2 as fast as a hunter walks
 osbert.face(hunter);  osbert.face(point);  osbert.face(yaw);
 osbert.place(spot);                                // at once
 osbert.hide(true);                                 // not to be seen or touched

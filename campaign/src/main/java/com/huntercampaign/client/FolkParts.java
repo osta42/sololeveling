@@ -56,7 +56,7 @@ public final class FolkParts {
          }
       }
       if (l.worn == Look.Over.JACKET) {
-         this.box("collar", "torso", 0, 0, 0, -4.5, -14.1, -2.7, 9, 3, 6, 0.05);
+         this.box("collar", "torso", 0, 0, 0, -4.5, -13.5, -2.7, 9, 3, 6, 0.05);
       }
       if (l.stock) {
          this.box("stock", "torso", 0, 0, 0, -3, -13, -2.9, 6, 3, 5, 0.05);
@@ -187,7 +187,7 @@ public final class FolkParts {
          }
          case RIDING -> {
             this.box("brim", "head", 0, 0, 0, -6.5, -7.3, -6.5, 13, 1, 13, -0.2);
-            this.box("hat", "head", 0, 0, 0, -4, -11.0, -4, 8, 4, 8, 0.35);
+            this.box("hat", "head", 0, 0, 0, -4, -11.0, -4, 8, 4, 8, 0.5);
             this.box("feather", "head", 4.3, -8.2, 0.5, -0.5, -1, 0, 1, 3, 9, -0.2);
          }
          case KERCHIEF -> {

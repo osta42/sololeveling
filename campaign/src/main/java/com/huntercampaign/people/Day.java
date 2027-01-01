@@ -86,7 +86,7 @@ final class Day {
          if (this.me.stance() != Stance.STAND) {
             this.me.take(Stance.STAND);
          }
-         if (this.me.go(this.plan.at, this.plan.home && this.wet(this.me.position()) ? 1.7 : 1.0, false)) {
+         if (this.me.go(this.plan.at, this.plan.home && this.wet(this.me.position()) ? 2.2 : 1.0, false)) {
             this.there = true;
             this.avoid = -1;
             this.idle = 0;
