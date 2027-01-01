@@ -68,6 +68,7 @@ public final class Tess extends PathfinderMob implements OwnableEntity {
    private static final double NEAR = 3.2, FAR = 5.5, SIGHT = 20.0;
 
    private int downFor, helped, safeFor, stuckFor, quietFor;
+   private Vec3 was;
    /** Which Tess this is: an older one than the hunter's story knows goes (see {@link Company}). */
    int serial;
 
@@ -236,6 +237,11 @@ public final class Tess extends PathfinderMob implements OwnableEntity {
       Company.says(this.hunter(), "down");
    }
 
+   /** For the test: what she is at. */
+   String running() {
+      return this.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList().toString();
+   }
+
    /** For pictures only. */
    public void pose(String what) {
       this.entityData.set(DOWN, what.equals("down"));
@@ -301,7 +307,10 @@ public final class Tess extends PathfinderMob implements OwnableEntity {
       if (this.along() && this.tickCount % 10 == 0) {
          double distance = this.distanceTo(hunter);
          boolean standing = hunter.onGround() || hunter.isInWater() || hunter.isPassenger();
-         this.stuckFor = distance > 10.0 && this.getNavigation().isDone() || Math.abs(hunter.getY() - this.getY()) > 5.0 && distance > FAR ? this.stuckFor + 10 : 0;
+         // stuck is: still not with her hunter, and hardly a step nearer anything in the last half second
+         boolean still = this.was == null || this.was.subtract(this.position()).horizontalDistanceSqr() < 0.36;
+         this.was = this.position();
+         this.stuckFor = (distance > FAR + 0.5 && still) || Math.abs(hunter.getY() - this.getY()) > 5.0 && distance > FAR ? this.stuckFor + 10 : Math.max(0, this.stuckFor - 20);
          if ((distance > LOST || this.stuckFor > 100) && standing && !hunter.isFallFlying()) {
             Company.fetch(hunter, this);
             this.stuckFor = 0;

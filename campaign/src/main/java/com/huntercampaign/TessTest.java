@@ -31,7 +31,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Campaign.MODID)
 public final class TessTest {
    private static final boolean ON = Boolean.getBoolean("huntercampaign.test");
-   private static final int Y = 100;
+   private static final int Y = 250; // above what Solo Leveling builds round the centre
 
    private interface Step {
       /** True once it is over. */
@@ -124,6 +124,9 @@ public final class TessTest {
          List<String> faults = Talk.faults();
          faults.forEach(fault -> Campaign.LOG.info("[campaign test] talk: {}", fault));
          check("the talks are whole (" + Talk.scripts.size() + " read)", faults.isEmpty() && Talk.scripts.size() >= 2);
+         for (BlockPos p : BlockPos.betweenClosed(-60, Y - 1, -24, 92, Y + 10, 24)) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2); // the Spire stands here
+         }
          floor(-50, -20, 90, 20);
          stand(0.5, Y, 0.5);
          level.addNewPlayer(hunter);
@@ -141,6 +144,16 @@ public final class TessTest {
          Vec3 was = tess().position();
          tess().push(hunter);
          check("she is not pushed and does not push", !tess().isPushable() && tess().position().equals(was));
+      });
+      once(() -> {
+         StringBuilder found = new StringBuilder();
+         for (BlockPos p : BlockPos.betweenClosed(-60, Y - 1, -4, 60, Y + 2, 4)) {
+            var state = level.getBlockState(p);
+            if (p.getY() >= Y ? !state.isAir() : !state.is(Blocks.SMOOTH_STONE) && p.getX() >= -50) {
+               found.append(p.toShortString()).append(" ").append(state.getBlock()).append("; ");
+            }
+         }
+         check("the field is bare: " + found, found.isEmpty());
       });
       // running away from her at a sprint
       STEPS.add(age -> {
@@ -195,8 +208,8 @@ public final class TessTest {
       within(300, "she comes down again", () -> tess().getY() < Y + 0.6 && tess().distanceTo(hunter) < 7.5);
       // water
       once(() -> {
-         for (BlockPos p : BlockPos.betweenClosed(30, Y - 4, -20, 44, Y - 1, 20)) {
-            level.setBlock(p, p.getY() == Y - 4 ? Blocks.STONE.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
+         for (BlockPos p : BlockPos.betweenClosed(29, Y - 4, -21, 45, Y - 1, 21)) {
+            level.setBlock(p, p.getY() == Y - 4 || p.getX() == 29 || p.getX() == 45 || Math.abs(p.getZ()) == 21 ? Blocks.STONE.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
          }
          stand(26.5, Y, 8.5);
       });
@@ -227,11 +240,41 @@ public final class TessTest {
       });
       STEPS.add(age -> {
          if (age % 20 == 0) {
-            Campaign.LOG.info("[campaign test]   coming: {} at {} waits {} fights {} path {} speed {}", age, tess().position(), tess().waits(), tess().fights(), !tess().getNavigation().isDone(), tess().getSpeed());
+            var way = tess().getNavigation().createPath(hunter, 0);
+            Campaign.LOG.info("[campaign test]   coming: {} at {} ground {} hunter {} way {} goals {}", age, tess().position(), tess().onGround(), hunter.position(), way == null ? "none" : way.getNodeCount() + " to " + way.getEndNode().asBlockPos().toShortString() + " reaches " + way.canReach(), tess().running());
          }
          return age >= 100 || tess().distanceTo(hunter) < 7.0;
       });
       within(160, "called, she comes", () -> tess().distanceTo(hunter) < 7.0);
+      // shut out: no way to her hunter, and not far
+      once(() -> {
+         stand(-40.5, Y, 14.5);
+      });
+      within(200, "she is with us in the corner", () -> tess().distanceTo(hunter) < 7.0);
+      once(() -> {
+         for (int z = -20; z <= 20; z++) {
+            for (int y = 0; y < 3; y++) {
+               level.setBlock(new BlockPos(-30, Y + y, z), Blocks.STONE.defaultBlockState(), 2);
+            }
+         }
+         stand(-18.5, Y, 14.5);
+      });
+      within(260, "shut out, she turns up on our side", () -> tess().getX() > -29.5 && tess().distanceTo(hunter) < 14.0);
+      once(() -> {
+         for (BlockPos p : BlockPos.betweenClosed(-30, Y, -20, -30, Y + 2, 20)) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+         }
+      });
+      // in a pit three deep
+      once(() -> {
+         for (BlockPos p : BlockPos.betweenClosed(-37, Y - 5, -12, -33, Y - 1, -8)) {
+            boolean in = p.getX() > -37 && p.getX() < -33 && p.getZ() > -12 && p.getZ() < -8 && p.getY() > Y - 5;
+            level.setBlock(p, in ? Blocks.AIR.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
+         }
+         stand(-25.5, Y, -9.5);
+         tess().teleportTo(-34.5, Y - 4, -9.5);
+      });
+      within(260, "fallen into a pit, she is out again", () -> tess().getY() > Y - 0.5 && tess().distanceTo(hunter) < 14.0);
       // talking
       once(() -> {
          Talk.open(hunter, tess(), "cart");
