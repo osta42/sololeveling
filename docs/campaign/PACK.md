@@ -46,6 +46,7 @@ The copy tried is the map of 12:55 on 1 January, before the free spots at the ya
 | the hill over the town | 126 | 19 | none |
 
 - **The new land of chapters 6 to 8 lies 10 to 12 chunks off, in the corners of the view.** `MapMaker.land` makes that strip round (14 chunks to every side), and a view is square. Since then it is made square.
+- **Tried again in the evening with the map as it is now** (free spots, square land): passed, no land newly made at any of the 16 places, 71 to 212 frames a second past the edges, the heap never over 6.2 of 8 GB. The numbers in the table are the older map's.
 - **The seams cannot be found.** Past the edge of the made land the pack makes its own, with all its mods: at 14 edges round the five places, 3332 columns, the ground steps 0.35 blocks on average from old to new land and 0.38 between two columns inside the old; steps higher than 4 blocks are 1.3% and 2.0%. Measured in heights only; kinds of land and trees were seen in a few pictures, not compared.
 - **Whoever leaves the made land waits for it:** single ticks of 1 to 4 seconds while it is made, 15 seconds once.
 - **No monster stood within 40 blocks of the places of chapters 1 to 5**, by day. In the Ash and the castle there were some, as meant.
@@ -104,5 +105,5 @@ The server needs 8 to 20 ms for a tick in most scenes and up to 45 in the fulles
 - Gates and hunts during scenes (above), and the System's box after the last floor.
 - Chapters 2 to 5 were played in the pack on flat ground only, not in their real places.
 - The ways `town` and `walk` through chapters 6 to 8 in the pack; a second player; Essential and Dynamic FPS.
-- Chapters 3 to 5 once more with the milder wounds, and the map as it is made now (after 14:35).
+- Chapters 3 to 5 once more with the milder wounds, (the map as it is made now has been visited, not played).
 - The story played on the finished map in the whole pack: only its places were visited there.
