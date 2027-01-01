@@ -80,7 +80,7 @@ public final class Chapter4Greer extends Chapter4Body {
 
    // on the floor
    private int part = 1, string, line, rest, near, chained;
-   private float budget;
+   private float budget, opening;
    private int floor, floorAt = -1000;
    private final Map<BlockPos, BlockState> lit = new HashMap<>();
    /** The lesson (1 back foot, 2 late one, 3 door), how often it was understood, and whether she has just touched the hunter. */
@@ -235,6 +235,7 @@ public final class Chapter4Greer extends Chapter4Body {
    private void move(Move move, Stance stance) {
       this.move = move;
       this.moveAt = this.tickCount;
+      this.opening = 0.17F;
       this.struck = false;
       this.entityData.set(SPENT, move == Move.TIRED);
       this.show(stance);
@@ -540,6 +541,7 @@ public final class Chapter4Greer extends Chapter4Body {
          }
          if (Combat.staggered(this) && this.move != Move.REEL && this.move != Move.TIRED && this.move != Move.SPARES) {
             this.move(Move.REEL, Stance.REEL);
+            this.opening = 0.1F;
             return;
          }
       }
@@ -781,6 +783,7 @@ public final class Chapter4Greer extends Chapter4Body {
          if (what.equals("foot")) {
             this.line = 0;
             this.move(Move.REEL, Stance.REEL);
+            this.opening = 0.055F; // a hand that parries well makes many of these
             if (duel && Story.of(one).get("c4.parried").isEmpty()) {
                Story.of(one).set("c4.parried", "yes");
                this.say(one, "c4_duel", "parried");
@@ -793,6 +796,7 @@ public final class Chapter4Greer extends Chapter4Body {
                this.learned++;
             }
             this.move(Move.OPEN, Stance.REEL);
+            this.opening = 0.08F;
          }
       }
    }
@@ -912,8 +916,12 @@ public final class Chapter4Greer extends Chapter4Body {
          return;
       }
       float whole = greer.getMaxHealth(), most = Math.min(greer.opened() ? greer.part == 3 ? 0.05F : 0.085F : greer.part == 3 ? 0.04F : 0.0625F, greer.budget), least = greer.opened() ? 0.014F : 0.007F;
+      if (greer.opened()) { // one opening is worth so much, however fast one strikes: three good parries do not end her
+         most = Math.min(most, Math.max(0.004F, greer.opening));
+      }
       float much = whole * Mth.clamp(event.getNewDamage() / whole, Math.min(least, most), most);
       greer.budget -= much / whole;
+      greer.opening -= much / whole;
       if (greer.getHealth() - much <= 1.0F && event.getSource().getEntity() instanceof ServerPlayer one) {
          much = Math.max(0.0F, greer.getHealth() - 1.0F);
          greer.beaten(one);
