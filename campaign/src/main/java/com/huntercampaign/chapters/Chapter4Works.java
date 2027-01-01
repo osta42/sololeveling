@@ -46,6 +46,7 @@ final class Chapter4Works extends Chapter4Shape {
       this.gate();
       this.foundry();
       this.lamps();
+      this.glows();
    }
 
    // ---------------------------------------------------------------- the round floor
@@ -701,6 +702,35 @@ final class Chapter4Works extends Chapter4Shape {
                this.set(a, at, b, AIR);
             }
          }
+      }
+   }
+
+   /** Light without a lamp: what the fires throw on the yard. */
+   private void glow(int u, int h, int v, int level) {
+      BlockState there = this.get(u, h, v);
+      if (there == null || there.isAir()) {
+         this.set(u, h, v, of(Blocks.LIGHT).setValue(net.minecraft.world.level.block.LightBlock.LEVEL, level));
+      }
+   }
+
+   private void glows() {
+      for (int i = 0; i < 8; i++) {
+         double a = Math.PI * 2 * i / 8;
+         this.glow(FU + (int)Math.round(Math.cos(a) * 9), 4, FV + (int)Math.round(Math.sin(a) * 9), 10);
+      }
+      for (int i = 0; i < 4; i++) {
+         int u = FIRES[i][0], v = FIRES[i][1], to = FIRES[i][2];
+         this.glow(u, 4, v + to * 10, 15);
+         this.glow(u - 5, 3, v + to * 10, 13);
+         this.glow(u + 5, 3, v + to * 10, 13);
+         this.glow(u, 14, v + to * 9, 12);
+         this.glow(u - 8, 20, v, 12);
+         this.glow(u, (int)BODY[i][2] + 2, v, 15);
+      }
+      int[][] more = {{-35, 4, 20, 11}, {-29, 4, 20, 11}, {-42, 3, 24, 11}, {-33, 4, -13, 11}, {-38, 4, -10, 10}, {-40, 4, 4, 10}, {-26, 9, -32, 10}, {-32, 9, -33, 10}, {38, 4, -19, 9}, {36, 4, 14, 9},
+         {56, 4, 8, 8}, {56, 4, 14, 8}, {56, 4, 20, 8}, {57, 2, 2, 8}, {72, 0, -12, 13}, {64, 1, -12, 10}, {56, 1, -12, 9}, {64, 1, -4, 9}, {64, 1, -20, 9}, {71, 1, -4, 10}};
+      for (int[] m : more) {
+         this.glow(m[0], m[1], m[2], m[3]);
       }
    }
 

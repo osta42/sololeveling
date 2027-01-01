@@ -171,6 +171,12 @@ public final class Chapter4Yard {
    /** Who walks to and fro with something: from u, v to u, v. */
    static final int[][] HAULS = {{-34, -14, 4, -24}, {-33, -8, 2, 24}, {34, 20, 17, 26}, {-36, 23, -24, 10}, {29, -24, 32, 2}, {-46, 2, -32, -14}};
 
+   private static boolean free(ServerLevel level, String spot) {
+      Vec3 p = Spots.get(level, spot).at();
+      net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(p.x - 0.3, p.y + 0.02, p.z - 0.3, p.x + 0.3, p.y + 1.8, p.z + 0.3);
+      return level.noCollision(box) && !level.noCollision(box.move(0.0, -0.4, 0.0));
+   }
+
    private static void spots(ServerLevel level, Chapter4Works s, Chapter4Way w) {
       way(level, w, "way.start", -30, Chapter4Way.road(-30), -90);
       way(level, w, "way.carter", -15, Chapter4Way.road(-15) - 1, 90);
@@ -248,7 +254,12 @@ public final class Chapter4Yard {
       for (int i = 0; i < 24; i++) { // round the casting floor, for who watches
          double a = Math.toRadians(62 + 236.0 * i / 23);
          int u = Chapter4Shape.FU + (int)Math.round(Math.cos(a) * (17.4 + i % 2)), v = (int)Math.round(Math.sin(a) * (17.4 + i % 2));
-         on(level, s, "round." + (i + 1), u, v, (float)Math.toDegrees(Math.atan2(-v, Chapter4Shape.FU - u)) - 90.0F);
+         float yaw = (float)Math.toDegrees(Math.atan2(-v, Chapter4Shape.FU - u)) - 90.0F;
+         on(level, s, "round." + (i + 1), u, v, yaw);
+         for (int n = 1; n < 30 && !free(level, "yard.round." + (i + 1)); n++) { // something stands there: a step further out or to the side
+            double b = a + (n % 5 - 2) * 0.05, far = 17.0 + n / 5;
+            on(level, s, "round." + (i + 1), Chapter4Shape.FU + (int)Math.round(Math.cos(b) * far), (int)Math.round(Math.sin(b) * far), yaw);
+         }
       }
       int[][] over = {{-3, -19}, {28, -14}, {30, 12}, {-4, 19}, {20, -20}, {18, 20}};
       for (int i = 0; i < over.length; i++) {

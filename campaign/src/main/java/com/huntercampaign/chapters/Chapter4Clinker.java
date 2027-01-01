@@ -68,6 +68,9 @@ public final class Chapter4Clinker extends Chapter4Slag {
          }
          case WALK -> {
             this.turn(one.position(), 20.0F);
+            if (since > 160 && this.dig(one)) {
+               return;
+            }
             this.wait--;
             if (far < 6.5 && this.wait <= 0 && this.onGround() && this.getSensing().hasLineOfSight(one) && this.turnToJump()) {
                this.getNavigation().stop();
@@ -126,6 +129,27 @@ public final class Chapter4Clinker extends Chapter4Slag {
          }
          default -> this.act(WALK);
       }
+   }
+
+   /** It cannot get to the hunter from there: it falls apart and comes up out of the ground near them. */
+   private boolean dig(ServerPlayer one) {
+      for (int i = 0; i < 24; i++) {
+         Vec3 by = Vec3.directionFromRotation(0.0F, this.getRandom().nextInt(360)).scale(4.0 + i % 3);
+         for (int h = 2; h >= -3; h--) {
+            net.minecraft.core.BlockPos p = net.minecraft.core.BlockPos.containing(one.position().add(by)).offset(0, h, 0);
+            Vec3 at = Vec3.atBottomCenterOf(p);
+            if (this.level().getBlockState(p.below()).isFaceSturdy(this.level(), p.below(), net.minecraft.core.Direction.UP) && this.level().noCollision(this, this.getBoundingBox().move(at.subtract(this.position())))) {
+               this.crumbs(20, 0.4, true);
+               this.moveTo(at.x, at.y, at.z, this.getYRot(), 0.0F);
+               this.setDeltaMovement(Vec3.ZERO);
+               this.act(RISE);
+               this.crumbs(20, 0.4, true);
+               this.sound(SoundEvents.BASALT_BREAK, 1.3F, 0.5F);
+               return true;
+            }
+         }
+      }
+      return false;
    }
 
    /** Not two in the same half second: there is always time to answer one. */

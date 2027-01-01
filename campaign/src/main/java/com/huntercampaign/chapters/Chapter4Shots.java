@@ -78,13 +78,13 @@ public final class Chapter4Shots {
       view("1-west", -98, 34, 20, -100, 17, 12600, one -> Chapter4Crew.fill(one.serverLevel()));
       view("2-rim", -60, 15, 8, -98, 10, 13200, null);
       view("3-night", 62, 44, 66, 137, 26, 18000, null);
-      view("4-above", 0, 105, 1, 180, 90, 6000, null);
+      view("4-above", 0, 72, 1, 180, 88, 6000, null);
       view("5-cradle", -24, 4, 12, -117, -14, 13000, null);
-      view("6-fires", -4, 3, -14, -160, 0, 13500, null);
-      view("7-table", -44, 4, 26, -125, 14, 13300, one -> Chapter4Crew.go(one, Chapter4Crew.Do.TABLE));
+      view("6-fires", 12, 4, -14, 160, -4, 13500, null);
+      view("7-table", -42, 3, 14, -60, 8, 13300, one -> Chapter4Crew.go(one, Chapter4Crew.Do.TABLE));
       view("8-heap", -24, 4, -4, 125, 8, 12000, null);
       view("9-house", -20, 9, -22, 145, 0, 14500, null);
-      view("10-cold", 57, -1, -4, -118, 10, 18000, one -> {
+      view("10-cold", 61, -1, -7, -112, 8, 18000, one -> {
          Chapter4Slagback beast = Chapter4Slag.make(Chapter4.SLAGBACK.get(), one, Spots.get(one.serverLevel(), "yard.cold.beast").at(), "shot", 58, true);
          beast.setNoAi(true);
          beast.pose(Chapter4Slag.WALK);
@@ -169,7 +169,7 @@ public final class Chapter4Shots {
       var server = mc.getSingleplayerServer();
       ServerLevel level = server.overworld();
       mc.mouseHandler.releaseMouse();
-      BlockPos middle = land ? Chapter4Yard.LAND : new BlockPos(0, 0, 0);
+      BlockPos middle = land ? Chapter4Yard.LAND : new BlockPos(800, 0, 800);
       if (t == 0) {
          mc.options.hideGui = true;
          server.execute(() -> {
@@ -187,6 +187,7 @@ public final class Chapter4Shots {
             }
             Campaign.LOG.info("[chapter4 shots] the land is there after {} s", (System.currentTimeMillis() - start) / 1000);
             Chapter4Yard.build(level, land ? middle : middle.atY(-46), !land);
+            look(level);
             ready = true;
          });
          t = 1;
@@ -227,6 +228,20 @@ public final class Chapter4Shots {
       if (phase == 45) {
          String name = "chapter4-" + (land ? "land-" : "flat-") + view.name + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[chapter4 shots] {}", name));
+      }
+   }
+
+   private static void look(ServerLevel level) {
+      BlockPos zero = Chapter4Yard.zero(level);
+      for (int[] at : new int[][] {{-16, 0}, {0, 1}, {-34, 2}}) {
+         StringBuilder out = new StringBuilder();
+         for (int h = 1; zero.getY() + h < 319; h++) {
+            BlockPos p = zero.offset(at[0], h, at[1]);
+            if (!level.getBlockState(p).isAir()) {
+               out.append(h).append(' ').append(level.getBlockState(p)).append("; ");
+            }
+         }
+         Campaign.LOG.info("[chapter4 shots] over {} {}: {}", at[0], at[1], out);
       }
    }
 

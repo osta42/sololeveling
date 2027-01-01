@@ -299,11 +299,14 @@ public final class Chapter4Test {
          return;
       }
       said = beat(p);
-      if (inStep > 12000) {
+      if (inStep > (step.equals("c4_greer") ? 16000 : 7000)) {
          Chapter4Greer she = Chapter4Greer.of(hunter);
          check(step + " comes to its end (it stands at " + said + ", hunter at " + hunter.blockPosition().subtract(Fields.origin("chapter4")).toShortString() + ", health " + hunter.getHealth() + "/" + hunter.getMaxHealth() + ", greer " + (she == null ? "none" : she.mode() + " " + she.doing() + " "
             + she.blockPosition().subtract(Fields.origin("chapter4")).toShortString() + " " + she.getHealth() + " learned " + she.learned) + ", slag " + Chapter4Slag.of(hunter, "").size() + ", talk " + (Talk.talking(hunter) ? Talk.node(hunter) : "none") + ")", false);
-         end();
+         Chapter4Slag.clear(hunter, ""); // on with the rest all the same
+         Talk.close(hunter);
+         inStep = 0;
+         Steps.done(hunter, step);
          return;
       }
       if (Talk.talking(hunter)) {
@@ -417,6 +420,10 @@ public final class Chapter4Test {
       }
    }
 
+   private static boolean hot(BlockPos p) {
+      return level.getBlockState(p).is(Blocks.MAGMA_BLOCK) || level.getBlockState(p).is(Blocks.SHROOMLIGHT);
+   }
+
    private static void duel(Chapter4Greer she) {
       duel++;
       Story story = Story.of(hunter);
@@ -444,6 +451,20 @@ public final class Chapter4Test {
       String doing = she.doing();
       Vec3 from = hunter.position().subtract(she.position()).multiply(1.0, 0.0, 1.0);
       from = from.lengthSqr() < 0.01 ? new Vec3(1.0, 0.0, 0.0) : from.normalize();
+      BlockPos foot = BlockPos.containing(hunter.position()).below();
+      if (hot(foot)) { // off the runs while they glow
+         for (int i = 0; i < 8; i++) {
+            Vec3 by = Vec3.directionFromRotation(0.0F, i * 45).scale(1.3);
+            if (!hot(BlockPos.containing(hunter.position().add(by)).below()) && hunter.position().add(by).distanceTo(mid) < 12.0) {
+               Vec3 then = hunter.position().add(by.scale(0.25));
+               hunter.setPos(then.x, mid.y, then.z);
+               break;
+            }
+         }
+      }
+      if (duel % 600 == 0) {
+         Campaign.LOG.info("[field chapter4] the duel after {} s: part {}, {} of {}, falls {}, last blow {}, {}", duel / 20, story.get("c4.part"), (int)she.getHealth(), (int)she.getMaxHealth(), story.number("c4.falls"), story.get("c4.by"), doing);
+      }
       Vec3 to = null;
       switch (doing) {
          case "REEL", "OPEN", "TIRED" -> {
@@ -558,7 +579,7 @@ public final class Chapter4Test {
 
    private static void over() {
       Story story = Story.of(hunter);
-      check("the chapter is played to its end, level " + Sys.data(hunter).num("level") + ", duel " + duel / 20 + " s with " + story.number("c4.falls") + " falls, all in " + tick / 1200 + " min", true);
+      check("the chapter is played to its end, level " + Sys.data(hunter).level + ", duel " + duel / 20 + " s with " + story.number("c4.falls") + " falls, all in " + tick / 1200 + " min", true);
       check("its end is " + story.get("c4.end"), story.get("c4.end").equals(ENDS[at]));
       check("the yard shows it", Chapter4Yard.stage(level) == (at == 0 ? Chapter4Works.BROKEN : Chapter4Works.SILENT));
       check("there is more smoke over the town: " + story.get("town.chimneys"), story.number("town.chimneys") == (at == 0 ? 17 : 14));
