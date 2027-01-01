@@ -15,15 +15,8 @@ final class TollPitWater {
    private TollPitWater() {
    }
 
-   private static int dark(Biome biome) {
-      int c = biome.getWaterColor();
-      return 3 * (c >> 16 & 255) + 6 * (c >> 8 & 255) + (c & 255);
-   }
-
    static void darken(ServerLevel level, TollPitShape s) {
       Holder<Biome> murk = level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.SWAMP);
-      level.registryAccess().registryOrThrow(Registries.BIOME).holders().sorted(java.util.Comparator.comparingInt(b -> dark(b.value()))).limit(12)
-         .forEach(b -> com.huntercampaign.Campaign.LOG.info("[pit water] {} {}", b.key().location(), Integer.toHexString(b.value().getWaterColor())));
       Set<ChunkAccess> chunks = new HashSet<>();
       for (int u = -36; u <= 30; u += 4) {
          for (int v = -36; v <= 4; v += 4) {
