@@ -26,10 +26,13 @@ import net.minecraft.world.phys.Vec3;
 final class Chapter4Road {
    private static final int FROM = Chapter4Yard.WAY + Chapter4Way.R + 1, TO = -Chapter4Shape.R - 1, SIDE = 84, W = TO - FROM + 1, D = 2 * SIDE + 1;
 
+   private static int laid;
+
    private Chapter4Road() {
    }
 
-   static void build(ServerLevel level, Chapter4Yard.Kept kept) {
+   static int build(ServerLevel level, Chapter4Yard.Kept kept) {
+      laid = 0;
       BlockPos zero = kept.zero;
       if (kept.road.length == 0) {
          plan(level, kept);
@@ -70,6 +73,7 @@ final class Chapter4Road {
                }
             }
          }
+         slope(level, zero, cells, u, h, v, out);
          if (i == 0) {
             pans(level, zero, cloth, u, h, v, out);
          } else {
@@ -81,6 +85,7 @@ final class Chapter4Road {
       }
       Chapter4Cloth.write(level, zero, cloth, "road", new AABB(zero).inflate(6.0, 70.0, 92.0).expandTowards(-130.0, 0.0, 0.0));
       spots(level, kept);
+      return laid;
    }
 
    private static long key(int u, int v) {
@@ -90,6 +95,7 @@ final class Chapter4Road {
    private static void lay(ServerLevel level, BlockPos zero, int u, int h, int v, BlockState state) {
       BlockPos p = zero.offset(u, h, v);
       if (level.getBlockState(p) != state) {
+         laid++;
          level.setBlock(p, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
       }
    }
@@ -222,6 +228,30 @@ final class Chapter4Road {
 
    // ---------------------------------------------------------------- what stands by it
 
+   /** Where the place at a bend is cut into the hill, its back leans instead of standing like a wall. */
+   private static void slope(ServerLevel level, BlockPos zero, Map<Long, double[]> cells, int u, int h, int v, int out) {
+      for (int a = -10; a <= 10; a++) {
+         for (int b = 1; b <= 16; b++) {
+            double e = Math.hypot(a / 5.5, (b - 2) / 7.5);
+            int x = u + a, z = v + out * b;
+            if (e < 1.0 || e > 1.9 || cells.keySet().stream().anyMatch(key -> Math.abs((int)(key >> 32) - x) < 3 && Math.abs((int)(long)key - z) < 3)) {
+               continue;
+            }
+            int high = h + 2 + (int)((e - 1.0) * 17.0 + 1.5 * chance(x, 7, z, 214)), there = Chapter4Kit.ground(level, zero.getX() + x, zero.getZ() + z) - zero.getY();
+            if (there > high) {
+               for (int at = there + 14; at > high; at--) {
+                  BlockState state = level.getBlockState(zero.offset(x, at, z));
+                  if (at <= there + 1 || state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) {
+                     lay(level, zero, x, at, z, AIR);
+                  }
+               }
+               double c = chance(x, 8, z, 215);
+               lay(level, zero, x, high, z, c > 0.6 ? of(Blocks.PODZOL) : c > 0.35 ? of(Blocks.COARSE_DIRT) : Chapter4Shape.rock(x, high, z));
+            }
+         }
+      }
+   }
+
    /** The first bend: a dead pine, hung with the pans, lids and kettles of everybody who would not carry theirs any further. */
    private static void pans(ServerLevel level, BlockPos zero, Chapter4Cloth cloth, int u, int h, int v, int out) {
       int z = v + out * 5;
@@ -234,9 +264,9 @@ final class Chapter4Road {
          double w = i * 2.4 + 0.4, high = 4.0 + i * 0.55, far = 3.3 - i * 0.16;
          Vec3 from = foot.add(0, high, 0), to = foot.add(Math.cos(w) * far, high + 0.9, Math.sin(w) * far);
          cloth.pole(from, to, 0.2 - i * 0.008, Blocks.SPRUCE_LOG);
-         for (int k = 0; k < 2; k++) {
-            double size = 0.38 + 0.3 * chance(u + i, k, z, 221);
-            cloth.hung(Chapter4Cloth.on(from, to, 0, k == 0 ? 0.95 : 0.55), 0.5 + 1.1 * chance(u + i, k, z, 222), pan[(i * 3 + k * 5) % pan.length], size, w + k);
+         for (int k = 0; k < 3; k++) {
+            double size = 0.5 + 0.34 * chance(u + i, k, z, 221);
+            cloth.hung(Chapter4Cloth.on(from, to, 0, 0.96 - 0.3 * k), 0.5 + 1.1 * chance(u + i, k, z, 222), pan[(i * 3 + k * 5) % pan.length], size, w + k);
          }
       }
       lay(level, zero, u - 3, h + 1, z, stair(Blocks.SPRUCE_STAIRS, O)); // somebody set a seat there
@@ -315,6 +345,7 @@ final class Chapter4Road {
             continue;
          }
          int out = p[3];
+         com.huntercampaign.places.Spots.set(level, "yard.cart", Vec3.atBottomCenterOf(zero).add(p[0], p[1] + 1, p[2]), out > 0 ? -90.0F : 90.0F);
          for (int a = -3; a <= 3; a++) {
             for (int b = 0; b <= 3; b++) {
                int x = p[0] + out * b, z = p[2] + a;
@@ -412,6 +443,19 @@ final class Chapter4Road {
          way.add(look.at());
       }
       return way;
+   }
+
+   /** A little ahead of who stands here, on the road; at the gate if they are past it. */
+   static com.huntercampaign.places.Spots.Spot ahead(ServerLevel level, Vec3 from) {
+      List<Vec3> way = up(level);
+      int near = 0;
+      for (int i = 1; i < way.size(); i++) {
+         near = way.get(i).distanceToSqr(from) < way.get(near).distanceToSqr(from) ? i : near;
+      }
+      if (way.isEmpty() || from.x > way.getLast().x) {
+         return com.huntercampaign.places.Spots.get(level, "yard.gate");
+      }
+      return new com.huntercampaign.places.Spots.Spot(way.get(Math.min(near + 3, way.size() - 1)), 90.0F);
    }
 
    private static Vec3 stand(ServerLevel level, double x, double y, double z) {

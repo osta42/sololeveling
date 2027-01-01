@@ -295,7 +295,7 @@ final class Chapter4Scenes {
          Chapter4Greer greer = greer(p);
          greer.told();
          if (greer.distanceTo(p.hunter) > 40.0F) {
-            greer.place(p.spot(far(p, "yard.gate", 60.0) ? "yard.way.end" : "yard.gate"));
+            greer.place(Chapter4Road.ahead(p.level(), p.hunter.position()));
          }
       });
       s.sky(12200L, 200, 11500L, 13200L);

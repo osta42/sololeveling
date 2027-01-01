@@ -294,8 +294,13 @@ Tess takes the paper to the lamp. She looks at how the man is standing.
 - **Lava in the runs** burns a tenth and throws the hunter out. Nobody loses their things in this chapter.
 - **"Supper for the door"** is asked at the end of scene 6, because that is the one evening when Greer stays at the fires. It can be refused.
 - **Two knocks for every choice:** the choice of scene 12 asks once more before it counts.
-- **The road up:** the yard lies on a hill about fifty blocks above the cutting, so the road looks for the gentlest way up by itself and is kept as it was first laid.
-- **What comes home** lies near Marrit's smithy, on the first level bit of ground that is in nobody's way. Chimneys: 5 more, or 2.
+- **The road up:** the yard lies on a hill about fifty blocks above the cutting. The road goes straight, with one bend or with two, whichever lies best on the land, half a block a step, and is kept as it was first laid. Each bend is a level place with something to stop for: a dead pine hung with the pans and lids of everybody who would not carry theirs any further; warm water out of the rock into a copper basin, with a bench under a cloth and a kettle. Half way between them lies a cart that lost its wheel. Lamps in between.
+- **The stage before the gate** (`yard.look`): steps of planks up to a small stage over the rim. The whole yard lies under one there, and that is where Greer says her first line about it, before anybody has set foot in it.
+- **Greer on the road** walks it step by step as it was laid (`Chapter4Road.up`), goes faster the closer one is behind her, and stops for whoever falls back more than fourteen blocks.
+- **Cloth is cloth** (`Chapter4Cloth`): the game's own wool, but in thin sheets that hang, sag and are pegged down, on thin poles and ropes (block displays, as chapter 5 has its poles and ropes). Where a wall is only cloth, barriers keep people from walking through it. Five kinds of shelter (`Chapter4Tents`): over a ridge, round on one pole, over hoops like a wagon, one sail with a hammock under it, and a hut under old copper sheet. Chapter 5's tents are patched and pale, these are bright and striped: the poor camp and the busy one, with the same poles and ropes.
+- **At table** everybody sits on a low bench and looks at the table; little cloths on ropes over it.
+- **One opening is worth so much:** 17% of Greer, but 5.5% after a lunge that was turned aside and 8% after any other blow, because a hand that parries well makes many of them. Without that the duel was over in half a minute.
+- **What comes home** lies on a few planks beside Marrit's smithy, under the open sky and not in the door. Chimneys: 5 more, or 2. The evening stays light enough to see the square until Posy has spoken.
 - The way to the yard and back is told as a few days' walk: dark, then there. Who walks there on their own feet starts at the carts.
 
 | Part | Written | Built | Tested by the field test | Seen in pictures |

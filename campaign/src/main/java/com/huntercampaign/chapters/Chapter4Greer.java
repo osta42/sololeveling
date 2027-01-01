@@ -235,7 +235,7 @@ public final class Chapter4Greer extends Chapter4Body {
    private void move(Move move, Stance stance) {
       this.move = move;
       this.moveAt = this.tickCount;
-      this.opening = move == Move.REEL ? 0.07F : move == Move.OPEN ? 0.12F : 0.17F;
+      this.opening = 0.17F;
       this.struck = false;
       this.entityData.set(SPENT, move == Move.TIRED);
       this.show(stance);
@@ -541,6 +541,7 @@ public final class Chapter4Greer extends Chapter4Body {
          }
          if (Combat.staggered(this) && this.move != Move.REEL && this.move != Move.TIRED && this.move != Move.SPARES) {
             this.move(Move.REEL, Stance.REEL);
+            this.opening = 0.1F;
             return;
          }
       }
@@ -782,6 +783,7 @@ public final class Chapter4Greer extends Chapter4Body {
          if (what.equals("foot")) {
             this.line = 0;
             this.move(Move.REEL, Stance.REEL);
+            this.opening = 0.055F; // a hand that parries well makes many of these
             if (duel && Story.of(one).get("c4.parried").isEmpty()) {
                Story.of(one).set("c4.parried", "yes");
                this.say(one, "c4_duel", "parried");
@@ -794,6 +796,7 @@ public final class Chapter4Greer extends Chapter4Body {
                this.learned++;
             }
             this.move(Move.OPEN, Stance.REEL);
+            this.opening = 0.08F;
          }
       }
    }

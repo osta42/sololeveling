@@ -40,7 +40,7 @@ class Chapter4Shape extends Chapter4Kit {
 
    private double roadHeight(int u) {
       int from = this.land(-R, road(-R));
-      return u <= -64 ? from + (9 - from) * smooth(-R, -65, u) : 9 * (1 - Math.clamp((u + 63) / 17.0, 0, 1));
+      return u <= -64 ? from + (9 - from) * Math.clamp((u + R) / 24.0, 0, 1) : 9 * (1 - Math.clamp((u + 63) / 17.0, 0, 1));
    }
 
    static boolean ledge(int u, int v) {

@@ -18,7 +18,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** Chapter 4, scenes 9 to 13: the pour, what was under it, the duel, what becomes of it, and home. */
@@ -341,7 +340,7 @@ final class Chapter4Later {
       s.when("c4.end=rung", w -> w.say("osbert", "c4_home", "osbert2"));
       s.free("osbert");
       s.mark("posy");
-      s.sky(14400L, 200, 13500L, 17500L);
+      s.sky(13700L, 200, 13300L, 14500L);
       s.bring("posy", "town.square").look("posy", "hunter").near("town.square", 8.0);
       s.talk("posy", "c4_posy");
       s.look("tess", "hunter").say("tess", "c4_home", "him").free("posy");
@@ -359,10 +358,10 @@ final class Chapter4Later {
          return;
       }
       BlockPos by = null;
-      for (int i = 0; i < 24 && by == null; i++) { // the nearest free and level bit of ground that is in nobody's way
+      for (int i = 0; i < 48 && by == null; i++) { // the nearest free and level bit of ground that is in nobody's way
          double a = Math.toRadians(at.yaw() + 90.0 + i * 45.0), far = 3.0 + i / 8;
          BlockPos q = BlockPos.containing(at.at().x + Math.cos(a) * far, at.at().y + 0.1, at.at().z + Math.sin(a) * far);
-         boolean free = true;
+         boolean free = level.canSeeSky(q) && level.canSeeSky(q.offset(1, 0, 1)); // beside the smithy, not in its door
          for (BlockPos r : BlockPos.betweenClosed(q, q.offset(1, 2, 1))) {
             free &= level.getBlockState(r).isAir();
          }
@@ -375,12 +374,33 @@ final class Chapter4Later {
          return;
       }
       story.set("c4.trophy", by.toShortString().replace(" ", ""));
-      BlockState copper = Blocks.WAXED_COPPER_BLOCK.defaultBlockState(), cut = Blocks.WAXED_CUT_COPPER.defaultBlockState();
-      BlockState[] what = broken ? new BlockState[] {copper, cut, Blocks.WAXED_CUT_COPPER_SLAB.defaultBlockState(), Blocks.WAXED_EXPOSED_COPPER.defaultBlockState(), Blocks.WAXED_CUT_COPPER_SLAB.defaultBlockState()}
-         : new BlockState[] {Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), Blocks.POLISHED_BASALT.defaultBlockState()};
-      BlockPos[] where = {by, by.east(), by.south(), by.east().south(), by.above()};
-      for (int i = 0; i < what.length; i++) {
-         level.setBlock(where[i], what[i], Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+      for (BlockPos q : BlockPos.betweenClosed(by, by.offset(1, 0, 1))) { // planks to lie on
+         level.setBlock(q, Blocks.SPRUCE_SLAB.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
       }
+      Chapter4Cloth c = new Chapter4Cloth(); // counted from the first plank
+      if (broken) { // shards, leaning on one another, and a cloth half over them
+         Block[] of = {Blocks.WAXED_COPPER_BLOCK, Blocks.WAXED_EXPOSED_COPPER, Blocks.WAXED_CUT_COPPER, Blocks.WAXED_EXPOSED_CUT_COPPER, Blocks.WAXED_COPPER_BLOCK};
+         double[][] lie = {{0.2, 0.5, 0.3, 0.75, 1.35, 0.55}, {1.75, 0.5, 0.5, 1.15, 1.5, 0.8}, {0.45, 0.5, 1.7, 0.85, 1.2, 1.15}, {1.5, 0.5, 1.75, 1.05, 1.05, 1.3}, {1.0, 0.5, 0.25, 1.3, 0.95, 0.9}};
+         for (int i = 0; i < lie.length; i++) {
+            double[] p = lie[i];
+            for (int k = 0; k < 2; k++) { // each bent once, as the wall of a great round thing is
+               Vec3 a = new Vec3(p[0], p[1], p[2]), b = new Vec3(p[3], p[4], p[5]), side = b.subtract(a).cross(new Vec3(0, 1, 0)).normalize().scale(0.27);
+               Vec3 off = side.scale(k == 0 ? -0.5 : 0.5), bend = b.subtract(a).cross(side).normalize().scale(k == 0 ? 0.0 : 0.05);
+               c.pole(a.add(off).add(bend), b.add(off).add(bend), 0.28 - 0.03 * (i % 3), of[i]);
+            }
+         }
+         c.cloth(new Vec3[] {new Vec3(1.15, 1.56, 0.1), new Vec3(1.6, 1.3, 0.1), new Vec3(1.98, 0.85, 0.1), new Vec3(2.12, 0.1, 0.1)}, new Vec3(0, 0, 1.7), 2, 0.05, Blocks.BROWN_WOOL);
+      } else { // a tongue of iron, as long as a man, and the rope it came down on
+         c.pole(new Vec3(0.25, 0.72, 0.3), new Vec3(1.5, 0.8, 1.45), 0.26, Blocks.POLISHED_BASALT);
+         c.pole(new Vec3(1.32, 0.82, 1.28), new Vec3(1.72, 0.84, 1.65), 0.6, Blocks.POLISHED_DEEPSLATE);
+         c.pole(new Vec3(0.14, 0.7, 0.2), new Vec3(0.3, 0.72, 0.35), 0.38, Blocks.CHISELED_DEEPSLATE);
+         for (int k = 0; k < 3; k++) {
+            for (int i = 0; i < 10; i++) {
+               double w = Math.PI * 2.0 * i / 10.0, w2 = Math.PI * 2.0 * (i + 1) / 10.0, r = 0.36 - k * 0.05;
+               c.pole(new Vec3(1.5 + Math.cos(w) * r, 0.54 + k * 0.07, 0.5 + Math.sin(w) * r), new Vec3(1.5 + Math.cos(w2) * r, 0.54 + k * 0.07, 0.5 + Math.sin(w2) * r), 0.08, Blocks.BROWN_WOOL);
+            }
+         }
+      }
+      Chapter4Cloth.write(level, by, c, "home", new net.minecraft.world.phys.AABB(by).inflate(4.0));
    }
 }

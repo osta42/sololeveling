@@ -688,6 +688,14 @@ final class Chapter4Works extends Chapter4Shape {
 
    /** Two posts and a beam where the road comes over the rim: what hangs from it is a frying pan. */
    private void gate() {
+      for (int a = -R; a < -46; a++) { // no jumping on the last rise, nor on the way down
+         for (int b = road(a) - 2; b <= road(a) + 2; b++) {
+            int here = this.high(a, b), up = this.high(a + 1, b) - here, back = this.high(a - 1, b) - here;
+            if (a > -R && a != -62 && (up == 1 || back == 1) && this.open(a, here + 1, b)) {
+               this.set(a, here + 1, b, stair(Blocks.MUD_BRICK_STAIRS, up == 1 ? E : O));
+            }
+         }
+      }
       int u = -64, v = road(u), h = this.high(u, v);
       for (int side : new int[] {-4, 4}) {
          this.box(u, h - 1, v + side, u, h + 6, v + side, along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
@@ -731,7 +739,7 @@ final class Chapter4Works extends Chapter4Shape {
                this.set(u, h, v, corner ? post : AIR);
             }
             if (edge && !(v == v1 && (u == -69 || u == -68))) {
-               this.set(u, LOOK_H + 1, v, corner ? of(Blocks.STRIPPED_SPRUCE_WOOD) : of(Blocks.SPRUCE_FENCE));
+               this.set(u, LOOK_H + 1, v, corner ? of(Blocks.STRIPPED_SPRUCE_WOOD) : u == LOOK_U + 5 ? of(Blocks.SPRUCE_SLAB) : of(Blocks.SPRUCE_FENCE)); // low on the side of the view
             }
          }
       }

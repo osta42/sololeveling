@@ -55,9 +55,12 @@ public final class Chapter4Yard {
       way.all();
       way.fell(level);
       changed += way.write(level);
-      Chapter4Road.build(level, kept);
+      changed += Chapter4Road.build(level, kept);
       Chapter4Cloth.write(level, kept.zero, works.cloth);
       spots(level, works, way);
+      if (changed > 20) {
+         Chapter4Light.again(level, kept.zero.getX() + WAY - Chapter4Way.R, kept.zero.getZ() - Chapter4Shape.R, kept.zero.getX() + Chapter4Shape.R, kept.zero.getZ() + Chapter4Shape.R);
+      }
       Campaign.LOG.info("[yard] built at {}: {} blocks changed, {} ms {}", kept.zero.toShortString(), changed, (System.nanoTime() - start) / 1000000, changed < 21 ? works.last + " " + way.last : "");
       return changed;
    }
