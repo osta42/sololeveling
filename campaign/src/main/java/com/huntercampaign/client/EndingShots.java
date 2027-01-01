@@ -62,7 +62,9 @@ final class EndingShots {
       new Shot("22-lift", "lift.hall", -4, 0, 0, "lift.wait", 0, 0, "c8_down", "", "", 160),
       new Shot("23-wait", "lift.hall", 0, -2, 0, "lift.wait", 0, 0, "c8_5", "", "floor.1", 80),
       new Shot("24-out", "keep.front", -5, 0, 0, "keep.front", 2, 0, "c8_up", "outside", "floor.5 floor.10 floor.12 floor.15 floor.18 floor.19 floor.20", 160));
-   private int titled, stood, at, t, answered, in;
+   private int titled, stood, at, t, answered, in, waited;
+   private static volatile int asked, answeredBy;
+   private static volatile boolean there;
    private boolean begun, done;
 
    @SubscribeEvent
@@ -75,7 +77,7 @@ final class EndingShots {
          if (mc.getOverlay() == null && mc.level == null && ++this.titled == 60) {
             this.begun = true;
             mc.options.pauseOnLostFocus = false;
-            mc.options.renderDistance().set(9);
+            mc.options.renderDistance().set(7);
             mc.getWindow().setWindowed(1600, 900);
             world(mc);
          }
@@ -114,6 +116,19 @@ final class EndingShots {
       }
       Shot shot = SHOTS.get(this.at);
       int play = 200, grab = play + 40 + shot.ticks;
+      // the land is made slowly: nothing goes on while the server is behind, nor before the ground is there
+      if (asked - answeredBy > 3) {
+         return;
+      }
+      asked++;
+      server.execute(() -> {
+         there = EndingView.there(server.getPlayerList().getPlayers().getFirst(), shot.spot);
+         answeredBy++;
+      });
+      if (this.t == 100 && !there && ++this.waited < 6000) {
+         return;
+      }
+      this.waited = 0;
       this.t++;
       // there at once, and again when the land has come; then the scene; then there once more
       if (this.t == 1 || this.t == 120 || this.t == 190 || this.t == play + 30) {

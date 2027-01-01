@@ -44,6 +44,22 @@ public final class EndingView {
       return EndingSpots.names();
    }
 
+   /** The ground about a spot is there, and some way further. */
+   public static boolean there(ServerPlayer hunter, String spot) {
+      Spots.Spot at = Spots.get(hunter.serverLevel(), spot);
+      if (at == null) {
+         return true;
+      }
+      for (int x = -64; x <= 64; x += 32) {
+         for (int z = -64; z <= 64; z += 32) {
+            if (!hunter.serverLevel().isLoaded(BlockPos.containing(at.at().add(x, 0.0, z)))) {
+               return false;
+            }
+         }
+      }
+      return true;
+   }
+
    /** Puts the hunter by a spot, which is then set exactly as soon as the land is there. */
    public static boolean go(ServerPlayer hunter, String spot, double ahead, double side, double up) {
       Spots.Spot at = Spots.get(hunter.serverLevel(), spot);

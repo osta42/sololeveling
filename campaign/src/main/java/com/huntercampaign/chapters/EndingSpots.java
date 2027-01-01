@@ -141,15 +141,21 @@ final class EndingSpots {
 
    // ---------------------------------------------------------------- free ground
 
-   /** The nearest place to stand, ring by ring, and of each ring's columns the height nearest to where it should be. Null: none. */
+   /** Near by on the floor itself if it can be, and only then up on something or further off. */
    static Vec3 free(ServerLevel level, Vec3 about, int far) {
+      Vec3 floor = free(level, about, Math.min(far, 4), 0, -1);
+      return floor != null ? floor : free(level, about, far, 0, 1, -1, 2, -2, 3, -3);
+   }
+
+   /** The nearest place to stand, ring by ring, and of each ring's columns the height nearest to where it should be. Null: none. */
+   private static Vec3 free(ServerLevel level, Vec3 about, int far, int... heights) {
       for (int r = 0; r <= far; r++) {
          for (int a = -r; a <= r; a++) {
             for (int b = -r; b <= r; b++) {
                if (Math.max(Math.abs(a), Math.abs(b)) != r) {
                   continue;
                }
-               for (int dy : new int[] {0, 1, -1, 2, -2, 3, -3}) {
+               for (int dy : heights) {
                   BlockPos p = BlockPos.containing(about.x + a, about.y + dy, about.z + b);
                   if (level.isLoaded(p) && stands(level, p)) {
                      double top = level.getBlockState(p).getCollisionShape(level, p).max(net.minecraft.core.Direction.Axis.Y);
@@ -167,7 +173,7 @@ final class EndingSpots {
       var low = on.getCollisionShape(level, p);
       return (low.isEmpty() || low.max(net.minecraft.core.Direction.Axis.Y) <= 0.1) && on.getFluidState().isEmpty() && !on.is(net.minecraft.tags.BlockTags.FIRE) && !(on.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock)
          && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty() && level.getBlockState(p.above()).getFluidState().isEmpty()
-         && under.isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP);
+         && under.isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) && !under.hasBlockEntity(); // not on a barrel or an oven
    }
 
    /** So far ahead of a spot (as it looks) and to its right, on free ground; the spot itself if there is none. */
