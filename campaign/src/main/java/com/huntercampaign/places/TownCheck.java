@@ -51,6 +51,13 @@ final class TownCheck {
       if (square == null) {
          return faults;
       }
+      // whatever has words on it must really stand there, and not have been cut off at a border
+      BlockPos o = Town.middle(level);
+      Town.draw(level, Set.of()).words.forEach((at, lines) -> {
+         if (!(level.getBlockEntity(at.offset(o)) instanceof net.minecraft.world.level.block.entity.SignBlockEntity)) {
+            faults.add("no sign with " + String.join("/", lines) + " at " + at.toShortString());
+         }
+      });
       Set<BlockPos> there = walk(level, square);
       all.forEach((name, spot) -> {
          AABB body = new AABB(spot.at().x - 0.3, spot.at().y + 0.01, spot.at().z - 0.3, spot.at().x + 0.3, spot.at().y + 1.8, spot.at().z + 0.3);

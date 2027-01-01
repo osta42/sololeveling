@@ -80,6 +80,20 @@ final class TownShots {
          }
          return;
       }
+      if (mc.level == null) {
+         // the game asks for a copy first, or warns of the land's pack; this is a copy already
+         int skip = mc.screen instanceof net.minecraft.client.gui.screens.BackupConfirmScreen ? 1 : mc.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen ? 0 : -1;
+         if (skip >= 0 && ++titled % 20 == 0) {
+            List<net.minecraft.client.gui.components.Button> buttons = new ArrayList<>();
+            mc.screen.children().forEach(c -> {
+               if (c instanceof net.minecraft.client.gui.components.Button b) {
+                  buttons.add(b);
+               }
+            });
+            Campaign.LOG.info("[town shots] past the screen: {}", mc.screen.getTitle().getString());
+            buttons.get(skip).onPress();
+         }
+      }
       if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null || ++in < 60) {
          return;
       }
@@ -149,7 +163,18 @@ final class TownShots {
       long town = System.nanoTime();
       Places.ALL.get("road").build(level);
       Campaign.LOG.info("[town shots] built: town {} ms, road {} ms", (town - began) / 1000000, (System.nanoTime() - town) / 1000000);
-      TownCheck.run(level).forEach(line -> Campaign.LOG.info("[town shots] {}", line));
+      List<String> faults = TownCheck.run(level);
+      Campaign.LOG.info("[town shots] {} faults at the spots", faults.size());
+      faults.forEach(line -> Campaign.LOG.info("[town shots] {}", line));
+      TownCheck.sum(level);
+      Places.ALL.get("town").build(level);
+      Places.ALL.get("road").build(level);
+      Campaign.LOG.info("[town shots] built again: {} blocks differ", TownCheck.differ(level).size());
+      Town.stage(level, 1);
+      Town.stage(level, 0);
+      List<String> off = TownCheck.differ(level);
+      Campaign.LOG.info("[town shots] to the evening and back: {} blocks differ", off.size());
+      off.stream().limit(20).forEach(line -> Campaign.LOG.info("[town shots] {}", line));
       try {
          for (String line : Files.readAllLines(server.getServerDirectory().resolve("town-views.txt"))) {
             String[] w = line.trim().split("\\s+");
