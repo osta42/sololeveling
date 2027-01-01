@@ -4,5 +4,5 @@
   "bowl": {"say": ["He likes it with too much pepper. ...If that bell stops, the strength stops. And then so does he."], "answers": [{"say": "You don't know that.", "to": "know"}, {"say": "I'm sorry.", "to": "know"}]},
   "stops": {"say": ["Then the strength stops. And then so does he."], "answers": [{"say": "You don't know that.", "to": "know"}, {"say": "I'm sorry.", "to": "know"}]},
   "know": {"say": ["No. Would you wait and see, if he were yours?"], "answers": [{"say": "And everybody who walks off after it?", "to": "others"}, {"say": "(Say nothing.)", "to": "others"}]},
-  "others": {"say": ["I've written them all down. It's a very short book, and I read it every night.", "I mean to ring it this evening. ...Where's Tess?"], "answers": [{"say": "(Run.)", "set": {"c4.why": "yes"}}]}
+  "others": {"say": ["I've written them all down. It's a very short book, and I read it every night.", {"if": "c4.village", "say": "Emptyfold's on the first page. You asked me. Nobody else has."}, {"if": "!c4.village", "say": "Emptyfold's on the first page. You knew, I think. I kept waiting for you to ask."}, "I mean to ring it this evening. ...Where's Tess?"], "answers": [{"say": "(Run.)", "set": {"c4.why": "yes"}}]}
 }}

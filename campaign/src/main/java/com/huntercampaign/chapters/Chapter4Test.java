@@ -315,7 +315,7 @@ public final class Chapter4Test {
          if (++talked % 8 == 0) {
             String node = Talk.node(hunter);
             int n = ASKED.merge(step + said + node, 1, Integer::sum) - 1;
-            int pick = said.equals("talk c4_choice") && node.equals("start") ? at : node.equals("start") && said.equals("talk c4_ask_bowl") ? at : n % 4;
+            int pick = said.equals("talk c4_wall") && node.equals("start") && at == 0 ? 3 : said.equals("talk c4_choice") && node.equals("start") ? at : node.equals("start") && said.equals("talk c4_ask_bowl") ? at : n % 4;
             int serial = Talk.serial(hunter);
             Talk.pick(hunter, serial, pick);
             if (Talk.talking(hunter) && Talk.serial(hunter) == serial) {
@@ -642,6 +642,7 @@ public final class Chapter4Test {
       check("the road alone leads from level 43 to about 62: " + Sys.data(hunter).level, Sys.data(hunter).level >= 60 && Sys.data(hunter).level <= 66);
       check(at == 0 ? "she walked everywhere she led to, set down " + Chapter4Body.setDown + " times" : "parried blows: " + turned + " tries of " + guards + ", her lunge turned aside: " + story.get("c4.parried"), at == 0 ? Chapter4Body.setDown == 0 : story.holds("c4.parried=yes"));
       said("c4_bellows", at, 0);
+      check("Emptyfold: " + (at == 0 ? "asked, and she says it" : "not asked, which is allowed") + " (" + story.get("c4.village") + ")", story.get("c4.village").equals(at == 0 ? "asked" : ""));
       check("the hat goes to " + story.get("c4.hat"), story.holds("c4.hat,c4.paid.wager"));
       check("its end is " + story.get("c4.end"), story.get("c4.end").equals(ENDS[at]));
       check("the yard shows it", Chapter4Yard.stage(level) == (at == 0 ? Chapter4Works.BROKEN : Chapter4Works.SILENT));
