@@ -174,7 +174,7 @@ public final class Chapter3Place {
                continue;
             }
             int g = this.g(x, z), raw = this.k.raw(x, z);
-            if (far(x, z) > 1.02 && Math.abs(raw - g) > 9) {
+            if (far(x, z) > 1.02 && Math.abs(raw - g) > 9 && this.steep(x, z)) {
                continue; // a steep bank of its own: it stays
             }
             for (int y = Math.min(raw, g - 2) - 1; y < g; y++) {
@@ -187,6 +187,16 @@ public final class Chapter3Place {
             }
          }
       }
+   }
+
+   /** A bank, and not one rock standing about by itself. */
+   private boolean steep(int x, int z) {
+      int many = 0;
+      for (int i = 0; i < 8; i++) {
+         int a = x + (int)Math.round(Math.cos(i * Math.PI / 4) * 7), b = z + (int)Math.round(Math.sin(i * Math.PI / 4) * 7);
+         many += Math.abs(this.k.raw(a, b) - this.g(a, b)) > 7 ? 1 : 0;
+      }
+      return many >= 3;
    }
 
    private static double brook(double z) {
@@ -269,6 +279,14 @@ public final class Chapter3Place {
                this.k.plan.remove(Chapter3Kit.key(x, g + 1, z));
             } else {
                this.k.set(x, g, z, (Math.hypot(x / 19.0, z / 13.5) < 1 ? PAVING : PATH).at(x, g, z));
+               if (x < -50 && Math.abs(z) < 3) { // the road goes up and down by steps
+                  int west = this.g(x - 1, z), east = this.g(x + 1, z);
+                  if (west == g - 1 && east >= g) {
+                     this.k.set(x, g, z, stair(Blocks.ANDESITE_STAIRS, Direction.EAST));
+                  } else if (east == g - 1 && west >= g) {
+                     this.k.set(x, g, z, stair(Blocks.ANDESITE_STAIRS, Direction.WEST));
+                  }
+               }
             }
          }
       }
