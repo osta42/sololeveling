@@ -543,16 +543,16 @@ final class Chapter5Place {
             this.k.set(x, y + 2, 11, c < 0.2 ? Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 2).setValue(BlockStateProperties.LIT, true) : c < 0.45 ? Blocks.FLOWER_POT.defaultBlockState() : Blocks.POTTED_FERN.defaultBlockState());
          }
       }
-      // the awning: sailcloth on eight poles, mended
+      // the awning: sailcloth on six poles, mended, heavy between them
       for (int x = -17; x <= -5; x++) {
+         int hang = Math.floorMod(x + 17, 6) >= 2 && Math.floorMod(x + 17, 6) <= 4 ? 1 : 0;
          for (int z = 8; z <= 14; z++) {
-            int up = z == 11 ? 5 : Math.abs(z - 11) == 1 ? 5 : 4;
-            boolean low = Math.abs(z - 11) == 3;
-            Block cloth = chance(Math.floorDiv(x, 2), 44, Math.floorDiv(z, 3)) < 0.12 ? Blocks.BROWN_WOOL : Math.floorMod(x, 4) < 2 ? Blocks.WHITE_WOOL : Blocks.LIGHT_GRAY_WOOL;
-            if (low && Math.floorMod(x, 2) == 0) {
-               this.k.set(x, y + up - 1, z, cloth);
+            int v = 9 - Math.abs(z - 11) - hang; // in half blocks over the ground
+            Block cloth = Math.floorMod(x, 6) < 3 ? Blocks.SMOOTH_SANDSTONE_SLAB : Blocks.SMOOTH_QUARTZ_SLAB;
+            this.k.set(x, y + v / 2 + 1, z, slab(cloth, v % 2 == 1));
+            if (Math.abs(z - 11) == 3 && Math.floorMod(x, 2) == 0) {
+               this.k.set(x, y + v / 2 + 1, z + Integer.signum(z - 11), faced(chance(x, 45, z) < 0.25 ? Blocks.BROWN_WALL_BANNER : Blocks.WHITE_WALL_BANNER, z < 11 ? Direction.NORTH : Direction.SOUTH));
             }
-            this.k.set(x, y + up, z, cloth);
          }
       }
       for (int x : new int[] {-17, -11, -5}) {
