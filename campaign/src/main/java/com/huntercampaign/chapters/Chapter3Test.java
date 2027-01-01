@@ -454,6 +454,12 @@ public final class Chapter3Test {
 
    private static final int[] LAST = new int[3];
 
+   /** How many of Madder's cloths hang there, and how many of them are white. */
+   private static int[] cloths() {
+      List<Chapter3Cloth> all = level.getEntitiesOfClass(Chapter3Cloth.class, new AABB(Fields.origin("chapter3")).inflate(140.0, 90.0, 120.0), one -> one.mine() && one.isAlive());
+      return new int[] {all.size(), (int)all.stream().filter(one -> one.color() == Chapter3Cloth.PALE).count()};
+   }
+
    private static void after(String done) {
       Story story = Story.of(hunter);
       switch (done) {
@@ -476,9 +482,15 @@ public final class Chapter3Test {
             white += level.getBlockState(o.offset(Chapter3Place.YELLOW[0], Chapter3Place.CF, Chapter3Place.YELLOW[1])).is(Blocks.YELLOW_CONCRETE) ? 0 : 1;
             check("the three vats have their colours back (" + white + " white)", white == 0);
          }
+         case "cellar" -> {
+            int[] all = cloths();
+            check("every cloth hangs there once (" + all[0] + " of " + Chapter3Place.draw(level).cloths.size() + ", " + all[1] + " white)", all[0] == Chapter3Place.draw(level).cloths.size() && all[1] > 50);
+         }
          case "drain" -> check("the drain is plugged, the book is " + story.get("c3.book"), Chapter3Ground.of(level).drain == 2 && story.get("c3.book").equals(run == 0 ? "burnt" : "kept"));
          case "phial" -> {
             check("the phial went to " + story.get("c3.phial"), story.get("c3.phial").equals(run == 0 ? "greer" : "town"));
+            int[] all = cloths();
+            check("the town's cloths " + (run == 0 ? "are white still" : "have their colours") + " (" + all[1] + " white)", run == 0 ? all[1] > 50 : all[1] == 0);
             check("one red thing, or all the colours", run == 0 ? People.get(level, "pia_red") != null && People.get(level, "pia") == null && !Chapter3Ground.of(level).coloured : Chapter3Ground.of(level).coloured && !Chapter3Colour.busy());
          }
          default -> {
