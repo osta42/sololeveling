@@ -2,6 +2,7 @@ package com.huntercampaign.client;
 
 import com.huntercampaign.Campaign;
 import com.huntercampaign.Company;
+import com.huntercampaign.Steps;
 import com.huntercampaign.Talk;
 import com.huntercampaign.Tess;
 import java.nio.file.Files;
@@ -34,7 +35,8 @@ final class TessShots {
    }
 
    private static final List<View> VIEWS = List.of(new View("1-front", 20, 2.4, 0.0, ""), new View("2-side", 100, 2.4, 0.0, ""), new View("3-back", 200, 2.4, 0.0, ""), new View("4-face", 12, 1.15, 0.12, ""),
-      new View("5-aim", 50, 2.6, 0.0, "aim"), new View("6-down", 35, 2.4, -0.3, "down"), new View("7-walk", 75, 3.2, 0.0, "walk"), new View("8-talk", 15, 2.6, -0.45, "talk"), new View("9-passing", 15, 3.0, 0.0, "says"));
+      new View("5-aim", 50, 2.6, 0.0, "aim"), new View("6-down", 35, 2.4, -0.3, "down"), new View("7-walk", 75, 3.2, 0.0, "walk"), new View("8-talk", 15, 2.6, -0.45, "talk"), new View("9-passing", 15, 3.0, 0.0, "says"),
+      new View("10-goal", 15, 3.0, 0.0, "goal"), new View("11-journal", 15, 3.0, 0.0, "journal"), new View("12-card", 15, 3.0, 0.0, "card"));
    private int titled, in, t;
    private boolean begun, done;
    private double x, y, z;
@@ -69,11 +71,11 @@ final class TessShots {
       mc.mouseHandler.releaseMouse();
       if (phase == 0) {
          mc.setScreen(null);
-         mc.options.hideGui = !view.does.equals("talk") && !view.does.equals("says");
+         mc.options.hideGui = !List.of("talk", "says", "goal", "journal").contains(view.does);
          server.execute(() -> this.place(server.getPlayerList().getPlayers().getFirst(), view));
       }
       // looks at her from the side wanted
-      if (phase > 0 && !(mc.screen instanceof TalkScreen)) {
+      if (phase > 0 && mc.screen == null) {
          mc.player.setYRot(0.0F);
          mc.player.yRotO = 0.0F;
          mc.player.setXRot(6.0F);
@@ -87,6 +89,18 @@ final class TessShots {
       }
       if (phase == 34 && view.does.equals("says")) {
          TalkHud.say(new Talk.Passing("Tess", "I'm fine. I'm just going to kneel here a while."));
+      }
+      if (phase == 20 && view.does.equals("goal")) {
+         GoalHud.take(new Steps.Goal("Chapter One: Threescore", "Find a way into the Toll Pit", "Find Ivo", List.of(), true));
+      }
+      if (phase == 10 && view.does.equals("card")) {
+         GoalHud.take(new Steps.Card("CHAPTER ONE", "THREESCORE"));
+      }
+      if (phase == 20 && view.does.equals("journal")) {
+         server.execute(() -> server.getCommands().performPrefixedCommand(server.getPlayerList().getPlayers().getFirst().createCommandSourceStack().withPermission(4), "campaign step scales"));
+      }
+      if (phase == 40 && view.does.equals("journal")) {
+         mc.setScreen(new JournalScreen());
       }
       if (phase == 48 && mc.screen instanceof TalkScreen talk) {
          talk.finish(1);

@@ -103,6 +103,8 @@ public final class Talk {
       var registrar = event.registrar("1");
       registrar.playToClient(Show.TYPE, Show.CODEC, (payload, context) -> shown.accept(payload));
       registrar.playToClient(Passing.TYPE, Passing.CODEC, (payload, context) -> passed.accept(payload));
+      registrar.playToClient(Steps.Goal.TYPE, Steps.Goal.CODEC, (payload, context) -> Steps.goal.accept(payload));
+      registrar.playToClient(Steps.Card.TYPE, Steps.Card.CODEC, (payload, context) -> Steps.card.accept(payload));
       registrar.playToServer(Pick.TYPE, Pick.CODEC, (payload, context) -> {
          if (context.player() instanceof ServerPlayer hunter) {
             pick(hunter, payload.serial(), payload.answer());
@@ -237,6 +239,10 @@ public final class Talk {
    }
 
    private static void act(ServerPlayer hunter, String act) {
+      if (act.startsWith("done.")) { // "done.post": that step of the story is over
+         Steps.done(hunter, act.substring(5));
+         return;
+      }
       Tess tess = Company.tess(hunter);
       switch (act) {
          case "" -> {

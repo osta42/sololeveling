@@ -1,0 +1,17 @@
+{
+  "chapter": "Chapter One",
+  "name": "Threescore",
+  "steps": [
+    {"id": "cart", "goal": "", "where": "ditch", "xp": 0, "journal": "I answered a notice that said HANDS WANTED. Tess Marlow fetched me with a cart of flour. Somewhere a bell rang, and the horses bolted. She says there was no bell."},
+    {"id": "tollmen", "goal": "Keep Tess alive", "where": "ditch", "xp": 120, "journal": "Three toll men came for the flour. We beat them. I got quicker in the middle of it, and there is a window in the air that only I can see."},
+    {"id": "town", "goal": "Follow Tess into Threescore", "where": "ditch", "xp": 80, "journal": "Threescore was built for sixty families. Nine are left. Most of the others cut slate in the Toll Pit, for debts that only grow."},
+    {"id": "toll", "goal": "", "where": "ditch", "xp": 0, "journal": "A man named Ruddock came for the week's toll. He put me on the ground with one blow. He has a window too."},
+    {"id": "roof", "goal": "Make the old post house fit to sleep in", "where": "ditch", "xp": 180, "journal": "The empty post house is mine now. Behind a loose board I found a bag of letters. The name on it is I. Marlow."},
+    {"id": "post", "goal": "Meet Osbert at the bell post at midnight", "where": "bell", "xp": 120, "long": "Find Ivo", "journal": "The bell is real: Osbert, who is deaf, feels it in the wood. Tess's brother Ivo heard it two years ago, grew strong as I do, and walked off after it. Ruddock knows where they go."},
+    {"id": "way", "goal": "Find a way into the Toll Pit", "where": "bell", "xp": 250, "journal": "There is more than one way into the Pit."},
+    {"id": "pit", "goal": "Get the people out of the Toll Pit", "where": "bell", "xp": 500, "journal": "Twenty-two people are out of the Pit. Ivo's name stood in Ruddock's book: he went on to a village called Emptyfold."},
+    {"id": "ruddock", "goal": "Bring down Ruddock", "where": "bell", "xp": 0, "journal": "Ruddock is beaten. He says all who hear the bell walk in, towards it, and that he never had the courage."},
+    {"id": "scales", "goal": "Decide what happens to Ruddock", "where": "people", "xp": 200, "journal": "The town asked me what to do with Ruddock, and I told them."},
+    {"id": "home", "goal": "Go home to Threescore", "where": "people", "xp": 250, "journal": "Twelve chimneys smoke. Tomorrow Tess and I go to Emptyfold, three days inwards, after Ivo. And somebody else in the street heard the bell."}
+  ]
+}

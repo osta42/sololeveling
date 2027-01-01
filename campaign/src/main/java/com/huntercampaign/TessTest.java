@@ -275,6 +275,32 @@ public final class TessTest {
          tess().teleportTo(-34.5, Y - 4, -9.5);
       });
       within(260, "fallen into a pit, she is out again", () -> tess().getY() > Y - 0.5 && tess().distanceTo(hunter) < 14.0);
+      // the story's road
+      once(() -> {
+         List<String> faults = Steps.faults();
+         faults.forEach(fault -> Campaign.LOG.info("[campaign test] steps: {}", fault));
+         check("the road is whole (" + Steps.road.size() + " steps, " + Steps.road.stream().mapToInt(Steps.Step::xp).sum() + " XP)", faults.isEmpty() && Steps.road.size() == 11);
+         Steps.begin(hunter);
+         check("the story begins with the cart", Steps.now(hunter).equals("cart"));
+         check("a step out of turn does nothing", !Steps.done(hunter, "pit") && Steps.now(hunter).equals("cart"));
+         long had = com.sololeveling.Sys.data(hunter).xp;
+         int level = com.sololeveling.Sys.data(hunter).level;
+         Steps.done(hunter, "cart");
+         Steps.done(hunter, "tollmen");
+         check("a step pays its XP (level " + com.sololeveling.Sys.data(hunter).level + ")", com.sololeveling.Sys.data(hunter).level > level || com.sololeveling.Sys.data(hunter).xp > had);
+         level = com.sololeveling.Sys.data(hunter).level;
+         had = com.sololeveling.Sys.data(hunter).xp;
+         check("and pays it once", !Steps.done(hunter, "tollmen") && com.sololeveling.Sys.data(hunter).level == level && com.sololeveling.Sys.data(hunter).xp == had);
+         check("no lasting goal before the bell", Steps.state(hunter, false).lasting().isEmpty() && Steps.state(hunter, false).journal().size() == 2);
+         for (String id : new String[] {"town", "toll", "roof", "post"}) {
+            Steps.done(hunter, id);
+         }
+         check("after it, Find Ivo stays", Steps.state(hunter, false).lasting().equals("Find Ivo") && Story.of(hunter).get("where").equals("bell"));
+         for (String id : new String[] {"way", "pit", "ruddock", "scales", "home"}) {
+            Steps.done(hunter, id);
+         }
+         check("the chapter ends, with eleven entries", Steps.now(hunter).equals("end") && Steps.state(hunter, false).journal().size() == 11 && Steps.state(hunter, false).goal().isEmpty());
+      });
       // talking
       once(() -> {
          Talk.open(hunter, tess(), "cart");

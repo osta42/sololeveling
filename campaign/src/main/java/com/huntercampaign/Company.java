@@ -289,6 +289,8 @@ public final class Company {
             ServerPlayer hunter = context.getSource().getPlayerOrException();
             return Talk.open(hunter, tess(hunter), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "id")) ? 1 : 0;
          })))
+         .then(net.minecraft.commands.Commands.literal("step").then(net.minecraft.commands.Commands.argument("id", string).executes(context ->
+            Steps.jump(context.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "id")) ? 1 : 0)))
          .then(net.minecraft.commands.Commands.literal("set").then(net.minecraft.commands.Commands.argument("name", string).then(net.minecraft.commands.Commands.argument("word", string).executes(context -> {
             Story.of(context.getSource().getPlayerOrException()).set(com.mojang.brigadier.arguments.StringArgumentType.getString(context, "name"),
                com.mojang.brigadier.arguments.StringArgumentType.getString(context, "word"));

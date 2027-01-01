@@ -17,10 +17,12 @@
     },
     "where": {
       "say": [
-        "We hit a ditch, you hit three men, and I lost a wheel.",
-        "Threescore's over the hill. Bed first."
+        {"if": "!where", "say": "Ask me again when something has happened."},
+        {"if": "where=ditch", "say": "We hit a ditch, you hit three men, and I lost a wheel. Threescore's over the hill. Bed first."},
+        {"if": "where=bell", "say": "You hear a bell. So did my brother, and he walked off after it. Ruddock knows where to. So: Ruddock."},
+        {"if": "where=people", "say": "We've got our people back. Now everybody's staring at you about Ruddock. Sorry."}
       ],
-      "answers": [{"say": "Bed first."}]
+      "answers": [{"say": "Right."}]
     },
     "teach": {
       "say": ["I can tell you what I see. You'll have to do the rest."],

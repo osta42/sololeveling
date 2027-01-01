@@ -11,10 +11,21 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = Campaign.MODID, dist = Dist.CLIENT)
 public final class CampaignClient {
+   static final net.minecraft.client.KeyMapping JOURNAL = new net.minecraft.client.KeyMapping("key.hunter_campaign.journal", org.lwjgl.glfw.GLFW.GLFW_KEY_HOME, "key.categories.hunter_campaign");
+
    public CampaignClient(IEventBus bus) {
       bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(TessModel.LAYER, TessModel::layer));
       bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(Campaign.TESS.get(), TessRender::new));
       bus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(Campaign.id("talk"), TalkHud::draw));
+      bus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(Campaign.id("goal"), GoalHud::draw));
+      bus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) -> event.register(JOURNAL));
+      NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> {
+         while (JOURNAL.consumeClick()) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new JournalScreen());
+         }
+      });
+      com.huntercampaign.Steps.goal = GoalHud::take;
+      com.huntercampaign.Steps.card = GoalHud::take;
       Talk.shown = TalkScreen::show;
       Talk.passed = TalkHud::say;
       if (Boolean.getBoolean("huntercampaign.shots")) {
