@@ -1,0 +1,12 @@
+{
+  "who": "Toll man",
+  "passing": {
+    "toll_sword": ["Flour pays toll. So do you."],
+    "toll_shield": ["My turn. Mind the door."],
+    "toll_waiter": ["After you. No, please. After you."],
+    "toll_sword_down": ["My teeth! That was both of them!"],
+    "toll_shield_down": ["It was a good door. It was somebody's front door."],
+    "toll_waiter_down": ["I waited. I did everything right, and I waited."],
+    "again": ["Stay. Breathe. Again.", "Behind the wheel. Breathe. Good. Again.", "You're not dead, you're just lying down. Up."]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "who": "Slate cutter",
+  "start": "where",
+  "nodes": {
+    "where": {
+      "say": [
+        {"if": "!foes.shed=wait", "say": "It's off. Look at that, it's off. Where do we go?"},
+        {"if": "foes.shed=wait", "say": "We're still here. We've been very quiet. Now?"}
+      ],
+      "answers": [
+        {"say": "Up the drain, now. They'll hear you.", "to": "go", "do": "foes.shed.go"},
+        {"say": "Wait here. Be quiet.", "to": "wait", "do": "foes.shed.wait"}
+      ]
+    },
+    "go": {"say": ["Ten of us in boots? They'll hear us in the next valley. Come on, come on."]},
+    "wait": {"say": ["All right. But they look in when the whistle blows. Don't be long."]}
+  }
+}

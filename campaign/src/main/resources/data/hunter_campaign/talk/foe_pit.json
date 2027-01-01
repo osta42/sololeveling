@@ -1,0 +1,15 @@
+{
+  "who": "Guard",
+  "passing": {
+    "seen": ["You! You're not on my list!", "Hey! Who let you out?", "There! Over there!"],
+    "overseer": ["Intruder! Every man to me!"],
+    "overseer_down": ["Not the whistle. Please. It was my father's."],
+    "lost": ["...Must have been a rat.", "Gone. Good. I never saw anybody."],
+    "soon": ["(The whistle, any moment now.)"],
+    "three": ["Three more. They know we're here."],
+    "shed": ["(One of them is going to look into the shed.)"],
+    "chained": ["Back on the chain, all of you!"],
+    "gone": ["(That was the last of them. They are out.)"],
+    "again": ["You're up. Good. What's beaten stays beaten.", "Breathe. We came this far, we'll come this far again.", "He got you. It happens. Mostly to you."]
+  }
+}
