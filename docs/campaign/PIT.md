@@ -42,8 +42,8 @@ Heights count from the floor (0). North is up; the gate is in the south.
 **Workers' steps** (two wide, steep) cut the road short: top bench to 21 in the east, 21 to 14 in the south, 14 to 7 above the Weigher.
 
 ## The whistle
-- `pit.guard.1` to `.14`: **an odd one and the even one after it are one pair; at the whistle they change places.** 1 and 2 gate, 3 and 4 top bench, 5 and 6 the bench at 21, 7 and 8 at 14, 9 and 10 shed and cage, 11 and 12 the Weigher's bench, 13 and 14 the yard and the counting house.
-- `pit.hide.1` to `.14`: places behind a stack or a cart, in the order of the road. Each is out of sight of the guards of its bench at one watch or at both (tested).
+- `pit.guard.1` to `.16`, eight pairs (1 and 2, 3 and 4 ...). **Every second pair stands empty, and at the whistle all move on by one pair** (`FOES.md`). The round goes down by the road and up by the workers' steps: gate, west bench (21), shed and cage, yard, Weigher's bench, south bench (21), top bench in the east, top bench in the south-east, gate. Keep the number of pairs even, or two neighbours stand at once.
+- `pit.hide.1` to `.20`: places behind a stack or a cart, at least one on the bench of every post. A crouching hunter there is out of every guard's sight at one watch or at both (tested with the sight in `FOES.md`).
 - `pit.overseer`: a boarded stage high in the east, seen from everywhere, and seeing everything.
 
 ## Spots beyond the agreed names
@@ -52,6 +52,12 @@ Heights count from the floor (0). North is up; the gate is in the south.
 
 ## Ruddock's floor
 17 by 17 of level slate between two trestles, 10 blocks free over it. Six loads of slate hang over `pit.slate.1` to `.6`, from beams at 16. `pit.wake` is at the foot of the eastern trestle.
+
+## The Weigher's ground
+About 29 by 16 blocks of level stone on the bench at 7, one drop of 7 along its north side.
+
+## The way out for the freed
+From the shed (`pit.shed`) south along the bench and into a **side drain** in its east wall, where the rain of the bench ran in; it meets the steps up to `pit.drain`. 51 blocks. It is there because captives look for a way only 16 blocks far, and the stair behind the stacks leads away from where they want to go. A hunter can use it too.
 
 ## To find
 - The drainkeeper's corner in the settling hall: a chest, a candle that somebody still lights.
@@ -62,5 +68,5 @@ Heights count from the floor (0). North is up; the gate is in the south.
 Everything is drawn into an array first and written once, so a second build changes nothing. The height of the land is kept with the world at the first build (`hunter_campaign_pit`). Every cut face is backed with rock, so caves and water behind it stay shut. The water of the pool has a swamp's colour (the biome of the pool alone is changed); all else is blocks.
 
 ## Tests
-`bash hollowcrown/tools/test-game.sh :campaign:runFieldServer -Pfield=pit`: on a flat field and on a copy of the real rise. Second build equal; nothing runs or falls in six seconds; all spots free; Ruddock's floor; the front road and the way from the shed out through the drain by the game's own path finding; all three ways block by block; nobody can get stuck anywhere, however they fell; the hiding places; light.
+`bash hollowcrown/tools/test-game.sh :campaign:runFieldServer -Pfield=pit`: on a flat field and on a copy of the real rise. Second build equal; nothing runs or falls in six seconds; all spots free; Ruddock's floor; the front road and the way from the shed out through the drain by the game's own path finding; all three ways block by block; nobody can get stuck anywhere, however they fell; the hiding places; light; and what the foes ask of the ground, with a captive's own body: every guard's way to the other post of his pair and to the next pair, looking again every three blocks as the foes do; the ten freed from the shed to the drain; the Weigher's ground.
 Pictures: `:campaign:runViewsClient -Pviews=pit`, and with `-Pdir=land` on the real land (`TollPitShots.java` says how). The land run builds with the command itself and, when the pictures are done, asks all the questions above of the pit on the real land (only not the second build).

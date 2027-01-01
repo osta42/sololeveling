@@ -20,7 +20,7 @@ final class TollPitDrain {
    private final List<int[]> hollow = new ArrayList<>(), floors = new ArrayList<>();
    private final boolean[] inside = new boolean[W * W * H];
    /** Where the grate is: u of the first step; the way in lies east of it. */
-   int mouth, high;
+   int mouth, high, side;
 
    TollPitDrain(TollPitShape s) {
       this.s = s;
@@ -120,6 +120,17 @@ final class TollPitDrain {
             this.hole(u, 8 + i, -11 + i, i < 2 ? 4 : 14 - 8 - i + 2);
             steps.add(new int[] {u, 9 + i, -11 + i, 0});
          }
+      }
+      // a side drain from the bench by the shed: the rain of the bench ran in here, and the freed run out by it
+      for (int u = 50; u > 30 && (u > 46 || Math.max(this.s.top(u, 12), this.s.top(u, 13)) > 14); u--) {
+         int h = 14 + Math.max(0, u - 47);
+         for (int v = 12; v <= 13; v++) {
+            this.hole(u, h, v, u > 46 ? 4 : 3);
+            if (u > 46) {
+               steps.add(new int[] {u, h + 1, v, 1});
+            }
+         }
+         this.side = u;
       }
       // and down to the water
       for (int u = 31; u >= 21; u--) {
