@@ -135,6 +135,15 @@ public final class TollPitTest {
       check(name + ": a second build changes nothing (" + again + " blocks)", again == 0 && sum(middle) == first);
    }
 
+   /** The same questions asked of a pit that stands on real land (TollPitShots asks them when its pictures are done). */
+   static void ask(ServerLevel of, BlockPos middle, String name) {
+      level = of;
+      passed = failed = 0;
+      first = sum(middle);
+      settled(middle, name);
+      Campaign.LOG.info("[field pit] {} {}: {} passed, {} failed", name, failed == 0 ? "PASSED" : "FAILED", passed, failed);
+   }
+
    /** Six seconds later: water has had the time to run and sand to fall. */
    private static void settled(BlockPos middle, String name) {
       int moved = TollPit.build(level, middle, TollPit.Field.NONE);

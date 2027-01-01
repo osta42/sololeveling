@@ -36,7 +36,7 @@ Heights count from the floor (0). North is up; the gate is in the south.
 | | How it goes | Feels like |
 |---|---|---|
 | **The front road** (`pit.gate`) | Gate with a loft over it, then one cart road that winds down once round the whole pit, clockwise: S, W, N, E, S, W. About 260 steps, every guard on it | A fight, longer with each bench |
-| **The drain** (`pit.drain`) | Rain gathers in the hollow east of the pit. A broken grate, steps, a settling hall with still water, steps under the benches, a landing with a stair up into the sorting shed, then water to the chin, a short dive, and out into the black pool. A ladder leads up to the counting house porch | Dark, water, alone. No guard |
+| **The drain** (`pit.drain`) | Rain gathers in the hollow east of the pit. A narrow cutting with steps down from the grass, a broken grate, steps, a settling hall with still water, steps under the benches, a landing with a stair up into the sorting shed, then water to the chin, a short dive, and out into the black pool. A ladder leads up to the counting house porch | Dark, water, alone. No guard |
 | **The crane** (`pit.crane`) | Steps up the steep west side, a ladder up the wheel tower, a bridge of 32 blocks over the benches, then 50 blocks down the mast with four landings. Or jump: the water is 7 deep | A climb, and the best view |
 
 **Workers' steps** (two wide, steep) cut the road short: top bench to 21 in the east, 21 to 14 in the south, 14 to 7 above the Weigher.
@@ -63,4 +63,4 @@ Everything is drawn into an array first and written once, so a second build chan
 
 ## Tests
 `bash hollowcrown/tools/test-game.sh :campaign:runFieldServer -Pfield=pit`: on a flat field and on a copy of the real rise. Second build equal; nothing runs or falls in six seconds; all spots free; Ruddock's floor; the front road and the way from the shed out through the drain by the game's own path finding; all three ways block by block; nobody can get stuck anywhere, however they fell; the hiding places; light.
-Pictures: `:campaign:runViewsClient -Pviews=pit`, and with `-Pdir=land` on the real land (`TollPitShots.java` says how).
+Pictures: `:campaign:runViewsClient -Pviews=pit`, and with `-Pdir=land` on the real land (`TollPitShots.java` says how). The land run builds with the command itself and, when the pictures are done, asks all the questions above of the pit on the real land (only not the second build).
