@@ -14,7 +14,12 @@ fi
 # too long a path for git on Windows: without it the land is another one
 far="hollowcrown/src/main/resources/resourcepacks/height/terrain_tectonic_terralith/data/minecraft/worldgen/density_function/overworld/noise_router/initial_density_without_jaggedness.json"
 [ -s "$far" ] || git -c core.longpaths=true checkout -- "$far" || exit 1
-[ "$1" = new ] && rm -rf "$run/world" "$run/progress.txt" "$run/spots.txt"
+# the rivers of a stretch of land take a minute or two to plan: what is planned is kept, it depends on seed and mods alone
+if [ "$1" = new ]; then
+  rm -rf "$run/rivers"; [ -d "$run/world/streamsreflowing" ] && mv "$run/world/streamsreflowing" "$run/rivers"
+  rm -rf "$run/world" "$run/progress.txt" "$run/spots.txt" "$run"/make-*.txt
+  [ -d "$run/rivers" ] && mkdir -p "$run/world" && mv "$run/rivers" "$run/world/streamsreflowing"
+fi
 bash campaign/tools/compile.sh || exit 1
 for n in $(seq 1 20); do
   log="$run/make-$n.txt"

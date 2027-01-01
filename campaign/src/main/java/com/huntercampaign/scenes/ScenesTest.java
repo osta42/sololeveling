@@ -911,6 +911,9 @@ public final class ScenesTest {
 
    private static boolean ask(String who) {
       Mob one = person(who);
+      if (one == null && SEQUENCE && !go(Spots.get(level, "town.square").at(), 6.0)) {
+         return false; // on the finished map only the land round the hunter is in the game: back to the town first
+      }
       if (one == null) {
          if (once("no " + who)) {
             check(who + " is in the town", false);
