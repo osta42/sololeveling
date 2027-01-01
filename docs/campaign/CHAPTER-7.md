@@ -37,9 +37,9 @@ Nobody called them. **Osbert has written to everybody you ever did something for
 | Wat with Greer (2) | Nobody, yet. His lamp stands in the castle's gate | see scene 6 |
 | Greer's bell broken (4) | **The crane crew from the Casting Yard:** her people, yours now | bring ladders, and shame |
 | Greer's bell used (4) | **Hearers,** on the hill, far off, standing | they do not come nearer. They listen |
-| Ivo asked (5) | **Ivo,** who has brought his walkers home and turned round | *"I know the way. I've stood in front of it long enough."* |
-| Ivo at home (5) | A letter from Ivo, which Marrit forgets to give you until scene 4 | |
-| Ivo at the camp (5) | A lamp on the mist, behind you. It was not there yesterday | |
+| Ivo (5), one telling | **(kept back)** | he knows the way |
+| Ivo (5), another | A letter, which Marrit forgets to give you until scene 4 | |
+| Ivo (5), the third | A lamp on the mist, behind you. It was not there yesterday | |
 
 Each can be spoken to, none has to be. Whoever speaks to Marrit last hears: *"Well? It won't storm itself."*
 
@@ -66,7 +66,7 @@ Two fights, in the goal line's small list: **the courtyard** and **the great hal
 
 *Those who once shut their doors when you came to the square stand there with their backs to this one.* Nobody remarks on it.
 
-(If Ivo went home: here Marrit remembers the letter. *"Tess. The thing you're cross with is only lonely. I was. Come back for supper. I."*)
+(In one telling of chapter 5, here Marrit remembers a letter **(kept back)**.)
 
 ## 5. Up
 Three fights, in the small list: **the chapel, the upper hall, the throne room.** No talk on the stairs beyond one line each; Tess stays at the door of every fight and says one thing when you fall. It is the castle as it stands, and the climb belongs to it.
@@ -99,7 +99,7 @@ Everybody is there. **Only one can wait at the last door;** the others hold the 
 | **Marrit** | always | mends what you hold, each time you come up |
 | **Ruddock** | he is there | tells you what he would not say before others |
 | **Greer** | she trusts you | she knows what the next one is like; she has read about all of them |
-| **Ivo** | you asked him | he can hear when it is about to ring |
+| **Ivo** | in one telling of chapter 5 | he can hear when it is about to ring |
 | **Wat** | never | he asks. Everybody says no at the same time |
 
 *Kept as `c7.with`.* Nobody is offended, except Marrit.

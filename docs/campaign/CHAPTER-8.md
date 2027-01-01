@@ -86,7 +86,7 @@ Marrit has cast it from **(kept back)**. It is small. It is meant to reach as fa
 | Wat (2) | He sits between two people who have not told him a single lie all evening; or he comes with Greer, and has the better coat |
 | The medicine (3) | Madder's colours on the tablecloth, or not; and **(kept back)** |
 | Greer (3, 4, 7) | **(kept back)** |
-| Ivo (5) | At the table; or at the gate, with a lamp, just now; or at its end with forty people you last saw in the fog |
+| Ivo (5) | three tellings **(kept back)** |
 | Who waited (7) | They sit next to you, and tell everybody it was nothing |
 | What you said at the fire (6) | Tess asks you again. You may say the same, or not |
 

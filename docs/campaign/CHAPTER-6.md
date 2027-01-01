@@ -24,9 +24,7 @@ Nothing new is built. All of it stands in the land today; the chapter brings peo
 
 What she says first hangs on what became of Ivo in chapter 5:
 
-> **Tess** *(he went home):* Ivo's at home, eating for three. I ought to be there.
-> **Tess** *(he stayed at the camp):* He wouldn't come. So I'll go and stop the thing he's waiting for.
-> **Tess** *(you asked him):* He's walking them home. All of them. He said one of us should see what it was.
+> **Tess:** *(three tellings, one for each end of chapter 5; kept back)*
 
 - You don't have to come.
 - Why are you coming?
@@ -95,7 +93,7 @@ Three things to look at, in any order, each with one line from Tess; the guards 
 
 > **Tess** *(kept back: the thing she notices)*
 
-*Somebody in the book of guests is known to you: the last line, in fresh ink.* It is Greer's hand, and she has written **two** nights, one for a name you have heard from her **(kept back)**.
+The last line in the book is in fresh ink, and in a hand you know **(kept back)**.
 
 ## 5. The Rays' Shoal
 *Dunes as pale as milk. Something goes round in them with a fin like a sail.*
@@ -121,7 +119,7 @@ Tess gives the chapter's answer, in three plain lines **(kept back)**. You may s
 
 - Then we should tell him.
 - That's the saddest thing I ever heard.
-- We did that too. With Ivo.
+- *(a third answer, kept back)*
 
 *(Kept as `c6.said`.)*
 
