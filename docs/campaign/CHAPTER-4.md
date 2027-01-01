@@ -283,4 +283,36 @@ Tess takes the paper to the lamp. She looks at how the man is standing.
 - In the duel a parry or a clean step is worth more than any blow: it is the only thing that opens her.
 
 ## What was decided while building
-*(filled in below as it is built)*
+- **Greer of the yard is a body of her own** (`c4_greer`), not the town's Greer: she fights beside the hunter, teaches, is pinned, and duels. She is there only while this chapter runs and is never saved.
+- **The crowd:** thirty-six people are really there (six with names and talks of their own); the other hundreds are heard of, not seen. They work, sit down at the table, stand round the floor, or take their hats off, all from one word of the scene. Who is spoken to outside a scene has a line.
+- **Hot is soft:** a clinker counts almost nothing while it is dark, all of it for two seconds after it has landed, and three times when a shield or Greer's sabre has opened it. One that cannot reach the hunter crumbles and comes up beside them.
+- **The mother clinker** of the third wave is almost twice as big, takes three times as long, and drops a small one each time it lands.
+- **The lessons** ask for two right answers each. Greer only taps; a wrong step costs nothing and she says what it was.
+- **The duel** has three parts and keeps the part reached. The first fall is none (she owes you one). After every later fall one wakes at the edge of the floor, whole; Tess says what it was, and after five falls says exactly which blow it was.
+- **One blow never takes more than 8.5%** of Greer, and no second more than 12.5%: a strong class cannot skip the fight, and a weak one always gets at least 1.4% through an opening.
+- **Lava in the runs** burns a tenth and throws the hunter out. Nobody loses their things in this chapter.
+- **"Supper for the door"** is asked at the end of scene 6, because that is the one evening when Greer stays at the fires. It can be refused.
+- **Two knocks for every choice:** the choice of scene 12 asks once more before it counts.
+- **The road up:** the yard lies on a hill about fifty blocks above the cutting, so the road looks for the gentlest way up by itself and is kept as it was first laid.
+- **What comes home** lies near Marrit's smithy, on the first level bit of ground that is in nobody's way. Chimneys: 5 more, or 2.
+- The way to the yard and back is told as a few days' walk: dark, then there. Who walks there on their own feet starts at the carts.
+
+| Part | Written | Built | Tested by the field test | Seen in pictures |
+|---|---|---|---|---|
+| 1 Forty kitchens | yes | yes | yes, both runs | the road |
+| 2 Hot is soft | yes | yes | yes | clinkers in three states |
+| 3 Four fires | yes | yes | yes | yes |
+| 4 Hands wanted | yes | yes | yes | the heap, the fires |
+| 5 The long table | yes | yes | yes | the table without the sitting |
+| 6 The back foot | yes | yes | yes, two right answers to each lesson | Greer on the floor |
+| 7 Night shift | yes | yes, three waves | yes | no |
+| 8 The cold furnace | yes | yes | yes, with the roof coming down | the halls, the Slagback |
+| 9 The pour | yes | yes | yes | yes |
+| 10 What was under it | yes | yes | yes | yes |
+| 11 Who taught you | yes | yes | yes: the first fall is none, later ones wake at the edge, a clumsy hunter wins in 3 to 7 minutes | Greer's stances |
+| 12 One stroke | yes | yes, both ends | yes, both | both |
+| 13 Counting smoke | yes | yes | yes, on a stand-in town | no |
+| The wager, A spoon that doesn't sing | yes | yes, as talks | **no**, only that the talks are whole | no |
+| Supper for the door | yes | yes | yes, taken once and refused once | no |
+
+**Not there:** voices, a song that is sung (notes only), faces that change, a scene of its own for the spoon (it is a talk at the heap). **Not tried by a person:** everything; whether the duel feels fair can only be said with a hand on the mouse.

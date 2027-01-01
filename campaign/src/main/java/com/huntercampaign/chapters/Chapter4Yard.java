@@ -38,8 +38,10 @@ public final class Chapter4Yard {
             floor = floor(level, middle);
          }
          kept.zero = middle.atY(floor);
-         kept.land = heights(level, kept.zero, Chapter4Shape.R);
-         kept.way = heights(level, kept.zero.offset(WAY, 0, 2), Chapter4Way.R);
+         kept.land = heights(level, kept.zero, Chapter4Shape.R, false);
+         kept.wayHigh = dry(level, kept.zero.getX() + WAY, kept.zero.getZ() + 2) - kept.zero.getY();
+         kept.way = heights(level, kept.zero.offset(WAY, kept.wayHigh, 2), Chapter4Way.R, true);
+         kept.road = new int[0];
          kept.stage = Chapter4Works.VEILED;
          kept.glow = kept.runs = 0;
          kept.setDirty();
@@ -48,11 +50,11 @@ public final class Chapter4Yard {
       works.all();
       works.fell(level);
       int changed = works.write(level);
-      Chapter4Way way = new Chapter4Way(kept.zero.offset(WAY, 0, 2), kept.way);
+      Chapter4Way way = new Chapter4Way(kept.zero.offset(WAY, kept.wayHigh, 2), kept.way);
       way.all();
       way.fell(level);
       changed += way.write(level);
-      trail(level, kept.zero);
+      trail(level, kept);
       spots(level, works, way);
       Campaign.LOG.info("[yard] built at {}: {} blocks changed, {} ms {}", kept.zero.toShortString(), changed, (System.nanoTime() - start) / 1000000, changed < 21 ? works.last + " " + way.last : "");
       return changed;
@@ -75,12 +77,21 @@ public final class Chapter4Yard {
       return Math.clamp(all.get(all.size() * 2 / 5), west - 20, west + 14);
    }
 
-   private static int[] heights(ServerLevel level, BlockPos zero, int r) {
+   /** The ground, or the face of the water over it: a road does not go through a pool. */
+   private static int dry(ServerLevel level, int x, int z) {
+      int y = Chapter4Kit.ground(level, x, z);
+      while (!level.getFluidState(new BlockPos(x, y + 1, z)).isEmpty()) {
+         y++;
+      }
+      return y;
+   }
+
+   private static int[] heights(ServerLevel level, BlockPos zero, int r, boolean wet) {
       int w = 2 * r + 1;
       int[] land = new int[w * w];
       for (int u = -r; u <= r; u++) {
          for (int v = -r; v <= r; v++) {
-            land[(u + r) * w + v + r] = Chapter4Kit.ground(level, zero.getX() + u, zero.getZ() + v) - zero.getY();
+            land[(u + r) * w + v + r] = (wet ? dry(level, zero.getX() + u, zero.getZ() + v) : Chapter4Kit.ground(level, zero.getX() + u, zero.getZ() + v)) - zero.getY();
          }
       }
       return land;
@@ -100,20 +111,136 @@ public final class Chapter4Yard {
       }
    }
 
-   /** The road between the cutting and the rim, laid on the land as it is. */
-   private static void trail(ServerLevel level, BlockPos zero) {
-      int from = WAY + Chapter4Way.R + 1, to = -Chapter4Shape.R - 1, a = 2 + Chapter4Way.road(Chapter4Way.R), b = Chapter4Shape.road(-Chapter4Shape.R);
-      for (int u = from; u <= to; u++) {
-         int mid = (int)Math.round(a + (b - a) * (u - from) / (double)(to - from));
-         for (int v = mid - 1; v <= mid + 1; v++) {
-            double c = Chapter4Kit.chance(u, 3, v, 211);
-            BlockPos p = new BlockPos(zero.getX() + u, Chapter4Kit.ground(level, zero.getX() + u, zero.getZ() + v), zero.getZ() + v);
-            BlockState road = (c > 0.55 ? Blocks.PACKED_MUD : c > 0.25 ? Blocks.GRAVEL : Blocks.COARSE_DIRT).defaultBlockState();
-            if (level.getBlockState(p) != road) {
-               level.setBlock(p, road, Block.UPDATE_CLIENTS);
+   /** The road between the cutting and the rim. The yard may lie fifty blocks higher: the road then winds up the slope, half a block a step, and is remembered as it was first laid. */
+   private static void trail(ServerLevel level, Kept kept) {
+      BlockPos zero = kept.zero;
+      if (kept.road.length == 0) {
+         kept.road = wind(level, zero);
+         kept.setDirty();
+      }
+      int n = kept.road.length / 3;
+      java.util.Map<Long, double[]> cells = new java.util.TreeMap<>();
+      for (int i = 0; i < n; i++) {
+         for (int a = -2; a <= 2; a++) {
+            for (int b = -2; b <= 2; b++) {
+               double far = Math.hypot(a, b);
+               if (far < 1.6) {
+                  long key = (long)(kept.road[i * 3] + a) << 32 | kept.road[i * 3 + 1] + b & 0xFFFFFFFFL;
+                  double[] had = cells.get(key);
+                  if (had == null || far < had[0]) {
+                     cells.put(key, new double[] {far, kept.road[i * 3 + 2]});
+                  }
+               }
             }
          }
       }
+      BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+      cells.forEach((key, cell) -> {
+         int u = (int)(key >> 32), v = (int)(long)key, twice = (int)cell[1], h = Math.floorDiv(twice, 2);
+         double c = Chapter4Kit.chance(u, 3, v, 211);
+         lay(level, p.set(zero.getX() + u, zero.getY() + h, zero.getZ() + v), (c > 0.55 ? Blocks.PACKED_MUD : c > 0.25 ? Blocks.GRAVEL : Blocks.COARSE_DIRT).defaultBlockState());
+         for (int down = 1; down < 24; down++) { // stands on something
+            p.setY(zero.getY() + h - down);
+            if (level.getBlockState(p).isFaceSturdy(level, p, net.minecraft.core.Direction.UP) && down > 1) {
+               break;
+            }
+            lay(level, p, Chapter4Shape.rock(u, h - down, v));
+         }
+         boolean half = Math.floorMod(twice, 2) == 1;
+         for (int up = 1; up <= 5; up++) {
+            p.setY(zero.getY() + h + up);
+            lay(level, p, up == 1 && half ? Blocks.MUD_BRICK_SLAB.defaultBlockState() : Blocks.AIR.defaultBlockState());
+         }
+         int over = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, zero.getX() + u, zero.getZ() + v) - zero.getY() - h;
+         for (int up = 6; up <= over && over <= 15; up++) { // a cutting, not a hole
+            lay(level, p.setY(zero.getY() + h + up), Blocks.AIR.defaultBlockState());
+         }
+         for (int up = 6; up < 26; up++) { // and no tree hangs over it in the air
+            p.setY(zero.getY() + h + up);
+            BlockState there = level.getBlockState(p);
+            if (there.is(net.minecraft.tags.BlockTags.LOGS) || there.is(net.minecraft.tags.BlockTags.LEAVES)) {
+               lay(level, p, Blocks.AIR.defaultBlockState());
+            }
+         }
+      });
+   }
+
+   private static void lay(ServerLevel level, BlockPos p, BlockState state) {
+      if (level.getBlockState(p) != state) {
+         level.setBlock(p, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+      }
+   }
+
+   /** The cheapest way up, steepness counted dearly: u, v and twice the height of every step. */
+   private static int[] wind(ServerLevel level, BlockPos zero) {
+      int u0 = WAY + Chapter4Way.R + 1, u1 = -Chapter4Shape.R - 1, side = 84, w = u1 - u0 + 1, d = 2 * side + 1;
+      int fromV = 2 + Chapter4Way.road(Chapter4Way.R), toV = Chapter4Shape.road(-Chapter4Shape.R);
+      int[] high = new int[w * d], back = new int[w * d];
+      for (int a = 0; a < w; a++) {
+         for (int b = 0; b < d; b++) {
+            high[a * d + b] = dry(level, zero.getX() + u0 + a, zero.getZ() + b - side) - zero.getY();
+         }
+      }
+      double[] cost = new double[w * d];
+      java.util.Arrays.fill(cost, 1.0E9);
+      int first = fromV + side, last = (w - 1) * d + toV + side;
+      java.util.PriorityQueue<double[]> open = new java.util.PriorityQueue<>(java.util.Comparator.comparingDouble(o -> o[0]));
+      cost[first] = 0.0;
+      back[first] = -1;
+      open.add(new double[] {0.0, first});
+      while (!open.isEmpty()) {
+         double[] o = open.poll();
+         int at = (int)o[1], a = at / d, b = at % d;
+         if (at == last) {
+            break;
+         }
+         if (o[0] > cost[at]) {
+            continue;
+         }
+         for (int x = -2; x <= 2; x++) {
+            for (int y = -2; y <= 2; y++) {
+               int a1 = a + x, b1 = b + y;
+               if (x == 0 && y == 0 || a1 < 0 || b1 < 0 || a1 >= w || b1 >= d) {
+                  continue;
+               }
+               double far = Math.hypot(x, y), steep = Math.abs(high[a1 * d + b1] - high[at]) / far, more = o[0] + far * (1.0 + 14.0 * Math.max(0.0, steep - 0.35));
+               if (more < cost[a1 * d + b1]) {
+                  cost[a1 * d + b1] = more;
+                  back[a1 * d + b1] = at;
+                  open.add(new double[] {more, a1 * d + b1});
+               }
+            }
+         }
+      }
+      java.util.List<int[]> way = new java.util.ArrayList<>();
+      for (int at = last; at >= 0; at = back[at]) {
+         int[] here = {u0 + at / d, at % d - side, high[at]};
+         if (!way.isEmpty()) { // the strides of two are filled in
+            int[] next = way.getFirst();
+            if (Math.max(Math.abs(next[0] - here[0]), Math.abs(next[1] - here[1])) > 1) {
+               way.addFirst(new int[] {Math.floorDiv(next[0] + here[0], 2), Math.floorDiv(next[1] + here[1], 2), Math.floorDiv(next[2] + here[2], 2)});
+            }
+         }
+         way.addFirst(here);
+      }
+      int n = way.size();
+      double rise = Math.abs(way.getLast()[2] - way.getFirst()[2]), most = Math.max(0.5, rise / (n - 1) * 1.1);
+      double[] there = new double[n], again = new double[n];
+      there[0] = way.getFirst()[2];
+      again[n - 1] = way.getLast()[2];
+      for (int i = 1; i < n; i++) {
+         there[i] = Math.clamp(way.get(i)[2], there[i - 1] - most, there[i - 1] + most);
+         again[n - 1 - i] = Math.clamp(way.get(n - 1 - i)[2], again[n - i] - most, again[n - i] + most);
+      }
+      int[] road = new int[n * 3];
+      for (int i = 0; i < n; i++) {
+         double t = i / (double)(n - 1);
+         road[i * 3] = way.get(i)[0];
+         road[i * 3 + 1] = way.get(i)[1];
+         road[i * 3 + 2] = (int)Math.round(2.0 * (there[i] * (1.0 - t) + again[i] * t));
+      }
+      Campaign.LOG.info("[yard] the road up: {} steps for {} blocks", n, (int)rise);
+      return road;
    }
 
    // ---------------------------------------------------------------- what becomes of it
@@ -271,14 +398,16 @@ public final class Chapter4Yard {
    private static final class Kept extends SavedData {
       static final Factory<Kept> FACTORY = new Factory<>(Kept::new, Kept::load);
       BlockPos zero = BlockPos.ZERO;
-      int[] land = {}, way = {};
-      int stage, glow, runs;
+      int[] land = {}, way = {}, road = {};
+      int stage, glow, runs, wayHigh;
 
       static Kept load(CompoundTag tag, HolderLookup.Provider lookup) {
          Kept kept = new Kept();
          kept.zero = BlockPos.of(tag.getLong("zero"));
          kept.land = tag.getIntArray("land");
          kept.way = tag.getIntArray("way");
+         kept.road = tag.getIntArray("road");
+         kept.wayHigh = tag.getInt("wayHigh");
          kept.stage = tag.getInt("stage");
          kept.glow = tag.getInt("glow");
          kept.runs = tag.getInt("runs");
@@ -290,6 +419,8 @@ public final class Chapter4Yard {
          tag.putLong("zero", this.zero.asLong());
          tag.putIntArray("land", this.land);
          tag.putIntArray("way", this.way);
+         tag.putIntArray("road", this.road);
+         tag.putInt("wayHigh", this.wayHigh);
          tag.putInt("stage", this.stage);
          tag.putInt("glow", this.glow);
          tag.putInt("runs", this.runs);

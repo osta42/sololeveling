@@ -243,6 +243,7 @@ public final class Chapter4Test {
       hunter.setPos(Spots.get(level, "town.square").at());
       level.addNewPlayer(hunter);
       hunter.setGameMode(GameType.SURVIVAL);
+      Sys.data(hunter).level = 43;
       Sys.applyAttributes(hunter);
       hunter.setHealth(hunter.getMaxHealth());
       @SuppressWarnings("unchecked")
@@ -580,6 +581,7 @@ public final class Chapter4Test {
    private static void over() {
       Story story = Story.of(hunter);
       check("the chapter is played to its end, level " + Sys.data(hunter).level + ", duel " + duel / 20 + " s with " + story.number("c4.falls") + " falls, all in " + tick / 1200 + " min", true);
+      check("the road alone leads from level 43 to about 62: " + Sys.data(hunter).level, Sys.data(hunter).level >= 60 && Sys.data(hunter).level <= 66);
       check("its end is " + story.get("c4.end"), story.get("c4.end").equals(ENDS[at]));
       check("the yard shows it", Chapter4Yard.stage(level) == (at == 0 ? Chapter4Works.BROKEN : Chapter4Works.SILENT));
       check("there is more smoke over the town: " + story.get("town.chimneys"), story.number("town.chimneys") == (at == 0 ? 17 : 14));

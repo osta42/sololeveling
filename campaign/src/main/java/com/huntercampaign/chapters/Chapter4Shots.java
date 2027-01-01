@@ -41,7 +41,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = Campaign.MODID, value = Dist.CLIENT)
 public final class Chapter4Shots {
    private static final boolean ON = System.getProperty("huntercampaign.views", "").equals("chapter4");
-   private static final int WAIT = 260, EACH = 50;
+   private static final int WAIT = 400, EACH = 80;
 
    /** x y z count from the middle of the yard. */
    private record View(String name, double x, double y, double z, float yaw, float pitch, int time, Consumer<ServerPlayer> first) {
@@ -57,6 +57,11 @@ public final class Chapter4Shots {
 
    private static void view(String name, double x, double y, double z, double yaw, double pitch, int time, Consumer<ServerPlayer> first) {
       VIEWS.add(new View(name, x, y, z, (float)yaw, (float)pitch, time, first));
+   }
+
+   private static void beside(ServerPlayer one, String spot, double x, double y, double z, float yaw, float pitch) {
+      Vec3 at = Spots.get(one.serverLevel(), "yard." + spot).at();
+      one.teleportTo(one.serverLevel(), at.x + x, at.y + y, at.z + z, Set.of(), yaw, pitch);
    }
 
    private static void cast(ServerPlayer one, int stage, int glow, int runs) {
@@ -93,7 +98,8 @@ public final class Chapter4Shots {
          beast.setYHeadRot(75.0F);
       });
       view("11-moulds", 52, 2.5, 4, -35, 18, 18000, null);
-      view("12-road", -172, 7, -8, -85, 12, 11000, null);
+      view("12-road", 0, 0, 0, 0, 0, 11000, one -> beside(one, "way.start", -8, 6, -3, -80, 14));
+      view("22-climb", 0, 0, 0, 0, 0, 11000, one -> beside(one, "way.end", -14, 16, -10, -75, 4));
       view("13-clinkers", -18, 1.9, 5, -165, 14, 12800, one -> {
          Chapter4Slag.clear(one, "");
          for (int i = 0; i < 3; i++) {
@@ -225,7 +231,7 @@ public final class Chapter4Shots {
             }
          });
       }
-      if (phase == 45) {
+      if (phase == 75) {
          String name = "chapter4-" + (land ? "land-" : "flat-") + view.name + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[chapter4 shots] {}", name));
       }
@@ -233,6 +239,25 @@ public final class Chapter4Shots {
 
    private static void look(ServerLevel level) {
       BlockPos zero = Chapter4Yard.zero(level);
+      StringBuilder road = new StringBuilder();
+      for (int u = -190; u <= -40; u += 6) {
+         road.append(u).append(':').append(Chapter4Kit.ground(level, zero.getX() + u, zero.getZ() + Chapter4Shape.road(Math.max(u, -88))) - zero.getY()).append(' ');
+      }
+      Campaign.LOG.info("[chapter4 shots] the road: {}", road);
+      try {
+         Class<?> type = Class.forName("com.huntercampaign.scenes.ScenesFeet");
+         var make = type.getDeclaredConstructor(ServerLevel.class);
+         make.setAccessible(true);
+         var wayOf = type.getDeclaredMethod("way", Vec3.class, Vec3.class, double.class, Vec3.class, double.class);
+         wayOf.setAccessible(true);
+         String[] stops = {"way.start", "way.cut", "way.end", "gate", "rim", "floor", "house.door", "tips", "cold.in", "cold.middle", "crane.rope"};
+         for (int i = 1; i < stops.length; i++) {
+            List<?> way = (List<?>)wayOf.invoke(make.newInstance(level), Spots.get(level, "yard." + stops[i - 1]).at(), Spots.get(level, "yard." + stops[i]).at(), 2.0, null, 0.0);
+            Campaign.LOG.info("[chapter4 shots] on foot from {} to {}: {}", stops[i - 1], stops[i], way == null ? "NO WAY" : way.size() + " steps");
+         }
+      } catch (ReflectiveOperationException e) {
+         Campaign.LOG.error("[chapter4 shots] no feet", e);
+      }
       for (int[] at : new int[][] {{-16, 0}, {0, 1}, {-34, 2}}) {
          StringBuilder out = new StringBuilder();
          for (int h = 1; zero.getY() + h < 319; h++) {
@@ -247,7 +272,12 @@ public final class Chapter4Shots {
 
    private static void open(Minecraft mc) throws IOException {
       land = mc.gameDirectory.toPath().toAbsolutePath().normalize().getFileName().toString().equals("land");
-      wipe(mc.gameDirectory.toPath().resolve("saves").resolve("chapter4-shots"));
+      Path world = mc.gameDirectory.toPath().resolve("saves").resolve("chapter4-shots");
+      if (land && Files.exists(world.resolve("level.dat"))) { // the land takes five minutes to make: once is enough
+         mc.createWorldOpenFlows().openWorld("chapter4-shots", () -> mc.setScreen(new TitleScreen()));
+         return;
+      }
+      wipe(world);
       GameRules rules = new GameRules();
       rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
       rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);

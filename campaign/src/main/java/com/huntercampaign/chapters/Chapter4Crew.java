@@ -221,6 +221,17 @@ final class Chapter4Crew {
       }
    }
 
+   /** The metal in the runs sets nothing on fire: the cradle stands on wood. */
+   @SubscribeEvent
+   public static void onFire(net.neoforged.neoforge.event.level.BlockEvent.FluidPlaceBlockEvent event) {
+      if (event.getLevel() instanceof ServerLevel level && event.getNewState().is(net.minecraft.world.level.block.Blocks.FIRE)) {
+         Spots.Spot floor = Spots.get(level, "yard.floor");
+         if (floor != null && floor.at().distanceTo(event.getPos().getCenter()) < 100.0) {
+            event.setNewState(event.getOriginalState());
+         }
+      }
+   }
+
    @SubscribeEvent
    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
       if (event.getEntity() instanceof ServerPlayer hunter) {

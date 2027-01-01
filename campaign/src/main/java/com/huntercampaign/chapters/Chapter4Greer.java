@@ -911,7 +911,7 @@ public final class Chapter4Greer extends Chapter4Body {
       if (!(event.getEntity() instanceof Chapter4Greer greer) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          return;
       }
-      float whole = greer.getMaxHealth(), most = Math.min(greer.opened() ? 0.085F : 0.0625F, greer.budget), least = greer.opened() ? 0.014F : 0.007F;
+      float whole = greer.getMaxHealth(), most = Math.min(greer.opened() ? greer.part == 3 ? 0.05F : 0.085F : greer.part == 3 ? 0.04F : 0.0625F, greer.budget), least = greer.opened() ? 0.014F : 0.007F;
       float much = whole * Mth.clamp(event.getNewDamage() / whole, Math.min(least, most), most);
       greer.budget -= much / whole;
       if (greer.getHealth() - much <= 1.0F && event.getSource().getEntity() instanceof ServerPlayer one) {
