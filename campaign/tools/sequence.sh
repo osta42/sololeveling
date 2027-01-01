@@ -8,7 +8,11 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 map="campaign/run/map"; run="campaign/run/sequence"
 [ -f "$map/world/level.dat" ] && [ -f "$map/spots.txt" ] || { echo "there is no finished map in $map: bash campaign/tools/make-map.sh"; exit 1; }
 bash campaign/tools/compile.sh || exit 1
-fresh() { rm -rf "$run/world" "$run/hunter.nbt"; mkdir -p "$run"; cp -r "$map/world" "$run/world"; }
+fresh() { # a file still held open by the last game: wait for it, never play on half a world
+  for i in $(seq 1 30); do rm -rf "$run/world" "$run/hunter.nbt" 2>/dev/null; [ -e "$run/world" ] || break; sleep 2; done
+  [ -e "$run/world" ] && { echo "cannot clear $run/world: something holds it"; exit 1; }
+  mkdir -p "$run"; cp -r "$map/world" "$run/world" || exit 1
+}
 chain=""; [ $# -eq 0 ] && { set -- 0 1 2 3 4 5 6 7 8; chain=all; }; [ "$1" = on ] && { shift; chain=on; }
 [ -d "$run/mods" ] || { mkdir -p "$run"; cp -r "$map/mods" "$map/config" "$run/"; }
 bad=0
