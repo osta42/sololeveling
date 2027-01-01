@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 public abstract class Foe extends Monster {
    // what a foe is at; the models read it with the ticks since it began
    public static final int STAND = 0, READY = 1, WIND = 2, STUCK = 3, REEL = 4, DOWN = 5, OUT = 6, BASH_WIND = 7, BASH = 8, RAISE = 9, HIT = 10, SLIP = 11, DRAW = 12, THRUST = 13, SPENT = 14, SNEEZE = 15, WIPE = 16,
-      WHISTLE = 17, LOOK = 18, HEAVE = 20, SLAM = 21, SWING = 22, SWEEP = 23, LEAN = 24;
+      WHISTLE = 17, LOOK = 18, FLEE = 19, HEAVE = 20, SLAM = 21, SWING = 22, SWEEP = 23, LEAN = 24;
    /** Out of the story's hands; on duty in the Pit; waiting for their turn; fighting; beaten; running away. */
    public static final int IDLE = 0, DUTY = 1, TURN = 2, FIGHT = 3, BEATEN = 4, GONE = 5;
    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(Foe.class, EntityDataSerializers.INT);
@@ -88,6 +88,12 @@ public abstract class Foe extends Monster {
    public final void pose(int act) {
       this.setNoAi(true);
       this.act(act);
+   }
+
+   /** For pictures only: how sure he is of having seen somebody. */
+   public final void pose(int act, int sure) {
+      this.pose(act);
+      this.notice(sure);
    }
 
    public final int mode() {
@@ -193,6 +199,9 @@ public abstract class Foe extends Monster {
       one.invulnerableTime = 0;
       boolean took = one.hurt(this.damageSources().mobAttack(this), 6.0F);
       share = 0.0F;
+      if (this.mode != FIGHT) {
+         return Blow.MISSED; // it brought the hunter down, and they are somewhere else by now
+      }
       return took ? Blow.TOOK : ready && Sys.data(hunter).time("parry.until") == 0L ? Blow.PARRIED : Blow.MISSED;
    }
 

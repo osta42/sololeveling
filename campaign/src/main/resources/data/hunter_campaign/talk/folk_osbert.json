@@ -1,0 +1,66 @@
+{
+  "who": "Osbert Tull",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        {"if": "!people.osbert", "say": "You'll have to face me. I do my listening with my eyes."},
+        {"if": "people.osbert,where=ditch", "say": "The same again? Good. I like somebody I've already learned to read."},
+        {"if": "people.osbert,where=bell", "say": "You slept badly. So did I. It's a fine thing, to have company in that."},
+        {"if": "people.osbert,where=people", "say": "Twenty-two more at the pump this morning. I had to queue. I have never been so happy in a queue."}
+      ],
+      "answers": [
+        {"say": "What are you polishing?", "if": "!where=people", "to": "hook", "set": {"people.osbert": "yes"}},
+        {"say": "Why still polish it?", "if": "where=people", "to": "still", "set": {"people.osbert": "yes"}},
+        {"say": "How long have you been deaf?", "to": "ears", "set": {"people.osbert": "yes"}},
+        {"say": "What do you make of Ruddock?", "to": "ruddock", "set": {"people.osbert": "yes"}},
+        {"say": "Did you feel it last night?", "if": "!where=ditch", "to": "night", "set": {"people.osbert": "yes"}},
+        {"say": "Nothing. Good day.", "set": {"people.osbert": "yes"}}
+      ]
+    },
+    "hook": {
+      "say": ["The hook. It held four hundredweight of bell for ninety years, and then one afternoon it held nothing.", "It would be rude to let it rust as well."],
+      "answers": [{"say": "Who was the bell sold to?", "to": "sold"}, {"say": "I see."}]
+    },
+    "still": {
+      "say": ["Because Marrit came by, looked at it, and said, that'll hold.", "I asked her, hold what? She'd already walked off. You know how she is."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "I do by now."}]
+    },
+    "sold": {
+      "say": ["A man with a cart. He tapped it with his knuckle and said, a good one. Everybody nodded.", "I nodded too. I hadn't the least idea."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "I'm sorry."}]
+    },
+    "ears": {
+      "say": ["Since I was six. A fever. People say, a deaf bell-ringer, and laugh. But think it over.", "Who else can stand right under it?"],
+      "answers": [{"say": "How did you know when to stop?", "to": "stop"}, {"say": "Fair enough."}]
+    },
+    "stop": {
+      "say": ["They waved.", "Once they forgot. That was a long wedding."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "I can imagine."}]
+    },
+    "ruddock": {
+      "say": [
+        {"if": "where=ditch", "say": "He speaks very clearly. I'll give him that. You never have to ask him to repeat a sum."},
+        {"if": "where=bell", "say": "He looks over his own shoulder when nobody is there. I notice such things. It's all I've got to do."},
+        {"if": "where=people,ruddock.end=work", "say": "He carries stone past here twice a day. He doesn't look up. I wouldn't either."},
+        {"if": "where=people,ruddock.end=town", "say": "We settled it ourselves. I had to watch nine mouths at once. I think I agreed with most of them."},
+        {"if": "where=people,ruddock.end=walk", "say": "You let him walk. He was the only man I ever saw who went without looking back once. I'd have looked."},
+        {"if": "where=people,!ruddock.end", "say": "He looks smaller, doesn't he? He always was. We were sitting down."}
+      ],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "Thank you, Osbert."}]
+    },
+    "night": {
+      "say": ["Here, in the palm. Like a cat getting up in the next room.", "Seventy-four years old, and something new happens. I'd complain, but who to?"],
+      "answers": [{"say": "Does it frighten you?", "to": "fear"}, {"say": "Good night, Osbert."}]
+    },
+    "fear": {
+      "say": ["No. You do, a little. You lift your head like a dog whose master is at the gate.", "Don't go without saying goodbye. That's all I ask of anybody."],
+      "answers": [{"say": "I won't."}, {"say": "Something else.", "to": "start"}]
+    }
+  },
+  "passing": {
+    "ditch": ["Say it to my face. I mean that kindly.", "It's a good hook. It's only out of work.", "Tess said something about you. I only caught the end. It was 'snores'."],
+    "bell": ["Morning. You look as if somebody called you.", "I put my hand on it again this morning. Nothing. It's shy by day.", "Mind the step. I shout that at everyone. There is no step."],
+    "people": ["So many mouths to read. My eyes hurt. Wonderful.", "They ran a hand down the founders' post, all twenty-two. I counted.", "Have you eaten? Somebody asked me that today. Three people did."]
+  }
+}

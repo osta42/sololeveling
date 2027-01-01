@@ -1,0 +1,43 @@
+{
+  "who": "The cook",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        {"if": "!where=people", "say": "There's soup. Don't ask what's in it. Ask what isn't, and we'll be here till supper."},
+        {"if": "where=people", "say": "There's soup, and there's something in it. Sit. Sit! I've waited two years to shout that at a full room."}
+      ],
+      "answers": [
+        {"say": "What isn't in it?", "if": "!where=people", "to": "isnt"},
+        {"say": "What's in it?", "if": "where=people", "to": "is"},
+        {"say": "How is business?", "to": "business"},
+        {"say": "You eat well, by the look of it.", "to": "belly"},
+        {"say": "Later."}
+      ]
+    },
+    "isnt": {
+      "say": ["Meat. Onions. Salt, since Tuesday. Hope, if you ask my wife, but she's hard on a soup."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "I'll take a bowl."}]
+    },
+    "is": {
+      "say": ["Onions! Real ones. I cried. I told them it was the onions."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "Of course it was."}]
+    },
+    "business": {
+      "say": [
+        {"if": "!where=people", "say": "Nine houses, and seven of them cook at home. I feed the other two and a dog. It isn't my dog."},
+        {"if": "where=people", "say": "They eat like a fire. Nobody can pay. I've written it all down and then lost the book, somehow, in the stove."}
+      ],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "Good man."}]
+    },
+    "belly": {
+      "say": ["This? This is from before. I'm keeping it on for the look of the house.", "Nobody trusts a thin cook."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "Very wise."}]
+    }
+  },
+  "passing": {
+    "ditch": ["If you find an onion out there, you and I are friends for life.", "Soup's on. It's been on since spring.", "Shut the door! Oh. We're outside."],
+    "bell": ["You'll want something warm before you go up there. And after. Come back for the after.", "He takes the flour and then complains about the bread. I ask you."],
+    "people": ["Elbows in, there's twelve to a bench!", "Somebody asked for seconds. I had to sit down.", "I burnt a loaf today. Burnt one! Like a rich man."]
+  }
+}

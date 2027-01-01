@@ -1,5 +1,6 @@
 {
   "who": "Toll man",
+  "nodes": {"start": {"say": ["My teeth. You want to talk, and I have no teeth."]}},
   "passing": {
     "toll_sword": ["Flour pays toll. So do you."],
     "toll_shield": ["My turn. Mind the door."],
