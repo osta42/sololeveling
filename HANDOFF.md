@@ -8,7 +8,7 @@
 
 ---
 
-**A single player campaign is being planned (2026-12-31, branch `claude/campaign`, from the installed `claude/trial-only`): design only, no code.** `docs/campaign/OUTLINE.md` (draft 1, for the owner), `RESEARCH.md`, and `SEALED.md` (spoilers, builders only). Next: the owner's changes, then chapter 1 in detail.
+**The single player campaign is being built (branch `claude/campaign`, from the installed `claude/trial-only`): a pack of its own, nothing installed.** The story as add-on mod in `campaign/` (`hunter_campaign`), on top of both mods. Design in `docs/campaign/`: `OUTLINE.md`, `CHAPTER-1.md`, `NEEDS.md`, `SEED.md` (the made map is seed 3220), `TESS.md` (the companion, built and tested), `SEALED.md` (spoilers, builders only). Tests: `bash hollowcrown/tools/test-game.sh :campaign:runTessServer`. Next: checklist X6 and X7.
 
 **Health bars over creatures (2026-12-27, branch `claude/health-bars`, from `mc-1.21.1`): Solo Leveling 2.83.0, installed as part of 2.83.2 (below), not merged.** Asked for so that ranged hunters see health at the distance they fight at. Self-tests passed; two connected players and shaders still to be looked at. Choices, settings and tests: `docs/HEALTH-BARS.md`.
 

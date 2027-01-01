@@ -301,4 +301,6 @@ Every choice (anywhere but gates and the Spire, free, 30 seconds between calls, 
 - [x] **X1. Research** (owner: "research what all good campaigns have, and then tie into how our current modpack works"): `docs/campaign/RESEARCH.md`.
 - [~] **X2. The outline of the whole campaign** (owner: "rn i dont really follow the story ... write the outline"): `docs/campaign/OUTLINE.md`, draft 1, waits for the owner's changes. `docs/campaign/SEALED.md` holds the twists: builders only, never quoted to the owner.
 - [~] **X3. Chapter 1 in detail** (`docs/campaign/CHAPTER-1.md`) **and what the whole story needs** (`docs/campaign/NEEDS.md`), written 2026-12-31; waits for the owner. Then built and played before any other chapter.
-- [ ] **X4. The seed** for the made map: what it must have stands in `NEEDS.md`, section 4.
+- [x] **X4. The seed** for the made map: **3220**, picked by Claude from 24,000 (owner, 2027-01-01: "just find the best fit and continue the project"). Places and reasons: `docs/campaign/SEED.md`.
+- [~] **X5. Tess** (`docs/campaign/TESS.md`): follows, fights, waits, climbs, swims, goes down and gets up, talks with answers; 46 checks pass. Waits for the owner to play with her.
+- [ ] **X6. Goal line, journal and saving of each step.** Then X7: Ruddock's one blow (scene 4) and the fight (scene 9).
