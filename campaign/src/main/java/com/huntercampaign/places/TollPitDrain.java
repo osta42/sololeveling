@@ -4,6 +4,7 @@ import static com.huntercampaign.places.TollPitKit.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -19,21 +20,39 @@ final class TollPitDrain {
    private final List<int[]> hollow = new ArrayList<>(), floors = new ArrayList<>();
    private final boolean[] inside = new boolean[W * W * H];
    /** Where the grate is: u of the first step; the way in lies east of it. */
-   int mouth, high;
+   int mouth, high, side;
 
    TollPitDrain(TollPitShape s) {
       this.s = s;
    }
 
-   /** Part of the plan, before the digging: a cutting down to the grate. */
+   /** Part of the plan, before the digging: where the steps come up under the open land, a cutting there, and steps out of it. */
    void plan() {
-      int u = 54;
-      while (u < 74 && 18 + u - 54 < Math.min(this.s.top(u, 12), this.s.top(u, 13))) {
+      int u = 55;
+      while (u < 70 && 18 + u - 54 + 5 <= Math.min(this.s.top(u, 12), this.s.top(u, 13))) {
          u++;
       }
       this.mouth = u;
       this.high = 18 + u - 54;
+      int south = this.rise(u + 2, 15, Direction.SOUTH), north = this.rise(u + 2, 10, Direction.NORTH), east = this.rise(u + 4, 12, Direction.EAST);
       this.s.level(u, 11, Math.min(R, u + 3), 14, this.high);
+      if (south <= north && south <= east) {
+         this.s.stairs(u + 2, 14 + south, Direction.NORTH, 2, Direction.EAST, this.high + south, this.high);
+      } else if (north <= east) {
+         this.s.stairs(u + 2, 11 - north, Direction.SOUTH, 2, Direction.EAST, this.high + north, this.high);
+      } else {
+         this.s.stairs(u + 3 + east, 12, Direction.WEST, 2, Direction.SOUTH, this.high + east, this.high);
+      }
+   }
+
+   /** How many steps it takes this way until one stands on the land. */
+   private int rise(int u, int v, Direction way) {
+      int a = way.getAxis() == Direction.Axis.X ? 0 : 1, n = 0;
+      while (n < 40 && (Math.abs(u + way.getStepX() * n) > R || Math.abs(v + way.getStepZ() * n) > R
+         || Math.max(this.s.land(u + way.getStepX() * n, v + way.getStepZ() * n), this.s.land(u + way.getStepX() * n + a, v + way.getStepZ() * n + 1 - a)) > this.high + n)) {
+         n++;
+      }
+      return n;
    }
 
    private static int index(int u, int h, int v) {
@@ -102,6 +121,17 @@ final class TollPitDrain {
             steps.add(new int[] {u, 9 + i, -11 + i, 0});
          }
       }
+      // a side drain from the bench by the shed: the rain of the bench ran in here, and the freed run out by it
+      for (int u = 50; u > 30 && (u > 46 || Math.max(this.s.top(u, 12), this.s.top(u, 13)) > 14); u--) {
+         int h = 14 + Math.max(0, u - 47);
+         for (int v = 12; v <= 13; v++) {
+            this.hole(u, h, v, u > 46 ? 4 : 3);
+            if (u > 46) {
+               steps.add(new int[] {u, h + 1, v, 1});
+            }
+         }
+         this.side = u;
+      }
       // and down to the water
       for (int u = 31; u >= 21; u--) {
          for (int v = -13; v <= -12; v++) {
@@ -162,8 +192,8 @@ final class TollPitDrain {
       for (int v = 10; v <= 15; v++) {
          this.s.set(m, h + 5, v, v == 10 || v == 15 ? COBBLE_SLAB : stair(COBBLE_STAIR, O));
       }
-      this.s.set(m + 2, h + 1, 11, COBBLE_WALL);
-      this.s.set(m + 2, h + 2, 11, LAMP);
+      this.s.set(m + 1, h + 1, 11, COBBLE_WALL);
+      this.s.set(m + 1, h + 2, 11, LAMP);
       // the hall: two pillars in the water, a lamp somebody keeps, drops from the roof
       for (int v = -2; v <= 2; v += 4) {
          this.s.box(48, 15, v, 48, 23, v, BRICK);
