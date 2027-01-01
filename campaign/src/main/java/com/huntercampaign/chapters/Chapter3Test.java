@@ -454,6 +454,12 @@ public final class Chapter3Test {
 
    private static final int[] LAST = new int[3];
 
+   /** How many of Madder's cloths hang there, and how many of them are white. */
+   private static int[] cloths() {
+      List<Chapter3Cloth> all = level.getEntitiesOfClass(Chapter3Cloth.class, new AABB(Fields.origin("chapter3")).inflate(140.0, 90.0, 120.0), one -> one.mine() && one.isAlive());
+      return new int[] {all.size(), (int)all.stream().filter(one -> one.color() == Chapter3Cloth.PALE).count()};
+   }
+
    private static void after(String done) {
       Story story = Story.of(hunter);
       switch (done) {
@@ -476,9 +482,15 @@ public final class Chapter3Test {
             white += level.getBlockState(o.offset(Chapter3Place.YELLOW[0], Chapter3Place.CF, Chapter3Place.YELLOW[1])).is(Blocks.YELLOW_CONCRETE) ? 0 : 1;
             check("the three vats have their colours back (" + white + " white)", white == 0);
          }
+         case "cellar" -> {
+            int[] all = cloths();
+            check("every cloth hangs there once (" + all[0] + " of " + Chapter3Place.draw(level).cloths.size() + ", " + all[1] + " white)", all[0] == Chapter3Place.draw(level).cloths.size() && all[1] > 50);
+         }
          case "drain" -> check("the drain is plugged, the book is " + story.get("c3.book"), Chapter3Ground.of(level).drain == 2 && story.get("c3.book").equals(run == 0 ? "burnt" : "kept"));
          case "phial" -> {
             check("the phial went to " + story.get("c3.phial"), story.get("c3.phial").equals(run == 0 ? "greer" : "town"));
+            int[] all = cloths();
+            check("the town's cloths " + (run == 0 ? "are white still" : "have their colours") + " (" + all[1] + " white)", run == 0 ? all[1] > 50 : all[1] == 0);
             check("one red thing, or all the colours", run == 0 ? People.get(level, "pia_red") != null && People.get(level, "pia") == null && !Chapter3Ground.of(level).coloured : Chapter3Ground.of(level).coloured && !Chapter3Colour.busy());
          }
          default -> {
@@ -487,6 +499,10 @@ public final class Chapter3Test {
    }
 
    private static int sides;
+
+   private static long jarMarks() {
+      return Chapter3Sides.marks(hunter).stream().filter(one -> level.getEntity(one.on()) instanceof Chapter3Thing).count();
+   }
 
    private static void give(Item what) {
       hunter.getInventory().add(new ItemStack(what));
@@ -508,16 +524,19 @@ public final class Chapter3Test {
          give(Items.POPPY);
          give(Items.TORCH);
          check("two red things are not three", !story.get("c3.side.red").equals("done"));
+         check("a dim line counts Pia's red things: " + Chapter3Sides.lines(hunter), Chapter3Sides.lines(hunter).contains("Red things for Pia: 2 of 3"));
          give(Items.SWEET_BERRIES);
          check("the first side story: what red is", story.get("c3.side.red").equals("done"));
          story.set("c3.side.jars", "open");
          hunter.setPos(Chapter3Sides.jar(level, 2).add(0.0, 0.0, 1.0));
       } else if (sides == 100) {
+         check("a mark stands over each jar (" + jarMarks() + ")", jarMarks() == 4);
          for (int n = 1; n <= 4; n++) {
             String who = "smell." + n;
             level.getEntitiesOfClass(Chapter3Thing.class, hunter.getBoundingBox().inflate(12.0), one -> one.getPersistentData().getString("campaign.who").equals(who)).forEach(one -> hunter.interactOn(one, InteractionHand.MAIN_HAND));
          }
          check("the four jars stand there and can be smelt", List.of("1", "2", "3", "4").stream().allMatch(n -> story.get("c3.smelt." + n).equals("yes")));
+         check("no mark over a jar that was smelt, and Bastian is next: " + Chapter3Sides.lines(hunter), jarMarks() == 0 && Chapter3Sides.lines(hunter).contains("Tell Bastian which jar is blue"));
          Chapter3Sides.act(hunter, "c3.jars.right");
          check("the second side story: forty years a dyer", story.get("c3.side.jars").equals("done"));
          story.set("c3.side.chair", "open");
@@ -528,6 +547,7 @@ public final class Chapter3Test {
          }
          if (story.get("c3.side.chair").equals("done") || sides > 1600) {
             check("the third side story: Corwen's chair (" + (sides - 100) / 20 + " s)", story.get("c3.side.chair").equals("done"));
+            check("nothing is left to mark", Chapter3Sides.marks(hunter).isEmpty() && Chapter3Sides.lines(hunter).isEmpty());
             return true;
          }
       }

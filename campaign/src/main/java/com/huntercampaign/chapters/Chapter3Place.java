@@ -842,7 +842,7 @@ public final class Chapter3Place {
          for (int j = -12; j <= 12; j++) {
             int x = i * 5 + (int)(chance(i, 60, j) * 5), z = j * 5 + (int)(chance(i, 61, j) * 5);
             double r = far(x, z);
-            if (x > LINE + 1 && (r > 0.9 || chance(i, 62, j) < 0.28) && Math.abs(z) > 4 && this.bare(x, z, 1)) {
+            if (x > LINE + 1 && (r > 0.9 || chance(i, 62, j) < 0.28) && Math.abs(z) > 4 && this.bare(x, z, r > 0.9 ? 1 : 4)) { // inside the town no tree hides a house
                this.tree(x, this.g(x, z) + 1, z, 6 + (int)(chance(i, 63, j) * 4));
             }
          }

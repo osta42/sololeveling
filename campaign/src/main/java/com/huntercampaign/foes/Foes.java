@@ -90,6 +90,12 @@ public final class Foes {
    }
 
    public static void init(IEventBus bus) {
+      // before Solo Leveling rolls its random affixes (it listens late): nobody of the story gets one, or a boss could heal faster than it is hurt
+      net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) -> {
+         if (!event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.Mob mob && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace().equals("hunter_campaign")) {
+            plain(mob);
+         }
+      });
       bus.addListener((EntityAttributeCreationEvent event) -> {
          event.put(SWORD.get(), TollMan.attributes(14.0, 0.25).build());
          event.put(SHIELD.get(), TollMan.attributes(12.0, 0.23).build());
@@ -133,7 +139,7 @@ public final class Foes {
 
    /** No affixes rolled on the story's own. */
    @SuppressWarnings("unchecked")
-   private static void plain(Foe one) {
+   private static void plain(net.minecraft.world.entity.Mob one) {
       var mask = NeoForgeRegistries.ATTACHMENT_TYPES.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("solo_leveling", "affixes"));
       if (mask != null) {
          one.setData((net.neoforged.neoforge.attachment.AttachmentType<Integer>)mask, 1 << 30);

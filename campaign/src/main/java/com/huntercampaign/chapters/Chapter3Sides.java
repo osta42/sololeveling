@@ -4,7 +4,10 @@ import com.huntercampaign.Ruddock;
 import com.huntercampaign.Steps;
 import com.huntercampaign.Story;
 import com.huntercampaign.Talk;
+import com.huntercampaign.people.People;
 import com.huntercampaign.places.Spots;
+import com.huntercampaign.scenes.Scenes;
+import com.huntercampaign.scenes.Sides;
 import com.sololeveling.Sys;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,6 +47,8 @@ final class Chapter3Sides {
 
    static void init() {
       Talk.ACTS.put("c3.", Chapter3Sides::act);
+      Sides.MARKS.add(Chapter3Sides::marks);
+      Sides.LINES.add(Chapter3Sides::lines);
       NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Chapter3Sides::onUse);
       NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> {
          SAT.clear();
@@ -58,6 +63,63 @@ final class Chapter3Sides {
          Sys.addXp(hunter, PAYS, false);
          hunter.level().playSound(null, hunter.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.2F);
       }
+   }
+
+   /** A small gold mark over whoever still has something for the hunter, and over each jar that has not been smelt. */
+   static List<Scenes.Mark> marks(ServerPlayer hunter) {
+      ServerLevel level = hunter.serverLevel();
+      Story story = Story.of(hunter);
+      List<Scenes.Mark> marks = new ArrayList<>();
+      if (Spots.get(level, "madder.home.3") == null) {
+         return marks;
+      }
+      boolean smelt = true;
+      for (int n = 1; n <= 4; n++) {
+         smelt &= !story.get("c3.smelt." + n).isEmpty();
+      }
+      boolean jars = story.get("c3.side.jars").equals("open");
+      over(marks, hunter, "pia", !story.get("c3.side.red").equals("done"));
+      over(marks, hunter, "corwen", !story.get("c3.side.chair").equals("done"));
+      over(marks, hunter, "bastian", !story.get("c3.side.jars").equals("done") && (!jars || smelt));
+      if (jars && !smelt) {
+         for (Chapter3Thing jar : JARS) {
+            String who = jar.getPersistentData().getString("campaign.who");
+            if (jar.level() == level && !jar.isRemoved() && jar.distanceTo(hunter) < 32.0F && who.startsWith("smell.") && story.get("c3.smelt." + who.substring(6)).isEmpty()) {
+               marks.add(new Scenes.Mark(jar.getX(), jar.getY() + 1.1, jar.getZ(), jar.getId(), Scenes.Mark.SIDE));
+            }
+         }
+      }
+      return marks;
+   }
+
+   private static void over(List<Scenes.Mark> marks, ServerPlayer hunter, String who, boolean open) {
+      var one = open ? People.get(hunter.serverLevel(), who) : null;
+      if (one != null && one.isAlive() && one.distanceTo(hunter) < 32.0F) {
+         marks.add(new Scenes.Mark(one.getX(), one.getY() + one.getBbHeight() + 0.6, one.getZ(), one.getId(), Scenes.Mark.SIDE));
+      }
+   }
+
+   /** One dim line for each that is under way. */
+   static List<String> lines(ServerPlayer hunter) {
+      Story story = Story.of(hunter);
+      List<String> lines = new ArrayList<>();
+      int reds = 0, smelt = 0;
+      for (String one : List.of("hot", "sweet", "only")) {
+         reds += story.get("c3.side." + one).isEmpty() ? 0 : 1;
+      }
+      for (int n = 1; n <= 4; n++) {
+         smelt += story.get("c3.smelt." + n).isEmpty() ? 0 : 1;
+      }
+      if (reds > 0 && !story.get("c3.side.red").equals("done")) {
+         lines.add("Red things for Pia: " + reds + " of 3");
+      }
+      if (story.get("c3.side.jars").equals("open")) {
+         lines.add(smelt < 4 ? "Smell Bastian's jars: " + smelt + " of 4" : "Tell Bastian which jar is blue");
+      }
+      if (story.get("c3.side.chair").equals("open")) {
+         lines.add("Sit with Corwen for a while");
+      }
+      return lines;
    }
 
    private static boolean take(ServerPlayer hunter, Item what) {
@@ -137,7 +199,7 @@ final class Chapter3Sides {
             }
          }
          if (story.get("c3.side.chair").equals("open")) {
-            var corwen = com.huntercampaign.people.People.get(level, "corwen");
+            var corwen = People.get(level, "corwen");
             boolean sits = corwen != null && corwen.distanceTo(hunter) < 4.5F;
             int sat = sits ? SAT.merge(hunter.getUUID(), 10, Integer::sum) : 0;
             if (!sits) {
