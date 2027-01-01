@@ -23,18 +23,12 @@ public final class Chapter3Looks {
 
    /** Look keeps its maker to itself; the people of a later chapter come in by this one door. */
    private static void person(String who, String title, double tall, int width, int arms, int age, Consumer<Look> more) {
-      try {
-         var make = Look.class.getDeclaredConstructor(String.class, String.class);
-         make.setAccessible(true);
-         Look l = make.newInstance(who, title);
+         Look l = new Look(who, title);
          l.tall = tall;
          l.width = width;
          l.arms = arms;
          l.age = age;
          more.accept(l);
-      } catch (ReflectiveOperationException e) {
-         throw new IllegalStateException("nobody called " + who + " can be made", e);
-      }
    }
 
    public static synchronized void add() {

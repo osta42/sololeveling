@@ -1,0 +1,6 @@
+{"who": "Tess", "start": "word", "nodes": {
+  "word": {"say": ["Somebody's painted on the milestone. Tomorrow, and an arrow."], "answers": [{"say": "Is that a place?", "to": "place"}, {"say": "Ivo's hand?", "to": "hand"}, {"say": "(Say nothing.)", "to": "quiet"}]},
+  "place": {"say": ["It's a place now."], "answers": [{"say": "Then let's go there.", "set": {"c5.stone": "yes"}}]},
+  "hand": {"say": ["No. Ivo can't spell it."], "answers": [{"say": "(Go on.)", "set": {"c5.stone": "yes"}}]},
+  "quiet": {"say": ["...I know. Me too."], "answers": [{"say": "(Go on.)", "set": {"c5.stone": "yes"}}]}
+}}

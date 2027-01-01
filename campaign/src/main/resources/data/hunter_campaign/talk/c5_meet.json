@@ -1,0 +1,10 @@
+{"who": "Ivo", "start": "bowls", "nodes": {
+  "bowls": {"say": ["It isn't soup. It's an agreement between vegetables.", "Bowls are left, spoons are a matter of trust. You're..."], "answers": [{"say": "Somebody came with me.", "set": {"c5.ivo": "seen"}}]}
+}, "passing": {
+  "taller": ["...You got taller."],
+  "age": ["I'm twenty-six, Ivo."],
+  "fingers": ["I know. I did it on my fingers every year."],
+  "fetch": ["I came to fetch you."],
+  "eat": ["...Eat something first. It's a long way."],
+  "noyes": ["He didn't say yes. Did you hear it too?"]
+}}

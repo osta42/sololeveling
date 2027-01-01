@@ -1,0 +1,17 @@
+{
+  "who": "Wat",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["I was told to stay at home.", "I was in the flour. There's a hole in the sack. You can see quite a lot."],
+      "answers": [
+        {"say": "You should go back.", "to": "back"},
+        {"say": "Is it loud here, for you?", "to": "loud"},
+        {"say": "Carry the lamp for us?", "to": "lamp"}
+      ]
+    },
+    "back": {"say": ["Back's further than on, now. I worked it out. That was the idea of the flour."], "answers": [{"say": "...Stay by Hesper."}]},
+    "loud": {"say": ["It's in my teeth. But everybody here knows I can hear it, so it's all right."], "answers": [{"say": "I hear it too. All the time.", "to": "lamp"}]},
+    "lamp": {"say": ["I've got one. I've got oil for two days. I thought of everything except socks."], "answers": [{"say": "Good man."}]}
+  }
+}

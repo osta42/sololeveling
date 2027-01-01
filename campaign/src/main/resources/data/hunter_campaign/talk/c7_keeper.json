@@ -1,0 +1,13 @@
+{
+  "who": "The gatekeeper",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Thirty years on a gate with one arm. I thought I'd see a proper one before I die."],
+      "answers": [{"say": "And?", "to": "proper"}, {"say": "Nobody dies today.", "to": "today"}]
+    },
+    "proper": {"say": ["Too many hinges. A good gate wants to be closed."], "answers": [{"say": "Help us close it, then."}]},
+    "today": {"say": ["That's what they said in there, too, I hear. Mind your feet on the bridge."], "answers": [{"say": "I will."}]}
+  },
+  "passing": {"door": ["Shut! And shut it stays. Go on up. This is the one thing I can do."]}
+}

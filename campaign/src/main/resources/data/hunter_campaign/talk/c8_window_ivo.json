@@ -1,0 +1,15 @@
+{
+  "who": "Ivo",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["It was humming, just now. Between two strokes. It's never done that. What did you see?"],
+      "answers": [
+        {"say": "I saw a town. It isn't there any more.", "to": "on", "set": {"c8.window": "town"}},
+        {"say": "Somebody took a lot of trouble for him.", "to": "on", "set": {"c8.window": "trouble"}},
+        {"say": "It made me want to go home.", "to": "on", "set": {"c8.window": "home"}}
+      ]
+    },
+    "on": {"say": ["I carried the post for six years, and I always wondered who'd write to him. I should have brought a card."], "answers": [{"say": "(Get up.)"}]}
+  }
+}

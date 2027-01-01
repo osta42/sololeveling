@@ -1,0 +1,6 @@
+{"who": "Greer", "start": "start", "nodes": {
+  "start": {"say": [{"if": "c4.supperdoor=on", "say": "The house on the ledge. Knock, put it down, and go. Thank you."}, {"if": "c4.supperdoor=heard", "say": "You were a while. Did he... was anything said?"}],
+    "answers": [{"say": "He asked whether you eat.", "if": "c4.supperdoor=heard", "to": "true", "set": {"c4.supperdoor": "true"}, "do": "c4.pay.door"}, {"say": "He had a good day, he says.", "if": "c4.supperdoor=heard", "to": "spare", "set": {"c4.supperdoor": "spared"}, "do": "c4.pay.door"}, {"say": "I'm on my way."}]},
+  "true": {"say": ["He would. He asks that when it's been a bad day.", "Thank you for not dressing it up."], "answers": [{"say": "Eat something."}]},
+  "spare": {"say": ["Did he. ...He told you to say that.", "You're very kind, the pair of you. And neither of you can lie."], "answers": [{"say": "Eat something."}]}
+}}

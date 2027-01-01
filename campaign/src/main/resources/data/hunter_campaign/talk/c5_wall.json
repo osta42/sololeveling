@@ -1,0 +1,6 @@
+{"who": "Tess", "start": "what", "nodes": {
+  "what": {"say": ["It's moving. What is it doing?"], "answers": [{"say": "It's opening.", "to": "sleeve"}, {"say": "It knows me.", "to": "sleeve"}, {"say": "Hold on to my sleeve.", "to": "sleeve"}]},
+  "sleeve": {"say": ["(She takes hold of your sleeve, and does not say anything funny about it.)"], "answers": [{"say": "(Walk into the fog.)", "set": {"c5.sleeve": "yes"}}]}
+}, "passing": {
+  "you": ["The wall. You first. I'll be holding your sleeve, and we won't talk about it."]
+}}

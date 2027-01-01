@@ -34,16 +34,10 @@ final class Chapter3Dyed {
             if (worn == render && bright == now) {
                return;
             }
-            try {
-               var field = PeopleRender.class.getDeclaredField("skins");
-               field.setAccessible(true);
-               Map<String, ResourceLocation> skins = (Map<String, ResourceLocation>)field.get(render);
+            Map<String, ResourceLocation> skins = render.skins;
                for (String who : DYED) {
                   skins.put(who, Campaign.id(now ? "textures/entity/c3/" + who + "_dyed.png" : "textures/entity/folk/" + who + ".png"));
                }
-            } catch (ReflectiveOperationException e) {
-               Campaign.LOG.warn("[campaign] Madder's people stay white", e);
-            }
             worn = render;
             bright = now;
             return;

@@ -1,0 +1,9 @@
+{"who": "The carter", "start": "start", "nodes": {
+  "start": {"say": ["Mind the pots. That's forty kitchens, that is."], "answers": [{"say": "Who gives away a kitchen?", "to": "asks"}, {"say": "(Knock on a pan.)", "to": "ting"}]},
+  "asks": {"say": ["Anybody she asks. She asks nicely.", "Greer Averill. Out at the Casting Yard. You'll have seen the sky at night."],
+    "answers": [{"say": "What does she want it for?", "to": "work"}, {"say": "And you just give it to her?", "to": "give"}, {"say": "(Knock on a pan.)", "to": "ting"}]},
+  "work": {"say": ["The Work, we call it. I don't ask.", "Nobody's stopping me. I just don't want to be told it's a big saucepan."], "answers": [{"say": "(Knock on a pan.)", "to": "ting"}, {"say": "We'll walk with you.", "to": "walk"}]},
+  "give": {"say": ["She paid for my mother's doctor. I said, what do you want for it? She said: have you an old kettle?"], "answers": [{"say": "(Knock on a pan.)", "to": "ting"}, {"say": "We'll walk with you.", "to": "walk"}]},
+  "ting": {"say": ["There. Hear how it goes on? You've an ear. My belt buckle only says tock."], "answers": [{"say": "We'll walk with you.", "to": "walk"}]},
+  "walk": {"say": ["Glad of it. There's old slag in the cutting, and it's been ticking all morning."], "answers": [{"say": "Ticking?"}, {"say": "Stay behind us."}]}
+}}

@@ -1,0 +1,5 @@
+{"who": "The cook", "start": "start", "nodes": {
+  "start": {"say": ["Mind the chair! It doesn't wobble any more. I still sit down as if it did."], "answers": [{"say": "What do you think the Work is?", "if": "c4.wager=on,!c4.end", "to": "guess"}, {"say": "Who mended it?", "to": "ivo"}, {"say": "It smells good."}]},
+  "guess": {"say": ["The biggest saucepan in the world. And I'll have to fill it."], "answers": [{"say": "A penny on a saucepan.", "set": {"c4.guess3": "yes"}}]},
+  "ivo": {"say": ["Tall lad, sad about the eyes. Ate nothing until he'd done the leg. Then he ate for three."], "answers": [{"say": "That's him."}]}
+}}

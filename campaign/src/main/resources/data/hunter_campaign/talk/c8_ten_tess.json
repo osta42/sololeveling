@@ -1,0 +1,15 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["That was a bad one. I can tell by your hands. Do you want to say it, or do you want soup?"],
+      "answers": [
+        {"say": "He couldn't stop.", "to": "on", "set": {"c8.ten": "stop"}},
+        {"say": "He thought it was love.", "to": "on", "set": {"c8.ten": "love"}},
+        {"say": "I don't want to talk about it.", "to": "on", "set": {"c8.ten": "quiet"}}
+      ]
+    },
+    "on": {"say": ["I'd have done the same, for Ivo. That's what frightens me. Here. Soup."], "answers": [{"say": "(Rest a while.)"}]}
+  }
+}

@@ -1,0 +1,6 @@
+{"who": "Jory", "start": "top", "nodes": {
+  "top": {"say": [{"if": "!c5.board", "say": "You've got legs. Good. Look over it, go on. Tell me what you see."}, {"if": "c5.board", "say": "That's your board. Best one up here. Look."}], "answers": [{"say": "Fog.", "to": "fog"}, {"say": "It's gone up with the tower.", "to": "up"}]},
+  "fog": {"say": ["Fog. It was lower when I had one storey. I'm not stupid. I've seen it go up, plank by plank."], "answers": [{"say": "Then why go on?", "to": "why"}]},
+  "up": {"say": ["You noticed. Most say it's the weather."], "answers": [{"say": "Then why go on?", "to": "why"}]},
+  "why": {"say": ["Because they look up at it while they eat. And because it's two more storeys. Two more, and then we'll see."], "answers": [{"if": "!c5.board", "say": "(Nail the board up.)", "do": "c5.board"}, {"say": "Two more storeys."}]}
+}}

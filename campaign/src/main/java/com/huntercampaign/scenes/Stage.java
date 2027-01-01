@@ -49,7 +49,7 @@ public final class Stage {
    private static final List<Left> LEFT = new ArrayList<>();
    private static final Set<String> MISSING = new HashSet<>();
    /** Hunters moved by a test for whom scenes are played; the others' test hunters are left alone. */
-   static final Set<UUID> TESTED = new HashSet<>();
+   public static final Set<UUID> TESTED = new HashSet<>();
 
    private Stage() {
    }

@@ -1,0 +1,13 @@
+{"who": "A woman with a list", "start": "new", "nodes": {
+  "new": {"say": ["You're new. Good evening! Forty-two and forty-three. It opens tomorrow."], "answers": [{"say": "What opens?", "to": "wall"}, {"say": "Who answered?", "to": "who"}, {"say": "We're looking for somebody.", "to": "some"}]},
+  "wall": {"say": ["Well, the wall. I'm Maud. I keep the list, so that nobody pushes."], "answers": [{"say": "We're looking for Ivo Marlow.", "to": "soup"}]},
+  "who": {"say": ["Whoever's in there. They always answer. That's how we know it's worth it. I'm Maud, I keep the list."], "answers": [{"say": "We're looking for Ivo Marlow.", "to": "soup"}]},
+  "some": {"say": ["Everybody is, dear. I'm Maud. I keep the list."], "answers": [{"say": "Ivo Marlow.", "to": "soup"}]},
+  "soup": {"say": ["Ivo? Under the awning, with the ladle. There's soup."], "answers": [{"say": "Thank you, Maud.", "set": {"c5.maud": "met"}}]}
+}, "passing": {
+  "down": ["That's where they all are. All those doors, and every one looks the same way."],
+  "what": ["...What are they looking at?"],
+  "birds": ["All of them. At once. Like birds."],
+  "hello": ["Hello?"],
+  "echo": ["...hello?"]
+}}

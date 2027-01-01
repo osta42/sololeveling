@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 /** The tune at the long table, our own: a slow round in three-time, a flute over a plucked string, one note to a beat of six ticks. */
-final class Tune {
+public final class Tune {
    private static final int BEAT = 6;
    /** Notes as steps of the note block (12 is F sharp in the middle); -1 is a rest. */
    private static final int[] FLUTE = {8, -1, 11, 13, -1, 11, 8, -1, 6, 8, -1, -1, 6, -1, 8, 11, -1, 8, 6, -1, 4, 1, -1, -1, 8, -1, 11, 13, -1, 15, 16, -1, 15, 13, -1, 11, 13, -1, 11, 8, -1, 6, 8, -1, -1, -1, -1, -1};
@@ -17,7 +17,7 @@ final class Tune {
    }
 
    /** Once a tick while it should be heard. */
-   static void play(Play p) {
+   public static void play(Play p) {
       int tick = (int)p.notes.merge("tune", 1, (a, b) -> (int)a + 1);
       if (tick % BEAT != 0) {
          return;

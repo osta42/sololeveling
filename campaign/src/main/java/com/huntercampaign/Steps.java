@@ -143,6 +143,12 @@ public final class Steps {
       return true;
    }
 
+   /** Whether this step lies behind the hunter. */
+   public static boolean past(ServerPlayer hunter, String id) {
+      String now = now(hunter);
+      return index(id) >= 0 && (now.equals("end") || index(now) > index(id));
+   }
+
    /** For building: to this step, without what lies between. */
    public static boolean jump(ServerPlayer hunter, String id) {
       if (index(id) >= 0) {

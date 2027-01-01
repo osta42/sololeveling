@@ -1,0 +1,15 @@
+{
+  "who": "Marrit",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["What's that on your boots? That's never snow. That's plaster."],
+      "answers": [
+        {"say": "I saw a town. It isn't there any more.", "to": "on", "set": {"c8.window": "town"}},
+        {"say": "Somebody took a lot of trouble for him.", "to": "on", "set": {"c8.window": "trouble"}},
+        {"say": "It made me want to go home.", "to": "on", "set": {"c8.window": "home"}}
+      ]
+    },
+    "on": {"say": ["I've never in my life made a thing that was only to be looked at. I think I'll try."], "answers": [{"say": "(Get up.)"}]}
+  }
+}

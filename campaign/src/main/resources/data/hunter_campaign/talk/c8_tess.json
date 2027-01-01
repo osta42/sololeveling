@@ -1,0 +1,25 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        {"if": "c6.after=sleep", "say": "I said I'd ask you again. By the fire you said: sleep. Well? Sleepy?"},
+        {"if": "c6.after=door", "say": "I said I'd ask you again. By the fire you said: go home, and shut the door. Well? There's your door."},
+        {"if": "c6.after=who", "say": "I said I'd ask you again. By the fire you didn't know who you'd be without it. Well?"},
+        {"if": "!c6.after", "say": "Well? It's over. What will you do now?"}
+      ],
+      "answers": [
+        {"say": "The same as I said.", "to": "same", "set": {"c8.after": "same"}},
+        {"say": "I think I'll leave the door open.", "to": "open", "set": {"c8.after": "open"}},
+        {"say": "Mend that roof. It leaks when it rains.", "to": "roof", "set": {"c8.after": "roof"}},
+        {"say": "There's a lot of land I haven't seen.", "to": "land", "set": {"c8.after": "land"}}
+      ]
+    },
+    "same": {"say": ["Ha. You're the first who didn't change their mind. I owe Marrit a bottle."], "answers": [{"say": "Never bet against me."}]},
+    "open": {"say": ["It'll let the flies in. ...Yes. Do that."], "answers": [{"say": "And you?", "to": "you"}]},
+    "roof": {"say": ["It only leaks when it rains. ...I'll hold the ladder."], "answers": [{"say": "Deal."}]},
+    "land": {"say": ["There's a whole drawer of Posy's maps, and every one of them is wrong. We could start with A."], "answers": [{"say": "We?", "to": "you"}]},
+    "you": {"say": ["Me? I've got my brother back, and a cart, and somebody who snores. I'm busy."], "answers": [{"say": "(Eat.)"}]}
+  }
+}

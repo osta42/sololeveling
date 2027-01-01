@@ -1,0 +1,9 @@
+{"who": "The bellows boy", "start": "start", "nodes": {
+  "start": {"say": [{"if": "!c4.end,!c4.wager", "say": "Everybody's got a penny on what it is! I hold the hat. Will you ask some people for me?"}, {"if": "c4.wager=on,!c4.end", "say": "Ask the sorter, the rigger and the cook. They won't tell me, I'm twelve."}, {"if": "c4.end,c4.wager=on,!c4.hat", "say": "Nobody won. So who gets the hat?"}, "She's drawing well today."],
+    "answers": [{"say": "I'll ask around.", "if": "!c4.end,!c4.wager", "to": "on", "set": {"c4.wager": "on"}}, {"say": "I have all three guesses.", "if": "c4.guess1,c4.guess2,c4.guess3,!c4.guessed", "to": "three", "set": {"c4.guessed": "yes"}},
+      {"say": "You keep it.", "if": "c4.end,c4.wager=on,!c4.hat", "to": "keep", "set": {"c4.hat": "boy"}, "do": "c4.pay.wager"}, {"say": "Give it to whoever goes home.", "if": "c4.end,c4.wager=on,!c4.hat", "to": "home", "set": {"c4.hat": "home"}, "do": "c4.pay.wager"}, {"say": "Good."}]},
+  "on": {"say": ["The sorter, the rigger, and the cook. Don't say it's from me!"], "answers": [{"say": "Not a word."}]},
+  "three": {"say": ["A keel, a door, and a saucepan. I said saucepan! We'll know when the cloth's off."], "answers": [{"say": "We will."}]},
+  "keep": {"say": ["All of it? That's... that's three pounds! I'm going to buy a Thursday."], "answers": [{"say": "Do that."}]},
+  "home": {"say": ["For the road. Yes. That's what she'd do."], "answers": [{"say": "It is."}]}
+}}

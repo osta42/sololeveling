@@ -1,0 +1,19 @@
+{
+  "who": "Tess",
+  "passing": {
+    "sit": ["Sit. Eat. You're not even late for it, for once."],
+    "chair": ["I'm all right out here. I can see the lamps from here."],
+    "chair.ansel": ["There's a chair. It isn't forgiven. But it's a chair, and it's empty. Sit down, man."],
+    "head": ["They've put me at the head. I told them my man always sat there. They said: yes."],
+    "soup": ["I've brought soup. It isn't too salty. I had it tasted."],
+    "wat.town": ["I asked everybody if it's really over. Everybody said yes. I think they all mean it."],
+    "wat.greer": ["Greer says I can go to school here, and she'll come on Sundays. She wrote it down. So it's true."],
+    "ivo.home": ["I've been asked not to sing. So I'll wait until she's eating."],
+    "ivo.stays": ["It went quiet, and we all looked at each other. And somebody said: well, I'd better see to my hens. So we came home."],
+    "ivo.asked": ["Forty of them, from the wall. They've gone to light their stoves. They asked whether you'd mind if they came for pudding."],
+    "cloth.colour": ["That tablecloth's from Madder. Real red. They've sent six. I'm afraid to wash it."],
+    "cloth.pale": ["That tablecloth's from Madder. Pale still. But look, there, in the corner. That's going to be a red."],
+    "bill": ["A man came with a mule and left a pot with a note on it. \"The house accepts. We have brought chairs.\" Forty chairs!"],
+    "posy": ["I heard something the other night. Once. I thought: who's that? And then it was quiet, and I slept. I've drawn you a map. It's of here."]
+  }
+}

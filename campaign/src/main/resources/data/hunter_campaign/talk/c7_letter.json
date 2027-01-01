@@ -1,0 +1,16 @@
+{
+  "who": "Marrit",
+  "start": "start",
+  "nodes": {
+    "start": {"say": ["Oh, curse it. Tess! I've had a letter for you since the day before yesterday. From your brother. It's got oil on it."], "answers": [{"say": "(Listen.)", "to": "read"}]},
+    "read": {
+      "who": "Tess",
+      "say": ["\"Tess. The thing you're cross with is only lonely. I was.\"", "\"Somebody should tell it that it's allowed to stop. Come back for supper. I.\""],
+      "answers": [
+        {"say": "He's right.", "to": "right", "set": {"c7.letter": "right"}},
+        {"say": "He writes well.", "to": "right", "set": {"c7.letter": "well"}}
+      ]
+    },
+    "right": {"who": "Tess", "say": ["He's always right, in writing. ...Go on up. I've got something in my eye, and it's a castle."], "answers": [{"say": "(Go on up.)"}]}
+  }
+}

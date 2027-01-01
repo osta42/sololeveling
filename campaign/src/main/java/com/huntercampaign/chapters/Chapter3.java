@@ -77,7 +77,6 @@ public final class Chapter3 {
       on.addListener(EventPriority.HIGHEST, Chapter3::onUse);
       on.addListener(Chapter3::onBurst);
       on.addListener(Chapter3::onTick);
-      on.addListener((ServerStartedEvent event) -> Chapter3People.started(event.getServer().overworld()));
       on.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
          GUARDS.remove(event.getEntity().getUUID());
          Chapter3Hesper.gone(event.getEntity().getUUID());

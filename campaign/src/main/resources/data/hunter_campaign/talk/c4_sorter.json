@@ -1,0 +1,7 @@
+{"who": "The sorter", "start": "start", "nodes": {
+  "start": {"say": [{"if": "!c4.end", "say": "If it sings, it stays."}, {"if": "c4.end", "say": "It's very quiet, isn't it? I keep listening."}, "What is it, dear?"],
+    "answers": [{"say": "What do you think the Work is?", "if": "c4.wager=on,!c4.end", "to": "guess"}, {"say": "That old man with the spoon...", "if": "c4.spoon=asked", "to": "spoon"}, {"say": "Nothing."}]},
+  "guess": {"say": ["It rings. I've sorted eight years of metal that rings, and none that doesn't. ...No. Put me down for a ship's keel."], "answers": [{"say": "Why a keel, then?", "to": "why", "set": {"c4.guess1": "yes"}}]},
+  "why": {"say": ["Because I shouldn't like to be right."], "answers": [{"say": "A penny on a keel."}]},
+  "spoon": {"say": ["Nine days he walked. It's tin and lead. It says tock. I can't tell him. You tell him."], "answers": [{"say": "I'll see to it."}]}
+}}

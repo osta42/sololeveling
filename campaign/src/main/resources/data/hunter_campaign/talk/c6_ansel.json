@@ -1,0 +1,21 @@
+{
+  "who": "The widow Ansel",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Wipe your feet. I know there's nothing but dust. Wipe them."],
+      "answers": [{"say": "Ansel. You're here?", "to": "here"}, {"say": "(Wipe your feet.)", "to": "here"}]
+    },
+    "here": {
+      "say": ["I couldn't look at him over the fence, morning after morning. So I came where there's nobody to look at.", "They eat, you know. If you put the bowl down and turn your back."],
+      "answers": [
+        {"say": "I'm sorry about Ruddock.", "to": "sorry", "set": {"c6.host": "sorry"}},
+        {"say": "Your door is still there.", "to": "door", "set": {"c6.host": "door"}},
+        {"say": "It smells good.", "to": "soup", "set": {"c6.host": "soup"}}
+      ]
+    },
+    "sorry": {"say": ["Don't be. You had to say something, and you said it. He mended my gate, I hear. I wasn't there to shout at him."], "answers": [{"say": "Would you have?", "to": "soup"}]},
+    "door": {"say": ["Is it? ...Did anybody water the beans?"], "answers": [{"say": "Posy does.", "to": "soup"}]},
+    "soup": {"say": ["Sit. It's leek. One grows here, in the corner, where the wall keeps the ash off. I talk to it."], "answers": [{"say": "Thank you."}]}
+  }
+}

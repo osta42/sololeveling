@@ -1,0 +1,9 @@
+{"who": "Greer", "start": "start", "nodes": {
+  "start": {"say": ["Sit. It's still warm. One might as well get something out of them.", "I've been as far as the wall, you know. Twice. It won't have me. Not yet, it says, in its way."],
+    "answers": [{"say": "What's behind it?", "to": "behind"}, {"say": "Are you afraid of it?", "to": "afraid"}, {"say": "We could go together.", "to": "together"}]},
+  "behind": {"say": ["Whoever it is that says well done. I should like a word with them."], "answers": [{"say": "We could go together.", "to": "together"}, {"say": "So should I.", "to": "sleep"}]},
+  "afraid": {"say": ["Of being late. Not of the wall."], "answers": [{"say": "We could go together.", "to": "together"}, {"say": "Late for what?", "to": "late"}]},
+  "late": {"say": ["...Ask me that when it's finished, too."], "answers": [{"say": "All right.", "to": "sleep"}]},
+  "together": {"say": ["...Yes. I had rather hoped you'd say that before I had to ask."], "answers": [{"say": "Then it's settled.", "to": "sleep", "set": {"c4.together": "yes"}}]},
+  "sleep": {"say": ["Go and sleep. Tomorrow I've something horrid for us to do."], "answers": [{"say": "Good night."}]}
+}}

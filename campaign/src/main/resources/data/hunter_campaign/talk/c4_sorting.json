@@ -1,0 +1,13 @@
+{"who": "The sorter", "start": "start", "nodes": {
+  "start": {"say": ["Good, ears. I knock, you say whether it stays. It's not loud or soft. It's whether it goes on.", "A frying pan. Tinnnnnng."], "answers": [{"say": "It stays.", "to": "pipe"}, {"say": "It goes.", "to": "no1"}]},
+  "no1": {"say": ["No. Listen again. It's still going, that one. It stays."], "answers": [{"say": "Next.", "to": "pipe"}]},
+  "pipe": {"say": ["A length of pipe. Tock."], "answers": [{"say": "It stays.", "to": "no2"}, {"say": "It goes.", "to": "knocker"}]},
+  "no2": {"say": ["Lead, dear. You could knock on it till Sunday. Out."], "answers": [{"say": "Next.", "to": "knocker"}]},
+  "knocker": {"say": ["A door knocker. Dinnnng. It's had practice."], "answers": [{"say": "It stays.", "to": "horse"}, {"say": "It goes.", "to": "no3"}]},
+  "no3": {"say": ["Oh, be fair. Sixty years of visitors in there. It stays."], "answers": [{"say": "Next.", "to": "horse"}]},
+  "horse": {"say": ["A tin horse. Somebody's. It says... tik."], "answers": [{"say": "It goes.", "to": "horse2"}, {"say": "It stays.", "to": "horse2"}]},
+  "horse2": {"say": ["I put those on the shelf. Don't tell her. She has a shelf of her own."], "answers": [{"say": "And the last?", "to": "last"}]},
+  "last": {"say": ["My mother's pan. I've kept it back all week. Tinnnnnnnnnng."], "answers": [{"say": "It stays.", "to": "end"}, {"say": "Keep it.", "to": "keep"}]},
+  "keep": {"say": ["No, no. She'd never forgive me. Everybody else's is in there."], "answers": [{"say": "Then it stays.", "to": "end"}]},
+  "end": {"say": ["You've an ear. Come back whenever your hands are empty."], "answers": [{"say": "I will.", "set": {"c4.sorted": "yes"}}]}
+}}

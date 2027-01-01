@@ -303,7 +303,7 @@ One line when you come back to the game, from Tess or Hesper, by step:
 - red: *"Home. I want to see somebody tell Hesper where the bed goes."*
 
 ## Numbers
-- **XP of the main road: 59,500** of the 79,000 that levels 22 to 43 need; the rest comes from the moths, Motley, the trial, the side stories (4,800) and the road there. Steps: line 3,500 · washing 3,000 · round 8,000 · book 5,000 · lamps 12,000 · trade 9,000 · cellar 3,000 · motley 6,000 · drain 3,000 · phial 3,000 · red 4,000.
+- **XP of the main road: 74,000** of the 79,000 that levels 22 to 43 need (raised from 59,500 by the lead: nobody shall have to grind on the main road); the side stories pay 4,800, and the fights the rest. Steps: line 3,500 · washing 3,000 · round 10,000 · book 6,500 · lamps 15,500 · trade 12,000 · cellar 3,000 · motley 10,500 · drain 3,000 · phial 3,000 · red 4,000.
 - **The help to 40:** at the start of scene 6 a hunter of level 34 or more is given what is missing to level 40. One below that is told so plainly, clears the lofts without a trial, and can choose a trade whenever they get there.
 - **Foes:** vat moth level 30 to 36, Bolt-Eater 38 (an elite, so it counts for the trial), Motley 42 (a boss, so it does too).
 - **The lofts:** 23 moths and 2 Bolt-Eaters: exactly the trial. If some got lost, more come out of the wood until the trial is done.

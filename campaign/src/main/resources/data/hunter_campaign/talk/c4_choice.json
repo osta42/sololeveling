@@ -1,0 +1,21 @@
+{"who": "Tess", "start": "start", "nodes": {
+  "start": {"say": ["The pin's here. One pull, and it comes down and breaks.", "Or they ring it once, and never again. You beat her. They're asking you."],
+    "answers": [{"say": "Break it.", "to": "sure1"}, {"say": "Let it be rung once.", "to": "sure2"}, {"say": "What do you want?", "to": "want"}]},
+  "want": {"say": ["I want my brother to walk in through a door. Neither of these does that.", "So you'll have to."], "answers": [{"say": "Break it.", "to": "sure1"}, {"say": "Let it be rung once.", "to": "sure2"}]},
+  "sure1": {"say": ["Eight years of it. Nobody can make that again. You're sure?"], "answers": [{"say": "Break it.", "set": {"c4.end": "broken"}}, {"say": "Wait.", "to": "start"}]},
+  "sure2": {"say": ["Everybody it's meant for will hear it. Some will start walking. You're sure?"], "answers": [{"say": "Once.", "set": {"c4.end": "rung"}}, {"say": "Wait.", "to": "start"}]}
+}, "passing": {
+  "sorter": ["My mother's pan is in there. Four hundred mothers' pans. Let us have heard it. Once."],
+  "tess": ["It took my brother by being far off and quiet. This one's near, and loud."],
+  "greer": ["I shan't tell you that you're wrong. I'd only ask you to be quick."],
+  "pull": ["Everybody back! ...I'm sorry. I am, actually."],
+  "broken": ["...Well. It was a good pan."],
+  "broken.greer": ["Thank you for being quick."],
+  "once": ["Once. You have my word, and I've only the one left."],
+  "heard": ["...I heard that. All of it. It isn't angry, like the red night was."],
+  "heard2": ["Was that what he... Oh. Oh, no wonder."],
+  "word": ["Here. That's its tongue. Without it, it's the biggest saucepan in the world."],
+  "ivo": ["Marlow? Mends fences? I take the bread out to the wall. He sent the sack back. He'd darned it."],
+  "darned": ["He darned a sack. He's alive. He's alive, and he's bored."],
+  "leave": ["Come on. Home first. Then the wall."]
+}}

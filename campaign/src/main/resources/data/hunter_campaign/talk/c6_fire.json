@@ -1,0 +1,43 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Boots off. Nobody's going anywhere tonight.", "You may ask me things. I've eaten."],
+      "answers": [
+        {"say": "What was Ivo like, before?", "to": "before"},
+        {"say": "Are you afraid?", "to": "afraid"},
+        {"say": "What will you do when it stops?", "to": "after"},
+        {"say": "(Look into the fire.)", "to": "fire"}
+      ]
+    },
+    "before": {"say": ["He sang while he carried the post. Badly. People came out early, to be done with it.", "I told him to stop, once. He did. I'd give a cart of flour to have that back."], "answers": [{"say": "Something else.", "to": "start"}]},
+    "afraid": {"say": ["Of the castle? No.", "Of walking home with nobody to annoy. Yes."], "answers": [{"say": "I'm not going anywhere.", "to": "promise"}, {"say": "Something else.", "to": "start"}]},
+    "promise": {"say": ["They all say that. ...You say it better."], "answers": [{"say": "Something else.", "to": "start"}]},
+    "fire": {
+      "say": [
+        {"if": "past=soldier", "say": "You sit like somebody on watch. Nobody's coming, soldier."},
+        {"if": "past=farm", "say": "You keep looking at the ground out there. Nothing's ever going to grow in it. I know. I'm sorry."},
+        {"if": "past=mender", "say": "You've been looking at that wobbly table for an hour. Go on. Mend it."},
+        {"if": "past=quiet", "say": "You still haven't told me what you were. It's all right. I like a long book."},
+        "It's good, this. I'd forgotten that one can just sit."
+      ],
+      "answers": [{"say": "(Put a log on.)", "to": "start"}]
+    },
+    "after": {
+      "say": ["Sleep. And then I'll be bored. I'll be so good at it.", "And you?"],
+      "answers": [
+        {"say": "Sleep, too.", "to": "said", "set": {"c6.after": "sleep"}},
+        {"say": "Go home, and shut the door.", "to": "said", "set": {"c6.after": "door"}},
+        {"say": "I don't know who I am without it.", "to": "who", "set": {"c6.after": "who"}}
+      ]
+    },
+    "said": {"say": ["I'll ask you again. When it's over. You'll say something else, they always do."], "answers": [{"say": "We'll see."}]},
+    "who": {"say": ["I do. You're the one who fixed the roof before the bed.", "I'll remind you."], "answers": [{"say": "...Thanks."}]}
+  },
+  "passing": {
+    "cup.yes": ["There's a scrap under it. \"I'm a day ahead. I'm not racing you any more. G.\""],
+    "cup.no": ["Hers. Still warm. And not a word with it. She used to leave a word."],
+    "scarf": ["\"For the enormous one.\" He's been here? With that cold? ...He knitted you a scarf."]
+  }
+}

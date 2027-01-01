@@ -1,0 +1,7 @@
+{"who": "Hob", "start": "bag", "nodes": {
+  "bag": {"say": [{"if": "!c5.bag", "say": "I'll be quick, you'll see. Packed and ready, two years now. I sit on it so that I don't forget it."}, {"if": "c5.bag=yes", "say": "Worth carrying, you said. I've thought of nothing else. What a good thing to know."}, {"if": "c5.bag=read", "say": "Three days' bread. She knew me. I might be a little late for supper."}, "Good day to you."], "answers": [{"if": "!c5.bag", "say": "What's in it?", "to": "what"}, {"say": "Good day, Hob."}]},
+  "what": {"say": ["That's the thing. I've clean forgotten. Would you look? Don't tell me what. Only whether it's worth the carrying."], "answers": [{"say": "(Open the bag.)", "to": "open"}, {"say": "Another time."}]},
+  "open": {"who": "", "say": ["(A nightshirt. A heel of bread, hard as a stone. A note in a neat round hand.)", "(\"Bread for three days, you old fool. Then you'll want your supper. I'll keep it warm. Bette.\")"], "answers": [{"say": "Yes. It's worth carrying.", "to": "yes"}, {"say": "(Read him the note.)", "to": "read"}]},
+  "yes": {"say": ["I knew it! Then I'll sit on it a bit longer. Thank you. You've a good face, you don't give a thing away."], "answers": [{"say": "(Say nothing.)", "set": {"c5.bag": "yes"}, "do": "c5.pay.bag"}]},
+  "read": {"say": ["...Bette wrote that? Three days.", "...She'll have warmed it seven hundred times."], "answers": [{"say": "(Sit with him a while.)", "set": {"c5.bag": "read"}, "do": "c5.pay.bag"}]}
+}}
