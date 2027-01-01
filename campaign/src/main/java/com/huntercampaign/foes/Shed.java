@@ -208,7 +208,7 @@ public final class Shed {
                continue; // one after the other
             }
             // there, or no way to it: gone is gone
-            if (drain == null || one.distanceToSqr(drain.at()) < 4.0 || gone > 900) {
+            if (drain == null || one.distanceToSqr(drain.at()) < 4.0 || gone > wait + 1000) {
                one.discard();
                Foes.freed(hunter, 1);
             } else if ((gone - wait) % 10 == 0) {
