@@ -35,16 +35,7 @@ public final class Chapter3Pictures {
       ServerLevel level = one.serverLevel();
       boolean land = net.neoforged.fml.ModList.get().isLoaded("tectonic");
       if (!land) {
-         Chapter3Place.origin = new BlockPos(3000, level.getHeight(Heightmap.Types.WORLD_SURFACE, 3000, 3000), 3000);
-      }
-      if (!land) {
-         // a flat world has no ground deep enough for a cellar
-         BlockPos o = Chapter3Place.origin;
-         for (int x = o.getX() - 130 >> 4; x <= o.getX() + 100 >> 4; x++) {
-            for (int z = o.getZ() - 70 >> 4; z <= o.getZ() + 70 >> 4; z++) {
-               level.getChunk(x, z);
-            }
-         }
+         lay(level, new BlockPos(3000, 100, 3000));
       }
       long began = System.nanoTime();
       Chapter3Place.build(level);
@@ -52,6 +43,20 @@ public final class Chapter3Pictures {
       one.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
       views();
       ready = true;
+   }
+
+   /** A flat world has no ground deep enough for a cellar: this is some, 30 thick where it must be. */
+   static void lay(ServerLevel level, BlockPos o) {
+      Chapter3Place.origin = o;
+      BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+      for (int x = -128; x <= 100; x++) {
+         for (int z = -68; z <= 68; z++) {
+            boolean deep = x > 8 && x < 92 && Math.abs(z) < 20;
+            for (int y = deep ? -30 : -6; y <= 0; y++) {
+               level.setBlock(p.set(o.getX() + x, o.getY() + y, o.getZ() + z), (y == 0 ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK : y > -4 ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.STONE).defaultBlockState(), 2 | 16);
+            }
+         }
+      }
    }
 
    private static Spots.Spot spot(ServerLevel level, String name) {
@@ -210,9 +215,15 @@ public final class Chapter3Pictures {
       });
       view("coloured-lanes", 12, 2.8, 15, 26, 5, 0, 8500, 40, level -> {
       });
-      String only = System.getProperty("huntercampaign.only", "");
-      if (!only.isEmpty()) {
-         VIEWS.removeIf(v -> !v.name.matches(only));
+      String only = "";
+      try { // madder-only.txt in the game folder: only these
+         only = java.nio.file.Files.readString(java.nio.file.Path.of("madder-only.txt")).trim();
+      } catch (java.io.IOException e) {
+         only = "";
+      }
+      String these = only;
+      if (!these.isEmpty()) {
+         VIEWS.removeIf(v -> !v.name.matches(these));
       }
    }
 
