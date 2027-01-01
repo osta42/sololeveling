@@ -131,7 +131,7 @@ public final class FoeSkin {
       if (Math.abs(ex) < 0.92 && ey >= f.eyes && ey < f.eyes + 0.45) {
          return mix(c, f.shadow, 0.5 * f.heavy); // tired under the eyes
       }
-      double by = ey + 0.85 + (m - 1.1) * f.brow;
+      double by = ey + 0.9 + f.eyes - 0.3 - (m - 1.9) * f.brow * 1.8; // below nought: the outer end hangs, above: the inner
       if (m > 0.8 && m < 3.0 && Math.abs(by) < 0.24) {
          return shade(f.hair, 0.6 + 0.3 * noise(px, py, 2));
       }
@@ -166,7 +166,7 @@ public final class FoeSkin {
       switch (part) {
          case "head": {
             if (front) {
-               int c = face(new Face(skin, shadow, hair, 0x6d7f86, -0.16, 0.36, 0x6b352c, 0.8, false), x, y, px, py);
+               int c = face(new Face(skin, shadow, hair, 0x6d7f86, 0.3, 0.46, 0x6b352c, 0.8, false), x, y, px, py);
                // stubble, and a cut across the scalp
                return y > 5.9 && noise(px, py, 21) > 0.45 ? mix(c, hair, 0.28) : Math.abs(y - 0.9 - (x - 2) * 0.25) < 0.14 && x > 1.2 && x < 3.6 ? mix(c, 0xe7c3b2, 0.8) : c;
             }
@@ -225,7 +225,7 @@ public final class FoeSkin {
                return y > 3.1 && wall ? shade(c, 0.75 + 0.25 * noise(px / 2, 0, seed)) : c; // rolled up
             }
             int s = skin(skin, px, py, 0.97 - (side == BOTTOM ? 0.1 : 0));
-            return noise(px, py, seed + 8) > 0.9 ? mix(s, hair, 0.45) : y > 9.9 && wall && px % 4 == 0 ? mix(s, shadow, 0.6) : s;
+            return noise(px, py / 3, seed + 8) > 0.86 ? mix(s, hair, 0.22) : y > 9.9 && wall && px % 4 == 0 ? mix(s, shadow, 0.6) : s;
          }
          case "right_cuff", "left_cuff": {
             if (y < 1.2 || !wall || y > h - 0.1) {
@@ -253,6 +253,9 @@ public final class FoeSkin {
 
    /** A broad, heavy, much sharpened blade: the edge below, notches in it. */
    static int cleaver(String part, int side, double x, double y, int w, int h, int px, int py, int seed) {
+      if (part.equals("blade_tip") && (side == TOP || side == FRONT && y < 2.25)) {
+         return 0; // cut away aslant
+      }
       if (side == RIGHT || side == LEFT) {
          double tip = side == RIGHT ? w - x : x;
          if (part.equals("blade_tip") && y < (3 - tip) * 0.75) {
@@ -275,7 +278,7 @@ public final class FoeSkin {
       switch (part) {
          case "head": {
             if (front) {
-               int c = face(new Face(skin, shadow, hair, 0x5d7040, 0.1, 0.34, 0x70402f, 0.5, false), x, y, px, py);
+               int c = face(new Face(skin, shadow, hair, 0x5d7040, 0.12, 0.46, 0x70402f, 0.5, false), x, y, px, py);
                double m = Math.abs(x - 4);
                return y > 6.0 && (m > 1.25 || y > 7.05) || m > 2.9 && y > 4.9 ? mix(c, bristle(hair, px, py, 3), 0.8) : c;
             }
@@ -287,9 +290,9 @@ public final class FoeSkin {
          case "brim": {
             double r = Math.hypot(x - 6, y - 6);
             if (!wall) {
-               return r > 6.15 ? 0 : side == TOP ? shade(iron(IRON, px, py, 5), r > 5.5 ? 1.2 : r < 4.6 ? 0.6 : 0.95) : shade(iron(IRON, px, py, 5), 0.5);
+               return side == TOP ? shade(iron(IRON, px, py, 5), r > 5.5 ? 1.2 : r < 4.6 ? 0.6 : 0.95) : shade(iron(IRON, px, py, 5), 0.5);
             }
-            return Math.abs(x - 6) > 3.9 ? 0 : iron(IRON, px, py, seed);
+            return shade(iron(IRON, px, py, seed), 1.1);
          }
          case "crown": {
             int c = iron(IRON, px, py, seed);
@@ -345,7 +348,7 @@ public final class FoeSkin {
             return shade(WOOD, 0.7 + 0.2 * noise(px / 3, py, seed));
          case "club": {
             int c = shade(0x5d422b, 0.8 + 0.35 * noise(px / 4, py, seed));
-            double along = side == TOP || side == BOTTOM ? y : side == RIGHT ? w - x : x;
+            double along = side == TOP || side == BOTTOM ? h - y : side == RIGHT ? w - x : x;
             return (side == FRONT || side == BACK) ? shade(c, 1.15) : along < 2.2 ? iron(0x6f7378, px, py, seed) : along < 2.45 ? shade(c, 0.5) : c;
          }
          default:
@@ -410,7 +413,7 @@ public final class FoeSkin {
       switch (part) {
          case "head": {
             if (front) {
-               int c = face(new Face(skin, shadow, hair, 0xb7a05a, -0.05, 0.26, 0x5d3028, 1.0, false), x, y, px, py);
+               int c = face(new Face(skin, shadow, hair, 0xb7a05a, 0.28, 0.36, 0x5d3028, 1.0, false), x, y, px, py);
                if (y > 5.0 + 0.12 * Math.abs(x - 4)) {
                   double fold = Math.sin(y * 4.5 + Math.abs(x - 4) * 1.4);
                   return shade(cloth(0x6e6a5c, px, py, seed), 0.9 + 0.14 * fold); // the cloth
@@ -490,7 +493,7 @@ public final class FoeSkin {
                double tip = side == RIGHT ? w - x : x;
                return tip < 2.2 && y < (2.2 - tip) * 0.7 ? 0 : shade(0xa9b2ba, y > h - 0.55 ? 1.3 : y < 0.35 ? 0.6 : 0.85 + 0.1 * soft(px * 0.5, py, 3, seed));
             }
-            return shade(0xa9b2ba, side == BOTTOM ? 1.25 : 0.7);
+            return side == TOP && h - y < 2.2 || side == FRONT && y < 1.5 ? 0 : shade(0xa9b2ba, side == BOTTOM ? 1.25 : 0.7);
          }
          default:
             return fallback(part);
@@ -505,7 +508,7 @@ public final class FoeSkin {
       switch (part) {
          case "head": {
             if (front) {
-               int c = face(new Face(skin, shadow, hair, 0x6f95a5, 0.32, 0.27, 0x8d4a42, 1.3, false), x, y, px, py);
+               int c = face(new Face(skin, shadow, hair, 0x6f95a5, -0.3, 0.36, 0x8d4a42, 1.3, false), x, y, px, py);
                double m = Math.abs(x - 4);
                // red about the nose and eyes, wet under both
                c = mix(c, 0xc9473a, Math.max(0, 0.75 - Math.hypot(x - 4, (y - 5.0) * 0.8) * 0.4) * (y > 4.75 || m < 0.9 ? 1 : 0.0));
@@ -612,7 +615,7 @@ public final class FoeSkin {
       switch (part) {
          case "head": {
             if (front) {
-               int c = face(new Face(skin, shadow, hair, 0x4f5f6e, -0.22, 0.32, 0x6b352c, 0.9, false), x, y, px, py);
+               int c = face(new Face(skin, shadow, hair, 0x4f5f6e, 0.25, 0.42, 0x6b352c, 0.9, false), x, y, px, py);
                // one glass in the left eye, on a cord
                double glass = Math.hypot(x - 5.95, y - 4.3);
                return glass < 1.15 && glass > 0.95 ? shade(BRASS, 1.2) : glass <= 0.95 && y < 4.1 && x > 6.1 ? mix(c, 0xffffff, 0.45) : Math.abs(x - 7.0 - (y - 5.3) * 0.2) < 0.12 && y > 5.2 ? shade(BRASS, 0.8) : c;
@@ -630,11 +633,11 @@ public final class FoeSkin {
          }
          case "brim": {
             double r = Math.hypot(x - 5, (y - 5) * 0.96);
-            return !wall ? r > 5.2 ? 0 : side == TOP ? shade(cloth(trim, px, py, 6), r > 4.6 ? 1.7 : 1.25) : shade(cloth(trim, px, py, 6), 0.8) : Math.abs(x - 5) > 3.3 ? 0 : shade(trim, 1.5);
+            return !wall ? side == TOP ? shade(cloth(trim, px, py, 6), r > 4.6 ? 1.7 : 1.25) : shade(cloth(trim, px, py, 6), 0.8) : shade(trim, 1.5);
          }
          case "crown": {
             int c = shade(cloth(trim, px, py, seed), 1.3 + 0.35 * Math.max(0, Math.sin(x * 1.1 + side)));
-            return wall && y > 5.7 && y < 7.3 ? y < 5.95 || y > 7.05 ? shade(coat, 0.8) : shade(cloth(coat, px, py, seed), 1.25) : wall && Math.hypot(x - 5.5, y - 2.3) < 1.0 && front ? shade(c, 0.7) : c;
+            return wall && y > 5.4 && y < 7.0 ? y < 5.65 || y > 6.75 ? shade(coat, 0.8) : shade(cloth(coat, px, py, seed), 1.25) : wall && Math.hypot(x - 5.5, y - 2.3) < 1.0 && front ? shade(c, 0.7) : c;
          }
          case "body":
             return front && y < 2.2 && Math.abs(x - 4) < 1.3 ? shade(0xddd6c5, 1.0 - 0.2 * ((py + px) % 3 == 0 ? 1 : 0)) : cloth(0x8c7a4a, px, py, seed);
@@ -698,12 +701,12 @@ public final class FoeSkin {
       boolean front = side == FRONT, back = side == BACK, wall = side > BOTTOM;
       switch (part) {
          case "head": {
-            int c = front ? face(new Face(skin, shadow, hair, 0x5f5243, 0.18, 0.33, mix(skin, 0x6b352c, 0.7), 1.2, false), x, y, px, py)
+            int c = front ? face(new Face(skin, shadow, hair, 0x5f5243, -0.22, 0.46, mix(skin, 0x6b352c, 0.7), 1.2, false), x, y, px, py)
                : side == TOP || back && y < 6.5 || wall && y < 3.6 ? bristle(hair, px, py, seed) : wall && !back ? cheek(skin, shadow, side, x, y, w, px, py) : skin(skin, px, py, 0.8);
             if (front && look % 2 == 0 && y > 6.0 && (Math.abs(x - 4) > 1.3 || y > 7.0)) {
                c = mix(c, bristle(hair, px, py, 3), 0.55);
             }
-            return soft(px, py, 5, seed + look) > 0.66 ? mix(c, DUST, 0.3) : c; // slate dust
+            return mix(c, DUST, 0.75 * Math.max(0, soft(px, py, 7, seed + look) - 0.45)); // slate dust
          }
          case "hat": {
             double rag = 0.9 * noise(px / 2, look, seed) + 0.4;
@@ -720,7 +723,8 @@ public final class FoeSkin {
             if (wall && (front || back) && Math.abs(Math.abs(x - 4) - 2.3) < 0.35) {
                return leather(LEATHER, px, py, seed);
             }
-            return soft(px, py, 7, seed + look * 5) > 0.72 ? mix(c, DUST, 0.5) : soft(px, py, 6, seed + 40 + look) < 0.2 ? shade(c, 0.72) : c;
+            c = mix(c, DUST, 1.1 * Math.max(0, soft(px, py, 9, seed + look * 5) - 0.45));
+            return shade(c, 1.0 - 0.6 * Math.max(0, 0.4 - soft(px, py, 8, seed + 40 + look)));
          }
          case "right_arm", "left_arm": {
             if (side == TOP || y < 4.6 && side != BOTTOM) {
@@ -751,7 +755,7 @@ public final class FoeSkin {
       switch (part) {
          case "head": {
             if (front) {
-               int c = face(new Face(skin, shadow, hair, 0x8b9a8a, -0.2, 0.25, 0x5d2c24, 1.3, false), x, y, px, py);
+               int c = face(new Face(skin, shadow, hair, 0x8b9a8a, 0.34, 0.36, 0x5d2c24, 1.3, false), x, y, px, py);
                c = mix(c, shadow, Math.clamp((3.5 - y) / 1.2, 0, 1) * 0.35);
                return y > 6.0 ? mix(c, hair, 0.4) : Math.abs(y - 2.2 - (x - 5) * 0.5) < 0.13 && x > 4.6 && x < 7 ? mix(c, 0xe0b8a4, 0.8) : c;
             }
@@ -781,7 +785,7 @@ public final class FoeSkin {
             if (front && y < 0.75 && Math.abs(x - 4) < 1.4) {
                return shade(0x5d2c24, 1.0);
             }
-            return front && y > 2.8 && y < 3.35 ? BRASS : shade(bristle(hair, px, py, seed), (y * 1.6 + Math.abs(plait - 1.33)) % 1.0 < 0.25 ? 0.7 : 1.35);
+            return front && y > 2.8 && y < 3.35 && Math.abs(plait - 1.33) < 0.75 ? BRASS : shade(bristle(hair, px, py, seed), (y * 1.6 + Math.abs(plait - 1.33)) % 1.0 < 0.25 ? 0.7 : 1.35);
          }
          case "body": {
             int c = cloth(0x8a7d68, px, py, seed);
@@ -798,7 +802,7 @@ public final class FoeSkin {
                if (Math.abs(a) < 0.95 && ring >= 1.5) {
                   return Math.abs(a) > 0.75 ? shade(LEATHER, 0.45) : (y + 0.3) % 2.0 < 0.45 && Math.abs(a) < 0.25 ? BRASS : leather(LEATHER, px, py, seed);
                }
-               return soft(px, py, 9, seed) > 0.68 ? shade(c, 0.78) : c; // sweat
+               return shade(c, 1.0 - 0.7 * Math.max(0, soft(px, py, 11, seed) - 0.45)); // sweat
             }
             return side == TOP ? cloth(0x8a7d68, px, py, seed) : Math.abs(x - w / 2.0) < 0.15 ? shade(c, 0.7) : c;
          }
@@ -816,7 +820,7 @@ public final class FoeSkin {
                }
                return off < 0.14 ? shade(c, 0.55) : off < 0.5 && y % 2.0 < 0.55 ? BONE : shade(c, 1.1 - off * 0.04 - Math.abs(y - 3.5) * 0.03);
             }
-            return shade(c, 0.9);
+            return side == TOP ? shade(c, 0.78 + 0.07 * y) : shade(c, 0.9);
          }
          case "belt": {
             int c = leather(DARK, px, py, seed);
@@ -845,7 +849,7 @@ public final class FoeSkin {
                boolean stroke = px % 3 == 0 || Math.abs(y - 4.6 - (x - 2.5) * 0.5) < 0.16;
                return stroke ? mix(s, slate, 0.75) : s;
             }
-            return noise(px, py, seed + 5) > 0.9 ? mix(s, hair, 0.45) : s;
+            return noise(px, py / 3, seed + 5) > 0.86 ? mix(s, hair, 0.2) : s;
          }
          case "right_pad": {
             int c = iron(0x5d646b, px, py, seed);

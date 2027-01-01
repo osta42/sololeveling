@@ -60,14 +60,14 @@ final class FoeShots {
       new View("10-cold", 20, 4.2, 0.1, 1.9, List.of(f("toll_cold", Foe.STAND, 5), f("toll_cold", Foe.SNEEZE, 17), f("toll_cold", Foe.SNEEZE, 21), f("toll_cold", Foe.SNEEZE, 42))),
       new View("11-cold-fights", 30, 4.2, 0.1, 2.1, List.of(f("toll_cold", Foe.READY, 5), f("toll_cold", Foe.WIND, 22), f("toll_cold", Foe.STUCK, 6), f("toll_cold", Foe.DOWN, 20))),
       new View("12-guards", 25, 4.4, 0.3, 2.0, List.of(new Figure("toll_overseer", Foe.WHISTLE, 10, 0), new Figure("toll_sword", Foe.LOOK, 12, 50), new Figure("toll_waiter", Foe.READY, 5, 100), f("toll_sword", Foe.FLEE, 10))),
-      new View("13-out", 40, 3.4, 0.6, 2.4, List.of(f("toll_sword", Foe.OUT, 20), f("toll_waiter", Foe.OUT, 20))),
+      new View("13-out", 40, 3.6, 1.6, 2.4, List.of(f("toll_sword", Foe.OUT, 20), f("toll_waiter", Foe.OUT, 20))),
       new View("14-weigher-front", 20, 5.2, 0.4, 3.4, List.of(f("weigher", Foe.STAND, 5), f("toll_sword", Foe.STAND, 5))), new View("15-weigher-back", 200, 5.2, 0.4, 3.4, List.of(f("weigher", Foe.STAND, 5), f("toll_sword", Foe.STAND, 5))),
       new View("16-weigher-face", 10, 2.6, 1.0, 1.0, List.of(f("weigher", Foe.STAND, 5))),
       new View("17-weigher-a", 40, 7.0, 0.5, 4.4, List.of(f("weigher", Foe.READY, 5), f("weigher", Foe.HEAVE, 24), f("weigher", Foe.SLAM, 5))),
       new View("18-weigher-b", 35, 7.0, 0.5, 4.4, List.of(f("weigher", Foe.SWING, 15), f("weigher", Foe.SWEEP, 5), f("weigher", Foe.LEAN, 25))),
       new View("19-weigher-c", 35, 6.0, 0.5, 4.0, List.of(f("weigher", Foe.REEL, 12), f("weigher", Foe.DOWN, 20))),
       new View("20-people", 15, 4.0, 0.1, 1.3, List.of(new Figure("captive", 0, 0, 0), new Figure("captive", 1, 0, 0), new Figure("captive", 2, 0, 0), new Figure("captive", 3, 0, 0))),
-      new View("21-ring", 0, 9.0, 1.2, 0, List.of()));
+      new View("21-ring", 0, 9.0, 3.0, 0, List.of()));
    private int titled, in, t;
    private boolean begun, done;
    private double x, y, z;
@@ -97,7 +97,7 @@ final class FoeShots {
          i = VIEWS.size() - 1;
          phase = this.t - 1 - i * 60;
       }
-      if (ring && phase > 130) {
+      if (ring && phase > 190) {
          this.done = true;
          Campaign.LOG.info("[foes shots] done");
          mc.stop();
@@ -107,6 +107,7 @@ final class FoeShots {
       var server = mc.getSingleplayerServer();
       mc.mouseHandler.releaseMouse();
       int now = phase;
+      float pitch = view.name.contains("out") ? 28.0F : ring ? 14.0F : 6.0F;
       if (phase == 0) {
          mc.setScreen(null);
          mc.options.hideGui = true;
@@ -115,8 +116,8 @@ final class FoeShots {
       if (phase > 0 && mc.screen == null) {
          mc.player.setYRot(0.0F);
          mc.player.yRotO = 0.0F;
-         mc.player.setXRot(6.0F);
-         mc.player.xRotO = 6.0F;
+         mc.player.setXRot(pitch);
+         mc.player.xRotO = pitch;
       }
       if (!ring) {
          server.execute(() -> {
@@ -128,7 +129,7 @@ final class FoeShots {
             }
          });
       }
-      if (!ring && phase == 55 || ring && phase > 85 && phase % 7 == 0) {
+      if (!ring && phase == 55 || ring && phase > 120 && phase % 6 == 0) {
          String name = "foes-" + view.name + (ring ? "-" + phase : "") + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[foes shots] {}", name));
       }

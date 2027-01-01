@@ -705,10 +705,8 @@ public final class FoesTest {
          Foes.freed(hunter, 5);
          check("never more than twenty-two", Story.of(hunter).number("pit.freed") == 22);
          Steps.done(hunter, "pit");
-         hunter.tickCount = 20;
       });
       STEPS.add(age -> {
-         hunter.tickCount = 20;
          if (Story.of(hunter).get("foes.settled").isEmpty() && age < 30) {
             return false;
          }

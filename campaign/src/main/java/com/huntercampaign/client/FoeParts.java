@@ -67,9 +67,9 @@ public final class FoeParts {
       List<Part> all = body(false, 0.45F);
       tails(all, 5);
       all.add(new Part("brim", "head", 0, -6.2F, 0, new Box(56, 64, -6, 0, -6, 12, 1, 12, 0)));
-      all.add(new Part("crown", "head", 0, -9.4F, 0, new Box(56, 78, -4, 0, -4, 8, 4, 8, 0.45F)));
-      all.add(new Part("door", "body", 2.0F, 7.0F, -6.0F, new Box(0, 64, -5.5F, -9, -0.5F, 11, 19, 1, 0)));
-      all.add(new Part("knob", "door", 3.9F, 1.0F, -0.5F, new Box(26, 64, -0.5F, -0.5F, -1, 1, 1, 1, 0.15F)));
+      all.add(new Part("crown", "head", 0, -9.6F, 0, new Box(56, 78, -4, 0, -4, 8, 4, 8, 0.55F)));
+      all.add(new Part("door", "left_arm", 1.0F, 10.2F, -2.6F, new Box(0, 64, -5.5F, -9, -1, 11, 19, 1, 0)));
+      all.add(new Part("knob", "door", 3.9F, 1.0F, -1.0F, new Box(26, 64, -0.5F, -0.5F, -1, 1, 1, 1, 0.15F)));
       all.add(grip(3));
       all.add(new Part("club", "handle", 0, 0, -3, new Box(0, 86, -1, -1, -9, 2, 2, 9, 0.1F)));
       return List.copyOf(all);
@@ -107,8 +107,8 @@ public final class FoeParts {
       List<Part> all = body(false, 0.35F);
       tails(all, 10);
       all.add(new Part("collar", "body", 0, 0, 0, new Box(64, 0, -4.5F, -2.2F, -2.6F, 9, 3, 6, 0.05F)));
-      all.add(new Part("brim", "head", 0, -6.6F, 0, new Box(56, 64, -5, 0, -5, 10, 1, 10, 0.1F)));
-      all.add(new Part("crown", "head", 0, -14.4F, 0, new Box(56, 76, -4, 0, -4, 8, 8, 8, -0.3F)));
+      all.add(new Part("brim", "head", 0, -7.0F, 0, new Box(56, 64, -5, 0, -5, 10, 1, 10, 0.1F)));
+      all.add(new Part("crown", "head", 0, -14.9F, 0, new Box(56, 76, -4, 0, -4, 8, 8, 8, 0.4F)));
       all.add(new Part("whiskers", "head", 0, -3.0F, 0, new Box(92, 76, -4, 0, -3, 8, 4, 3, 0.35F)));
       all.add(new Part("whistle", "body", 0.4F, 4.4F, -2.9F, new Box(100, 64, -0.5F, 0, -1, 1, 1, 2, 0.15F)));
       all.add(new Part("ledger", "body", 5.0F, 9.5F, 0.4F, new Box(108, 64, -0.5F, 0, -2, 2, 5, 4, 0)));

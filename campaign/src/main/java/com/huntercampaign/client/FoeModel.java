@@ -91,6 +91,8 @@ final class FoeModel<T extends LivingEntity> extends HumanoidModel<T> {
          this.handle.visible = act != Foe.DOWN && act != Foe.OUT && act != Foe.FLEE;
          this.handle.xRot = 0.55F;
          this.handle.yRot = this.handle.zRot = 0.0F;
+         this.handle.y = this.huge ? 11.6F : 9.2F;
+         this.handle.z = 0.0F;
       }
       if (this.huge) {
          this.weigh(act, t, age, pace);
@@ -112,11 +114,13 @@ final class FoeModel<T extends LivingEntity> extends HumanoidModel<T> {
          this.handle.xRot = 0.55F - PI / 2.0F;
       }
       ModelPart leaf = this.more.get("door");
-      float doorX = 2.0F, doorY = 7.5F, doorZ = -5.6F, doorTurn = 0.12F, doorTip = -0.04F;
+      float doorTurn = 0.12F, doorTip = -0.04F;
       if (this.door) {
-         this.leftArm.xRot = -0.95F + breath;
-         this.leftArm.yRot = 0.25F;
-         doorY = act == Foe.STAND ? 9.5F : 6.5F + breath * 8.0F;
+         // it hangs on his forearm and goes where that goes
+         boolean rest = act == Foe.STAND || act == Foe.LOOK;
+         this.leftArm.xRot = (rest ? -0.6F : -1.0F) + breath;
+         this.leftArm.yRot = rest ? 0.45F : 0.55F;
+         this.leftArm.zRot = 0.0F;
       }
       switch (act) {
          case Foe.READY -> {
@@ -167,21 +171,19 @@ final class FoeModel<T extends LivingEntity> extends HumanoidModel<T> {
             this.body.xRot = 0.3F * a;
             this.rightLeg.xRot = -0.3F * a;
             this.leftLeg.xRot = 0.45F * a;
-            doorZ = to(a, -5.6F, -3.9F);
-            doorY = to(a, 6.5F, 7.5F);
+            this.leftArm.xRot = to(a, -1.0F, -0.6F);
             doorTurn = -0.15F * a;
-            doorTip = -0.25F * a;
+            doorTip = -0.2F * a;
          }
          case Foe.BASH -> {
             float a = ease(t / 2.0F) * (1.0F - ease((t - 7.0F) / 7.0F));
             this.body.yRot = to(a, 0.0F, -0.35F);
             this.body.xRot = 0.35F * a;
-            this.leftArm.xRot = -1.5F * a - 0.9F * (1.0F - a);
+            this.leftArm.xRot = -1.55F * a - 1.0F * (1.0F - a);
             this.leftLeg.xRot = -0.7F * a;
             this.rightLeg.xRot = 0.6F * a;
-            doorZ = to(a, -5.6F, -11.5F);
-            doorTurn = 0.35F * a;
-            doorTip = -0.45F * a;
+            doorTurn = to(a, 0.12F, 0.3F);
+            doorTip = -0.3F * a;
          }
          case Foe.RAISE, Foe.HIT -> {
             boolean up = act == Foe.RAISE;
@@ -193,8 +195,10 @@ final class FoeModel<T extends LivingEntity> extends HumanoidModel<T> {
             this.rightLeg.xRot = up ? 0.3F * a : 0.0F;
             this.handle.xRot = to(back, to(a, 1.2F, 0.5F), 0.3F);
             float side = up ? a : 1.0F - back;
-            doorX = to(side, 2.0F, 7.0F);
-            doorZ = to(side, -5.6F, -2.5F);
+            if (this.door) {
+               this.leftArm.xRot = to(side, -1.0F, -0.8F);
+               this.leftArm.yRot = to(side, 0.55F, -0.7F);
+            }
             doorTurn = to(side, 0.12F, -1.0F);
          }
          case Foe.SLIP -> {
@@ -243,11 +247,13 @@ final class FoeModel<T extends LivingEntity> extends HumanoidModel<T> {
             this.leftArm.zRot = -1.0F * a + sway;
             this.rightLeg.xRot = 0.4F * a;
             this.leftLeg.xRot = -0.3F * a;
-            doorX = to(a, 2.0F, 10.5F);
-            doorY = to(a, 6.5F, 10.5F);
-            doorZ = to(a, -5.6F, -1.0F);
-            doorTurn = -1.35F * a;
-            doorTip = 0.35F * a;
+            if (this.door) {
+               this.leftArm.xRot = to(a, -1.0F, -0.35F);
+               this.leftArm.yRot = to(a, 0.55F, -0.5F);
+               this.leftArm.zRot = -0.75F * a + sway;
+            }
+            doorTurn = to(a, 0.12F, -0.9F);
+            doorTip = 0.25F * a;
          }
          case Foe.SNEEZE -> {
             float in = ease(t / 18.0F) * (1.0F - ease((t - 18.0F) / 2.0F)), gasp = t < 18.0F ? Math.max(0.0F, Mth.sin(t * 0.7F)) * 0.12F : 0.0F;
@@ -314,11 +320,17 @@ final class FoeModel<T extends LivingEntity> extends HumanoidModel<T> {
       }
       if (leaf != null) {
          leaf.visible = act != Foe.FLEE && act != Foe.OUT && act != Foe.DOWN;
-         leaf.x = doorX;
-         leaf.y = doorY;
-         leaf.z = doorZ;
-         leaf.yRot = doorTurn;
-         leaf.xRot = doorTip - this.body.xRot;
+         // upright, whatever the arm does
+         org.joml.Vector3f at = new org.joml.Quaternionf().rotationZYX(this.leftArm.zRot, this.leftArm.yRot, this.leftArm.xRot).invert()
+            .mul(new org.joml.Quaternionf().rotationZYX(0.0F, doorTurn, doorTip)).getEulerAnglesZYX(new org.joml.Vector3f());
+         leaf.setRotation(at.x, at.y, at.z);
+      }
+      ModelPart whistle = this.more.get("whistle");
+      if (whistle != null) {
+         // up to his mouth and back on its cord
+         float a = act == Foe.WHISTLE ? ease(t / 4.0F) * (1.0F - ease((t - 20.0F) / 5.0F)) : 0.0F;
+         whistle.y = to(a, 4.4F, -1.9F);
+         whistle.z = to(a, -2.9F, -4.6F);
       }
    }
 
@@ -327,12 +339,12 @@ final class FoeModel<T extends LivingEntity> extends HumanoidModel<T> {
       float breath = Mth.sin(age * 0.06F) * 0.03F;
       this.body.xRot = 0.1F + breath * 0.5F;
       // carried over the shoulder
-      this.rightArm.xRot = -1.0F + breath;
+      this.rightArm.xRot = -1.25F + breath;
       this.rightArm.yRot = -0.1F;
       this.rightArm.zRot = 0.05F;
       this.leftArm.xRot = this.leftArm.xRot * 0.6F;
       this.leftArm.zRot = -0.12F;
-      this.handle.xRot = -1.35F;
+      this.handle.xRot = -1.1F;
       switch (act) {
          case Foe.READY -> {
             this.body.xRot = 0.16F + breath;
@@ -389,7 +401,10 @@ final class FoeModel<T extends LivingEntity> extends HumanoidModel<T> {
             this.leftArm.xRot = to(a, -0.75F, -1.0F) + heave * 0.5F;
             this.rightArm.yRot = -0.45F * a;
             this.leftArm.yRot = 0.45F * a;
+            // upright on its weight, and his hands slide up it
             this.handle.xRot = to(a, 0.35F, 2.57F - heave * 0.5F);
+            this.handle.y = 11.6F - 11.5F * a * Mth.sin(this.handle.xRot);
+            this.handle.z = 11.5F * a * Mth.cos(this.handle.xRot);
          }
          case Foe.REEL -> {
             float a = ease(t / 4.0F) * (1.0F - ease((t - 42.0F) / 10.0F)), sway = Mth.sin(age * 0.18F) * 0.08F * a;
@@ -490,7 +505,7 @@ final class FoeModel<T extends LivingEntity> extends HumanoidModel<T> {
             float t = foe.since(partial);
             if (foe.act() == Foe.OUT) {
                float a = ease(t / 8.0F);
-               stack.translate(0.0F, -0.14F * a, 0.9F * a);
+               stack.translate(0.0F, -0.14F * a, -0.85F * a);
                stack.mulPose(Axis.XP.rotationDegrees(-90.0F * a));
             } else if (foe.act() == Foe.DOWN) {
                stack.translate(0.0F, (this.huge ? 0.72F : 0.6F) * ease(t / (this.huge ? 10.0F : 6.0F)), 0.0F);
