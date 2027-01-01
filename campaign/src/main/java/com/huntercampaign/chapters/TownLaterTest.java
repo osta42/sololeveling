@@ -252,12 +252,14 @@ public final class TownLaterTest {
          words("c4.end=broken");
          Steps.jump(hunter, "c4_home");
       });
-      // as in the game: drawn beside it, and put there when it is ready
+      // as in the game: drawn beside it, and put there when it is ready. Real time: the ticks of a test run much faster than the drawing
+      long[] since = {0L};
       STEPS.add(() -> {
+         since[0] = since[0] == 0L ? System.nanoTime() : since[0];
          if (age % 20 == 0) {
             TownLater.look(level, List.of(hunter));
          }
-         return Town.chimneys(level) == 20 || age > 1200;
+         return Town.chimneys(level) == 20 || System.nanoTime() - since[0] > 120_000_000_000L;
       });
       step(() -> {
          words("town.chimneys=20");
