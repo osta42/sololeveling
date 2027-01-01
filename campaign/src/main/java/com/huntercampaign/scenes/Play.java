@@ -99,7 +99,7 @@ public final class Play {
       return one;
    }
 
-   boolean in(String who) {
+   public boolean in(String who) {
       return this.cast.containsKey(who) && !this.cast.get(who).isRemoved();
    }
 

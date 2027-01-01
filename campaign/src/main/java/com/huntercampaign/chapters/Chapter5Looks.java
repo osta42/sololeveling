@@ -7,7 +7,6 @@ import com.huntercampaign.people.Look.Hat;
 import com.huntercampaign.people.Look.Over;
 import com.huntercampaign.people.Look.Thing;
 import com.huntercampaign.people.Look.Weave;
-import java.lang.reflect.Constructor;
 import java.util.List;
 
 /**
@@ -26,14 +25,7 @@ public final class Chapter5Looks {
    }
 
    private static Look add(String who, String title) {
-      try {
-         // Look keeps its constructor to itself; the report asks for it to be opened
-         Constructor<Look> make = Look.class.getDeclaredConstructor(String.class, String.class);
-         make.setAccessible(true);
-         return make.newInstance(who, title);
-      } catch (ReflectiveOperationException e) {
-         throw new IllegalStateException(e);
-      }
+      return new Look(who, title);
    }
 
    private static Look person(String who, String title, double tall, int width, int arms, int age, int skin, int eyes, int nose, Hair cut, int hair, Beard beard) {

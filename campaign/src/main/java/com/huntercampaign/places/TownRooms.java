@@ -80,7 +80,11 @@ final class TownRooms {
                this.taproom(base);
                continue;
             }
-            this.table(base, along ? -side : 0, 0);
+            if (this.p.trade().equals("school")) {
+               this.slates(base);
+            } else {
+               this.table(base, along ? -side : 0, 0);
+            }
             this.walls(base, this.trade(), 0.8);
          } else {
             this.beds(base, s);
@@ -196,6 +200,28 @@ final class TownRooms {
       this.t.set(7, y, -4, Blocks.BARREL);
    }
 
+   /** A schoolroom: three slates on the back wall, and benches that look at them. */
+   private void slates(int base) {
+      int y = base + 1, back = -this.d + 1;
+      String[][] says = {{"", "A B C D", "E F G H", ""}, {"", "1 2 3 4 5", "and one", ""}, {"", "W is for", "Wat", ""}};
+      BlockState slate = Blocks.DARK_OAK_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, this.t.to(0, 1));
+      int hung = 0;
+      for (int u = -this.w + 1; u < this.w && hung < 3; u++) {
+         if (this.open(u, back) && !this.t.free(u, y + 1, back - 1) && !this.t.get(u, y + 1, back - 1).is(Blocks.GLASS_PANE)) {
+            this.t.k().sign(this.t.x(u, back), y + 1, this.t.z(u, back), slate, says[hung++]);
+            this.block(u, back);
+         }
+      }
+      for (int v = back + 2; v < this.d - 1; v += 2) {
+         for (int u = -this.w + 2; u <= this.w - 2; u++) {
+            if (this.open(u, v) && this.t.free(u, y, v) && u != this.doorAt) {
+               this.t.set(u, y, v, TownKit.stair(u % 2 == 0 ? Blocks.SPRUCE_STAIRS : Blocks.OAK_STAIRS, this.t.to(0, 1)));
+               this.block(u, v);
+            }
+         }
+      }
+   }
+
    private void table(int base, int u, int v) {
       int y = base + 1;
       boolean longer = this.w >= 4 && this.d >= 3;
@@ -262,6 +288,7 @@ final class TownRooms {
          case "maps" -> new String[]{"maps", "books", "lectern", "chest", "maps", "counter", "pot"};
          case "ringer" -> new String[]{"books", "counter", "lectern", "chest", "pot", "barrels", "books"};
          case "fisher" -> new String[]{"barrels", "counter", "chest", "water", "barrels", "bench", "pot"};
+         case "school" -> new String[]{"books", "maps", "books", "lectern", "books", "chest", "stool"};
          case "farmer" -> new String[]{"hay", "barrels", "counter", "water", "hay", "composter", "chest"};
          default -> new String[]{"counter", "barrels", "chest", "water", "books", "pot", "bench"};
       };

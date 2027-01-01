@@ -197,7 +197,16 @@ final class Ending6 {
       Scene s = scene("c6_foot", "ash.foot");
       s.way("ash.foot");
       s.until("the last camp", p -> p.at("ash.foot", 16.0));
-      s.way().sky(12600L, 400, 11800L, 22800L);
+      s.way().act(p -> { // it is evening when they sit down, whenever they came: the time between is not seen
+         long hour = p.level().getDayTime() % 24000L;
+         if (hour < 11000L || hour > 13300L) {
+            EndingBridge.dark(p, 14, 50, 40);
+         }
+      }).pause(14).sky(12500L, 40, 11800L, 13300L);
+      s.act(p -> { // she has sat down where one sees back over all of it
+         p.bring("tess", EndingSpots.by(p.level(), p.spot("ash.foot"), -3.0, 1.2, 0.0F));
+         EndingProps.wait(p, p.spot("ash.foot"), -3.2, -0.4);
+      });
       s.pause(50);
       EndingFolk.talk(s, "tess", "c6_answer", "c6.said");
       s.pause(40).bell(0.7F).sound(SoundEvents.CHAIN_HIT, "", 0.7F, 0.6F).pause(36);

@@ -151,6 +151,14 @@ public final class EndingTest {
       }
       EndingSpots.field = zero;
       EndingSpots.all(level);
+      // a wall on two sides of where the side stories of the castle want one
+      for (String by : List.of("keep.court", "keep.hall", "keep.chapel", "keep.door")) {
+         BlockPos at = BlockPos.containing(Spots.get(level, by).at());
+         for (BlockPos q : BlockPos.betweenClosed(at.offset(-9, 0, -4), at.offset(-9, 3, 4))) {
+            level.setBlock(q, Blocks.STONE_BRICKS.defaultBlockState(), 2 | 16);
+            level.setBlock(q.offset(18, 0, 0), Blocks.STONE_BRICKS.defaultBlockState(), 2 | 16);
+         }
+      }
       BlockPos town = zero.offset(20, 0, -290);
       spot("town.square", town, 0, 0, 0);
       spot("town.bellpost", town, 8, 0, 180);
@@ -236,6 +244,9 @@ public final class EndingTest {
          EndingScenes.tick(hunter);
       }
       String now = Steps.now(hunter);
+      if (now.equals("end") && Stage.of(hunter) != null && inStep < 6000) {
+         return; // the last scene closes first
+      }
       if (!now.equals(step)) {
          if (!step.isEmpty()) {
             Campaign.LOG.info("[field ending] {} {} done after {} s", run.name, step, inStep / 20);
@@ -272,7 +283,7 @@ public final class EndingTest {
       if (inStep % 12 == 0) {
          // the spots of the field lie 44 blocks from each other, and the town far from all of them
          for (Mob one : level.getEntitiesOfClass(Mob.class, hunter.getBoundingBox().inflate(130.0, 40.0, 130.0))) {
-            MET.add(step + " " + (one instanceof Folk folk ? folk.who() : one instanceof com.huntercampaign.Ruddock ? "ruddock" : one instanceof com.huntercampaign.Tess ? "tess" : ""));
+            MET.add(step + " " + (one instanceof Folk folk ? folk.who() : one instanceof Chapter4Hand hand ? "hand." + hand.who() : one instanceof com.huntercampaign.Ruddock ? "ruddock" : one instanceof com.huntercampaign.Tess ? "tess" : ""));
          }
       }
       if (Talk.talking(hunter)) {
@@ -349,6 +360,12 @@ public final class EndingTest {
       List<Entity> near = level.getEntitiesOfClass(Entity.class, hunter.getBoundingBox().inflate(14.0), one -> one != hunter);
       if (!near.isEmpty()) {
          Entity one = near.get(used++ % near.size());
+         if (one instanceof com.huntercampaign.scenes.Thing thing && thing.label().startsWith("A bare")) {
+            return; // each run does something else with the letter: see sides
+         }
+         if (EndingSides.used(hunter, one)) {
+            return;
+         }
          EndingBridge.call(Stage.class.getName(), "used", null, new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, Entity.class}, hunter, one);
       }
    }
@@ -373,6 +390,7 @@ public final class EndingTest {
             check("and who else was chosen, and nobody else", met("ruddock") == !run.name.equals("town") && met("ansel") == run.name.equals("town") && met("wat") == !run.name.equals("town") && met("ivo") == run.name.equals("work"));
          }
          case "c7_doors" -> check("the letter is read where there is one", story.get("c7.letter").isEmpty() == !run.name.equals("town"));
+         case "c7_up" -> sides(story);
          case "c7_throne" -> check("Greer's story is over (" + story.get("c7.greer") + ")", met("greer") && !story.get("c7.greer").isEmpty() && story.get("c7.drew").isEmpty() == run.trust && hunter.getHealth() > 0.0F);
          case "c7_who" -> check("who waits is kept (" + story.get("c7.with") + ")", story.get("c7.with").equals(run.with));
          case "c8_5" -> check("whoever was chosen waits by the lift", met(run.with));
@@ -383,12 +401,47 @@ public final class EndingTest {
       }
    }
 
+   /** The numbers in the walls and the letter for the castle: what the hunter has not come upon by now is looked for here. */
+   private static void sides(Story story) {
+      check("the letter was given in the pass (" + story.get("c7.post") + ")", !story.get("c7.post").isEmpty());
+      for (String by : List.of("keep.court", "keep.hall", "keep.chapel", "keep.door")) {
+         hunter.setPos(Spots.get(level, by).at());
+         EndingSides.tick(hunter);
+         for (com.huntercampaign.scenes.Thing one : level.getEntitiesOfClass(com.huntercampaign.scenes.Thing.class, hunter.getBoundingBox().inflate(14.0))) {
+            check("a mark stands by " + one.label(), !EndingSides.marks(hunter).isEmpty());
+            Talk.close(hunter);
+            if (!EndingSides.used(hunter, one) || !Talk.talking(hunter)) {
+               continue;
+            }
+            if (run.name.equals("town")) { // opened first, then taken down
+               Talk.pick(hunter, Talk.serial(hunter), 1);
+               Talk.pick(hunter, Talk.serial(hunter), 1);
+            } else {
+               Talk.pick(hunter, Talk.serial(hunter), run.name.equals("work") ? 0 : 2);
+            }
+         }
+      }
+      check("three house numbers are found and paid (" + story.get("c7.house.seen") + ")", story.holds("c7.houses=done") && story.holds("c7.paid.houses=yes"));
+      check("the letter is delivered and paid (" + story.get("c7.post") + ")", (story.holds("c7.post=nail") || story.holds("c7.post=take")) && story.holds("c7.paid.post=yes"));
+      check("a nailed letter hangs there", story.holds("c7.post=nail") == !level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, all()).isEmpty());
+      level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, all()).forEach(Entity::discard);
+      check("no mark and no line is left of them", EndingSides.marks(hunter).isEmpty() && EndingSides.lines(hunter).isEmpty());
+   }
+
    private static void last() {
       Story story = Story.of(hunter);
       step = "c8_ring";
       check("the bell was rung by the hunter's hand", MET.contains("bell") && story.get("c8.rung").equals("yes"));
       check("the strokes are spoken of only if they were found", story.get("c8.strokes").isEmpty() == !run.name.equals("work"));
       check("everybody who is left sits at the table", met("osbert") && met("marrit") && met("posy") && met("ivo") && met("hesper") && met("greer") == run.trust && met("ruddock") == !run.name.equals("town"));
+      check("Wat's mother stands behind his chair if he sits there", met("c5_sella") == met("wat"));
+      boolean rung = story.holds("e.work=used");
+      check("who came after Greer's bell, or from her yard, sits there as the choice at the pin was", met("plough") == rung && met("lace") == rung && met("hand.sorter") != rung && met("hand.bellows") != rung);
+      check("the cook and both who speak of the cloth and of her boy are there", met("cook") && met("folk2") && met("folk4"));
+      List<String> held = level.getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), Folk::told).stream().map(Folk::who).toList();
+      List<String> bench = level.getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> !one.gone() && java.util.stream.IntStream.rangeClosed(1, 14).mapToObj(i -> Spots.get(level, "town.table." + i)).anyMatch(s -> s != null && s.at().distanceTo(one.position()) < 0.8)).stream().map(Folk::who).toList();
+      check("nobody is left standing on a bench " + bench, bench.isEmpty());
+      check("nobody is left sitting for ever " + held, held.isEmpty());
       check("the last answers are kept", !story.get("c8.after").isEmpty() && !story.get("c8.door").isEmpty() && !story.get("c8.greer").isEmpty());
       check("the last floor was never given away", Floors.cleared(level.getServer()) == 19);
    }

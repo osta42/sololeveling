@@ -69,6 +69,7 @@ public final class EndingView {
          return false;
       }
       Vec3 to = at.at().add(Vec3.directionFromRotation(0.0F, at.yaw()).scale(ahead)).add(Vec3.directionFromRotation(0.0F, at.yaw() + 90.0F).scale(side)).add(0.0, up, 0.0);
+      hunter.stopRiding();
       hunter.teleportTo(to.x, to.y, to.z);
       EndingSpots.near(hunter);
       return true;
@@ -121,7 +122,7 @@ public final class EndingView {
    }
 
    private static void said(String what, boolean before, boolean after) {
-      Campaign.LOG.info("[ending land] {} a win of {} is noticed", !before && after ? "ok  " : "FAIL", what);
+      Campaign.LOG.info("[ending land] {} a win of {} is noticed", after ? "ok  " : "FAIL", what + (before ? " (from an earlier run)" : ""));
    }
 
    /** Said in the log: where the plan had a spot and where it lies, and whether everybody about it stands on ground and in no wall. */

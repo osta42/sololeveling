@@ -145,8 +145,18 @@ public final class Tess extends PathfinderMob implements OwnableEntity {
       return !this.waits() && !this.down();
    }
 
+   /** At supper, and wherever else a scene says so: nothing in her hand until somebody attacks. */
+   public boolean emptyHanded;
+
    /** What she has in her hand: the blade close by, the crossbow otherwise. */
    private void hold(boolean blade) {
+      if (this.emptyHanded && !this.fights()) {
+         if (!this.getMainHandItem().isEmpty()) {
+            this.stopUsingItem();
+            this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+         }
+         return;
+      }
       if (!this.getMainHandItem().is(blade ? Items.IRON_SWORD : Items.CROSSBOW)) {
          this.stopUsingItem();
          this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(blade ? Items.IRON_SWORD : Items.CROSSBOW));

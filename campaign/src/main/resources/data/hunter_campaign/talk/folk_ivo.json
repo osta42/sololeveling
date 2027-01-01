@@ -1,0 +1,5 @@
+{"who": "Ivo", "start": "start", "nodes": {
+ "start": {"say": ["Soup's at noon. There's always too much. I still cook for forty."], "answers": [{"say": "How is it, being home?", "to": "home"}, {"say": "Do you sleep?", "to": "sleep"}, {"say": "Save me a bowl."}]},
+ "home": {"say": ["Smaller than I remembered. Tess says I only got wider.", "Everybody here knows my name. I keep looking round to see who they mean."], "answers": [{"say": "Something else.", "to": "start"}, {"say": "Give it time."}]},
+ "sleep": {"say": [{"if": "step=end", "say": "All night. I woke up late and thought something was wrong."}, {"if": "!step=end", "say": "Till midnight. Then I look at the ceiling, and Tess pretends she isn't awake."}], "answers": [{"say": "Something else.", "to": "start"}, {"say": "Me too, Ivo."}]}},
+ "passing": {"people": ["Careful, it's hot.", "You'll want salt. No? Brave.", "I know that look. Sit down a minute."]}}

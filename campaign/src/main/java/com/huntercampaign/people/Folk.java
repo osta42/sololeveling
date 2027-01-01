@@ -70,7 +70,9 @@ public final class Folk extends PathfinderMob implements Posed {
 
    // walking
    private Vec3 heading, was, stood;
-   private int again, stuck;
+   private int again, stuck, going;
+   /** Where they were five seconds of walking ago. */
+   private Vec3 from;
 
    private ServerPlayer talker;
    private final Map<UUID, Long> greeted = new HashMap<>();
@@ -314,6 +316,11 @@ public final class Folk extends PathfinderMob implements Posed {
       return this.to == null;
    }
 
+   /** Whose spots they live by: "town." is Threescore. */
+   public String place() {
+      return this.day.place;
+   }
+
    public boolean told() {
       return this.told;
    }
@@ -381,6 +388,8 @@ public final class Folk extends PathfinderMob implements Posed {
          this.again = 0;
          this.stuck = 0;
          this.was = this.position();
+         this.from = this.position();
+         this.going = 0;
          this.rise();
       }
       double flat = Math.sqrt(Mth.square(at.x - this.getX()) + Mth.square(at.z - this.getZ())), dy = Math.abs(at.y - this.getY());
@@ -390,7 +399,7 @@ public final class Folk extends PathfinderMob implements Posed {
          this.heading = null;
          return true;
       }
-      double speed = STROLL * Math.sqrt(pace * People.life(this.who()).pace());
+      double speed = STROLL * Math.sqrt(pace * People.life(this).pace());
       if (flat < 1.4 && dy < 1.3) {
          this.getNavigation().stop();
          this.getMoveControl().setWantedPosition(at.x, at.y, at.z, speed);
@@ -401,6 +410,13 @@ public final class Folk extends PathfinderMob implements Posed {
       if (this.tickCount % 20 == 0) {
          this.stuck = this.was != null && this.was.distanceToSqr(this.position()) < 0.16 ? this.stuck + 20 : Math.max(0, this.stuck - 10);
          this.was = this.position();
+      }
+      // whoever hops at a step or paces before a wall moves, but gets nowhere
+      if (++this.going % 100 == 0) {
+         if (this.from != null && Mth.square(this.from.x - this.getX()) + Mth.square(this.from.z - this.getZ()) < 1.0) {
+            this.stuck += 100;
+         }
+         this.from = this.position();
       }
       if (this.stuck >= 80 && (mustArrive || !People.seen(this, this.position()) && !People.seen(this, at))) {
          this.teleportTo(at.x, at.y, at.z);

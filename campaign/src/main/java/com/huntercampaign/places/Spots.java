@@ -29,6 +29,13 @@ public final class Spots extends SavedData {
       spots.setDirty();
    }
 
+   static void drop(ServerLevel level, String name) {
+      Spots spots = of(level);
+      if (spots.all.remove(name) != null) {
+         spots.setDirty();
+      }
+   }
+
    /** Null when nothing of that name has been built. */
    public static Spot get(ServerLevel level, String name) {
       return of(level).all.get(name);

@@ -105,6 +105,14 @@ final class EndingBridge {
       com.huntercampaign.places.Town.table(level);
    }
 
+   /** Done when this scene is over, or left. */
+   @SuppressWarnings("unchecked")
+   static void after(Play p, Runnable what) {
+      if (field(Play.class.getName(), "closing", p) instanceof java.util.List<?> closing) {
+         ((java.util.List<Runnable>)closing).add(what);
+      }
+   }
+
    /** For the test: this hunter is no player, and is played for all the same. */
    static Set<java.util.UUID> tested() {
       return Stage.TESTED;

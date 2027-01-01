@@ -1,0 +1,3 @@
+{"who": "The carter", "start": "start", "nodes": {"start": {"say": ["Same bread, shorter road. My horse thinks we've lost our way and won't say so."], "answers": [{"say": "Do you miss the yard?", "to": "yard"}, {"say": "Good morning to the horse."}]},
+ "yard": {"say": ["I miss the singing. Here it's one man and a broom. But he means it."], "answers": [{"say": "It'll grow."}]}},
+ "passing": {"people": ["Mind the wheel. It only squeaks at friends.", "I was going to stay one night. That was a while ago.", "That's my smoke, behind the lamp. Wet wood. I'm learning."]}}

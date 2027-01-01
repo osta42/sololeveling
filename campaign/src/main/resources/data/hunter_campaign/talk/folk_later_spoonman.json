@@ -1,0 +1,3 @@
+{"who": "The man with the spoon", "start": "start", "nodes": {"start": {"say": ["Nine days I walked there. It was two to here. So this must be nearer to where I was going."], "answers": [{"say": "Is it a good house?", "to": "house"}, {"say": "I think so too."}]},
+ "house": {"say": ["It has a shelf over the fire. She'd have put things on it. I've put things on it."], "answers": [{"say": "(Nod.)"}]}},
+ "passing": {"people": ["Somebody brought me soup. I had nothing to eat it with. We laughed a good deal.", "Sit, if you like. The step's wide enough.", "There's a fire in there. Mine. I keep going in to look."]}}
