@@ -2,7 +2,7 @@
 
 Picked by Claude on 2027-01-01 (owner: "just find the best fit and continue the project"). The owner can change it until the first place is built on it.
 
-24,000 seeds were looked through with the pack's terrain mods as they are; 10 had everything `NEEDS.md` section 4 asks for. The best four were to be looked at in real land; two were, and the choice was clear.
+24,000 seeds were looked through with the pack's terrain mods as they are; 10 had everything `NEEDS.md` section 4 asks for. The best four were to be looked at in real land; two were, and the choice was clear. The four places of 3220 were then photographed again with Streams Reflowing on: none is flooded, and Emptyfold gains a winding stream.
 
 | Place | Where (x, z), ground | What is there |
 |---|---|---|
@@ -18,6 +18,6 @@ Picked by Claude on 2027-01-01 (owner: "just find the best fit and continue the 
 **Second best: 9260** (85.5 points of 100, against 85.8): a meadow of flowers by the sea for Madder, but Threescore in dull scrub and the Casting Yard up in snow and cloud.
 
 ## How it was found
-`bash hollowcrown/tools/seed-finder.sh` (`SeedFinder*.java`): reads land and biomes of a seed without making its world, about 2,000 seeds a minute. Against really generated land it was right at every point looked at (192 heights and biomes in 12 chunks, seed 1). It does not know the water that Streams Reflowing adds.
+`bash hollowcrown/tools/seed-finder.sh` (`SeedFinder*.java`): reads land and biomes of a seed without making its world, about 2,000 seeds a minute. Against really generated land it was right at every point looked at (192 heights and biomes in 12 chunks, seed 1). It was also right for 3220 itself (192 columns and 200 points, none wrong). It does not know the water that Streams Reflowing adds.
 
 To look at a seed: `bash hollowcrown/tools/seed-finder.sh -PworldSeed=3220 -Pseeds=3220`, and for pictures `runShotsClient -Pseed=3220 -Pviews=... -Pland` (it waits until the land has come).

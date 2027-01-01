@@ -35,10 +35,14 @@ final class TessModel extends HumanoidModel<Tess> {
    }
 
    static LayerDefinition layer() {
+      return layer(TessParts.ALL);
+   }
+
+   static LayerDefinition layer(java.util.List<TessParts.Part> parts) {
       MeshDefinition mesh = new MeshDefinition();
       Map<String, PartDefinition> made = new HashMap<>();
       made.put("", mesh.getRoot());
-      for (TessParts.Part part : TessParts.ALL) {
+      for (TessParts.Part part : parts) {
          TessParts.Box b = part.box();
          made.put(part.name(), made.get(part.parent()).addOrReplaceChild(part.name(),
             CubeListBuilder.create().texOffs(b.u(), b.v()).addBox(b.x(), b.y(), b.z(), b.w(), b.h(), b.d(), new CubeDeformation(b.grow())), PartPose.offset(part.x(), part.y(), part.z())));

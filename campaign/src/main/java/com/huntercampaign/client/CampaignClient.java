@@ -16,6 +16,11 @@ public final class CampaignClient {
    public CampaignClient(IEventBus bus) {
       bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(TessModel.LAYER, TessModel::layer));
       bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(Campaign.TESS.get(), TessRender::new));
+      bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(RuddockModel.LAYER, () -> TessModel.layer(RuddockParts.ALL)));
+      bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(Campaign.RUDDOCK.get(), RuddockModel.Render::new));
+      bus.addListener((RegisterGuiLayersEvent event) -> event.registerBelowAll(Campaign.id("fell"), FellHud::draw));
+      NeoForge.EVENT_BUS.addListener(FellHud::tick);
+      com.huntercampaign.Steps.fell = FellHud::take;
       bus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(Campaign.id("talk"), TalkHud::draw));
       bus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(Campaign.id("goal"), GoalHud::draw));
       bus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) -> event.register(JOURNAL));

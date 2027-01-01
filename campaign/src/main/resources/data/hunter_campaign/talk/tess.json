@@ -64,6 +64,17 @@
     }
   },
   "passing": {
+    "toll": ["...What did he mean, one what?"],
+    "slate": ["Left! Your left!", "Above you! Move!", "The rope! He has cut the rope!"],
+    "fell1": ["Hey. Hey! You are breathing. Good. Marrit is swearing, so it must be serious."],
+    "fell2": ["Back with us. He is still down there, and he has not even sat down."],
+    "fell3": ["Three. I am not counting. Marrit is counting."],
+    "fell4": ["You nearly had him. I say that because it is true, not to be kind."],
+    "fell5": ["Look at his hand, not his face. The hand goes first."],
+    "fell": ["Up. Again. I will carry the water.", "Still here. So is he."],
+    "by.dash": ["It was that step of his. There is a glint just before it."],
+    "by.cut": ["You stood too close. He cuts twice, always twice."],
+    "by.slate": ["The slate. It was the slate again."],
     "down": ["I'm fine. I'm just going to kneel here a while.", "Don't look at me. Look at them!", "All right. That one counted."],
     "helped": ["Thanks. We don't tell anyone.", "Up. Good. Where were we?", "You've got a good grip for a stranger."],
     "up": ["No, no. I've got it.", "Still here. Sorry to disappoint."]

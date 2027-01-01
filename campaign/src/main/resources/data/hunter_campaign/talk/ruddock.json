@@ -1,0 +1,23 @@
+{
+  "who": "Ruddock",
+  "start": "knees",
+  "nodes": {
+    "knees": {
+      "say": ["It doesn't stop, you know. It rings and you get stronger and there's nobody to tell.", "I only wanted something to be mine."],
+      "answers": [{"say": "(Let Tess ask.)", "to": "ask"}]
+    },
+    "ask": {"who": "Tess", "say": ["Where do they go? The ones who walk."], "answers": [{"say": "(Wait.)", "to": "in"}]},
+    "in": {"say": ["In. They all go in.", "I hadn't the courage."]}
+  },
+  "passing": {
+    "too": ["Well, well. You've got one too."],
+    "come": ["Work for me or don't. But you'll come and see me. We always get lonely."],
+    "came": ["You came. They don't all come."],
+    "mine": ["Does yours say well done to you? Mine does. Nobody else ever did."],
+    "parried": ["...That's new.", "You were on the ground last time."],
+    "ropes": ["Mind your head."],
+    "under": ["My own slate..."],
+    "window": ["Say something. Go on. Say something."],
+    "open": ["Why won't it...", "It always tells me. It always..."]
+  }
+}

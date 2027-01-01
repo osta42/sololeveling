@@ -289,6 +289,16 @@ public final class Company {
             ServerPlayer hunter = context.getSource().getPlayerOrException();
             return Talk.open(hunter, tess(hunter), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "id")) ? 1 : 0;
          })))
+         .then(net.minecraft.commands.Commands.literal("toll").executes(context -> {
+            ServerPlayer hunter = context.getSource().getPlayerOrException();
+            Ruddock.toll(hunter, hunter.position().add(Vec3.directionFromRotation(0.0F, hunter.getYRot()).scale(10.0)));
+            return 1;
+         }))
+         .then(net.minecraft.commands.Commands.literal("ruddock").executes(context -> {
+            ServerPlayer hunter = context.getSource().getPlayerOrException();
+            Ruddock.pit(hunter, hunter.position().add(Vec3.directionFromRotation(0.0F, hunter.getYRot()).scale(12.0)));
+            return 1;
+         }))
          .then(net.minecraft.commands.Commands.literal("step").then(net.minecraft.commands.Commands.argument("id", string).executes(context ->
             Steps.jump(context.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "id")) ? 1 : 0)))
          .then(net.minecraft.commands.Commands.literal("set").then(net.minecraft.commands.Commands.argument("name", string).then(net.minecraft.commands.Commands.argument("word", string).executes(context -> {

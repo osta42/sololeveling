@@ -303,4 +303,6 @@ Every choice (anywhere but gates and the Spire, free, 30 seconds between calls, 
 - [~] **X3. Chapter 1 in detail** (`docs/campaign/CHAPTER-1.md`) **and what the whole story needs** (`docs/campaign/NEEDS.md`), written 2026-12-31; waits for the owner. Then built and played before any other chapter.
 - [x] **X4. The seed** for the made map: **3220**, picked by Claude from 24,000 (owner, 2027-01-01: "just find the best fit and continue the project"). Places and reasons: `docs/campaign/SEED.md`.
 - [~] **X5. Tess** (`docs/campaign/TESS.md`): follows, fights, waits, climbs, swims, goes down and gets up, talks with answers; 46 checks pass. Waits for the owner to play with her.
-- [ ] **X6. Goal line, journal and saving of each step.** Then X7: Ruddock's one blow (scene 4) and the fight (scene 9).
+- [x] **X6. Goal line, journal (Home key), title cards and saving of each step.** `Steps.java`, `steps/chapter1.json`; 54 checks with Tess's.
+- [~] **X7. Ruddock: the one blow (scene 4) and the fight (scene 9)** (`docs/campaign/RUDDOCK.md`): 33 checks pass. Waits for the owner to fight him; the Pit itself is not built.
+- [ ] **X8. The Toll Pit and the town of Threescore** on seed 3220, then scenes 1 to 3 on them.

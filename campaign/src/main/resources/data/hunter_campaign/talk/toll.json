@@ -1,0 +1,15 @@
+{
+  "who": "Ruddock",
+  "start": "morning",
+  "nodes": {
+    "morning": {
+      "say": ["Morning, Threescore. Three of mine came home without their teeth.", "I don't mind. I'd only like to see who did it."],
+      "answers": [
+        {"say": "It was me.", "to": "me"},
+        {"say": "(Say nothing.)", "to": "nothing"}
+      ]
+    },
+    "me": {"say": ["Thank you. That saves a house."]},
+    "nothing": {"say": ["(He looks along the faces, and stops at yours.)", "There you are."]}
+  }
+}

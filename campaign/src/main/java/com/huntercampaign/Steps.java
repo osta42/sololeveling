@@ -58,6 +58,19 @@ public final class Steps {
       }
    }
 
+   /** Server to client: the hunter is on the ground for this long, and hears little. */
+   public record Fell(int ticks) implements CustomPacketPayload {
+      public static final Type<Fell> TYPE = new Type<>(Campaign.id("fell"));
+      static final StreamCodec<RegistryFriendlyByteBuf, Fell> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Fell::ticks, Fell::new);
+
+      @Override
+      public Type<Fell> type() {
+         return TYPE;
+      }
+   }
+
+   public static Consumer<Fell> fell = f -> {
+   };
    public static Consumer<Goal> goal = g -> {
    };
    public static Consumer<Card> card = c -> {
@@ -150,6 +163,10 @@ public final class Steps {
 
    static void send(ServerPlayer hunter, boolean fresh) {
       PacketDistributor.sendToPlayer(hunter, state(hunter, fresh));
+   }
+
+   static void fell(ServerPlayer hunter, int ticks) {
+      PacketDistributor.sendToPlayer(hunter, new Fell(ticks));
    }
 
    public static void card(ServerPlayer hunter, String small, String large) {

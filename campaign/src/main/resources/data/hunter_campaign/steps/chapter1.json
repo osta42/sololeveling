@@ -10,7 +10,7 @@
     {"id": "post", "goal": "Meet Osbert at the bell post at midnight", "where": "bell", "xp": 120, "long": "Find Ivo", "journal": "The bell is real: Osbert, who is deaf, feels it in the wood. Tess's brother Ivo heard it two years ago, grew strong as I do, and walked off after it. Ruddock knows where they go."},
     {"id": "way", "goal": "Find a way into the Toll Pit", "where": "bell", "xp": 250, "journal": "There is more than one way into the Pit."},
     {"id": "pit", "goal": "Get the people out of the Toll Pit", "where": "bell", "xp": 500, "journal": "Twenty-two people are out of the Pit. Ivo's name stood in Ruddock's book: he went on to a village called Emptyfold."},
-    {"id": "ruddock", "goal": "Bring down Ruddock", "where": "bell", "xp": 0, "journal": "Ruddock is beaten. He says all who hear the bell walk in, towards it, and that he never had the courage."},
+    {"id": "ruddock", "goal": "Bring down Ruddock", "where": "bell", "xp": 500, "journal": "Ruddock is beaten. He says all who hear the bell walk in, towards it, and that he never had the courage."},
     {"id": "scales", "goal": "Decide what happens to Ruddock", "where": "people", "xp": 200, "journal": "The town asked me what to do with Ruddock, and I told them."},
     {"id": "home", "goal": "Go home to Threescore", "where": "people", "xp": 250, "journal": "Twelve chimneys smoke. Tomorrow Tess and I go to Emptyfold, three days inwards, after Ivo. And somebody else in the street heard the bell."}
   ]

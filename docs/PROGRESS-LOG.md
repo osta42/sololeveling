@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2027-01-01: the campaign begins to be built (branch `claude/campaign`, nothing installed)
+A third mod, `hunter_campaign` in `campaign/`: Tess, talks with answers, goal line, journal, title cards, Ruddock. Seed 3220 chosen from 24,000. Learned: a FakePlayer neither dies nor teleports nor can be hurt unless told to (`RuddockTest.Hunter`); Solo Leveling builds round the centre of a flat test world, so a field at y 100 is not bare; NeoForge ignores the amount passed on by an overridden `actuallyHurt`.
+
 ## 2026-12-30: rank trials without the boss raid (2.93.3, branch `claude/trial-only`, installed 15:05)
 Asked for by the owner after a B trial that needed a boss raid sent them round the map. `Trials.needsBossRaid`, the record `raid.boss.best`, the locked chip and its messages are gone. Boss raids keep their drops. Self-tests: server 2366/0, client 486/0. Learned: with all 48 gates laid, the test server can run out of heap while saving its world after the checks, and Gradle then says FAILED; read the PASSED line.
 

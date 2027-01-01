@@ -23,6 +23,13 @@ neoForge {
             systemProperty 'huntercampaign.test', 'true'
             jvmArgument '-Xmx3G'
         }
+        // Ruddock: the one blow, the fight, the fall, the end ("[ruddock test]" in the log)
+        ruddockServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/ruddock')
+            systemProperty 'huntercampaign.ruddock', 'true'
+            jvmArgument '-Xmx3G'
+        }
         // pictures of Tess and of a talk: run/shots/screenshots/campaign-*.png
         //   bash hollowcrown/tools/test-game.sh :campaign:runTessShotsClient
         tessShotsClient {
@@ -35,6 +42,7 @@ neoForge {
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.matching { it.name == 'runTessServer' }.configureEach { doFirst { project.delete('run/tess/world', 'run/tess/gametestworld') } }
+tasks.matching { it.name == 'runRuddockServer' }.configureEach { doFirst { project.delete('run/ruddock/world', 'run/ruddock/gametestworld') } }
 // test clients play no sound (owner, 2026-12-20)
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {
     doFirst {

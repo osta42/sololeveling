@@ -36,10 +36,14 @@ final class TessShots {
 
    private static final List<View> VIEWS = List.of(new View("1-front", 20, 2.4, 0.0, ""), new View("2-side", 100, 2.4, 0.0, ""), new View("3-back", 200, 2.4, 0.0, ""), new View("4-face", 12, 1.15, 0.12, ""),
       new View("5-aim", 50, 2.6, 0.0, "aim"), new View("6-down", 35, 2.4, -0.3, "down"), new View("7-walk", 75, 3.2, 0.0, "walk"), new View("8-talk", 15, 2.6, -0.45, "talk"), new View("9-passing", 15, 3.0, 0.0, "says"),
-      new View("10-goal", 15, 3.0, 0.0, "goal"), new View("11-journal", 15, 3.0, 0.0, "journal"), new View("12-card", 15, 3.0, 0.0, "card"));
+      new View("10-goal", 15, 3.0, 0.0, "goal"), new View("11-journal", 15, 3.0, 0.0, "journal"), new View("12-card", 15, 3.0, 0.0, "card"),
+      new View("20-ruddock-front", 20, 2.5, 0.0, "r0"), new View("21-ruddock-side", 95, 2.5, 0.0, "r0"), new View("22-ruddock-back", 200, 2.5, 0.0, "r0"), new View("23-ruddock-face", 12, 1.2, 0.12, "r0"),
+      new View("24-ruddock-wind", 40, 3.0, 0.0, "r1"), new View("25-ruddock-dash", 60, 3.0, 0.0, "r2"), new View("26-ruddock-cut", 30, 2.8, 0.0, "r4"), new View("27-ruddock-read", 15, 2.5, 0.0, "r10"),
+      new View("28-ruddock-open", 35, 2.8, 0.0, "r7"), new View("29-ruddock-reel", 35, 2.8, 0.0, "r8"), new View("30-ruddock-kneel", 30, 2.6, -0.3, "r9"), new View("31-fell", 15, 2.4, 0.0, "fell"));
    private int titled, in, t;
    private boolean begun, done;
    private double x, y, z;
+   private volatile com.huntercampaign.Ruddock he;
 
    @SubscribeEvent
    public void onTick(ClientTickEvent.Post event) {
@@ -81,6 +85,14 @@ final class TessShots {
          mc.player.setXRot(6.0F);
          mc.player.xRotO = 6.0F;
       }
+      if (phase == 46 && view.does.matches("r[1-8]") && this.he != null) {
+         // in the middle of the blow, not at its end
+         int act = Integer.parseInt(view.does.substring(1));
+         server.execute(() -> this.he.pose(act));
+      }
+      if (phase == 25 && view.does.equals("fell")) {
+         FellHud.take(new Steps.Fell(70));
+      }
       if (phase == 30 && view.does.equals("talk")) {
          server.execute(() -> {
             ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
@@ -119,6 +131,23 @@ final class TessShots {
          this.x = hunter.getX();
          this.y = hunter.getY();
          this.z = hunter.getZ();
+      }
+      level.getEntitiesOfClass(com.huntercampaign.Ruddock.class, hunter.getBoundingBox().inflate(40.0)).forEach(net.minecraft.world.entity.Entity::discard);
+      if (view.does.startsWith("r") || view.does.equals("fell")) {
+         float yaw = 180.0F + view.turn;
+         Company.join(hunter).setNoAi(true);
+         Company.join(hunter).moveTo(this.x + 30.0, this.y, this.z, 0.0F, 0.0F);
+         var he = new com.huntercampaign.Ruddock(Campaign.RUDDOCK.get(), level);
+         he.moveTo(this.x, this.y, this.z, yaw, 0.0F);
+         he.setYBodyRot(yaw);
+         he.setYHeadRot(yaw);
+         level.addFreshEntity(he);
+         he.pose(view.does.equals("fell") ? 10 : Integer.parseInt(view.does.substring(1)));
+         this.he = he;
+         hunter.getAbilities().flying = !view.does.equals("fell");
+         hunter.onUpdateAbilities();
+         hunter.teleportTo(level, this.x, this.y + view.up, this.z - view.far, Set.of(), 0.0F, 6.0F);
+         return;
       }
       Tess tess = Company.join(hunter);
       tess.setNoAi(!view.does.equals("walk"));

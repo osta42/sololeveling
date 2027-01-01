@@ -51,7 +51,7 @@ public final class TessTest {
    @PrefixGameTestTemplate(false)
    public static void tess(GameTestHelper helper) {
       helper.succeedWhen(() -> {
-         if (!finished) {
+         if (ON && !finished) {
             throw new GameTestAssertException("the test has not finished");
          }
       });

@@ -105,6 +105,7 @@ public final class Talk {
       registrar.playToClient(Passing.TYPE, Passing.CODEC, (payload, context) -> passed.accept(payload));
       registrar.playToClient(Steps.Goal.TYPE, Steps.Goal.CODEC, (payload, context) -> Steps.goal.accept(payload));
       registrar.playToClient(Steps.Card.TYPE, Steps.Card.CODEC, (payload, context) -> Steps.card.accept(payload));
+      registrar.playToClient(Steps.Fell.TYPE, Steps.Fell.CODEC, (payload, context) -> Steps.fell.accept(payload));
       registrar.playToServer(Pick.TYPE, Pick.CODEC, (payload, context) -> {
          if (context.player() instanceof ServerPlayer hunter) {
             pick(hunter, payload.serial(), payload.answer());

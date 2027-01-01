@@ -320,7 +320,7 @@ public final class Tess extends PathfinderMob implements OwnableEntity {
 
    /** Foes of hers: what fights her hunter or what her hunter fights. Never somebody's animal, never a bystander. */
    private boolean foe(LivingEntity one, ServerPlayer hunter) {
-      if (one == null || !one.isAlive() || one == this || one instanceof Player || one.level() != this.level() || one.getHealth() <= 1.5F || one.distanceToSqr(hunter) > SIGHT * SIGHT
+      if (one == null || !one.isAlive() || one == this || one instanceof Player || one instanceof Ruddock he && !he.fights() || one.level() != this.level() || one.getHealth() <= 1.5F || one.distanceToSqr(hunter) > SIGHT * SIGHT
          || one instanceof OwnableEntity owned && owned.getOwnerUUID() != null) {
          return false;
       }

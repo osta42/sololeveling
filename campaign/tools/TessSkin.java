@@ -13,10 +13,19 @@ public final class TessSkin {
    static final int K = TessParts.DENSE;
    static final int SKIN = 0xd9a882, HAIR = 0x6e3520, COAT = 0x4d5a3b, LINEN = 0xcdbf9f, SCARF = 0xa03a2c, LEATHER = 0x6a4428, DARK = 0x3d2a1e, TROUSERS = 0x4a4440, IRON = 0x9aa0a6, BRASS = 0xc09a4a;
    static final int TOP = 0, BOTTOM = 1, RIGHT = 2, FRONT = 3, LEFT = 4, BACK = 5;
+   interface Painter {
+      int color(String part, int side, double x, double y, int w, int h, int px, int py);
+   }
+
+   static Painter painter = TessSkin::color;
    static BufferedImage img = new BufferedImage(TessParts.W * K, TessParts.H * K, BufferedImage.TYPE_INT_ARGB);
 
    public static void main(String[] args) throws Exception {
-      for (TessParts.Part part : TessParts.ALL) {
+      sheet(TessParts.ALL, args[0]);
+   }
+
+   static void sheet(java.util.List<TessParts.Part> parts, String out) throws Exception {
+      for (TessParts.Part part : parts) {
          TessParts.Box b = part.box();
          int w = b.w(), h = b.h(), d = b.d(), u = b.u(), v = b.v();
          face(part.name(), TOP, u + d, v, w, d);
@@ -26,14 +35,14 @@ public final class TessSkin {
          face(part.name(), LEFT, u + d + w, v + d, d, h);
          face(part.name(), BACK, u + d + w + d, v + d, w, h);
       }
-      ImageIO.write(img, "png", new File(args[0]));
+      ImageIO.write(img, "png", new File(out));
    }
 
    static void face(String part, int side, int u, int v, int w, int h) {
       for (int py = 0; py < h * K; py++) {
          for (int px = 0; px < w * K; px++) {
             double x = (px + 0.5) / K, y = (py + 0.5) / K;
-            int c = color(part, side, x, y, w, h, px, py);
+            int c = painter.color(part, side, x, y, w, h, px, py);
             if (c == 0) {
                continue;
             }
