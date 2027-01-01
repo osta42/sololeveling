@@ -47,6 +47,8 @@ public final class Chapter3 {
       () -> EntityType.Builder.<Chapter3Motley>of(Chapter3Motley::new, MobCategory.MISC).sized(2.5F, 1.6F).eyeHeight(0.9F).clientTrackingRange(8).updateInterval(1).fireImmune().build("motley"));
    public static final DeferredHolder<EntityType<?>, EntityType<Chapter3Thing>> THING = Campaign.TYPES.register("madder_thing",
       () -> EntityType.Builder.<Chapter3Thing>of(Chapter3Thing::new, MobCategory.MISC).sized(0.6F, 0.7F).clientTrackingRange(5).updateInterval(20).noSave().build("madder_thing"));
+   public static final DeferredHolder<EntityType<?>, EntityType<Chapter3Cloth>> CLOTH = Campaign.TYPES.register("madder_cloth",
+      () -> EntityType.Builder.<Chapter3Cloth>of(Chapter3Cloth::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(7).updateInterval(10).fireImmune().build("madder_cloth"));
    public static final DeferredHolder<EntityType<?>, EntityType<Chapter3Hesper>> HESPER = Campaign.TYPES.register("hesper",
       () -> EntityType.Builder.<Chapter3Hesper>of(Chapter3Hesper::new, MobCategory.MISC).sized(0.6F, 1.9F).eyeHeight(1.7F).clientTrackingRange(8).updateInterval(2).fireImmune().build("hesper"));
 
@@ -84,6 +86,7 @@ public final class Chapter3 {
          GUARDS.clear();
          Chapter3Motley.FIGHTS.clear();
          Chapter3Place.forget();
+         Chapter3Colour.forget();
       });
    }
 

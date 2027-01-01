@@ -46,6 +46,9 @@ final class Chapter3Kit {
    private final Long2IntOpenHashMap open = new Long2IntOpenHashMap();
    final Map<String, Spots.Spot> spots = new TreeMap<>();
    private final Map<BlockPos, String[]> words = new TreeMap<>();
+   /** What hangs there, and the columns under it that are to stay free. */
+   final List<Chapter3Cloth.Spec> cloths = new ArrayList<>();
+   final LongOpenHashSet under = new LongOpenHashSet();
 
    Chapter3Kit(ServerLevel level, BlockPos o) {
       this.level = level;
@@ -266,6 +269,13 @@ final class Chapter3Kit {
             sign.setChanged();
          }
       });
+      Chapter3Ground land = Chapter3Ground.of(this.level);
+      land.stamp++;
+      land.setDirty();
+      this.level.getEntitiesOfClass(Chapter3Cloth.class, new net.minecraft.world.phys.AABB(this.o).inflate(140.0, 90.0, 120.0), one -> one.mine()).forEach(one -> one.discard());
+      for (Chapter3Cloth.Spec one : this.cloths) {
+         Chapter3Cloth.make(this.level, one, Vec3.atLowerCornerOf(this.o), land.stamp);
+      }
       this.spots.forEach((spot, s) -> Spots.set(this.level, spot, s.at().add(this.o.getX(), this.o.getY(), this.o.getZ()), s.yaw()));
    }
 
