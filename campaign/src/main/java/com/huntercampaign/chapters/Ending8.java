@@ -176,7 +176,8 @@ final class Ending8 {
       });
       s.act(p -> {
          Spots.Spot hill = p.spot("road.hill");
-         p.bring("tess", EndingSpots.by(p.level(), hill, 0.5, 2.0, 0.0F));
+         p.bring("tess", EndingSpots.by(p.level(), hill, 3.0, 2.8, 0.0F));
+         hands(p);
       });
       s.pause(50).say("tess", "c8_all", "snore").pause(20).say("tess", "c8_all", "missed");
       EndingFolk.talk(s, "tess", "c8_smoke", "c8.smoke");
@@ -202,7 +203,7 @@ final class Ending8 {
 
    private static void ring() {
       Scene s = Ending6.scene("c8_ring", "town.bellpost");
-      s.sky(12700L, 200, 12200L, 13600L);
+      s.sky(12900L, 200, 12700L, 13600L);
       s.stand(p -> {
          EndingFolk.home(p);
          if (!p.notes.containsKey("evening")) {
@@ -210,8 +211,9 @@ final class Ending8 {
             EndingBridge.table(p.level());
          }
          hang(p);
-         EndingFolk.bring(p, "osbert", "town.bellpost", 0.0, 0.0, Stance.PALM);
-         EndingFolk.bring(p, "marrit", "town.bellpost", -2.0, 2.0, Stance.ARMS_FOLDED);
+         EndingFolk.bring(p, "osbert", "town.bellpost", 1.0, 1.7, Stance.PALM);
+         EndingFolk.bring(p, "marrit", "town.bellpost", 1.0, -3.0, Stance.ARMS_FOLDED);
+         hands(p);
       });
       s.way("town.bellpost");
       EndingFolk.talk(s, "osbert", "c8_osbert", "c8.osbert");
@@ -229,14 +231,16 @@ final class Ending8 {
       s.act(Ending8::table);
       s.act(Ending8::cloth);
       s.act(Ending8::lights);
+      s.act(Ending8::lamps);
       s.sky(13400L, 500, 12600L, 14500L);
       tuned(s, 160);
       s.aim("Sit down and eat");
       s.way("town.table.1");
       s.until("at the table", p -> {
          EndingBridge.tune(p);
-         return p.at("town.table.1", 7.5);
+         return p.at("town.table.1", 3.0);
       });
+      s.act(p -> sit(p, p.hunter, "town.table.1", -0.35));
       s.way();
       for (String[] one : LINES) {
          if (one[2].equals("wat.mum")) {
@@ -248,7 +252,7 @@ final class Ending8 {
       s.when("e.trust=no", w -> EndingFolk.talk(w, "hesper", "c8_hesper", "c8.greer"));
       EndingFolk.talk(s, "tess", "c8_tess", "c8.after");
       tuned(s, 60);
-      s.sky(17200L, 200, 16500L, 19000L);
+      s.sky(14200L, 200, 13900L, 19000L);
       tuned(s, 100);
       s.act(p -> p.hunter.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(null, SoundSource.RECORDS)));
       s.sound(SoundEvents.WOODEN_DOOR_OPEN, "town.posthouse.door", 0.01F, 1.0F);
@@ -354,7 +358,7 @@ final class Ending8 {
       who.addAll(List.of("ivo", "ansel", "folk2", "folk4", "folk7", "folk10"));
       int spot = 2;
       for (String one : who) {
-         while (spot <= 14 && !p.has("town.table." + spot)) {
+         while (spot <= 14 && (!p.has("town.table." + spot) || spot == ACROSS)) {
             spot++;
          }
          if (spot > 14) {
@@ -364,6 +368,7 @@ final class Ending8 {
          Folk body = People.get(p.level(), EndingFolk.of(one));
          if (body != null && body.distanceTo(p.hunter) < 40.0F) {
             Spots.Spot at = p.spot(name);
+            p.actor(EndingFolk.of(one)); // the scene's own now, and given back at its end
             p.notes.put("sits." + one, body);
             body.walk(at.at(), at.yaw(), 1.3).hold(Stance.EAT);
          } else {
@@ -373,8 +378,49 @@ final class Ending8 {
       if (!story.holds("e.ruddock=town")) {
          EndingFolk.bring(p, "ruddock", "town.table.1", 5.0, 5.0, Stance.STAND);
       }
-      Spots.Spot first = p.spot("town.table.1");
-      p.bring("tess", EndingSpots.by(p.level(), first, -1.3, 0.0, 0.0F));
+      String across = p.has("town.table." + ACROSS) ? "town.table." + ACROSS : "town.table.1";
+      net.minecraft.world.entity.Mob tess = p.bring("tess", p.spot(across));
+      hands(p);
+      if (!across.endsWith(".1")) {
+         sit(p, tess, across, -0.95);
+      }
+   }
+
+   /** Her place: the one across from the hunter's. */
+   private static final int ACROSS = 8;
+
+   /** On the bench, for as long as the scene goes on or one likes to. */
+   private static void sit(Play p, Entity who, String spot, double up) {
+      Entity seat = EndingBridge.thing(p.level(), "seat", net.minecraft.world.item.ItemStack.EMPTY, "", com.huntercampaign.scenes.Thing.HIDDEN);
+      Spots.Spot at = p.spot(spot);
+      p.prop(seat, at.at().add(0.0, up, 0.0), at.yaw());
+      if (who instanceof ServerPlayer hunter) {
+         hunter.connection.teleport(at.at().x, at.at().y, at.at().z, at.yaw(), 8.0F);
+      }
+      who.startRiding(seat, true);
+   }
+
+   /** Nobody brings a crossbow to supper. */
+   private static void hands(Play p) {
+      if (p.actor("tess") instanceof com.huntercampaign.Tess tess && !tess.getMainHandItem().isEmpty() && !tess.fights() && !tess.down()) {
+         tess.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+         EndingBridge.after(p, () -> {
+            if (!tess.isRemoved() && tess.getMainHandItem().isEmpty() && !tess.down()) {
+               tess.pose("");
+            }
+         });
+      }
+   }
+
+   /** Lamps on the stones round the table, as far as the evening goes. */
+   private static void lamps(Play p) {
+      if (!p.has("town.table.4")) {
+         return;
+      }
+      Spots.Spot mid = p.spot("town.table.4");
+      for (double[] at : new double[][] {{-3.5, -5.5}, {-4.5, 0.5}, {-3.5, 5.5}, {5.5, -5.5}, {6.0, 0.0}, {5.5, 5.5}, {1.0, 7.5}, {1.0, -7.5}}) {
+         EndingProps.lamp(p, mid, at[0], at[1]);
+      }
    }
 
    /** Wat's mother comes up the square and stands behind his chair. She has eaten. */

@@ -35,8 +35,36 @@ final class EndingScenes {
 
    @SubscribeEvent
    public static void onTick(PlayerTickEvent.Post event) {
+      if (event.getEntity() instanceof ServerPlayer hunter) {
+         camps(hunter);
+      }
       if (event.getEntity() instanceof ServerPlayer hunter && hunter.tickCount % 20 == 9) {
          tick(hunter);
+      }
+   }
+
+   /** Scenes that play in a camp of the road: the System's question whether to clear it waits until they are over. */
+   private static final java.util.Set<String> IN_CAMP = java.util.Set.of("c6_inn", "c6_night", "c6_foot", "c7_pass");
+   private static final java.util.Set<UUID> HELD_BACK = new java.util.HashSet<>();
+
+   @SuppressWarnings("unchecked")
+   private static void camps(ServerPlayer hunter) {
+      boolean scene = IN_CAMP.contains(Steps.now(hunter)) && hunter.level().dimension().equals(Level.OVERWORLD);
+      if (!scene && !HELD_BACK.contains(hunter.getUUID())) {
+         return;
+      }
+      if (!(EndingBridge.field(com.sololeveling.Camps.class.getName(), "INSIDE", null) instanceof Map<?, ?> inside)) {
+         return;
+      }
+      if (!scene) { // now it may ask
+         HELD_BACK.remove(hunter.getUUID());
+         inside.remove(hunter.getUUID());
+         return;
+      }
+      var site = com.sololeveling.Camps.near(hunter.getX(), hunter.getZ(), com.sololeveling.Camps.RADIUS);
+      if (site != null && !inside.containsKey(hunter.getUUID())) {
+         HELD_BACK.add(hunter.getUUID());
+         ((Map<UUID, Integer>)inside).put(hunter.getUUID(), site.index());
       }
    }
 
@@ -159,6 +187,7 @@ final class EndingScenes {
    @SubscribeEvent
    public static void onStopped(ServerStoppedEvent event) {
       FELL.clear();
+      HELD_BACK.clear();
       EndingSides.forget();
       EndingFolk.forget();
       EndingSpots.forget();

@@ -357,6 +357,9 @@ public final class EndingTest {
       List<Entity> near = level.getEntitiesOfClass(Entity.class, hunter.getBoundingBox().inflate(14.0), one -> one != hunter);
       if (!near.isEmpty()) {
          Entity one = near.get(used++ % near.size());
+         if (one instanceof com.huntercampaign.scenes.Thing thing && thing.label().startsWith("A bare")) {
+            return; // each run does something else with the letter: see sides
+         }
          if (EndingSides.used(hunter, one)) {
             return;
          }

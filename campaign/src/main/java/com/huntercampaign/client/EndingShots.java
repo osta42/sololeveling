@@ -34,16 +34,17 @@ final class EndingShots {
    private record Shot(String name, String spot, double ahead, double side, double up, String to, double toAhead, double toSide, double toUp, String step, String mark, String won, int ticks) {
    }
 
+   private static final double STAYS = -99;
    private static final List<Shot> SHOTS = java.util.stream.Stream.of(
       new Shot("01-wall", "ash.wall", -14, 0, 0, "ash.wall", 10, 0, 0, "", "", "", 40),
       new Shot("02-edge", "ash.edge", -3, 2, 0, "ash.edge", 20, 0, 0, "c6_inn", "", "", 60),
       new Shot("03-inn", "ash.inn", -10, 0, 0, "ash.inn", 6, 0, 0, "", "", "", 40),
       new Shot("04-fire", "ash.fire", -1, -2, 0, "ash.fire", 1, 1, 0, "c6_night", "", "", 160),
       new Shot("05-street", "ash.street", -6, 0, 0, "ash.street", 10, 0, 0, "c6_town", "", "", 60),
-      new Shot("06-tents", "ash.tents", -5, 0, 0, "ash.tents", 4, 0, 0, "", "", "", 40),
+      new Shot("06-tents", "ash.tents", 0, 0, 0, "ash.tents", 4, 0, 0, "", "", "", 40),
       new Shot("07-crooked", "ash.crooked", -4, 0, 0, "ash.crooked", 6, 0, 0, "", "", "", 40),
       new Shot("08-shoal", "ash.shoal", -3, 0, 0, "ash.ray", 0, 0, 0, "c6_ray", "", "", 80),
-      new Shot("09-foot", "ash.foot", -5, 0, 0, "ash.foot", 3, 0, 0, "c6_foot", "", "vael", 120),
+      new Shot("09-foot", "ash.foot", 0, 0, 0, "ash.foot", -3, 0.6, 0, "c6_foot", "", "vael", 120),
       new Shot("10-pass", "vale.mouth", -3, 0, 0, "vale.mouth", 6, 0, 0, "c7_pass", "", "", 140),
       new Shot("11-westgate", "vale.gate", -8, 0, 0, "vale.gate", 10, 0, 0, "c7_west", "", "", 60),
       new Shot("12-front", "keep.front", -6, 0, 0, "keep.front", 4, 0, 0, "c7_bridge", "", "", 120),
@@ -70,14 +71,16 @@ final class EndingShots {
    private static final List<Shot> EVENING = java.util.stream.Stream.of(
       new Shot("30-hill", "road.hill", 0, 0, 0, "town.square", 0, 0, 2, "c8_home", "the hill", "", 60),
       new Shot("30b-hill", "road.hill", -5, -3, 1.5, "town.square", 0, 0, 2, "", "", "", 60),
-      new Shot("31-bell", "town.bellpost", 0, 0, 0, "town.bellpost", 2, 0.5, 1, "c8_ring", "", "", 120),
+      new Shot("31-bell", "town.bellpost", -1.5, 0, 0, "town.bellpost", 2, -0.5, 1, "c8_ring", "", "", 120),
       new Shot("31b-bell", "town.bellpost", -4.5, -5, 0, "town.bellpost", 1, 0, 0.8, "", "", "", 60),
-      new Shot("32-table", "town.table.1", -3.5, 1.5, 0, "town.table.5", 1, 0, 0, "c8_ring", "supper", "", 300),
-      new Shot("33-seats", "town.table.1", 1, 2.6, 0.2, "town.table.5", 1, 0, 0, "", "", "", 200),
+      // from the hunter's own seat: height STAYS
+      new Shot("32-table", "town.table.1", 0, 0, 0, "town.table.8", -0.5, 1, 0, "c8_ring", "supper", "", 300),
+      new Shot("32b-along", "town.table.1", 0, 0, STAYS, "town.table.12", -1, 0, 0, "", "", "", 40),
+      new Shot("35-mother", "town.table.1", 0, 0, STAYS, "town.table.9", 0, 0, 0.4, "", "", "", 1),
+      new Shot("33-seats", "town.table.1", -3, 3.5, 0, "town.table.5", 1, 0, 0, "", "", "", 60),
       new Shot("33b-high", "town.table.1", -5, 4, 4, "town.table.4", 1, 0, 0, "", "", "", 60),
-      new Shot("35-mother", "town.table.1", 3.4, -3, 0, "town.table.7", 0, 0, 0, "", "", "", 1100),
-      new Shot("34-late", "town.table.1", -3.5, 1.5, 0, "town.table.5", 1, 0, 0, "", "", "", 1100),
-      new Shot("36-night", "town.table.1", -6, 5, 5, "town.table.4", 1, 0, 0, "", "", "", 400)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", ".*"))).toList();
+      new Shot("34-late", "town.table.14", -4, 2, 0, "town.table.4", 1, 0, 0, "", "", "", 700),
+      new Shot("36-night", "town.table.14", -6, -2, 4, "town.table.4", 1, 0, 0, "", "", "", 60)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", ".*"))).toList();
    private int titled, stood, at, t, answered, in, waited, unseen;
    private net.minecraft.client.gui.screens.Screen screen;
    private static volatile int asked, answeredBy;
@@ -168,8 +171,11 @@ final class EndingShots {
       this.waited = 0;
       this.t++;
       // there at once, and again when the land has come; then the scene; then there once more
-      if (this.t == 1 || this.t == 120 || this.t == 190 || this.t == play + 30) {
+      if (shot.up != STAYS && (this.t == 1 || this.t == 120 || this.t == 190 || this.t == play + 30)) {
          server.execute(() -> {
+            if (shot.name.matches(".*(06|09|x).*")) {
+               server.overworld().setDayTime(shot.name.contains("09") ? 12500L : 8000L);
+            }
             ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
             if (!EndingView.go(hunter, shot.spot, shot.ahead, shot.side, shot.up)) {
                Campaign.LOG.info("[ending land] FAIL no spot {}", shot.spot);
