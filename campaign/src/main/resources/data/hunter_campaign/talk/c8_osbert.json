@@ -1,0 +1,23 @@
+{
+  "who": "Osbert",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["It went quiet in the wood four nights ago. I stood here till morning with my hand on it. I took my hat off.", "And then Marrit came home and had something in a sack."],
+      "answers": [{"say": "What is it?", "to": "what"}]
+    },
+    "what": {
+      "say": [
+        {"if": "e.work=broken", "say": "The shards from the Yard. Four hundred people's pans. Marrit said: they've lain about long enough, now they can work."},
+        {"if": "e.work=used", "say": "The tongue of Greer's. It hung by the smithy and had nothing to do. Marrit said: there's a small bell in that."},
+        "It reaches as far as the fields. I didn't want it to reach any further."
+      ],
+      "answers": [{"say": "It's beautiful.", "to": "ring"}, {"say": "You've polished that hook for it.", "to": "hook"}]
+    },
+    "hook": {"say": ["For thirty years. It's a very clean hook."], "answers": [{"say": "Ring it, then.", "to": "ring"}]},
+    "ring": {
+      "say": ["I can't be the one. I'd never know if I'd done it right.", "You do it. Please."],
+      "answers": [{"say": "I'd be honoured.", "set": {"c8.osbert": "honoured"}}, {"say": "Put your hand on the post.", "set": {"c8.osbert": "hand"}}]
+    }
+  }
+}

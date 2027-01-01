@@ -1,0 +1,21 @@
+{
+  "who": "Ruddock",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        {"if": "e.ruddock=work", "say": "I've two men and a good shield. Marrit says I may hold a door. So I'm here to hold a door."},
+        {"if": "e.ruddock=walk", "say": "I came behind you. Three days. I kept thinking I'd turn round at the next stone."}
+      ],
+      "answers": [
+        {"say": "Are you afraid?", "to": "afraid"},
+        {"say": "I'm glad you're here.", "to": "glad"},
+        {"say": "Don't make me regret it.", "to": "regret"}
+      ]
+    },
+    "afraid": {"say": ["Since I was a boy. I took things, so that nobody would ask."], "answers": [{"say": "It's only a door."}]},
+    "glad": {"say": ["...Nobody's said that to me since. No. Nobody's said that to me."], "answers": [{"say": "Get used to it."}]},
+    "regret": {"say": ["I've done that part for you already."], "answers": [{"say": "Good."}]}
+  },
+  "passing": {"door": ["They're at the door. Go on up. We've got this. It's only a door."]}
+}

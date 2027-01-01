@@ -1,0 +1,15 @@
+{
+  "who": "Ruddock",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["That's him, then. Behind that one. He was good to me, you know. Mine always said well done. What will you say to him?"],
+      "answers": [
+        {"say": "I'm going in to sit with him.", "to": "on", "set": {"c8.last": "sit"}},
+        {"say": "I don't know yet.", "to": "on", "set": {"c8.last": "know"}},
+        {"say": "(Say nothing.)", "to": "on", "set": {"c8.last": "quiet"}}
+      ]
+    },
+    "on": {"say": ["Tell him... no. Just go in. I hadn't the courage. You've got it for both of us."], "answers": [{"say": "(Go.)"}]}
+  }
+}

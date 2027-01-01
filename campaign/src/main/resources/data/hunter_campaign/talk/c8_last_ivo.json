@@ -1,0 +1,15 @@
+{
+  "who": "Ivo",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["I've listened to him for two years, and I've never once thought what I'd say. What will you?"],
+      "answers": [
+        {"say": "I'm going in to sit with him.", "to": "on", "set": {"c8.last": "sit"}},
+        {"say": "I don't know yet.", "to": "on", "set": {"c8.last": "know"}},
+        {"say": "(Say nothing.)", "to": "on", "set": {"c8.last": "quiet"}}
+      ]
+    },
+    "on": {"say": ["He won't mind what. I think it's only ever been about somebody coming in. Go on. I've got the door."], "answers": [{"say": "(Go.)"}]}
+  }
+}

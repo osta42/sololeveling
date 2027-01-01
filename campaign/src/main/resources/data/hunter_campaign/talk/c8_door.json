@@ -1,0 +1,15 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {"say": ["...That's your door."], "answers": [{"say": "At this hour?", "to": "hour"}, {"say": "Who is it?", "to": "hour"}]},
+    "hour": {
+      "say": ["Somebody with a bag and wet shoes. They've got that notice in their hand. HANDS WANTED. I never took it down.", "\"Somebody is ringing and nobody goes to the door.\" Well?"],
+      "answers": [
+        {"say": "I'll go.", "set": {"c8.door": "go"}},
+        {"say": "Put another plate out.", "set": {"c8.door": "plate"}},
+        {"say": "Come on. Both of us.", "set": {"c8.door": "both"}}
+      ]
+    }
+  }
+}

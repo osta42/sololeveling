@@ -1,0 +1,18 @@
+{
+  "who": "Greer",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Well struck. I was going to be first. I had a speech.", "I can't let you go down there. You know why. You're the only ones who do."],
+      "answers": [{"say": "Nobody lives here, Greer. It's empty.", "to": "empty"}, {"say": "Step aside.", "to": "aside"}]
+    },
+    "empty": {"say": ["Up here. Yes. But somebody rings. And if you go down, he'll stop."], "answers": [{"say": "Isn't that what we want?", "to": "aside"}]},
+    "aside": {
+      "say": ["What I win by day, Corin breathes by night. If that bell stops, I've nothing to bring him.", "You wouldn't step aside, either. Don't look at me like that. Get your guard up."],
+      "answers": [
+        {"say": "I don't want to fight you again.", "set": {"c7.drew": "yes"}},
+        {"say": "(Raise your guard.)", "set": {"c7.drew": "yes"}}
+      ]
+    }
+  }
+}

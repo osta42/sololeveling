@@ -1,0 +1,14 @@
+{
+  "who": "The crane woman",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        "Ropes, hooks, ladders. If it's high, I'll get us up. If it's low, I'll get us out.",
+        {"if": "e.work=broken", "say": "Half of these are from Greer's yard. They asked me if they may. I said: can you lift?"}
+      ],
+      "answers": [{"say": "You came out of a pit. Now this.", "to": "pit"}, {"say": "Good."}]
+    },
+    "pit": {"say": ["It's another hole with a rich man at the bottom. I know how that goes."], "answers": [{"say": "We'll see about the rich man."}]}
+  }
+}

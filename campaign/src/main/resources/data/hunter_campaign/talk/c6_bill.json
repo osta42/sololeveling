@@ -1,0 +1,17 @@
+{
+  "who": "The bill",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["\"On credit. To be settled after the funeral.\" Two hundred years of soup, a line for every bowl.", "The last line is fresh: \"Two, just now.\""],
+      "answers": [
+        {"say": "(Leave something of worth.)", "to": "paid", "set": {"c6.bill": "paid"}},
+        {"say": "(Sign for it.)", "to": "signed", "set": {"c6.bill": "signed"}},
+        {"say": "(Write: the house is invited.)", "to": "invited", "set": {"c6.bill": "invited"}}
+      ]
+    },
+    "paid": {"who": "Tess", "say": ["You've just paid for a funeral. I hope it's a good one."], "answers": [{"say": "So do I."}]},
+    "signed": {"who": "Tess", "say": ["Now we owe money to a ruin. I feel at home."], "answers": [{"say": "We'll come back and pay."}]},
+    "invited": {"who": "Tess", "say": ["To Threescore? For supper? ...Put down that they should bring chairs."], "answers": [{"say": "(Write that, too.)"}]}
+  }
+}

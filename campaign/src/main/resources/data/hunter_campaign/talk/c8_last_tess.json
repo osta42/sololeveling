@@ -1,0 +1,15 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["That's the last one, isn't it? What are you going to do in there?"],
+      "answers": [
+        {"say": "I'm going in to sit with him.", "to": "on", "set": {"c8.last": "sit"}},
+        {"say": "I don't know yet.", "to": "on", "set": {"c8.last": "know"}},
+        {"say": "(Say nothing.)", "to": "on", "set": {"c8.last": "quiet"}}
+      ]
+    },
+    "on": {"say": ["Whatever it is, be kind. You're good at it. You do it when you think I'm not looking. Go on."], "answers": [{"say": "(Go.)"}]}
+  }
+}

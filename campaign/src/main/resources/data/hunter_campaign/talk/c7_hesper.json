@@ -1,0 +1,24 @@
+{
+  "who": "Hesper",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Tongue out. ...Yes. Sit. When did you last sleep, and don't say \"the ash\"."],
+      "answers": [
+        {"say": "(Hold still.)", "to": "whole", "do": "ending.heal"},
+        {"say": "Why did you come?", "to": "why"}
+      ]
+    },
+    "whole": {"say": ["Four bottles. Two for you. Two for whoever is being stupid beside you."], "answers": [{"say": "Thank you."}, {"say": "Why did you come?", "to": "why"}]},
+    "why": {
+      "say": ["That's a physicians' house up there, or it was one. My teacher's teacher had the key to it.", {"if": "c3.book=burnt", "say": "I burnt the book. I still know every page."}, {"if": "c3.book=kept", "say": "I've brought the book. Somebody has to see that date."}, "My trade did something in there. I'd like to be in the room when it's undone."],
+      "answers": [{"say": "We'll see that you are.", "to": "room"}, {"say": "It wasn't you.", "to": "room"}]
+    },
+    "room": {"say": ["No. But I've got the coat on."], "answers": [{"say": "It suits you.", "to": "whole", "do": "ending.heal"}]}
+  },
+  "passing": {
+    "wreath": ["That's a wreath. Somebody laid it there, once, and it took."],
+    "wreath2": ["Don't be sorry for it. It isn't sorry for you."],
+    "stairs": ["I said I don't climb. I said it on every step. Hold still. ...There. Go."]
+  }
+}

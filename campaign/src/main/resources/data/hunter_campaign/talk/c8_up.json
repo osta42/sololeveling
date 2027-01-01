@@ -1,0 +1,19 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["It's stopped, hasn't it?", "I never heard it. And I heard it stop. All of you lifted your heads."],
+      "answers": [{"say": "He let go.", "to": "let"}, {"say": "He was tired.", "to": "let"}, {"say": "(Nod.)", "to": "let"}]
+    },
+    "let": {"say": ["Was he alone?"], "answers": [{"say": "Not at the end.", "to": "good"}, {"say": "Somebody went to the door.", "to": "good"}]},
+    "good": {
+      "say": ["Good.", "...And you? That window of yours. The strength. Is it gone?"],
+      "answers": [{"say": "It's still here.", "to": "still"}, {"say": "I thought it would be. It isn't.", "to": "still"}]
+    },
+    "still": {
+      "say": ["Then it was never a rope. It was a present.", "There's a cart by the road. Receipt's been looking at me like that all morning. When you're ready. Look round first, it's worth it."],
+      "answers": [{"say": "In a moment.", "set": {"c8.stopped": "yes"}}]
+    }
+  }
+}
