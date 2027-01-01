@@ -296,3 +296,7 @@ Every choice (anywhere but gates and the Spire, free, 30 seconds between calls, 
 - [~] **W3. Installed** in the pack 2026-12-29 23:23 on the owner's yes, joined with pets in party and the calm rings. The friends' server still needs the jar.
 - [ ] **W4. Owner's choice:** `transportPets = "ENABLED"` in the waystones settings, so that every tamed pet standing near comes along by itself. Off until they say so.
 - [x] **W5. The two dragon checks that fail since 2.89.0** (T1): find out whether the check or the dragon code is wrong. Settled 2026-12-29: the food check was wrong, the fire burst was a real fault; both in 2.93.1, installed 23:56.
+
+## X. Single player campaign (owner, 2026-12-31: "an entire single player playthrough that truly feels like an rpg experience"; branch `claude/campaign`)
+- [x] **X1. Research** (owner: "research what all good campaigns have, and then tie into how our current modpack works"): `docs/campaign/RESEARCH.md`.
+- [ ] **X2. The outline of the whole campaign,** then its first chapter in detail. Waits for the owner.
