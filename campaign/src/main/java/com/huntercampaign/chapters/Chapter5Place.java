@@ -119,7 +119,10 @@ final class Chapter5Place {
          double n = noise(x * 0.45, z + 20, 3.4) * 0.8 + chance(x, 72, z) * 0.2;
          return (n > 0.72 ? Blocks.GRAVEL : n < 0.24 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState();
       };
-      Stuff mud = mix(Blocks.MUD, Blocks.CLAY, Blocks.MUD, Blocks.GRAVEL, Blocks.PACKED_MUD);
+      Stuff mud = (x, y, z) -> {
+         double n = noise(x + 7, z + 9, 5) * 0.88 + chance(x, 74, z) * 0.12;
+         return (n > 0.66 ? Blocks.GRAVEL : n < 0.3 ? Blocks.CLAY : Blocks.MUD).defaultBlockState();
+      };
       for (int x = WEST; x <= EAST; x++) {
          for (int z = -WIDE - 20; z <= WIDE + 20; z++) {
             double ours = ours(x, z);
@@ -311,8 +314,8 @@ final class Chapter5Place {
       // flat stones where they stand in the evening
       for (int z = -26; z <= 26; z++) {
          for (int x = -5; x <= 1; x++) {
-            if (Math.abs(z) > HALF && this.mere(x, z) <= 0 && chance(x, 11, z) < 0.24) {
-               this.k.set(x, this.top(x, z), z, mix(Blocks.ANDESITE, Blocks.COBBLESTONE, Blocks.STONE, Blocks.GRAVEL));
+            if (Math.abs(z) > HALF && this.mere(x, z) <= 0 && noise(x, z + 50, 4) > 0.66) {
+               this.k.set(x, this.top(x, z), z, chance(x, 12, z) < 0.3 ? Blocks.COBBLESTONE : Blocks.ANDESITE);
             }
          }
       }
@@ -538,7 +541,7 @@ final class Chapter5Place {
          for (int z = 8; z <= 14; z++) {
             int up = z == 11 ? 5 : Math.abs(z - 11) == 1 ? 5 : 4;
             boolean low = Math.abs(z - 11) == 3;
-            Block cloth = chance(Math.floorDiv(x, 2), 44, Math.floorDiv(z, 3)) < 0.14 ? Blocks.YELLOW_TERRACOTTA : Math.floorMod(x, 4) < 2 ? Blocks.WHITE_WOOL : Blocks.WHITE_TERRACOTTA;
+            Block cloth = chance(Math.floorDiv(x, 2), 44, Math.floorDiv(z, 3)) < 0.12 ? Blocks.BROWN_WOOL : Math.floorMod(x, 4) < 2 ? Blocks.WHITE_WOOL : Blocks.LIGHT_GRAY_WOOL;
             if (low && Math.floorMod(x, 2) == 0) {
                this.k.set(x, y + up - 1, z, cloth);
             }

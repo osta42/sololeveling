@@ -19,7 +19,7 @@
 20-bird-wade    | time 6000; bird wade 40 12 150 | 33,2,-2        | 40,5,12         | 40
 21-bird-stuck   | bird stuck 40 6 180            | 35,2,-1        | 40,3,4          | 40
 22-bird-call    | bird call 50 0 90              | 38,1,0         | 50,6,0          | 50
-24-fog-voice    | time 18000; fog 1; bird speak 38 10 180 lit; sign 1 38 10 | 33,1,0 | 38,4,9 | 60 | gui
+24-fog-voice    | play end; alone; time 18000; fog 1; bird speak 38 10 180 lit; sign 1 38 10 | 33,1,0 | 38,4,9 | 60 | gui
 25-fog-bells    | fog 1; nobird; bird circle 40 7 180; sign 0 40 7 | 33,1,0 | 40,4,6  | 60 | gui
 26-fog-horn     | fog 1; nobird; sign 2 60 0     | 33,1,0         | 60,4,0          | 60 | gui
 27-fog-day      | time 23500; fog 1; bird speak 40 9 160 lit; sign 1 40 9 | 33,1,0 | 39,4,8 | 60 | gui

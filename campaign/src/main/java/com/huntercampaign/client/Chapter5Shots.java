@@ -218,6 +218,12 @@ final class Chapter5Shots {
             level.addFreshEntity(this.bird);
             this.bird.pose(act, what.contains(" lit"), !what.contains(" bare"));
          }
+         case "alone" -> {
+            var tess = com.huntercampaign.Company.tess(hunter);
+            if (tess != null) {
+               tess.discard();
+            }
+         }
          case "fog" -> this.fog = Float.parseFloat(w[1]);
          case "sign" -> {
             BlockPos o = Chapter5.middle(level);
