@@ -411,6 +411,7 @@ public final class SequenceTest {
          }
          step = now;
          inStep = stood = 0;
+         com.sololeveling.Wounds.heal(hunter); // the chapters' own tests never let a wound of the main mod run: all that is left over would fall due at the seam
          way = null;
          if (now.equals(PARTS.get(PART).ends)) {
             check("the part is played to its end, " + now, true);

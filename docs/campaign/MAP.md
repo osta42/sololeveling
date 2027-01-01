@@ -29,22 +29,22 @@ The map lies in `campaign/run/map/world`, the names of all spots in `campaign/ru
 
 ## Measured, 2027-01-01
 
-The map on `origin/claude/campaign` as of chapter 2's second round. 17,521 chunks, 233 MB.
+The map on `origin/claude/campaign` with the later town (800af040). 20,386 chunks, 249 MB. Making all of it took about 28 minutes of land and a few seconds of building, with the rivers planned before.
 
 | Place | Chunks | Land, rivers planned before | Longest tick | Building | Spots |
 |---|---|---|---|---|---|
-| Threescore, road, Pit | 3380 | about 11 min | 30 s | 4.9 s | 169 |
+| Threescore, road, Pit | 3380 | 13 min | 18 s | 3.6 s | 170 |
 | Emptyfold | 1976 | 5 min | 28 s | 0.7 s | 85 |
-| Madder | 1368 | 3 min | 19 s | 0.8 s | 153 |
+| Madder | 1368 | 3 min | 18 s | 1.6 s | 183 |
 | The yard | 1591 | 4 min | 35 s | 1.2 s | 161 |
 | The camp | 1428 | 2 min | 25 s | 1.0 s | 139 |
-| The wall to the castle | 7778 | 45 s | 0.9 s | none | from Hollow Crown |
+| The wall to the castle | 10643 | 1 min | 8 s | none | from Hollow Crown |
 
 These times were taken with other test games running on the same PC. The very first map, without planned rivers, had ticks of up to 153 s.
 
 Every spot was looked at. What the check calls a fault is a seat, a lamp, a bed, a moth in the air and the like, where nobody stands on their feet, except what is listed under "open".
 
-**Arriving at the places on the finished map**, a hunter set there from far off, view distance 10: no chunk is made anywhere, and the longest tick at twenty points from the cart to the castle's hall was between 11 and 378 ms, the middle one 2 to 10 ms.
+**Arriving at the places on the finished map**, a hunter set there from far off, view distance 10: no chunk is made anywhere. The longest tick, in ms: cart 120, town square 163, Pit 57, before Emptyfold 116, its gate 190, the line to Madder 170, its square 102, the way to the yard 120, its gate 70, the way to the camp 205, its gate 195, the edge of the Ash 671, the inn 252, the street 47, the shoal 117, the foot 80, the vale 139, the castle 114, its hall 41, the hill 231. The middle tick is 2 to 10 ms. Other measurements of the same points were between 42 and 276 ms; once the town took 1661 ms.
 
 **The world's folder `streamsreflowing` belongs to the map.** It holds the planned rivers. Without it the river mod plans them again on the first visit, and the game stands still meanwhile.
 
@@ -56,10 +56,29 @@ Every spot was looked at. What the check calls a fault is a seat, a lamp, a bed,
 
 ## The chapters in sequence
 
-`bash campaign/tools/sequence.sh` works on a copy in `campaign/run/sequence`; the map itself is never played on.
+`bash campaign/tools/sequence.sh` works on a copy in `campaign/run/sequence`; the map itself is never played on. Part 0 loads the map and arrives everywhere. Parts 1 to 8 are a chapter each, with the change to the next one and its first scenes. Without arguments one hunter and one world are handed on from part to part; with numbers each part begins alone. Logs: `campaign/run/sequence-<n>.txt`.
+
+**What plays:** chapters 1 to 5 are driven by the chapters' own test hunters, on the real land instead of the flat field. At every seam the sequence's own hunter goes by the marks alone, on foot where there is a way and lifted on where there is none. The wall of fog is the real one.
+
+**What is helped or only said to be won:**
+- Carts and rides over thousands of blocks are changes of scene in the chapters themselves. Nobody walked the whole land between two places.
+- In chapters 6 to 8 the ending's own test sets the hunter from spot to spot in the scenes; only the longer ways go by the marks.
+- The six of the castle and the floors of the Descent are only said to be won. No fight against them was played here.
+- The fog is lifted by the test, because the main mod's own tick for it leaves test hunters out. The level it asks for was reached by playing.
+- The test hunter has no gear and no points in any stat. Nothing here says how hard a fight is.
+
+RESULTS
 
 ## How it would be shipped
 
-Copy `world` into the instance's `saves` folder under the name the owner wants. **Nothing of this is installed; that needs the owner's yes.** The mods that shape land must be the same as the ones the map was made with, or there is a seam where the made land ends.
+Copy `world` into the instance's `saves` folder under the name the owner wants, with `streamsreflowing` in it. The world carries its own seed. **Nothing of this is installed; that needs the owner's yes.** The mods that shape land must be the same as the ones the map was made with, or there is a seam where the made land ends.
 
-OPEN
+## Open
+
+- **Not tried in the full pack.** The map was made with the terrain mods only. Structures, ores, caves and creatures of the pack's other mods are missing in the land that is made, and appear where land is made later.
+- **The land between the places is not made.** Whoever leaves the made land on their own waits for it as in any world. Each place has twelve chunks round it; a longer view distance reaches beyond that.
+- **No villages in the made land.** Worlds that are not made from this map still have one in the middle of Threescore.
+- **A place that stands keeps the state of its builder.** After a change to a builder: `make-map.sh again <place>`.
+- **Long ticks far from the middle of the world:** `Ride.java` in the main mod asks every five seconds for the lift's car at 0, 0, even with nobody near, and so loads that land and waits for it. While the rivers there are not planned this was the longest wait of all. Asking first whether the chunk is loaded would end it.
+- **Wounds of the main mod against shares of health.** The campaign's creatures measure their blows as shares of the hunter's health, the main mod adds wounds with fixed damage on top (`Wounds.onStruck`, three in ten blows from a creature of level 25 on). No chapter test lets these wounds run.
+- **Spots to look at:** `yard.tips.tess` inside a block, `yard.haul.6.b` in iron bars, `yard.rim` in stone, `c5.crowd.12` in a fence, `c5.day.c5_mother` in a potted flower; `c5.start` and `ash.inn` slightly not free.
