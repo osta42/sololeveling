@@ -31,7 +31,7 @@ Found in the code of Hollow Crown and Solo Leveling on 1 January 2027, and nothi
 - **Won:** `Explored.beaten(hunter, "vael")`, saved for each hunter.
 
 ## The Citadel
-`F`, the height of its ground floor, is `Terrain.height(162 - 20, 0) + 20`.
+`F`, the height of its ground floor, is `Terrain.height(280, 0) + 20` (`Palace.Y0 + 20`).
 
 | Bit | Fight | x, z | Height |
 |---|---|---|---|
