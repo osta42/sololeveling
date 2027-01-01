@@ -1,6 +1,6 @@
 # Chapter 2: Emptyfold
 
-Draft 1, 2027-01-01, by the builder `chapter2`. **Gives away chapter 2,** except what is marked **(kept back)**. Every choice is Claude's until the owner changes it. What is built and what is only written stands at the end.
+Draft 2, 2027-01-01, as built, by the builder `chapter2`. **Gives away chapter 2,** except what is marked **(kept back)**. Every choice is Claude's until the owner changes it. What is built and what is only written stands at the end.
 
 About 2 hours with the side stories. Level 10 to 22.
 
@@ -42,7 +42,7 @@ About 2 hours with the side stories. Level 10 to 22.
 *(Kept: you can answer him in scene 11.)*
 
 ## 2. The plank
-*An hour on. The fields get thin. Across the road lies one plank on two barrels. Behind it stands a toll man, alone, with a lantern in broad daylight, and a horse.*
+*The picture goes dark and comes back: most of the way is behind you, two hundred and fifty blocks are left. The fields get thin. Across the road lies one plank on two barrels. Behind it stands a toll man, alone, with a lantern in broad daylight, and a horse.*
 
 Who stands there and what he says hangs on chapter 1:
 
@@ -101,7 +101,7 @@ Three things to look at, in any order, each with a line of Tess's:
 | **The house with the smoke** | Fire, a pot, soup that is hot. A table for three, laid. On the peg a child's coat; the other two pegs are empty | *"Hello? We're… Hello? …It's hot. Who cooks and then goes out?"* |
 | **The well** | A bucket, wet. Beside it, in the dust, no footprints: lines, as from a broom | *"Somebody sweeps. Somebody sweeps the* road." |
 
-*Then you come back to the green.* **The chairs are taken.** Straw people sit at the table, in Sunday clothes, hands beside their plates. They all face you. One chair is free, and there is a full bowl before it.
+*Then you come back to the green.* **The chairs are taken.** Straw people sit at the table, in Sunday clothes, hands beside their plates. They all face you. One chair is free, and a candle burns before it.
 
 > **Tess:** Those weren't there.
 > **Tess:** …That's for one of us. I'd rather it was you.
@@ -111,7 +111,7 @@ Three things to look at, in any order, each with a line of Tess's:
 ## 5. Across the green
 **The rule of this chapter, learned with your feet:** it only moves when you do not look at it.
 
-Sixty steps to the barn. Behind you something goes *clink. clink.* You turn: nothing, straw people. But one of them stands. You go on, you turn: it stands nearer. It is holding a plate, very politely.
+Thirty steps to the barn. Behind you something goes *clink. clink.* You turn: nothing, straw people. But one of them stands. You go on, you turn: it stands nearer. It is holding a plate, very politely.
 
 *It is nearly three blocks tall and made of harvest straw in other people's clothes. It has no face. Where a face would be it wears a dinner plate, white with a blue rim. The fingers of its left hand are forks and spoons.*
 
@@ -163,7 +163,7 @@ Tess sees nothing of it: *"What? Where? It was there all along, wasn't it?"* **I
 
 > **Wat:** …All right. It never says that. *(The ladder comes down.)*
 
-**Wat,** ten, a coat three sizes too large, a hayfork as long as he is, and a lot of dignity.
+**Wat,** ten, a coat three sizes too large, a shepherd's crook longer than he is, and a lot of dignity.
 
 > **Wat:** It lays the table every evening. It puts them in their chairs and it takes them out again. It does the cooking.
 > **Wat:** I eat it. It's good. Is that bad?
@@ -183,7 +183,7 @@ Tess sees nothing of it: *"What? Where? It was there all along, wasn't it?"* **I
 
 Level 18, you are about 15. Nothing it does is new: everything was learned in scene 5.
 
-**The rule:** in your sight it stands like a thing, and blows on it only go into straw (a quarter of the damage). Unseen it comes, and one hears it: *clink… clink, clink, clinkclink.* **Turn round just as it is about to strike and it is caught with its arm up:** the plate rings, it stands open for 2.5 seconds, and everything counts one and a half times. Parrying the blow does the same.
+**The rule:** in your sight it stands like a thing, and blows on it only go into straw (at most 3 percent of its health each; 12 when it stands open). Unseen it comes, and one hears it: *clink… clink, clink, clinkclink.* **Turn round just as it is about to strike and it is caught with its arm up:** the plate rings, it stands open for 2.5 seconds, and everything counts one and a half times. Parrying the blow does the same.
 
 | Part | Health | What is new |
 |---|---|---|
@@ -294,7 +294,23 @@ In the square:
 ```
 - **Ten houses and the barn** ("one out of eleven"): long, low, white daub between oak, straw roofs that come down to head height, blue doors, all open but one.
 - Straw: hay blocks and stripped bamboo; white: calcite, white terracotta, mushroom stem; paths: packed mud and dirt path; grass stays grass.
-- **The fields** north of the barn: furrows without a green blade, seven straw men with their backs to the village.
+- **The fields** north of the barn: furrows without a green blade, six straw men with their backs to the village.
 
 ## Spots
-`c2.hill` (the view), `c2.gate`, `c2.table`, `c2.seat.1` to `.42` (the straw people; 42 is yours), `c2.smoke` (in Wat's house), `c2.well`, `c2.barn` (before its door), `c2.barn.in`, `c2.loft`, `c2.wat`, `c2.lodger`, `c2.wake`, `c2.camp`, `c2.camp.1` to `.5`, `c2.dog`, `c2.shut` (the shut door), `c2.bar`, `c2.field`, `c2.stone` (on the road), `c2.start` (at the east end of Threescore's street).
+`c2.hill` (the view), `c2.gate`, `c2.table`, `c2.seat.1` to `.42` (the straw people; 42 is yours), `c2.smoke` (in Wat's house), `c2.well`, `c2.barn` (before its door), `c2.barn.in`, `c2.loft`, `c2.wat`, `c2.lodger`, `c2.wake`, `c2.camp`, `c2.camp.1` to `.5`, `c2.dog`, `c2.shut` (the shut door), `c2.bar`, `c2.field`, `c2.stone` (on the road). Also `c2.bar.from`, `c2.bar.man`, `c2.bar.horse`, `c2.straw.0` to `.5`, `c2.smoke.door`, `c2.shut.in`, `c2.barn.tess`, `c2.ladder`, `c2.green`, `c2.table.end`, `c2.ball`, `c2.east`. Scene 1 uses `town.streetend`.
+
+## Built, and not built
+| | State |
+|---|---|
+| The village, its road, the camp, the fields | Built (`Chapter2Emptyfold.java`), the same each time |
+| Straw people, the Lodger, its fight, the thrown plate | Built, with models of their own |
+| Wat, the ploughman, the lace girl, the toll man as doorman | Built: skins; Greer is the one of `people/` |
+| All eleven scenes, both answers of scene 10 | Built (`Chapter2Scenes.java`, `talk/c2_*.json`, `steps/chapter2.json`) |
+| The three side stories | Built (`Chapter2Sides.java`); no marks on the map yet |
+| The ride of three days | A cut in black, then the last stretch is ridden |
+| New chimneys on Threescore's roofs, a schoolroom | **Only written.** The number is counted (`town.chimneys`), the town does not show it |
+| Ivo's cap on the nail by the post house | **Only written.** The hunter keeps the cap |
+| The dog fetched by Wat | Simplified: he trots to the barn |
+| Voices, music | **Only written** |
+
+To try it: `/campaign chapter2 show camp|loft|supper|stroke|bar`, `guests`, `clear`, `pose 0-12`, `fight`, `forget`. Test: `bash campaign/tools/tests.sh chapter2`. Pictures: `-Pviews=chapter2`.

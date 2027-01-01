@@ -459,7 +459,7 @@ public final class Chapter2Test {
          if (inStep % 12 == 0) {
             float before = it.getHealth();
             strike(it, it.getMaxHealth() * 0.05F);
-            once("open, a blow counts one and a half times (" + (before - it.getHealth()) / it.getMaxHealth() + ")", before - it.getHealth() > it.getMaxHealth() * 0.07F);
+            if (!it.beaten() && it.act() == Chapter2Lodger.OPEN) once("open, a blow counts one and a half times (" + (before - it.getHealth()) / it.getMaxHealth() + ")", before - it.getHealth() > it.getMaxHealth() * 0.07F);
          }
          return;
       }
@@ -537,8 +537,12 @@ public final class Chapter2Test {
             // on the way out: the shut door
             hunter.setPos(at("c2.shut.in"));
             Talk.close(hunter);
+            Chapter2Sides.tick(hunter); // the door itself first
             Chapter2Sides.tick(hunter);
             check("behind the shut door something is to be read", Talk.talking(hunter));
+            int before = total();
+            read();
+            check("and it is told once (" + s.get("c2.shut") + ", " + (total() - before) + " XP)", !s.get("c2.shut").isEmpty() && total() - before == Chapter2Sides.SHUT_XP);
          }
          case "c2_lodger" -> {
             check("it sits in its chair", Chapter2Straw.of(level, "last").size() == 1);
@@ -561,9 +565,44 @@ public final class Chapter2Test {
       if (!s.get("c2.nan").isEmpty()) {
          check("old Nan has something to ask", "c2_nan".equals(People.TALKS.get("folk4").apply(hunter)));
       }
-      // the dog
-      s.set("c2.dog", "");
+      // the dog, and old Nan
+      hunter.setPos(at("c2.dog"));
       Chapter2Sides.tick(hunter);
+      check("the dog is at the gate", Chapter2Sides.dog(level) != null);
+      hunter.setPos(at("c2.ball"));
+      Chapter2Sides.tick(hunter);
+      var ball = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, hunter.getBoundingBox().inflate(4.0)).stream().findFirst().orElse(null);
+      check("the ball lies there", ball != null);
+      if (ball != null) {
+         hunter.getInventory().add(ball.getItem().copy());
+         ball.discard();
+      }
+      Chapter2Sides.tick(hunter);
+      int before = total();
+      Talk.open(hunter, null, "c2_dog");
+      read();
+      check("the dog is settled (" + s.get("c2.dog") + ", " + (total() - before) + " XP)", !s.get("c2.dog").isEmpty() && total() - before == Chapter2Sides.DOG_XP);
+      if (!s.get("c2.nan").isEmpty()) {
+         before = total();
+         Talk.open(hunter, null, "c2_nan");
+         read();
+         check("old Nan is told (" + s.get("c2.nan.end") + ", " + (total() - before) + " XP)", !s.get("c2.nan.end").isEmpty() && total() - before == Chapter2Sides.NAN_XP && People.TALKS.get("folk4").apply(hunter) == null);
+      }
+      check("with the side stories it is level " + Sys.data(hunter).level, Sys.data(hunter).level >= 21);
+   }
+
+   private static int total() {
+      long all = Sys.data(hunter).xp;
+      for (int l = 1; l < Sys.data(hunter).level; l++) {
+         all += Sys.xpForLevel(l);
+      }
+      return (int)all;
+   }
+
+   private static void read() {
+      for (int i = 0; i < 40 && Talk.talking(hunter); i++) {
+         Talk.pick(hunter, Talk.serial(hunter), run.answers.getOrDefault(Talk.node(hunter), 0));
+      }
    }
 
    private static boolean go(Vec3 to, double near) throws ReflectiveOperationException {

@@ -357,7 +357,7 @@ final class Chapter2Emptyfold {
          t.set(a, 1, d + 1, stair(Blocks.SPRUCE_STAIRS, N));
       }
       if (n == 4) {
-         t.spot("c2.smoke", 0, 1, 0, 180);
+         t.spot("c2.smoke", 1, 1, 0, 180);
          t.spot("c2.smoke.door", door, 1, d + 2, 180);
       }
       if (shut) {
@@ -591,51 +591,63 @@ final class Chapter2Emptyfold {
 
    // ---------------------------------------------------------------- the grey tents
 
+   /** A ridge tent: steep sides with a pale band, its poles standing out at both ends, a lamp and a bed inside. */
    private void tent(int cx, int cz, Direction front) {
       Turned t = new Turned(cx, cz, front);
       for (int v = -2; v <= 2; v++) {
-         for (int u = -2; u <= 2; u++) {
-            int y = 3 - Math.abs(u);
+         for (int u = -3; u <= 3; u++) {
+            int y = 4 - Math.abs(u);
+            boolean band = v == 0;
             t.set(u, 0, v, Blocks.COARSE_DIRT);
-            if (u != 0) {
-               t.set(u, y, v, chance(u, v, cx) < 0.25 ? Blocks.GRAY_WOOL : Blocks.LIGHT_GRAY_WOOL);
-            }
+            t.set(u, y, v, band ? Blocks.WHITE_WOOL : Blocks.LIGHT_GRAY_WOOL);
+            t.set(u, y + 1, v, band ? Blocks.WHITE_CARPET : Math.abs(u) == 3 ? Blocks.GRAY_CARPET : Blocks.LIGHT_GRAY_CARPET);
             this.k.keep(t.x(u, v), t.z(u, v));
          }
-         t.set(0, 3, v, Blocks.LIGHT_GRAY_WOOL);
-         t.set(0, 4, v, Blocks.LIGHT_GRAY_CARPET);
       }
-      t.set(-1, 1, -2, Blocks.LIGHT_GRAY_WOOL);
-      t.set(0, 1, -2, Blocks.LIGHT_GRAY_WOOL);
-      t.set(1, 1, -2, Blocks.LIGHT_GRAY_WOOL);
-      t.set(0, 2, -2, Blocks.LIGHT_GRAY_WOOL);
-      t.bed(0, 0, N, Blocks.GRAY_BED);
+      for (int u = -2; u <= 2; u++) { // the far end is closed
+         for (int y = 1; y < 4 - Math.abs(u); y++) {
+            t.set(u, y, -2, Blocks.GRAY_WOOL);
+         }
+      }
+      for (int v : new int[]{-3, 3}) {
+         t.set(0, 4, v, Blocks.DARK_OAK_FENCE);
+         t.set(0, 5, v, Blocks.DARK_OAK_FENCE);
+         this.k.keep(t.x(0, v), t.z(0, v));
+      }
+      t.set(0, 3, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+      t.set(1, 1, -1, Blocks.BARREL);
+      t.bed(-1, 0, N, Blocks.GRAY_BED);
    }
 
-   /** A bare tree with lamps in it. */
+   /** An old oak: boughs that rise, a loose crown, and lamps under it. */
    private void tree(int x, int z, int high, boolean lamps) {
-      int g = this.k.g(x, z);
-      for (int y = 1; y <= high; y++) {
+      int g = this.k.g(x, z), top = g + high;
+      BlockState leaf = Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+      for (int dx = -5; dx <= 5; dx++) {
+         for (int dz = -5; dz <= 5; dz++) {
+            for (int dy = -2; dy <= 4; dy++) {
+               double r = Math.sqrt((dx * dx + dz * dz) / 21.0 + dy * dy / (dy < 0 ? 5.0 : 13.0)) + (noise(x + dx, dy, z + dz, 2.6) - 0.5) * 0.9;
+               if (r < 0.9 && chance(x + dx, dy, z + dz) > 0.14) {
+                  this.k.soft(x + dx, top + dy, z + dz, leaf);
+               }
+            }
+         }
+      }
+      for (int y = 1; y <= high + 1; y++) {
          this.k.set(x, g + y, z, Blocks.OAK_WOOD);
       }
       for (Direction way : new Direction[]{E, N, W, S}) {
-         int at = g + high - 2 + (int)(chance(x, way.ordinal(), z) * 3), long_ = 3 + (int)(chance(z, way.ordinal(), x) * 2);
-         for (int n = 1; n <= long_; n++) {
-            this.k.set(x + way.getStepX() * n, at, z + way.getStepZ() * n, n == 1 ? log(Blocks.OAK_WOOD, way.getAxis()) : Blocks.OAK_FENCE.defaultBlockState());
+         if (chance(x, way.ordinal(), z) < 0.5) {
+            this.k.set(x + way.getStepX(), g + 1, z + way.getStepZ(), Blocks.OAK_WOOD);
          }
-         this.k.set(x + way.getStepX() * long_, at + 1, z + way.getStepZ() * long_, Blocks.OAK_FENCE);
-         int low = at - 2, side = 2;
-         if (low > g + 2) {
-            for (int n = 1; n <= side; n++) {
-               this.k.set(x + way.getClockWise().getStepX() * n, low, z + way.getClockWise().getStepZ() * n, Blocks.OAK_FENCE);
-            }
-            this.k.set(x + way.getClockWise().getStepX() * side, low + 1, z + way.getClockWise().getStepZ() * side, Blocks.OAK_FENCE);
+         int from = top - 2 - (int)(chance(x, way.ordinal(), z) * 2);
+         for (int n = 1; n <= 3; n++) {
+            this.k.set(x + way.getStepX() * n, from + n / 2, z + way.getStepZ() * n, log(Blocks.OAK_WOOD, way.getAxis()));
          }
          if (lamps && way != N) {
-            this.k.set(x + way.getStepX() * long_, at - 1, z + way.getStepZ() * long_, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            this.k.set(x + way.getStepX() * 3, from, z + way.getStepZ() * 3, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
          }
       }
-      this.k.set(x, g + high + 1, z, Blocks.OAK_FENCE);
    }
 
    private void camp() {
@@ -645,9 +657,9 @@ final class Chapter2Emptyfold {
       if (g != 0) { // outside the level ground of the village: the whole camp stands on the height of the village edge
          g = 0;
       }
-      for (int x = cx - 11; x <= cx + 11; x++) {
-         for (int z = cz - 10; z <= cz + 10; z++) {
-            double r = Math.hypot((x - cx) / 10.5, (z - cz) / 9.5);
+      for (int x = cx - 13; x <= cx + 13; x++) {
+         for (int z = cz - 13; z <= cz + 13; z++) {
+            double r = Math.hypot((x - cx) / 12.5, (z - cz) / 12.5);
             if (r > 1.0) {
                continue;
             }
@@ -670,11 +682,11 @@ final class Chapter2Emptyfold {
       }
       this.k.set(cx, 1, cz + 3, log(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X));
       this.k.set(cx + 1, 1, cz + 3, log(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X));
-      this.tent(cx - 6, cz + 5, E);
-      this.tent(cx, cz + 8, N);
-      this.tent(cx + 7, cz + 5, W);
-      this.tree(cx - 7, cz - 5, 8, true);
-      this.tree(cx + 7, cz - 6, 7, true);
+      this.tent(cx - 7, cz + 4, E);
+      this.tent(cx, cz + 9, N);
+      this.tent(cx + 8, cz + 4, W);
+      this.tree(cx - 8, cz - 6, 8, true);
+      this.tree(cx + 8, cz - 7, 7, true);
       this.k.set(cx - 3, 1, cz + 6, Blocks.BARREL);
       this.k.set(cx + 3, 1, cz + 6, Blocks.CRAFTING_TABLE);
       this.k.spot("c2.camp", cx, 1, cz - 4, 0);
@@ -683,8 +695,8 @@ final class Chapter2Emptyfold {
       this.k.spot("c2.camp.3", cx + 2, 1, cz + 1, 90); // the lace girl
       this.k.spot("c2.camp.4", cx, 1, cz + 2, 180); // Tess
       this.k.spot("c2.camp.5", cx - 1, 1, cz - 3, 0); // the hunter
-      for (int x = cx - 11; x <= cx + 11; x++) {
-         for (int z = cz - 10; z <= cz + 10; z++) {
+      for (int x = cx - 13; x <= cx + 13; x++) {
+         for (int z = cz - 13; z <= cz + 13; z++) {
             if (Math.hypot(x - cx, z - cz) < 5) {
                this.k.keep(x, z);
             }

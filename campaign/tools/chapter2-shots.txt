@@ -1,21 +1,17 @@
 # Pictures of chapter 2; how a line is read stands in client/Chapter2Shots.java
-above   | campaign chapter2 guests | c2.gate+-14,26,4 | c2.table | 120 |
-hill    | | c2.hill | c2.table+0,4,0 | 60 |
+above   | campaign chapter2 guests; campaign chapter2 show camp | c2.gate+-14,26,4 | c2.table | 120 |
+hill    | | c2.hill+-4,1,0 | c2.table+0,4,0 | 60 |
+bar     | campaign chapter2 show bar | c2.bar+-5,0.5,2 | c2.bar.man | 30 |
+field   | | c2.field+0,0,0 | c2.straw.0 | 20 |
+stone   | | c2.stone+-4,0.5,4 | c2.stone+2,1,-3 | 20 |
 green   | | c2.table.end+4,1,6 | c2.table+-6,0,-6 | 20 |
 guests  | | c2.seat.42+2.5,0.6,-1 | c2.seat.18+0,0,1 | 20 |
-seat    | | c2.seat.10+-1,0.6,3 | c2.seat.10 | 20 |
-loft    | people make wat; people stance wat STAND | c2.loft+2,0,0 | c2.wat | 30 |
+loft    | campaign chapter2 show loft | c2.loft+2,0,0 | c2.wat | 30 |
 camp    | | c2.camp+-1,1,-8 | c2.camp+0,1,4 | 20 |
-field   | | c2.field+0,0,0 | c2.straw.0 | 20 |
-straw0  | | c2.straw.0+0,0,4 | c2.straw.0 | 20 |
-stone   | | c2.stone+-3,0,2 | c2.stone+1,0,-3 | 20 |
-pose0   | tp @s ~ ~ ~ 180 0 | c2.green+6,0,4 | c2.green+6,0,0 | 10 |
-p0      | campaign chapter2 pose 0 | c2.green+6,0,4 | c2.green+6,0.8,0 | 15 |
-p1      | campaign chapter2 pose 1 | c2.green+6,0,4 | c2.green+6,0.8,0 | 15 |
-p2      | campaign chapter2 pose 2 | c2.green+6,0,4 | c2.green+6,0.8,0 | 15 |
-p3      | campaign chapter2 pose 3 | c2.green+6,0,4 | c2.green+6,0.8,0 | 15 |
-p4      | campaign chapter2 pose 4 | c2.green+6,0,4 | c2.green+6,0.8,0 | 15 |
-p6      | campaign chapter2 pose 6 | c2.green+6,0,4 | c2.green+6,0.8,0 | 15 |
-p7      | campaign chapter2 pose 7 | c2.green+6,0,4 | c2.green+6,0.8,0 | 2 |
-p11     | campaign chapter2 pose 11 | c2.green+6,0,4 | c2.green+6,0.8,0 | 15 |
-plates  | campaign chapter2 clear; campaign chapter2 straw 1 4 | c2.green+6,0,4 | c2.green+6,0.4,0 | 15 |
+campn   | time set 18000 | c2.camp+-2,0.6,-3 | c2.camp+1,0.2,4 | 30 |
+fire    | | c2.camp.5+-1,0.3,-1 | c2.camp.3 | 20 |
+night   | | c2.seat.42+2.5,0.6,-1 | c2.seat.18+0,0,1 | 20 |
+supper  | time set 13300; campaign chapter2 show supper | c2.seat.3+3.5,0.9,-4 | c2.seat.3+0,-0.2,0 | 30 |
+last    | | c2.seat.42+-1.5,0.9,-4 | c2.seat.42 | 20 |
+stroke  | time set 11500; campaign chapter2 show stroke | c2.green+6,0.2,4.5 | c2.green+6,0.6,0 | 2 |
+street  | time set 12300 | c2.gate+4,1,2 | c2.table+0,2,-5 | 20 |
