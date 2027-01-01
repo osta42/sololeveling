@@ -340,6 +340,24 @@ public final class FoesTest {
          stand(at(0, 0));
       });
       within(400, "they run and are gone", () -> men.stream().allMatch(Mob::isRemoved));
+      // ---- Solo Leveling's wounds hurt by a fixed number: the story's own leave none
+      once(() -> {
+         Mob strong = Foes.make(level, "toll_sword", new Spots.Spot(at(0, 6), 0.0F), 40);
+         com.sololeveling.Wounds.add(hunter, com.sololeveling.Wounds.Kind.BLEED, strong, 1);
+         boolean can = Foes.wounded(hunter);
+         com.sololeveling.Wounds.heal(hunter);
+         int struck = 0, hurt = 0;
+         for (int i = 0; i < 60; i++) { // three in ten would leave one
+            hunter.setHealth(hunter.getMaxHealth());
+            hunter.invulnerableTime = 0;
+            struck += hunter.hurt(level.damageSources().mobAttack(strong), 1.0F) ? 1 : 0;
+            hurt += Foes.wounded(hunter) ? 1 : 0;
+         }
+         check("this hunter can be wounded (" + can + "), but not by sixty blows of the story's own (" + struck + " landed, " + hurt + " wounds)", can && struck >= 50 && hurt == 0);
+         strong.discard();
+         hunter.setHealth(hunter.getMaxHealth());
+         hunter.invulnerableTime = 0;
+      });
       // ---- the man with the cold
       for (String way : List.of("friend", "soup", "sneaked", "beaten")) {
          once(() -> {

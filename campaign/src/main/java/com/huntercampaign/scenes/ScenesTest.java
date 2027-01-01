@@ -54,8 +54,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("hunter_scenes")
 public final class ScenesTest {
    /** In the real places: on a flat field (-Pfield=scenesreal), or in the land of seed 3220 (:campaign:runViewsClient -Pviews=scenesland -Pdir=land, which opens the world). */
-   private static final boolean LAND = System.getProperty("huntercampaign.views", "").equals("scenesland"), WATCH = System.getProperty("huntercampaign.field", "").equals("sceneswatch"), REAL = LAND || WATCH || System.getProperty("huntercampaign.field", "").equals("scenesreal");
-   private static final boolean ON = REAL || Fields.on("scenes");
+   private static final boolean LAND = System.getProperty("huntercampaign.views", "").equals("scenesland"), WATCH = System.getProperty("huntercampaign.field", "").equals("sceneswatch"),
+      SEQUENCE = System.getProperty("huntercampaign.field", "").startsWith("sequence"), REAL = LAND || WATCH || SEQUENCE || System.getProperty("huntercampaign.field", "").equals("scenesreal");
+   private static final boolean ON = !SEQUENCE && (REAL || Fields.on("scenes")); // the sequence (chapters/SequenceTest) moves this hunter itself
    private static final String NAME = LAND ? "scenes land" : WATCH ? "scenes watch" : REAL ? "scenes real" : "scenes";
    /** Only these runs, by name; empty: all. */
    private static final String ONLY = System.getProperty("huntercampaign.runs", "");
@@ -68,6 +69,13 @@ public final class ScenesTest {
       @Override
       public void teleportTo(double x, double y, double z) {
          this.setPos(x, y, z);
+      }
+
+      @Override
+      public void teleportTo(ServerLevel to, double x, double y, double z, float yaw, float pitch) { // chapter 2 takes them along so
+         this.setPos(x, y, z);
+         this.setYRot(yaw);
+         this.setXRot(pitch);
       }
 
       @Override
@@ -862,8 +870,10 @@ public final class ScenesTest {
       TEN.entrySet().removeIf(e -> {
          int took = e.getKey().getPersistentData().getInt("foes_gone");
          if (e.getKey().isRemoved() && took > 0) {
-            double far = e.getValue().distanceTo(Spots.get(level, "pit.drain").at());
-            GONE.add((far < 3.0 ? "drain" : "NOT THERE, " + (int)far + " blocks off at " + BlockPos.containing(e.getValue()).toShortString()) + " after " + took);
+            // where they stood when they went, not where the test last saw them: it does not look at every tick
+            double far = e.getKey().position().distanceTo(Spots.get(level, "pit.drain").at());
+            boolean carried = e.getKey().getPersistentData().getInt("set_down") > 0;
+            GONE.add((carried ? "SET DOWN" : far < 3.0 ? "drain" : "NOT THERE, " + (int)far + " blocks off at " + e.getKey().blockPosition().toShortString()) + " after " + took);
          }
          return e.getKey().isRemoved();
       });
@@ -910,6 +920,9 @@ public final class ScenesTest {
 
    private static boolean ask(String who) {
       Mob one = person(who);
+      if (one == null && SEQUENCE && !go(Spots.get(level, "town.square").at(), 6.0)) {
+         return false; // on the finished map only the land round the hunter is in the game: back to the town first
+      }
       if (one == null) {
          if (once("no " + who)) {
             check(who + " is in the town", false);

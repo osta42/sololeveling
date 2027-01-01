@@ -420,6 +420,7 @@ public final class Folk extends PathfinderMob implements Posed {
       }
       if (this.stuck >= 80 && (mustArrive || !People.seen(this, this.position()) && !People.seen(this, at))) {
          this.teleportTo(at.x, at.y, at.z);
+         this.getPersistentData().putInt("set_down", this.getPersistentData().getInt("set_down") + 1); // for the tests: not on their own feet
          this.heading = null;
          return true;
       }

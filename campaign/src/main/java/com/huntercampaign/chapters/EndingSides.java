@@ -170,7 +170,7 @@ final class EndingSides {
       things.put(wall.name, one);
    }
 
-   /** The face of the nearest plain wall, at the height of the eyes; kept once found. */
+   /** The face of the nearest plain wall, at the height of the eyes; kept once found. In the real castle columns and doors are in the way: then from a few steps further. */
    private static Spots.Spot find(ServerLevel level, Story story, Wall wall, Spots.Spot from) {
       String key = "c7.at." + wall.name, kept = story.get(key);
       if (!kept.isEmpty()) {
@@ -178,28 +178,37 @@ final class EndingSides {
          return new Spots.Spot(new Vec3(Double.parseDouble(by[0]), Double.parseDouble(by[1]), Double.parseDouble(by[2])), Float.parseFloat(by[3]));
       }
       Direction looks = Direction.fromYRot(from.yaw());
-      BlockPos start = BlockPos.containing(from.at().add(Vec3.atLowerCornerOf(looks.getNormal()).scale(wall.ahead)));
       Direction first = Direction.fromYRot(from.yaw() + wall.turn);
-      for (Direction way : new Direction[] {first, first.getOpposite(), looks, looks.getOpposite()}) {
-         Direction along = way.getClockWise();
-         for (int off : new int[] {0, 1, -1, 2, -2, 3, -3, 4, -4}) {
-            BlockPos.MutableBlockPos p = start.relative(along, off).mutable();
-            for (int i = 0; i < 30 && level.isLoaded(p); i++, p.move(way)) {
-               if (!level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir()) {
-                  break; // something stands in the way: not a wall one can walk up to
-               }
-               BlockPos eye = p.above().relative(way);
-               if (level.getBlockState(eye).isAir()) {
-                  continue;
-               }
-               if (i > 1 && plain(level, eye, way) && plain(level, eye.below(), way) && plain(level, eye.above(), way)) {
-                  Vec3 at = Vec3.atCenterOf(eye).subtract(Vec3.atLowerCornerOf(way.getNormal()).scale(0.515));
-                  float yaw = way.getOpposite().toYRot();
-                  story.set(key, at.x + " " + at.y + " " + at.z + " " + yaw);
-                  return new Spots.Spot(at, yaw);
-               }
-               break;
+      for (double more : new double[] {0.0, 5.0, -5.0, 10.0, -10.0, 15.0, -15.0}) {
+         BlockPos start = BlockPos.containing(from.at().add(Vec3.atLowerCornerOf(looks.getNormal()).scale(wall.ahead + more)));
+         for (Direction way : new Direction[] {first, first.getOpposite(), looks, looks.getOpposite()}) {
+            Spots.Spot at = face(level, start, way, from);
+            if (at != null) {
+               story.set(key, at.at().x + " " + at.at().y + " " + at.at().z + " " + at.yaw());
+               return at;
             }
+         }
+      }
+      return null;
+   }
+
+   private static Spots.Spot face(ServerLevel level, BlockPos start, Direction way, Spots.Spot from) {
+      Direction along = way.getClockWise();
+      for (int off : new int[] {0, 1, -1, 2, -2, 3, -3, 4, -4}) {
+         BlockPos.MutableBlockPos p = start.relative(along, off).mutable();
+         for (int i = 0; i < 40 && level.isLoaded(p); i++, p.move(way)) {
+            if (!level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir()) {
+               break; // something stands in the way: not a wall one can walk up to
+            }
+            BlockPos eye = p.above().relative(way);
+            if (level.getBlockState(eye).isAir()) {
+               continue;
+            }
+            Vec3 at = Vec3.atCenterOf(eye).subtract(Vec3.atLowerCornerOf(way.getNormal()).scale(0.515));
+            if (i > 1 && at.distanceTo(from.at()) < 42.0 && plain(level, eye, way) && plain(level, eye.below(), way) && plain(level, eye.above(), way)) {
+               return new Spots.Spot(at, way.getOpposite().toYRot());
+            }
+            break;
          }
       }
       return null;

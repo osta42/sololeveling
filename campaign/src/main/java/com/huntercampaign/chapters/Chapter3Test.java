@@ -471,7 +471,7 @@ public final class Chapter3Test {
 
    /** How many of Madder's cloths hang there, and how many of them are white. */
    private static int[] cloths() {
-      List<Chapter3Cloth> all = level.getEntitiesOfClass(Chapter3Cloth.class, new AABB(Fields.origin("chapter3")).inflate(140.0, 90.0, 120.0), one -> one.mine() && one.isAlive());
+      List<Chapter3Cloth> all = level.getEntitiesOfClass(Chapter3Cloth.class, new AABB(Chapter3Place.middle(level)).inflate(140.0, 90.0, 120.0), one -> one.mine() && one.isAlive());
       return new int[] {all.size(), (int)all.stream().filter(one -> one.color() == Chapter3Cloth.PALE).count()};
    }
 

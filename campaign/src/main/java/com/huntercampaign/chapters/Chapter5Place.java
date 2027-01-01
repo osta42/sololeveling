@@ -793,6 +793,24 @@ final class Chapter5Place {
       return false;
    }
 
+   /** A spot to stand on: here, or on the nearest ground beside it where nothing is in the way. */
+   private void stands(String name, int x, int z) {
+      int bx = x, bz = z;
+      search: for (int r = 0; r <= 3; r++) {
+         for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+               int y = this.feet(x + dx, z + dz);
+               if (Math.max(Math.abs(dx), Math.abs(dz)) == r && Math.abs(y - this.feet(x, z)) <= 1 && this.k.free(x + dx, y, z + dz) && this.k.free(x + dx, y + 1, z + dz)) {
+                  bx = x + dx;
+                  bz = z + dz;
+                  break search;
+               }
+            }
+         }
+      }
+      this.k.spot(name, bx + 0.5, this.feet(bx, bz), bz + 0.5, -90);
+   }
+
    private void names() {
       Chapter5Kit k = this.k;
       k.spot("start", -150, this.feet(-150, (int)Math.round(roadZ(-150))), Math.round(roadZ(-150)) + 0.5, -90);
@@ -803,7 +821,7 @@ final class Chapter5Place {
       k.spot("shore.tess", -4.5, this.feet(-5, 2), 2.5, -90);
       int[][] crowd = {{-3, -5}, {-2, -8}, {-4, -10}, {-2, -13}, {-4, -16}, {-3, 6}, {-2, 9}, {-4, 11}, {-2, 14}, {-4, 17}, {-5, -7}, {-5, 8}};
       for (int i = 0; i < crowd.length; i++) {
-         k.spot("crowd." + (i + 1), crowd[i][0] + 0.5, this.feet(crowd[i][0], crowd[i][1]), crowd[i][1] + 0.5, -90);
+         this.stands("crowd." + (i + 1), crowd[i][0], crowd[i][1]);
       }
       int[][] quiet = {{-5, -12}, {-6, -15}, {-5, -18}, {-3, -19}, {-5, -21}, {-3, -22}, {-3, 20}, {-5, 19}, {-3, 23}, {-5, 22}, {-3, 26}, {-5, 26}};
       for (int i = 0; i < quiet.length; i++) {
@@ -827,7 +845,7 @@ final class Chapter5Place {
       k.spot("day.c5_sella", -18.0, this.feet(-18, -26), -25.5, -90);
       k.spot("day.c5_girl", -49.0, this.feet(-49, -25), -24.5, 90);
       k.spot("day.c5_smith", -6.5, this.feet(-7, 21), 20.5, -90);
-      k.spot("day.c5_mother", -28.5, this.feet(-29, -16), -15.5, -90);
+      this.stands("day.c5_mother", -29, -16);
       k.spot("day.c5_fenn", -14.5, this.feet(-15, -2), -2.0, -80);
       k.spot("day.c5_oda", -14.5, this.feet(-15, -9), -8.0, -80);
       k.spot("sella.in", -21.5, this.feet(-22, -28), -27.5, -90);

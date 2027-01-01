@@ -330,7 +330,7 @@ public final class EndingTest {
          // not home before the cart has gone there
          hunter.setPos(Spots.get(level, spot).at().add(0.6, 0.0, 0.6));
       }
-      if (inStep % 60 == 59) {
+      if (inStep % 60 == 59 && EndingWatch.pretend != null) { // null: what is won there is really won (SequenceTest)
          List<String> wins = WINS.getOrDefault(step, step.startsWith("c8_") && !GOES.containsKey(step) ? List.of(step.equals("c8_down") ? "floor.1" : "floor." + step.substring(3)) : List.of());
          wins.stream().filter(one -> !EndingWatch.pretend.contains(one)).findFirst().ifPresent(one -> {
             if (one.startsWith("floor.")) {
@@ -359,7 +359,9 @@ public final class EndingTest {
       }
       List<Entity> near = level.getEntitiesOfClass(Entity.class, hunter.getBoundingBox().inflate(14.0), one -> one != hunter);
       if (!near.isEmpty()) {
-         Entity one = near.get(used++ % near.size());
+         // whoever has a side story's mark over the head comes first, as for somebody who looks at the screen
+         Entity one = near.stream().filter(it -> !EndingSides.talk(hunter, it).isEmpty()).findFirst().filter(it -> used % 2 == 0).orElse(near.get(used % near.size()));
+         used++;
          if (one instanceof com.huntercampaign.scenes.Thing thing && thing.label().startsWith("A bare")) {
             return; // each run does something else with the letter: see sides
          }
@@ -407,7 +409,7 @@ public final class EndingTest {
       for (String by : List.of("keep.court", "keep.hall", "keep.chapel", "keep.door")) {
          hunter.setPos(Spots.get(level, by).at());
          EndingSides.tick(hunter);
-         for (com.huntercampaign.scenes.Thing one : level.getEntitiesOfClass(com.huntercampaign.scenes.Thing.class, hunter.getBoundingBox().inflate(14.0))) {
+         for (com.huntercampaign.scenes.Thing one : level.getEntitiesOfClass(com.huntercampaign.scenes.Thing.class, hunter.getBoundingBox().inflate(44.0))) {
             check("a mark stands by " + one.label(), !EndingSides.marks(hunter).isEmpty());
             Talk.close(hunter);
             if (!EndingSides.used(hunter, one) || !Talk.talking(hunter)) {
@@ -423,8 +425,8 @@ public final class EndingTest {
       }
       check("three house numbers are found and paid (" + story.get("c7.house.seen") + ")", story.holds("c7.houses=done") && story.holds("c7.paid.houses=yes"));
       check("the letter is delivered and paid (" + story.get("c7.post") + ")", (story.holds("c7.post=nail") || story.holds("c7.post=take")) && story.holds("c7.paid.post=yes"));
-      check("a nailed letter hangs there", story.holds("c7.post=nail") == !level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, all()).isEmpty());
-      level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, all()).forEach(Entity::discard);
+      check("a nailed letter hangs there", story.holds("c7.post=nail") == !level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, hunter.getBoundingBox().inflate(44.0)).isEmpty());
+      level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, hunter.getBoundingBox().inflate(44.0)).forEach(Entity::discard);
       check("no mark and no line is left of them", EndingSides.marks(hunter).isEmpty() && EndingSides.lines(hunter).isEmpty());
    }
 
