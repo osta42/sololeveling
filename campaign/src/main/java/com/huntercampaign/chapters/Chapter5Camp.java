@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -206,11 +207,11 @@ final class Chapter5Camp {
       }
    }
 
-/** Cowbells mean one thing here. Beasts that came with the land go while the chapter runs; whoever belongs to somebody stays. */
+/** Cowbells mean one thing here. Beasts that came with the land go, and monsters made of them by lightning, while the chapter runs; whoever belongs to somebody stays. */
 static int wild(ServerLevel level) {
    BlockPos o = Chapter5Place.middle(level);
    int gone = 0;
-   for (Animal one : level.getEntitiesOfClass(Animal.class, new AABB(o.getX() - 62, o.getY() - 12, o.getZ() - 52, o.getX() + 98, o.getY() + 30, o.getZ() + 52), Chapter5Camp::nobodys)) {
+   for (Mob one : level.getEntitiesOfClass(Mob.class, new AABB(o.getX() - 62, o.getY() - 12, o.getZ() - 52, o.getX() + 98, o.getY() + 30, o.getZ() + 52), Chapter5Camp::nobodys)) {
       one.discard();
       gone++;
    }

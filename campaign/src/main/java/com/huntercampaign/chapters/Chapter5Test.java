@@ -286,7 +286,7 @@ mine.setPos(spot("c5.cause.mid"));
 mine.setCustomName(net.minecraft.network.chat.Component.literal("Mine"));
 level.addFreshEntity(mine);
 Chapter5Camp.wild(level);
-check("a wild cow leaves the causeway, one with a name stays", cow.isRemoved() && !mine.isRemoved());
+check("a wild cow and a monster leave the causeway, a cow with a name stays", cow.isRemoved() && piglin.isRemoved() && !mine.isRemoved());
 mine.discard();
 check("nineteen tents", Spots.under(level, "c5.tent.").size() == 19);
       check("the top of the tower is " + (int)(spot("c5.tower.top").y - spot("c5.tower").y) + " up and can be climbed", spot("c5.tower.top").y - spot("c5.tower").y > 15 && been.contains(BlockPos.containing(spot("c5.tower.top"))));
