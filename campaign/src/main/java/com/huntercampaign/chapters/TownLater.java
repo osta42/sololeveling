@@ -215,8 +215,8 @@ public final class TownLater {
       Play play = Stage.of(hunter);
       for (One one : ALL) {
          Folk there = People.get(level, one.who);
-         if (play != null && there != null && (play.in(one.who) || there.told())) {
-            continue; // a scene has them
+         if (play != null && there != null && (play.in(one.who) || there.told() && Steps.now(hunter).startsWith("c8_"))) {
+            continue; // a scene has them, or they sit at the last table; whom chapter 2 has left standing is called home all the same
          }
          if (!one.since.test(hunter)) {
             if (there != null && there.place().equals("town.") && !there.told() && !one.who.equals("hesper")) {

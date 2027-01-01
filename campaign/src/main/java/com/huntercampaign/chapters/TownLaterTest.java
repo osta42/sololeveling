@@ -210,6 +210,8 @@ public final class TownLaterTest {
          chimneys("Wat and the door man", 15);
          check("the school is open", Town.isOpen(level, "school") && Spots.get(level, "town.school") != null);
          words("town.chimneys=15");
+         // as chapter 2 leaves him: held where he stood at the homecoming
+         People.make(level, "wat", Spots.get(level, "town.founders")).hold(com.huntercampaign.people.Stance.GROUND);
          Steps.jump(hunter, "line");
          near();
       });
