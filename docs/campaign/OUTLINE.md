@@ -79,7 +79,7 @@ Hours and levels are aims, not measurements. Levels end where the land's own lev
 
 ### 6. The Ash · the Ashen Vigil · level 85 to 90 · 1½ hours
 **Question: why is there an army of mourners, and nobody buried?**
-- Lonelier, quieter, huge. Uses what stands there today: the two Lords of the ash that are built, the Waiting Town, the watch fires.
+- Lonelier, quieter, huge. Uses what stands there today: Vael, a Lord of the ash, on the way in from the west; the Waiting Town; the watch fires.
 - **No big choice.** A rest before the end, and time to talk.
 - **Answer:** who all this was for.
 
@@ -118,7 +118,7 @@ Hours and levels are aims, not measurements. Levels end where the land's own lev
 New: Threescore with the Toll Pit, Emptyfold, Madder, the Casting Yard, the camp at the wall. Chapters 6 to 8 use what is built, plus talk. The owner cut new building on 27 December; this opens that again for these five.
 
 ## Not settled
-- Whether floors can be skipped in order without breaking the lift and its rewards. Not looked at yet.
+- Floors: today one opens only after the one before it. The story needs to pass some over, and their first-clear rewards must stay to be had. Possible as far as the code shows; not tried.
 - Levels and gear for a lone hunter in chapters 7 and 8; today's numbers were raised for a strong party.
 - Which seed, and the exact ground for the five places. Terrain mods must then stay at one version, or the edge of the saved land shows a seam.
 - Whether Axiom (Fabric only on 1.21.1) runs through the pack's Connector. Not needed.
