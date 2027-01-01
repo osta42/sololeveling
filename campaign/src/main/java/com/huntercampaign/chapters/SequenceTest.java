@@ -406,7 +406,7 @@ public final class SequenceTest {
       String now = Steps.now(hunter);
       if (!now.equals(step)) {
          if (!step.isEmpty()) {
-            log("played {} by {} in {} s, level {}, and ends at {}", step, !(chapter() == PART) || step.equals("c5_wall") || step.equals("c6_mist") ? "the marks alone" : PART >= 6 ? "the chapter's own test, the ways by the marks" : "the chapter's own test", inStep / 20, Sys.data(hunter).level, near());
+            log("played {} by {} in {} s, level {}, and ends at {}", step, PART < 6 && chapter() != PART || step.equals("c5_wall") || step.equals("c6_mist") ? "the marks alone" : PART >= 6 ? "the ending's own test, which sets the hunter from spot to spot, the long ways by the marks" : "the chapter's own test", inStep / 20, Sys.data(hunter).level, near());
             there();
          }
          step = now;
@@ -487,6 +487,9 @@ public final class SequenceTest {
          if (EndingWatch.pretend == null && chapter() >= 7) {
             EndingWatch.pretend = PRETEND;
             PRETEND.addAll(List.of("mist", "vael"));
+            if (chapter() == 8 && !step.equals("c8_down")) { // what the part before has only said to be won is not stored with the hunter
+               PRETEND.addAll(List.of("boss.0", "boss.1", "boss.2", "boss.3", "boss.4", "boss.5", "floor.1"));
+            }
             log("jumped from here on: the six of the castle and the floors are only said to be won");
          }
       }
