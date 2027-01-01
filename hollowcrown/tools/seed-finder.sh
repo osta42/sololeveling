@@ -18,10 +18,8 @@ run="$here/../run/seeds"
 #   through Lithostitched), Snowy Biomes Enhanced (three noises of its own), Underground Rivers (wraps the final density),
 #   Lithostitched (the library of them all; brings Apollib inside its jar), Streams Reflowing (rivers and lakes, laid later:
 #   for the finished chunks of the self-check; the sampler does not see them).
-# Regions Unexplored stays out: the campaign uses the game's own blocks (owner, 2026-12-31). WITH_RU=1 brings it back.
-jars=(Terralith_ tectonic- better-snowy-biome- underground-rivers- lithostitched- StreamsReflowing-)
-[ -n "$WITH_RU" ] && jars+=(regions-unexplored-)
-[ -n "$NO_STREAMS" ] && unset "jars[5]" # NO_STREAMS=1: without Streams Reflowing, should it not start in the test server
+jars=(Terralith_ tectonic- regions-unexplored- better-snowy-biome- underground-rivers- lithostitched- StreamsReflowing-)
+[ -n "$NO_STREAMS" ] && unset "jars[6]" # NO_STREAMS=1: without Streams Reflowing, should it not start in the test server
 configs=(tectonic.json terralith.json lithostitched.json regions_unexplored streamsreflowing streamsreflowing.properties)
 
 mkdir -p "$run/mods" "$run/config" || exit 1
