@@ -61,7 +61,8 @@ final class Ending8 {
          tess(p, EndingSpots.by(p.level(), p.spot("keep.stone"), 3.0, 2.0, 180.0F));
          EndingFolk.bring(p, who, "lift.wait", 0.0, 0.0, 0.0F, Stance.STAND);
       }
-      EndingProps.wait(p, p.spot("lift.wait"), -0.2, 1.5);
+      EndingProps.camp(p, p.spot("lift.wait"), -0.2, 1.5, EndingLift.stage(p.hunter));
+      EndingLift.thing(p, who, 0.15, 1.25);
    }
 
    private static void tess(Play p, Spots.Spot at) {
@@ -94,9 +95,13 @@ final class Ending8 {
       }
       s.until("floor " + floor, p -> {
          waits(p);
+         EndingLift.between(p, with(p), floor);
          return EndingWatch.won(p.hunter, "floor." + floor);
       });
       s.way();
+      if (floor < 20) {
+         s.aim("Floor " + floor + " is won. Come up for a rest, or go on");
+      }
       if (floor < 20) {
          // one who goes on and on hears nothing late
          s.run("up again", 1200, Play::hush, p -> EndingWatch.won(p.hunter, "floor." + next) || p.at("lift.hall", 30.0), p -> {
@@ -104,7 +109,7 @@ final class Ending8 {
          s.run("what they say", 160, p -> {
             waits(p);
             if (here(p, next)) {
-               p.say(EndingFolk.of(with(p)), "c8_lift", with(p) + "." + floor);
+               p.say(EndingFolk.of(with(p)), EndingLift.TALK, EndingLift.line(p.story(), with(p), floor));
             }
          }, p -> p.age > 20 && !here(p, next), p -> {
             if (here(p, next) && with(p).equals("marrit")) {

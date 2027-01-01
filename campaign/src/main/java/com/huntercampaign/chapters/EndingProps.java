@@ -36,14 +36,48 @@ final class EndingProps {
       lamp(p, by, ahead + 0.2, side + 1.1);
    }
 
+   /** The same by the lift, where it takes days: 1 to 4, and every time a little more of a home. */
+   static void camp(Play p, Spots.Spot by, double ahead, double side, int stage) {
+      wait(p, by, ahead, side);
+      show(p, Blocks.GRAY_CARPET.defaultBlockState(), by, ahead - 0.45, side - 0.1, 0.75F, 1.6F); // folded, for the one who comes up cold
+      show(p, Blocks.BARREL.defaultBlockState(), by, ahead - 0.3, side + 1.9, 0.62F, 0.62F);
+      show(p, Blocks.SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X), by, ahead + 1.25, side + 0.75, 0.55F, 0.16F);
+      show(p, Blocks.SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X), by, ahead + 1.45, side + 0.8, 0.5F, 0.16F);
+      if (stage >= 2) {
+         show(p, Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 2).setValue(net.minecraft.world.level.block.CandleBlock.LIT, true), by, ahead - 0.3, side + 1.9, 0.62, 0.8F, 0.8F);
+         show(p, Blocks.FLOWER_POT.defaultBlockState(), by, ahead + 0.75, side - 0.5, 0.5F, 0.5F); // the second cup
+      }
+      if (stage >= 3) {
+         show(p, Blocks.RED_CARPET.defaultBlockState(), by, ahead - 1.2, side + 0.4, 1.1F, 0.8F);
+         show(p, Blocks.SPRUCE_TRAPDOOR.defaultBlockState(), by, ahead - 1.0, side + 1.7, 0.8F, 0.8F);
+      }
+      if (stage >= 4) { // the basket stands ready: they are going home
+         show(p, Blocks.COMPOSTER.defaultBlockState(), by, ahead - 1.35, side + 1.2, 0.5F, 0.42F);
+         show(p, Blocks.WHITE_CARPET.defaultBlockState(), by, ahead - 1.35, side + 1.2, 0.42, 0.44F, 0.5F);
+      }
+   }
+
    /** Where it stands; null if there is no free ground. */
    private static Vec3 show(Play p, BlockState what, Spots.Spot by, double ahead, double side, float wide, float tall) {
+      return show(p, what, by, ahead, side, 0.0, wide, tall);
+   }
+
+   /** The very place on the floor there; null if it is not free. */
+   static Vec3 on(Play p, Spots.Spot by, double ahead, double side) {
       Vec3 about = by.at().add(Vec3.directionFromRotation(0.0F, by.yaw()).scale(ahead)).add(Vec3.directionFromRotation(0.0F, by.yaw() + 90.0F).scale(side));
       Vec3 floor = EndingSpots.free(p.level(), about, 1);
       if (floor == null) {
          return null;
       }
-      Vec3 at = BlockPos.containing(floor).equals(BlockPos.containing(about.x, floor.y, about.z)) ? new Vec3(about.x, floor.y, about.z) : floor;
+      return BlockPos.containing(floor).equals(BlockPos.containing(about.x, floor.y, about.z)) ? new Vec3(about.x, floor.y, about.z) : floor;
+   }
+
+   private static Vec3 show(Play p, BlockState what, Spots.Spot by, double ahead, double side, double up, float wide, float tall) {
+      Vec3 at = on(p, by, ahead, side);
+      if (at == null) {
+         return null;
+      }
+      at = at.add(0.0, up, 0.0);
       Display.BlockDisplay one = EntityType.BLOCK_DISPLAY.create(p.level());
       CompoundTag tag = new CompoundTag();
       one.saveWithoutId(tag);
