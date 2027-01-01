@@ -544,6 +544,9 @@ public final class SequenceTest {
          Entity by = event.getSource().getEntity();
          log("a blow in {} / {}: {} of {} by {}{}", Steps.now(hunter), beat(), (int)event.getNewDamage(), (int)hunter.getMaxHealth(), event.getSource().getMsgId(),
             by == null ? "" : " of " + by.getType().toShortString() + " at " + by.blockPosition().toShortString() + (by instanceof Chapter4Greer she ? " in mode " + she.mode() + (Chapter4Greer.of(hunter) == she ? "" : ", not the hunter's own") : ""));
+         if (by != null && by.distanceTo(hunter) > 64.0F) { // nobody strikes from that far: where does it come from?
+            Campaign.LOG.info("[field sequence] from here:", new Throwable());
+         }
       }
    }
 
