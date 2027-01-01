@@ -101,6 +101,10 @@ final class Chapter2Shots {
          });
       }
       if (this.in < 130 || !this.stands) {
+         if (this.in > 130 && this.in % 400 == 0 && this.in <= 4000) { // what the hunter sees while the land is made
+            String wait = "c2-land-wait-" + this.in / 400 + ".png";
+            Screenshot.grab(mc.gameDirectory, wait, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[chapter2 shots] {}", wait));
+         }
          return;
       }
       if (this.at >= this.shots.size()) {

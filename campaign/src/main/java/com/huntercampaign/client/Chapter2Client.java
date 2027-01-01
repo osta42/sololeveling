@@ -23,5 +23,8 @@ final class Chapter2Client {
       if (System.getProperty("huntercampaign.views", "").equals("chapter2")) {
          NeoForge.EVENT_BUS.register(new Chapter2Shots());
       }
+      if (System.getProperty("huntercampaign.views", "").equals("chapter2land")) {
+         NeoForge.EVENT_BUS.register(new Chapter2Land());
+      }
    }
 }
