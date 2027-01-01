@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # All tests of the campaign, each in a game of its own, two games at a time (they share one story world otherwise:
 # every named person exists once, and scenes move the time of day).   bash campaign/tools/tests.sh [names...]
-# Names: ruddock tess town pit people foes scenes chapter2 ... Logs: campaign/run/test-<name>.txt. Ends with 1 if any failed.
+# Names: ruddock tess town pit people foes scenes chapter2 to chapter5, ending (none given: all of them). Logs: campaign/run/test-<name>.txt. Ends with 1 if any failed.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 bash campaign/tools/compile.sh || exit 1
-[ $# -eq 0 ] && set -- scenes foes town pit people ruddock tess
+[ $# -eq 0 ] && set -- chapter2 chapter4 ending scenes chapter3 chapter5 foes people tess pit ruddock town
 run="campaign/run"; mkdir -p "$run"; queue="$run/tests-queue"; rm -rf "$queue"; mkdir "$queue"; i=10
 for t in "$@"; do i=$((i + 1)); echo "$t" > "$queue/$i"; rm -f "$run/test-$t.txt"; done
 named() { case $1 in sceneswatch) echo "scenes watch" ;; scenesreal) echo "scenes real" ;; *) echo "$1" ;; esac; }
