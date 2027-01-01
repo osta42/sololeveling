@@ -305,4 +305,5 @@ Every choice (anywhere but gates and the Spire, free, 30 seconds between calls, 
 - [~] **X5. Tess** (`docs/campaign/TESS.md`): follows, fights, waits, climbs, swims, goes down and gets up, talks with answers; 46 checks pass. Waits for the owner to play with her.
 - [x] **X6. Goal line, journal (Home key), title cards and saving of each step.** `Steps.java`, `steps/chapter1.json`; 54 checks with Tess's.
 - [~] **X7. Ruddock: the one blow (scene 4) and the fight (scene 9)** (`docs/campaign/RUDDOCK.md`): 33 checks pass. Waits for the owner to fight him; the Pit itself is not built.
-- [ ] **X8. The Toll Pit and the town of Threescore** on seed 3220, then scenes 1 to 3 on them.
+- [~] **X8. Chapter 1, whole** (town, Pit, people, foes, scenes 1 to 11, three side stories), built overnight from 2027-01-01 by five builders (`docs/campaign/NIGHT.md`). Joined on `claude/campaign`; all tests: `bash campaign/tools/tests.sh`. Open: two town checks (a stage and back does not restore the same blocks), and the whole chapter played on the real land of seed 3220.
+- [ ] **X9. Chapters 2 to 8,** all at once, once chapter 1 stands (owner, 2027-01-01).
