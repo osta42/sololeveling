@@ -48,6 +48,21 @@ neoForge {
             systemProperty 'hollowcrown.seed', '1'
             jvmArgument '-Xmx3G'
         }
+        // The seed finder (SeedFinder): scores world seeds for the single player campaign without making their chunks. Start it
+        // with hollowcrown/tools/seed-finder.sh, which brings the pack's terrain mods and their settings and lists the options.
+        seedFinderServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/seeds')
+            systemProperty 'hollowcrown.seeds', 'true'
+            systemProperty 'hollowcrown.proof', 'true' // a normal world instead of the flat test world
+            systemProperty 'hollowcrown.proof.sites', 'none'
+            systemProperty 'hollowcrown.seed', (project.findProperty('worldSeed') ?: '1').toString() // the world it runs in and checks itself by
+            systemProperty 'hollowcrown.seeds.list', (project.findProperty('seeds') ?: '').toString()
+            ['from', 'count', 'minutes', 'threads'].each { systemProperty "hollowcrown.seeds.$it", (project.findProperty(it) ?: '').toString() }
+            systemProperty 'hollowcrown.seeds.real', project.file('run/seeds/real/level.dat').exists() ? project.file('run/seeds/real').absolutePath : ''
+            systemProperty 'hollowcrown.seeds.anyway', project.hasProperty('anyway').toString()
+            jvmArgument '-Xmx5G'
+        }
         // Screenshot run: a client opens a normal world, flies to fixed views of the region, saves
         // run/shots/screenshots/hc-*.png and quits. The window opens on the primary display.
         //   gradle --offline :hollowcrown:runShotsClient
@@ -157,6 +172,7 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 // but -Pkeep, and -Plate: the world the last waste check left, for whoever comes to the cistern after its levers (WasteCheck.late)
 tasks.matching { it.name == 'runWardenServer' }.configureEach { doFirst { if (!project.hasProperty('keep')) project.delete('run/wardens/world') } }
 tasks.matching { it.name == 'runProofServer' }.configureEach { doFirst { if (!project.hasProperty('late') && !project.hasProperty('keep')) project.delete('run/proof/world') } }
+tasks.matching { it.name == 'runSeedFinderServer' }.configureEach { doFirst { project.delete('run/seeds/world') } } // only the world it runs in; its results stay
 // test clients play no sound (owner, 2026-12-20): every run*Client starts with the master volume at 0
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {
     doFirst {

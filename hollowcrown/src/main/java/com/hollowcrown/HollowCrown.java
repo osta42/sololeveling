@@ -82,6 +82,10 @@ public final class HollowCrown {
          NeoForge.EVENT_BUS.register(new Proof());
          modBus.addListener(net.neoforged.neoforge.event.RegisterGameTestsEvent.class, event -> event.register(Proof.class));
       }
+      if (Boolean.getBoolean("hollowcrown.seeds")) {
+         NeoForge.EVENT_BUS.register(new SeedFinder());
+         modBus.addListener(net.neoforged.neoforge.event.RegisterGameTestsEvent.class, event -> event.register(SeedFinder.class));
+      }
    }
 
    private static void onAboutToStart(ServerAboutToStartEvent event) {
