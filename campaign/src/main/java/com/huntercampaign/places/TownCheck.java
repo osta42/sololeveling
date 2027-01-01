@@ -81,7 +81,7 @@ final class TownCheck {
          return here > 1.0 || here > 0.25 && solid(level, at.above(2)) > 0 && low(level, at.above(2)) < here - 0.2 ? Double.NaN : at.getY() + here;
       }
       double below = solid(level, at.below());
-      return below >= 1.0 && below < 1.1 || below > 0.9 && below <= 1.0 ? at.getY() - 1 + below : Double.NaN;
+      return below >= 1.0 && below < 1.1 || below > 0.85 && below <= 1.0 ? at.getY() - 1 + below : Double.NaN;
    }
 
    private static double solid(ServerLevel level, BlockPos at) {
@@ -113,7 +113,7 @@ final class TownCheck {
             for (int up = 1; up >= -3; up--) {
                BlockPos to = at.relative(way).above(up);
                int x = to.getX() - middle.getX(), z = to.getZ() - middle.getZ();
-               if (x < -112 || x > 184 || z < -256 || z > 168) {
+               if (x < -112 || x > 184 || z < -256 || z > 184) {
                   break;
                }
                double h = floor(level, to);
@@ -143,12 +143,32 @@ final class TownCheck {
       return n;
    }
 
+   /** Every block of the last look, to say what is different now. */
+   private static java.util.Map<BlockPos, BlockState> seen = new java.util.HashMap<>();
+
+   static List<String> differ(ServerLevel level) {
+      java.util.Map<BlockPos, BlockState> old = seen;
+      sum(level);
+      List<String> out = new ArrayList<>();
+      Set<BlockPos> all = new HashSet<>(old.keySet());
+      all.addAll(seen.keySet());
+      BlockPos o = Town.middle(level);
+      for (BlockPos p : all) {
+         if (old.get(p) != seen.get(p)) {
+            out.add(p.subtract(o).toShortString() + ": was " + old.get(p) + ", is " + seen.get(p));
+         }
+      }
+      seen = old;
+      return out;
+   }
+
    /** One number for everything that stands there. */
    static long sum(ServerLevel level) {
+      seen = new java.util.HashMap<>();
       BlockPos o = Town.middle(level);
       long h = 0;
       for (int x = -110; x <= 182; x++) {
-         for (int z = -256; z <= 166; z++) {
+         for (int z = -256; z <= 180; z++) {
             if (!Town.mine(x, z) && Road.far(x, z) > 9 && !(z > 60 && TownKit.lift(x, z) > 0.2)) {
                continue;
             }
@@ -156,6 +176,7 @@ final class TownCheck {
             for (int y = -12; y <= 45; y++) {
                BlockState s = level.getBlockState(p.set(o.getX() + x, o.getY() + y, o.getZ() + z));
                if (!s.isAir()) {
+                  seen.put(p.immutable(), s);
                   h = h * 31 + net.minecraft.world.level.block.Block.getId(s) * 7919L + TownKit.hash(x, y, z);
                }
             }

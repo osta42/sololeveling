@@ -85,6 +85,10 @@ final class TownShots {
       }
       MinecraftServer server = mc.getSingleplayerServer();
       mc.mouseHandler.releaseMouse();
+      if (mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen) {
+         mc.player.respawn();
+         mc.setScreen(null);
+      }
       if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
          mc.setScreen(null);
       }
@@ -131,6 +135,11 @@ final class TownShots {
          }
          return;
       }
+      ServerPlayer first = server.getPlayerList().getPlayers().getFirst();
+      first.setGameMode(GameType.CREATIVE);
+      first.setInvulnerable(true);
+      first.getAbilities().flying = true;
+      first.onUpdateAbilities();
       long began = System.nanoTime();
       BlockPos at = land() ? null : new BlockPos(3000, 0, 3000); // away from the Spire, which stands at 0, 0
       if (at != null) {
@@ -155,6 +164,12 @@ final class TownShots {
       } catch (IOException e) {
          Campaign.LOG.warn("[town shots] no views", e);
       }
+      int room = 0;
+      if (Files.exists(server.getServerDirectory().resolve("town-rooms.txt"))) {
+         for (double[] r : Town.draw(level, Set.of()).rooms) {
+            VIEWS.add(new View("room-" + room++, r[0], r[1] + 200, r[2], r[3], r[4] + 200, r[5], 3000L, 0));
+         }
+      }
       ready = true;
    }
 
@@ -173,6 +188,7 @@ final class TownShots {
       hunter.getAbilities().flying = true;
       hunter.onUpdateAbilities();
       hunter.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 1, 0, false, false));
+      hunter.setHealth(hunter.getMaxHealth());
       hunter.teleportTo(level, x, y - hunter.getEyeHeight(), z, Set.of(), yaw, pitch);
    }
 
