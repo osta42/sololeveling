@@ -53,6 +53,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * look: a real hunter in the real land of chapter 1, with every other mod's HUD, pictures without and with shaders;
  * field: a chapter's own field test (-Pfield=...), in a flat world where the other mods may spawn what they like;
  * road: chapters 5 (its end) to 8 at the real places with the real bosses and floors ({@link PackRoad});
+ * map: the finished map, and every place in it ({@link com.huntercampaign.places.PackMap});
  * watch: nothing but the measuring, while another picture run (-Pviews=...) does what it does.
  */
 @EventBusSubscriber(modid = Campaign.MODID, value = Dist.CLIENT)
@@ -242,6 +243,8 @@ public final class PackTrial {
          look(mc, self[0]);
       } else if (ROAD) {
          road(mc, self[0]);
+      } else if (PART.equals("map")) {
+         map(mc, self[0]);
       } else {
          field(mc, self[0]);
       }
@@ -357,6 +360,31 @@ public final class PackTrial {
       String want = PackRoad.picture;
       if (!want.isEmpty()) {
          PackRoad.picture = "";
+         grab(mc, want);
+      }
+   }
+
+   private static void map(Minecraft mc, ServerPlayer self) {
+      if (in == 20) {
+         mc.getSingleplayerServer().execute(() -> com.huntercampaign.places.PackMap.begin(self));
+      }
+      step = com.huntercampaign.places.PackMap.step;
+      if (com.huntercampaign.places.PackMap.over) {
+         if (++left == 60) {
+            end(mc, com.huntercampaign.places.PackMap.result);
+         }
+         return;
+      }
+      if (mc.screen != null && !(mc.screen instanceof TalkScreen) && in % 60 == 0) {
+         mc.setScreen(null);
+      }
+      Vec3 to = com.huntercampaign.places.PackMap.look;
+      if (to != null) {
+         turn(mc, to);
+      }
+      String want = com.huntercampaign.places.PackMap.picture;
+      if (!want.isEmpty()) {
+         com.huntercampaign.places.PackMap.picture = "";
          grab(mc, want);
       }
    }
@@ -512,7 +540,7 @@ public final class PackTrial {
       String name = "pack-trial-" + PART;
       Path folder = mc.gameDirectory.toPath().resolve("saves").resolve(name);
       if (Files.exists(folder)) {
-         if (OPT.contains("keep")) {
+         if (OPT.contains("keep") || PART.equals("map")) {
             mc.createWorldOpenFlows().openWorld(name, () -> mc.setScreen(new TitleScreen()));
             return;
          }
