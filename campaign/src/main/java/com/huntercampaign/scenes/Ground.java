@@ -26,7 +26,8 @@ final class Ground {
       level = in;
       zero = at;
       floor(-270, -14, -26, 14);
-      floor(-26, -34, 46, 40);
+      floor(-26, -34, 62, 40);
+      floor(-72, 14, -48, 30);
       floor(-16, 40, 46, 190);
       road();
       town();

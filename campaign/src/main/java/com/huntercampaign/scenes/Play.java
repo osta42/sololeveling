@@ -30,7 +30,7 @@ public final class Play {
    boolean begun, skip;
    int broken;
    /** How long the line just said takes to read. */
-   int reading;
+   int reading, read;
    /** Whoever the hunter last used, until a beat has asked. */
    String used = "";
    /** Somebody's place of waking after a fall; null: the game's own death. */

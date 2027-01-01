@@ -115,6 +115,7 @@ public final class Stage {
       }
       if (p != null) {
          p.hunter = hunter;
+         lastWords(p);
          advance(p);
          p.skippable(p.at < p.scene.beats.size() && !p.scene.beats.get(p.at).waits);
          if (hunter.tickCount % 4 == 0 || p.age == 1) {
@@ -122,6 +123,18 @@ public final class Stage {
          }
       }
       Sides.tick(hunter);
+   }
+
+   /** Talks that end in a line without an answer: read, they are over; nobody has to find out how to leave them. */
+   private static final Set<String> LAST_WORDS = Set.of("me", "nothing", "in", "enormous", "go", "wait");
+
+   private static void lastWords(Play p) {
+      if (!p.talking() || !LAST_WORDS.contains(Talk.node(p.hunter))) {
+         p.read = 0;
+      } else if (++p.read > 64) {
+         p.read = 0;
+         p.hush();
+      }
    }
 
    private static Play begin(ServerPlayer hunter, String step) {
@@ -312,6 +325,7 @@ public final class Stage {
       Play p = of(hunter);
       if (p != null && p.at < p.scene.beats.size()) {
          p.used = who;
+         p.notes.put("used.thing", what);
          String beat = p.scene.beats.get(p.at).name;
          if (p.notes.containsKey("talk.left") && p.cast.get(who) == what || beat.startsWith("use " + who)) {
             return true;

@@ -89,7 +89,7 @@ final class Sides {
       if (by == null) {
          return null;
       }
-      Vec3 side = Vec3.directionFromRotation(0.0F, by.yaw() + (n == 2 ? 0.0F : 90.0F)).scale(n == 2 ? 26.0 : 22.0);
+      Vec3 side = Vec3.directionFromRotation(0.0F, by.yaw() + (n == 2 ? 180.0F : 90.0F)).scale(n == 2 ? 26.0 : 22.0);
       return by.at().add(side);
    }
 

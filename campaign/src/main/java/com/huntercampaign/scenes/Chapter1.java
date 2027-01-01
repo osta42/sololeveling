@@ -58,7 +58,7 @@ final class Chapter1 {
    /** Every word the chapter has set, for a fresh beginning. */
    static void forget(ServerPlayer hunter) {
       Story story = Story.of(hunter);
-      for (String word : List.of("step", "where", "past", "weapon", "told.window", "bag.kind", "post.hand", "bell.like", "ivo.said", "pit.way", "pit.marrit", "pit.ledger", "pit.freed", "ruddock.met", "ruddock.parried", "ruddock.falls", "ruddock.end",
+      for (String word : List.of("step", "where", "past", "weapon", "told.window", "bag.kind", "post.hand", "bell.like", "ivo.said", "pit.way", "pit.marrit", "pit.mended", "scene.road", "pit.ledger", "pit.freed", "ruddock.met", "ruddock.parried", "ruddock.falls", "ruddock.end",
          "home.said", "town.chimneys", "scene.mark", "tess", "tess.waits", "tess.met", "falls", "foes.cold", "foes.shed", "foes.weigher", "foes.overseer", "foes.watch", "foes.wake", "foes.xp", "foes.settled", "foes.drain", "foes.soup", "foes.falls",
          "side.map", "side.maps", "side.built", "side.pot", "side.pot.had", "side.tools", "side.letters", "side.letter.osbert", "side.letter.cook", "side.letter.folk6", "side.letter.ansel", "side.letter.posy")) {
          story.set(word, "");
@@ -600,12 +600,6 @@ final class Chapter1 {
             follow(second, to.add(back.scale(4.0)).subtract(side.scale(1.2)), p.hunter);
          }
          cart(p, second);
-         // these two nodes of the talk have no answer: they are read, and then it happens
-         if (p.talking() && List.of("me", "nothing").contains(Talk.node(p.hunter))) {
-            if ((int)p.notes.merge("read", 1, (a, b) -> (int)a + 1) > 52) {
-               p.hush();
-            }
-         }
          if (!p.talking() && p.age > 700 && he.act() == 0 && he.distanceTo(p.hunter) > 4.0) {
             Vec3 near = Company.spot(p.hunter); // no way to the hunter: he is there all the same
             he.teleportTo(near.x, near.y, near.z);
@@ -867,8 +861,8 @@ final class Chapter1 {
       }
       if (!smith) {
          marrit(p);
-      } else if (p.notes.containsKey("mends") && (int)p.notes.merge("mends", 1, (a, b) -> (int)a + 1) == 50) {
-         mend(p);
+      } else if (!story.get("pit.mended").equals("yes")) {
+         mending(p);
       }
       if (weigher && !p.notes.containsKey("others")) {
          p.notes.put("others", 1);
@@ -884,7 +878,7 @@ final class Chapter1 {
       if (ledger) {
          takeAway(p, "ledger");
       }
-      return shed && smith && weigher && ledger && !p.talking();
+      return shed && smith && weigher && ledger && story.get("pit.mended").equals("yes") && !p.talking();
    }
 
    /** Saws at her cage until the hunter comes; then the last bar goes. */
@@ -915,17 +909,26 @@ final class Chapter1 {
       if (far < 4.0) {
          p.notes.put("near", 1);
       }
-      if (p.story().get("pit.marrit").equals("free")) {
-         com.huntercampaign.foes.Foes.freed(p.hunter, 1);
-         p.notes.put("mends", 0);
-         Cast.hold(marrit, "HAMMER");
+   }
+
+   /** She has the weapon: a few strokes, and it is done. Also after the game was left in between. */
+   private static void mending(Play p) {
+      int since = (int)p.notes.merge("mends", 1, (a, b) -> (int)a + 1);
+      if (since == 1) {
+         if (p.story().get("pit.mended").isEmpty()) {
+            p.story().set("pit.mended", "begun");
+            com.huntercampaign.foes.Foes.freed(p.hunter, 1);
+         }
+         Cast.hold(p.actor("marrit"), "HAMMER");
          p.sound(SoundEvents.SMITHING_TABLE_USE, "@marrit", 1.0F, 1.0F);
+      } else if (since == 50) {
+         p.story().set("pit.mended", "yes");
+         mend(p);
       }
    }
 
    /** The first real step up, just before it is needed: her edge on whatever the hunter has in hand. */
    private static void mend(Play p) {
-      p.notes.remove("mends");
       ItemStack held = weapon(p.hunter);
       if (!held.isEmpty()) {
          held.setDamageValue(0);
@@ -1021,9 +1024,6 @@ final class Chapter1 {
       // his own talk, down on the slate, opens by itself; its last node has no answer
       s.run("his words", 900, p -> {
       }, p -> {
-         if (p.talking() && Talk.node(p.hunter).equals("in") && (int)p.notes.merge("read", 1, (a, b) -> (int)a + 1) > 90) {
-            p.hush();
-         }
          return p.age > 70 && !p.talking();
       }, p -> {
       });

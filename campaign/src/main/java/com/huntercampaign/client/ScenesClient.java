@@ -99,7 +99,7 @@ final class ScenesClient {
          hud = Scenes.Hud.NONE;
          way = new Scenes.Way(List.of(), List.of());
          darkAt = -1L;
-         wrapped = false;
+         // the consumers stay as they are
       });
       if (System.getProperty("huntercampaign.views", "").matches("scenes|all")) {
          NeoForge.EVENT_BUS.register(new SceneShots());
@@ -111,6 +111,7 @@ final class ScenesClient {
    }
 
    private static boolean wrapped;
+   private static long carded = -100000L;
 
    private static void onTick(ClientTickEvent.Post event) {
       if (!wrapped) {
@@ -119,6 +120,11 @@ final class ScenesClient {
          Steps.goal = next -> {
             own = next;
             aim();
+         };
+         var card = Steps.card;
+         Steps.card = next -> {
+            carded = Util.getMillis();
+            card.accept(next);
          };
       }
       while (SKIP.consumeClick()) {
@@ -314,6 +320,16 @@ final class ScenesClient {
          g.fill(0, 0, g.guiWidth(), g.guiHeight(), alpha << 24);
          g.pose().popPose();
       }
+   }
+
+   /** Since the last card came, for pictures. */
+   static long sinceCard() {
+      return Util.getMillis() - carded;
+   }
+
+   /** The mark stands over somebody: the last picture of chapter 1. */
+   static boolean greets() {
+      return !way.marks().isEmpty() && way.marks().getFirst().on() >= 0 && way.marks().getFirst().kind() == Scenes.Mark.GOAL;
    }
 
    static Scenes.Hud hud() {
