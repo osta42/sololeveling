@@ -121,7 +121,7 @@ final class Chapter5Place {
       };
       Stuff mud = (x, y, z) -> {
          double n = noise(x + 7, z + 9, 5) * 0.88 + chance(x, 74, z) * 0.12;
-         return (n > 0.66 ? Blocks.GRAVEL : n < 0.3 ? Blocks.CLAY : Blocks.MUD).defaultBlockState();
+         return (n > 0.66 ? Blocks.GRAVEL : n < 0.34 ? Blocks.PACKED_MUD : Blocks.MUD).defaultBlockState();
       };
       for (int x = WEST; x <= EAST; x++) {
          for (int z = -WIDE - 20; z <= WIDE + 20; z++) {

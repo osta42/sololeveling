@@ -45,6 +45,15 @@ final class Chapter5Camp {
             tick(event.getServer().overworld());
          }
       });
+      // no monster comes up by itself in the camp or on the causeway: the night there belongs to one thing
+      NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) -> {
+         if (event.getSpawnType() == net.minecraft.world.entity.MobSpawnType.NATURAL && event.getEntity() instanceof net.minecraft.world.entity.monster.Enemy && event.getLevel() instanceof ServerLevel level) {
+            Spots.Spot middle = Spots.get(level, "c5.cause.in");
+            if (middle != null && middle.at().distanceToSqr(event.getX(), middle.at().y, event.getZ()) < 110.0 * 110.0) {
+               event.setSpawnCancelled(true);
+            }
+         }
+      });
       // who says what when they are spoken to
       for (String who : Chapter5Looks.ALL) {
          People.TALKS.put(who, hunter -> switch (who) {

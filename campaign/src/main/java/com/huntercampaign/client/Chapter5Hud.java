@@ -75,7 +75,7 @@ final class Chapter5Hud {
          bow(g, cx, cy, 54.0F + 4.0F * (1.0F - in), turn, kind, alpha, near, now);
          String word = net.minecraft.client.resources.language.I18n.exists(WORDS[kind]) ? net.minecraft.client.resources.language.I18n.get(WORDS[kind]) : PLAIN[kind];
          g.pose().pushPose();
-         g.pose().translate(cx, cy + 74.0F + 11.0F * row++, 0.0F);
+         g.pose().translate(cx, cy + 20.0F + 12.0F * row++, 0.0F);
          int wide = mc.font.width(word);
          g.fill(-wide / 2 - 5, -2, wide / 2 + 5, 10, (int)(120 * alpha) << 24 | 0x060A10);
          g.drawString(mc.font, Component.literal(word), -wide / 2, 0, Math.max(8, (int)(255 * alpha)) << 24 | COLORS[kind], true);

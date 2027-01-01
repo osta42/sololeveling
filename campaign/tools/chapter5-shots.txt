@@ -5,7 +5,12 @@
 04-tower        | time 4000                      | -6,4,0         | -20,9,-14       | 60
 05-kitchen      | time 4000                      | -4,2.4,5       | -14,2.5,12      | 60
 06-tents        | time 9000                      | -24,6,6        | -38,2,26        | 60
-07-put-down     | time 9000                      | -143,3,-1      | -110,2,8        | 60
+07-put-down     | time 9000                      | put.1+-5,2.2,-3.5 | put.1+12,0,-2 | 60
+07b-clock       | time 9000                      | put.3+2,0.6,-3 | put.3+0,0.6,2   | 60
+07c-milestone   | time 9000                      | stone+-2,0.3,-0.5 | stone+3,0,1  | 60
+land-30-wall    | time 11000                     | rise+0,0.6,0   | 80,24,0         | 160
+land-31-wall    | time 9000                      | cause.mid+0,1,0 | cause.out+20,8,0 | 100
+land-32-far     | time 9000                      | start+0,30,0   | 80,30,0         | 160
 08-causeway     | time 12300                     | cause.in+-4,2.2,0 | cause.out    | 60
 09-mere         | time 23500                     | 30,7,-30       | 40,0,0          | 60
 10-tower-top    | time 4000                      | tower.top+0,0.8,-0.5 | 50,8,4    | 60
@@ -16,7 +21,7 @@
 15-fire-talk    | talk; time 15500               | fire+0,0,0     | fire.1          | 30 | gui
 16-dawn         | play c5_dawn choice; time 23400; talk | dawn.3+1.2,0.2,1.2 | dawn.1+-0.3,0,0.5 | 60
 17-dawn-talk    | talk; time 23400               | dawn.3+0.6,0,0.4 | dawn.2        | 20 | gui
-20-bird-wade    | time 6000; bird wade 40 12 150 | 33,2,-2        | 40,5,12         | 40
+20-bird-wade    | play end; alone; time 6000; bird wade 40 12 150 | 33,2,-2        | 40,5,12         | 40
 21-bird-stuck   | bird stuck 40 6 180            | 35,2,-1        | 40,3,4          | 40
 22-bird-call    | bird call 50 0 90              | 38,1,0         | 50,6,0          | 50
 24-fog-voice    | play end; alone; time 18000; fog 1; bird speak 38 10 180 lit; sign 1 38 10 | 33,1,0 | 38,4,9 | 60 | gui
