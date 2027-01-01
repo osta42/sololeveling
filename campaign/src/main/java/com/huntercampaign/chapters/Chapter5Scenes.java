@@ -122,8 +122,27 @@ final class Chapter5Scenes {
 
    // ---------------------------------------------------------------- 1. what people put down
 
+   private static boolean far(Play p) {
+      return p.hunter.position().subtract(p.spot("c5.start").at()).horizontalDistance() > 300.0;
+   }
+
    private static void road() {
       Scene s = Scene.of("c5_road").needs("c5.start", "c5.start");
+      // chapter 4 ends in Threescore, and the tracks are twenty-seven thousand blocks off: out by the gate, and the rest in the dark
+      s.act(p -> {
+         if (!far(p) || !p.has("town.gate")) {
+            p.story().set("c5.left", "yes");
+         }
+      });
+      s.when("!c5.left", w -> w.bring("tess", "town.gate").near("town.gate", 7.0));
+      s.act(p -> {
+         p.story().set("c5.left", "yes");
+         if (far(p)) {
+            EndingBridge.dark(p, 0, 50, 40);
+            stand(p, "c5.start");
+            com.huntercampaign.Company.fetch(p.hunter, com.huntercampaign.Company.join(p.hunter));
+         }
+      });
       s.near("c5.start", 30.0);
       s.card("CHAPTER FIVE", "THE END OF THE TRACKS");
       s.sky(10200L, 200, 8500L, 11000L).rain(false);
@@ -526,7 +545,7 @@ final class Chapter5Scenes {
 
    /** Every word the chapter has set, for a fresh beginning. */
    static void forget(ServerPlayer hunter) {
-      for (String word : java.util.List.of("c5.stone", "c5.maud", "c5.ivo", "c5.morning", "c5.soup", "c5.board", "c5.tents", "c5.heard", "c5.voice", "c5.met", "c5.beaten", "c5.falls", "ivo.end", "c5.sleeve", "c5.seven", "c5.one", "c5.bag", "c5.sella", "c5.paid.bag", "c5.paid.sella",
+      for (String word : java.util.List.of("c5.left", "c5.stone", "c5.maud", "c5.ivo", "c5.morning", "c5.soup", "c5.board", "c5.tents", "c5.heard", "c5.voice", "c5.met", "c5.beaten", "c5.falls", "ivo.end", "c5.sleeve", "c5.seven", "c5.one", "c5.bag", "c5.sella", "c5.paid.bag", "c5.paid.sella",
          "c5.paid.seven", "scene.mark")) {
          com.huntercampaign.Story.of(hunter).set(word, "");
       }

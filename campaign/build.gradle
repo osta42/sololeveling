@@ -4,6 +4,7 @@ group = 'com.huntercampaign'
 base { archivesName = 'hunter-campaign-1.21.1-neoforge' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 evaluationDependsOn(':') // Solo Leveling: its windows, levels and damage
+evaluationDependsOn(':hollowcrown') // only for the finished map and the tests on it: the land behind the wall, and the land's height
 
 dependencies { compileOnly project(':').sourceSets.main.output }
 
@@ -12,9 +13,13 @@ neoForge {
     mods {
         hunter_campaign { sourceSet sourceSets.main }
         solo_leveling { sourceSet project(':').sourceSets.main }
+        hollow_crown { sourceSet project(':hollowcrown').sourceSets.main } // only loaded by mapServer and sequenceServer
     }
     runs {
-        configureEach { jvmArgument '-XX:+ExitOnOutOfMemoryError' }
+        configureEach {
+            jvmArgument '-XX:+ExitOnOutOfMemoryError'
+            loadedMods = [mods.hunter_campaign, mods.solo_leveling]
+        }
         // Tess on a test field, no window: following, fighting, waiting, falling, ladders, water ("[campaign test]" in the log)
         //   bash hollowcrown/tools/test-game.sh :campaign:runTessServer
         tessServer {
@@ -36,6 +41,30 @@ neoForge {
             gameDirectory = project.file("run/field-${project.findProperty('field') ?: 'none'}")
             systemProperty 'huntercampaign.field', project.findProperty('field') ?: ''
             jvmArgument '-Xmx3G'
+        }
+        // the finished map (MapMaker): bash campaign/tools/make-map.sh
+        mapServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/map')
+            loadedMods = [mods.hunter_campaign, mods.solo_leveling, mods.hollow_crown]
+            systemProperty 'hollowcrown.proof', 'true' // the real land of the seed in a test server
+            systemProperty 'hollowcrown.proof.sites', 'none'
+            systemProperty 'hollowcrown.seed', '3220'
+            systemProperty 'huntercampaign.map', 'true'
+            systemProperty 'huntercampaign.map.minutes', (project.findProperty('minutes') ?: '10').toString()
+            systemProperty 'max.bg.threads', '6' // others work on this PC too
+            jvmArgument '-Xmx5G'
+        }
+        // the chapters one after the other on a copy of the finished map (SequenceTest): bash campaign/tools/sequence.sh
+        sequenceServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/sequence')
+            loadedMods = [mods.hunter_campaign, mods.solo_leveling, mods.hollow_crown]
+            systemProperty 'hollowcrown.proof', 'true'
+            systemProperty 'hollowcrown.proof.sites', 'none'
+            systemProperty 'hollowcrown.seed', '3220'
+            systemProperty 'huntercampaign.field', "sequence${project.findProperty('part') ?: '0'}".toString()
+            jvmArgument '-Xmx5G'
         }
         // any other pictures, by name: :campaign:runViewsClient -Pviews=people [-Pdir=land: a game folder with the terrain mods, run/land/mods]
         viewsClient {

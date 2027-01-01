@@ -54,8 +54,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("hunter_scenes")
 public final class ScenesTest {
    /** In the real places: on a flat field (-Pfield=scenesreal), or in the land of seed 3220 (:campaign:runViewsClient -Pviews=scenesland -Pdir=land, which opens the world). */
-   private static final boolean LAND = System.getProperty("huntercampaign.views", "").equals("scenesland"), WATCH = System.getProperty("huntercampaign.field", "").equals("sceneswatch"), REAL = LAND || WATCH || System.getProperty("huntercampaign.field", "").equals("scenesreal");
-   private static final boolean ON = REAL || Fields.on("scenes");
+   private static final boolean LAND = System.getProperty("huntercampaign.views", "").equals("scenesland"), WATCH = System.getProperty("huntercampaign.field", "").equals("sceneswatch"),
+      SEQUENCE = System.getProperty("huntercampaign.field", "").startsWith("sequence"), REAL = LAND || WATCH || SEQUENCE || System.getProperty("huntercampaign.field", "").equals("scenesreal");
+   private static final boolean ON = !SEQUENCE && (REAL || Fields.on("scenes")); // the sequence (chapters/SequenceTest) moves this hunter itself
    private static final String NAME = LAND ? "scenes land" : WATCH ? "scenes watch" : REAL ? "scenes real" : "scenes";
    /** Only these runs, by name; empty: all. */
    private static final String ONLY = System.getProperty("huntercampaign.runs", "");

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# The finished map: a world of seed 3220 in which every place of the campaign stands (docs/campaign/MAP.md).
+#   bash campaign/tools/make-map.sh          makes it, or goes on with it, ten minutes a game, until it is done
+#   bash campaign/tools/make-map.sh new      from the beginning (throws the map in campaign/run/map away)
+# MODS=<folder with mods and config of the terrain mods>: where they are copied from, if campaign/run/map has none yet.
+# The map: campaign/run/map/world. What was done and how long it took: campaign/run/map/progress.txt. Ends with 1 if it failed.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+run="campaign/run/map"; mkdir -p "$run"
+from="${MODS:-campaign/run/land}"
+if ! ls "$run/mods/"*.jar >/dev/null 2>&1; then
+  [ -d "$from/mods" ] && [ -d "$from/config" ] || { echo "no terrain mods in $from: say where with MODS="; exit 1; }
+  cp -r "$from/mods" "$from/config" "$run/" || exit 1
+fi
+# too long a path for git on Windows: without it the land is another one
+far="hollowcrown/src/main/resources/resourcepacks/height/terrain_tectonic_terralith/data/minecraft/worldgen/density_function/overworld/noise_router/initial_density_without_jaggedness.json"
+[ -s "$far" ] || git -c core.longpaths=true checkout -- "$far" || exit 1
+[ "$1" = new ] && rm -rf "$run/world" "$run/progress.txt" "$run/spots.txt"
+bash campaign/tools/compile.sh || exit 1
+for n in $(seq 1 20); do
+  log="$run/make-$n.txt"
+  LIMIT=25m NEED=6 bash hollowcrown/tools/test-game.sh :campaign:runMapServer -Pminutes="${MINUTES:-10}" > "$log" 2>&1
+  grep "\[map\]" "$log" | sed 's/.*\[map\] //'
+  if grep -q "\[map\] DONE" "$log"; then du -sh "$run/world"; exit 0; fi
+  grep -q "\[map\] PAUSED" "$log" && ! grep -q "\[map\] FAILED" "$log" || { echo "the map is not done, see $log"; exit 1; }
+done
+exit 1
