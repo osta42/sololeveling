@@ -196,7 +196,7 @@ final class ScenesClient {
 
    /** Under the goal, in its column: a box and a few words for each part of it, then what runs beside the road, dimmer. */
    private static void lines(GuiGraphics g, Font font) {
-      int x = 10, y = g.guiHeight() / 3 + font.split(Component.literal(GoalHud.goal.goal()), 130).size() * 10 + (GoalHud.goal.lasting().isEmpty() ? 0 : 11) + 8;
+      int x = 10, y = GoalHud.top(g) + font.split(Component.literal(GoalHud.goal.goal()), 130).size() * 10 + (GoalHud.goal.lasting().isEmpty() ? 0 : 11) + 8;
       long now = Util.getMillis();
       for (int i = 0; i < hud.lines().size(); i++) {
          boolean done = (hud.ticked() & 1 << i) != 0;

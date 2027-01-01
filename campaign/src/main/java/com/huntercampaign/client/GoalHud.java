@@ -49,11 +49,30 @@ final class GoalHud {
       card(g, mc.font);
    }
 
+   private static java.lang.reflect.Field column;
+   private static boolean asked;
+
+   /** Where the goal begins: a third down the screen, or under Solo Leveling's own boxes on the left (a hunt, a gate, party and pets) when they reach further. */
+   static int top(GuiGraphics g) {
+      int third = g.guiHeight() / 3;
+      try {
+         if (!asked) {
+            asked = true;
+            column = Class.forName("com.sololeveling.client.CombatHud").getDeclaredField("leftBottom");
+            column.setAccessible(true);
+         }
+         return column == null ? third : Math.min(Math.max(third, column.getInt(null) + 6), g.guiHeight() * 2 / 3);
+      } catch (ReflectiveOperationException e) {
+         column = null;
+         return third;
+      }
+   }
+
    private static void line(GuiGraphics g, Font font) {
       float since = Util.getMillis() - changed, glow = Math.clamp(1.0F - since / 4000.0F, 0.0F, 1.0F), in = Math.clamp(since / 350.0F, 0.0F, 1.0F);
       List<FormattedCharSequence> rows = font.split(Component.literal(goal.goal()), 130);
       int wide = Math.max(rows.stream().mapToInt(font::width).max().orElse(0), goal.lasting().isEmpty() ? 0 : font.width(goal.lasting()) + 8);
-      int x = 10 - Math.round((1.0F - in) * 30.0F), y = g.guiHeight() / 3, tall = rows.size() * 10 + (goal.lasting().isEmpty() ? 0 : 11);
+      int x = 10 - Math.round((1.0F - in) * 30.0F), y = top(g), tall = rows.size() * 10 + (goal.lasting().isEmpty() ? 0 : 11);
       g.fillGradient(x - 5, y - 4, x + wide + 7, y + tall + 2, Ui.alpha(0xFF0A1C36, 110 + (int)(90 * glow)), Ui.alpha(0xFF030A16, 90 + (int)(90 * glow)));
       g.fill(x - 6, y - 4, x - 5, y + tall + 2, Ui.GOLD);
       if (glow > 0.0F) {

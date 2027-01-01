@@ -113,7 +113,7 @@ public final class PackRoad {
       }
       EndingSpots.all(level);
       level.setDayTime(3000L);
-      gear(from.equals("c5_wall") ? 84 : from.startsWith("c8") ? 100 : from.startsWith("c7") ? 90 : 85);
+      gear(from.equals("c5_wall") ? 80 : from.startsWith("c8") ? 100 : from.startsWith("c7") ? 90 : 85);
       if (from.startsWith("c8")) {
          for (String place : List.of("town", "road")) {
             Places.ALL.get(place).build(level);
@@ -204,6 +204,10 @@ public final class PackRoad {
          }
          step = now;
          inStep = 0;
+         if (foe != null) { // the step went on in the same moment
+            log("{} is down after {} s, {} blows; hit {} times, hardest {}, would have fallen {} times", foeName, fought / 20, blows, taken, most, downs);
+            FOUGHT.put(foeName, fought / 20 + " s, " + blows + " blows, would have fallen " + downs + " times");
+         }
          foe = null;
          walks = false;
          if (now.equals(until) || now.equals("end")) {
@@ -329,7 +333,7 @@ public final class PackRoad {
    private static int wallAt;
    private static Vec3 deepest;
 
-   /** First with level 84, who is thrown back; then with 85, who walks through. True while this is going on. */
+   /** First with level 80 (the quests done on the way give some levels), who is thrown back; then with 85, who walks through. True while this is going on. */
    private static boolean wall(Play p) {
       Spots.Spot in = Spots.get(hunter.serverLevel(), "c5.in"), before = Spots.get(hunter.serverLevel(), "c5.wall");
       if (!beat().equals("through the wall") || in == null || before == null) {
@@ -347,11 +351,11 @@ public final class PackRoad {
             deepest = hunter.position();
          }
          if (wallAt == 200) {
-            picture = "road-wall-84";
+            picture = "road-wall-80";
          }
       } else if (wallAt == 360) {
          walks = false;
-         check("a hunter of level 84 does not get through (got to " + Math.round(deepest.x) + ", is at " + Math.round(hunter.getX()) + ")", Steps.now(hunter).equals("c5_wall") && hunter.position().horizontalDistance() > 2960.0);
+         check("a hunter of level " + Sys.data(hunter).level + " does not get through (got to " + Math.round(deepest.x) + ", is at " + Math.round(hunter.getX()) + ")", Steps.now(hunter).equals("c5_wall") && hunter.position().horizontalDistance() > 2960.0);
          gear(85);
          put(before.at());
       } else if (wallAt == 440) {
