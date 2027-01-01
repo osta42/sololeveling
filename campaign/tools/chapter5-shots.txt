@@ -19,6 +19,7 @@
 land-30-wall    | time 11000                     | rise+0,0.6,0   | 80,24,0         | 160
 land-31-wall    | time 9000                      | cause.mid+0,1,0 | cause.out+20,8,0 | 100
 land-32-far     | time 9000                      | start+0,30,0   | 80,30,0         | 160
+03b-kitchen-in  | time 9000                      | -3,2.3,5      | -13,2.6,11.5    | 60
 08-causeway     | time 12300                     | cause.in+-4,2.2,0 | cause.out    | 60
 09-mere         | time 23500                     | 30,7,-30       | 40,0,0          | 60
 10-tower-top    | time 4000                      | tower.top+0,0.8,-0.5 | 50,8,4    | 60

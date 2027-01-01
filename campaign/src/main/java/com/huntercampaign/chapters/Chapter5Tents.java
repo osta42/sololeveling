@@ -37,10 +37,8 @@ final class Chapter5Tents {
 
    private static final Cloth SAND = new Cloth(Blocks.SMOOTH_SANDSTONE, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB, Blocks.WHITE_WALL_BANNER);
    private static final Cloth PALE = new Cloth(Blocks.SMOOTH_QUARTZ, Blocks.SMOOTH_QUARTZ_STAIRS, Blocks.SMOOTH_QUARTZ_SLAB, Blocks.WHITE_WALL_BANNER);
-   private static final Cloth ROSE = new Cloth(Blocks.POLISHED_GRANITE, Blocks.POLISHED_GRANITE_STAIRS, Blocks.POLISHED_GRANITE_SLAB, Blocks.BROWN_WALL_BANNER);
-   private static final Cloth GREY = new Cloth(Blocks.POLISHED_ANDESITE, Blocks.POLISHED_ANDESITE_STAIRS, Blocks.POLISHED_ANDESITE_SLAB, Blocks.LIGHT_GRAY_WALL_BANNER);
-   private static final Cloth GREEN = new Cloth(Blocks.WAXED_WEATHERED_CUT_COPPER, Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS, Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB, Blocks.GREEN_WALL_BANNER);
-   private static final Cloth[] CLOTH = {SAND, PALE, ROSE, SAND, GREY, SAND, GREEN, PALE};
+   private static final Cloth STRAW = new Cloth(Blocks.BAMBOO_MOSAIC, Blocks.BAMBOO_MOSAIC_STAIRS, Blocks.BAMBOO_MOSAIC_SLAB, Blocks.BROWN_WALL_BANNER); // reed mats
+   private static final Cloth[] CLOTH = {SAND, PALE, STRAW, SAND, PALE, SAND, SAND, PALE, SAND, PALE, SAND, SAND, PALE, SAND, PALE, SAND, PALE, SAND, SAND};
    private static final Block[] BEDS = {Blocks.BROWN_BED, Blocks.GREEN_BED, Blocks.LIGHT_GRAY_BED, Blocks.RED_BED, Blocks.BLUE_BED};
    private static final Block[] RUGS = {Blocks.BROWN_CARPET, Blocks.LIGHT_GRAY_CARPET, Blocks.GREEN_CARPET, Blocks.RED_CARPET};
 
@@ -123,7 +121,7 @@ final class Chapter5Tents {
    /** Now and then another cloth was sewn in. */
    private Cloth sewn(int d, int s) {
       double c = chance(this.i * 31 + Math.floorDiv(d, 2), this.i, Math.floorDiv(s, 2));
-      return c > 0.1 ? this.cloth : this.cloth == GREY || this.cloth == ROSE ? SAND : c < 0.05 ? ROSE : GREY;
+      return c > 0.1 ? this.cloth : this.cloth == STRAW ? SAND : this.cloth == PALE ? SAND : c < 0.04 ? STRAW : PALE;
    }
 
    private void banner(int d, int u, int s, Direction to) {
@@ -359,7 +357,8 @@ final class Chapter5Tents {
          boolean flat = p.thick > 0.2F; // cloth on a line or a pole: wide, and thin as cloth
          Quaternionf turn = new Quaternionf().rotationTo(new Vector3f(0.0F, 1.0F, 0.0F), new Vector3f(way).normalize());
          float wide = p.thick, thin = flat ? 0.05F : p.thick;
-         Vector3f off = turn.transform(new Vector3f(-thin / 2.0F, 0.0F, -wide / 2.0F));
+         // it stands a block higher than it is drawn: light is read where it stands, and in the ground there is none
+         Vector3f off = turn.transform(new Vector3f(-thin / 2.0F, 0.0F, -wide / 2.0F)).sub(0.0F, 1.0F, 0.0F);
          CompoundTag tag = new CompoundTag();
          tag.putString("id", EntityType.getKey(EntityType.BLOCK_DISPLAY).toString());
          tag.put("block_state", NbtUtils.writeBlockState(p.of.defaultBlockState()));
@@ -374,7 +373,7 @@ final class Chapter5Tents {
          tags.add(StringTag.valueOf("c5.thing"));
          tag.put("Tags", tags);
          Entity e = EntityType.loadEntityRecursive(tag, level, made -> {
-            made.moveTo(o.getX() + p.from.x, o.getY() + p.from.y, o.getZ() + p.from.z, 0.0F, 0.0F);
+            made.moveTo(o.getX() + p.from.x, o.getY() + p.from.y + 1.0F, o.getZ() + p.from.z, 0.0F, 0.0F);
             return made;
          });
          if (e != null) {

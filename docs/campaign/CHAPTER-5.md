@@ -272,10 +272,13 @@ Names are the builder's own. The other twenty are seen as tents, smoke and voice
 - The system shows no mark over the people of the side stories (the stage keeps those to chapter 1).
 - Ivo does not yet stand in Threescore after `ivo.end=home` or `leads`. That belongs to the town and to chapters 7 and 8.
 - "Where were we?" lines are not connected to Tess.
-- The people said to be forty are the twelve with names; the rest are their tents.
+- Of the forty, twenty-four can be seen besides Ivo: twelve with names and talks, twelve quiet ones.
 
 
 **Choices made while building**
+- Nineteen shelters, because the story counts them, in five kinds (`Chapter5Tents`): ridge tent, small ridge tent, bell tent, a cloth on a cart that went no farther, and a cloth between poles. Cloth is smooth sandstone, quartz and mats as stairs and slabs, flaps are banners; poles, ropes and washing are thin leaning blocks (block displays with the tag `c5.thing`, made anew with every building).
+- Twelve quiet people without names of their own sit at two small fires, work at their tents, and stand at the back of the crowd. They share one short talk (`c5_quiet`).
+- No beast or monster comes up by itself within 110 blocks of the causeway's head. Wild animals of the game that are already in the camp or on the causeway are taken away while the chapter runs; whatever is tamed, saddled, named, tagged, leashed or ridden stays.
 - The wall is Hollow Crown's own and nothing of it is changed: it opens by itself at level 85. Before it, the campaign gives exactly the XP that is missing.
 - All three things of the day end in a talk: the bowls are handed out, the board is nailed up and the right number of tents is said there.
 - Without Hollow Crown in the game the chapter ends before the wall.
