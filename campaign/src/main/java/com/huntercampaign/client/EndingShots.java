@@ -62,6 +62,14 @@ final class EndingShots {
       new Shot("22-lift", "lift.hall", -4, 0, 0, "lift.wait", 0, 0, "c8_down", "", "", 160),
       new Shot("23-wait", "lift.hall", 0, -2, 0, "lift.wait", 0, 0, "c8_5", "", "floor.1", 80),
       new Shot("24-out", "keep.front", -3, 0, 0, "keep.front", 6, 1, "c8_up", "outside", "floor.5 floor.10 floor.12 floor.15 floor.18 floor.19 floor.20", 160)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", ".*"))).toList();
+   /** The last evening, on the bare field of chapter 1 with the town on it: -Pviews=endinghome, no -Pdir. */
+   private static final boolean HOME = System.getProperty("huntercampaign.views", "").equals("endinghome");
+   private static final List<Shot> EVENING = List.of(
+      new Shot("30-hill", "road.hill", 0, 0, 0, "town.square", 0, 0, "c8_home", "the hill", "", 60),
+      new Shot("31-bell", "town.bellpost", 4, 0, 0, "town.bellpost", 0, 0, "c8_ring", "", "", 90),
+      new Shot("32-table", "town.table.1", -5, -2, 1, "town.table.4", 0, 0, "c8_ring", "supper", "", 260),
+      new Shot("33-seats", "town.table.1", -1, 0, 0, "town.table.9", 0, 0, "", "", "", 260),
+      new Shot("34-late", "town.table.1", -2, 3, 0, "town.table.4", 0, 0, "", "", "", 900));
    private int titled, stood, at, t, answered, in, waited;
    private static volatile int asked, answeredBy;
    private static volatile boolean there;
@@ -102,19 +110,24 @@ final class EndingShots {
             hunter.getAbilities().flying = true;
             hunter.onUpdateAbilities();
             server.overworld().setDayTime(6000L);
+            if (HOME) {
+               for (String what : List.of("campaign field", "campaign start")) {
+                  server.getCommands().performPrefixedCommand(hunter.createCommandSourceStack().withPermission(4), what);
+               }
+            }
             EndingView.begin(hunter, Map.of("ruddock.end", "work", "foes.cold", "friend", "c2.wat", "town", "c3.phial", "greer", "c4.bell", "broken", "ivo.end", "leads", "c7.with", "marrit", "e.cistern", "yes"));
          });
       }
       if (this.in < 80) {
          return;
       }
-      if (this.at >= SHOTS.size()) {
+      if (this.at >= shots().size()) {
          this.done = true;
          Campaign.LOG.info("[ending land] done");
          mc.stop();
          return;
       }
-      Shot shot = SHOTS.get(this.at);
+      Shot shot = shots().get(this.at);
       int play = 200, grab = play + 40 + shot.ticks;
       // the land is made slowly: nothing goes on while the server is behind, nor before the ground is there
       if (asked - answeredBy > 3) {
@@ -170,6 +183,10 @@ final class EndingShots {
       }
    }
 
+   private static List<Shot> shots() {
+      return HOME ? EVENING : SHOTS;
+   }
+
    private static void look(Minecraft mc, Vec3 to) {
       if (mc.player != null) {
          Vec3 by = to.subtract(mc.player.getEyePosition());
@@ -194,7 +211,7 @@ final class EndingShots {
       GameRules rules = new GameRules();
       rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
       rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
-      mc.createWorldOpenFlows().createFreshLevel(name, new LevelSettings(name, GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT), new WorldOptions(3220L, true, false),
-         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(), new TitleScreen());
+      mc.createWorldOpenFlows().createFreshLevel(name, new LevelSettings(name, GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT), new WorldOptions(3220L, !HOME, false),
+         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(HOME ? WorldPresets.FLAT : WorldPresets.NORMAL).value().createWorldDimensions(), new TitleScreen());
    }
 }

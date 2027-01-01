@@ -166,8 +166,8 @@ final class Ending8 {
             put(p.hunter, p.spot("road.hill"));
          }
       });
-      s.sky(12300L, 10, 11900L, 13300L).rain(false);
       s.mark("the hill");
+      s.sky(12300L, 10, 11900L, 13300L).rain(false);
       s.stand(p -> {
          EndingFolk.home(p);
          p.bare(false);
@@ -225,8 +225,10 @@ final class Ending8 {
       s.pause(50).say("osbert", "c8_all", "felt").say("osbert", "c8_all", "felt2");
       s.mark("supper");
       s.act(Ending8::table);
+      s.act(Ending8::cloth);
       s.sky(13400L, 500, 12600L, 14500L);
       tuned(s, 160);
+      s.aim("Sit down and eat");
       s.way("town.table.1");
       s.until("at the table", p -> {
          EndingBridge.tune(p);
@@ -283,6 +285,21 @@ final class Ending8 {
          return p.age >= ticks;
       }, p -> {
       });
+   }
+
+   /** What Madder has sent, over the boards: red, or pale with one red corner. Candles and plates stay where they are. */
+   private static void cloth(Play p) {
+      boolean colour = p.story().holds("e.medicine=town");
+      for (int i = 1; i <= 14; i++) {
+         if (!p.has("town.table." + i)) {
+            continue;
+         }
+         Spots.Spot seat = p.spot("town.table." + i);
+         BlockPos board = BlockPos.containing(seat.at().add(Vec3.directionFromRotation(0.0F, seat.yaw()).scale(1.0)).add(0.0, 0.1, 0.0));
+         if (p.level().getBlockState(board).isCollisionShapeFullBlock(p.level(), board) && p.level().isEmptyBlock(board.above())) {
+            p.level().setBlock(board.above(), (colour || i == 7 ? Blocks.RED_CARPET : Blocks.WHITE_CARPET).defaultBlockState(), 3);
+         }
+      }
    }
 
    /** Everybody who is left to sit there, out of the doors and up the street. */

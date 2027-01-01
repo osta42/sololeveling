@@ -8,7 +8,7 @@ final class EndingClient {
    }
 
    static void init(IEventBus bus) {
-      if (System.getProperty("huntercampaign.views", "").equals("ending")) {
+      if (System.getProperty("huntercampaign.views", "").matches("ending|endinghome")) {
          net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(new EndingShots());
       }
    }
