@@ -232,7 +232,9 @@ public final class Play {
          }
       }
       marks.addAll(Sides.marks(this.hunter));
-      List<String> sides = Sides.lines(this.hunter);
+      Sides.MARKS.forEach(more -> marks.addAll(more.apply(this.hunter)));
+      List<String> sides = new ArrayList<>(Sides.lines(this.hunter));
+      Sides.LINES.forEach(more -> sides.addAll(more.apply(this.hunter)));
       if (again || !marks.equals(this.marked) || !sides.equals(this.sides)) {
          this.marked = marks;
          this.sides = sides;

@@ -2,15 +2,15 @@
   "chapter": "Chapter Five",
   "name": "The End of the Tracks",
   "steps": [
-    {"id": "c5_road", "goal": "Follow the tracks to where they end", "where": "", "xp": 6000, "journal": "The tracks all go inwards, along the old King's Road. By the roadside stand the things people put down when they thought they were nearly there."},
-    {"id": "c5_camp", "goal": "Go down to the camp", "where": "", "xp": 8000, "journal": "A camp stands at the foot of a wall of fog. Every evening they call hello over the water, and something in the fog says it back. They say the wall opens tomorrow."},
-    {"id": "c5_ivo", "goal": "Find Ivo", "where": "", "xp": 14000, "long": "Get past the wall of fog", "journal": "We found Ivo. He cooks for the camp. Tess said she had come to fetch him, and he said: eat something first. He did not say yes."},
-    {"id": "c5_day", "goal": "Help in the camp until evening", "where": "", "xp": 24000, "journal": "A day at the wall: soup for the three on the causeway, a board for the tower, nineteen tents for Maud's list. Nobody is kept here. They wait."},
-    {"id": "c5_fire", "goal": "Sit down by the fire with Ivo", "where": "", "xp": 16000, "journal": "I sat by the fire with Ivo while the others slept, and he began to tell me why he is here."},
-    {"id": "c5_night", "goal": "Find Ivo on the causeway", "where": "", "xp": 8000, "journal": "In the night Tess's voice called Ivo out into the fog. Tess stood beside me and had not said a word."},
-    {"id": "c5_boss", "goal": "Listen. Beat what answers in the fog", "where": "", "xp": 34000, "journal": "What has answered the camp for two years is an old, blind, wading thing that says back what it hears. I beat it, and it went away along the wall."},
-    {"id": "c5_dawn", "goal": "Talk with Ivo", "where": "", "xp": 24000, "journal": "In the morning somebody called hello, and nobody answered. Then they all looked at Ivo, and he looked at me."},
-    {"id": "c5_after", "goal": "See Ivo and the camp off", "where": "", "xp": 18000, "long": "Find out where the bell rings", "journal": "I said what I thought, and Ivo did the rest. Tess is coming on with me."},
-    {"id": "c5_wall", "goal": "Walk into the wall of fog", "where": "", "xp": 0, "journal": "The fog opened in front of me, and only in front of me. Tess held on to my sleeve. Behind it lies a land without a colour."}
+    {"id": "c5_road", "goal": "Follow the tracks to where they end", "where": "c5.road", "xp": 6000, "journal": "The tracks all go inwards, along the old King's Road. By the roadside stand the things people put down when they thought they were nearly there."},
+    {"id": "c5_camp", "goal": "Go down to the camp", "where": "c5.road", "xp": 8000, "journal": "A camp stands at the foot of a wall of fog. Every evening they call hello over the water, and something in the fog says it back. They say the wall opens tomorrow."},
+    {"id": "c5_ivo", "goal": "Find Ivo", "where": "c5.road", "xp": 14000, "long": "Get past the wall of fog", "journal": "We found Ivo. He cooks for the camp. Tess said she had come to fetch him, and he said: eat something first. He did not say yes."},
+    {"id": "c5_day", "goal": "Help in the camp until evening", "where": "c5.found", "xp": 24000, "journal": "A day at the wall: soup for the three on the causeway, a board for the tower, nineteen tents for Maud's list. Nobody is kept here. They wait."},
+    {"id": "c5_fire", "goal": "Sit down by the fire with Ivo", "where": "c5.found", "xp": 16000, "journal": "I sat by the fire with Ivo while the others slept, and he began to tell me why he is here."},
+    {"id": "c5_night", "goal": "Find Ivo on the causeway", "where": "c5.found", "xp": 8000, "journal": "In the night Tess's voice called Ivo out into the fog. Tess stood beside me and had not said a word."},
+    {"id": "c5_boss", "goal": "Listen. Beat what answers in the fog", "where": "c5.found", "xp": 34000, "journal": "What has answered the camp for two years is an old, blind, wading thing that says back what it hears. I beat it, and it went away along the wall."},
+    {"id": "c5_dawn", "goal": "Talk with Ivo", "where": "c5.fight", "xp": 24000, "journal": "In the morning somebody called hello, and nobody answered. Then they all looked at Ivo, and he looked at me."},
+    {"id": "c5_after", "goal": "See Ivo and the camp off", "where": "c5.fight", "xp": 18000, "long": "Find out where the bell rings", "journal": "I said what I thought, and Ivo did the rest. Tess is coming on with me."},
+    {"id": "c5_wall", "goal": "Walk into the wall of fog", "where": "c5.wall", "xp": 0, "journal": "The fog opened in front of me, and only in front of me. Tess held on to my sleeve. Behind it lies a land without a colour."}
   ]
 }

@@ -39,13 +39,15 @@ public final class People {
     * work: the spot of their trade ("smithy" is town.smithy), at: what they do there, always: even when others walk about; habits: what they do when they
     * wait; home: which door; pace: 1 is a grown person's stroll; minds: goes in from the rain; freed: in the Pit until the town has them back.
     */
-   record Life(String work, Stance at, boolean always, int home, double pace, boolean minds, boolean child, boolean freed, Stance... habits) {
+   public record Life(String work, Stance at, boolean always, int home, double pace, boolean minds, boolean child, boolean freed, Stance... habits) {
    }
 
    public static final DeferredHolder<EntityType<?>, EntityType<Folk>> FOLK = Campaign.TYPES.register("folk",
       () -> EntityType.Builder.of(Folk::new, MobCategory.MISC).sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(8).updateInterval(2).fireImmune().build("folk"));
 
    private static final Map<String, Life> LIVES = new LinkedHashMap<>();
+   /** Who lives in another place than Threescore, and where: the beginning of its spots, "madder.". */
+   private static final Map<String, String> ELSEWHERE = new HashMap<>();
    private static final Map<UUID, Long> HEARD = new HashMap<>();
 
    /** Another talk than folk_NAME when somebody is spoken to: by name, asked each time; null for the usual one. Side stories put theirs here. */
@@ -114,6 +116,7 @@ public final class People {
          Roll roll = Roll.of(level);
          one = new Folk(FOLK.get(), level);
          one.who(who);
+         one.day.place = ELSEWHERE.getOrDefault(who, one.day.place);
          one.serial = roll.serials.merge(who, 1, Integer::sum);
          roll.ids.put(who, one.getUUID());
          roll.setDirty();
@@ -142,6 +145,17 @@ public final class People {
     * Everybody who lives in Threescore now, each at their own day: the nine chimneys, and with freed also those back from the
     * Pit. Call it as often as you like (after building, after loading, after a chapter): who is there already is left alone.
     */
+   /** Somebody of a later chapter: how they spend their days, and where. Call it while the mod loads. */
+   public static void lives(String who, String place, Life life) {
+      LIVES.put(who, life);
+      ELSEWHERE.put(who, place);
+   }
+
+   /** Everybody of Threescore, Greer too. */
+   public static java.util.Set<String> residents() {
+      return LIVES.keySet().stream().filter(who -> !ELSEWHERE.containsKey(who)).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new));
+   }
+
    public static List<Folk> town(ServerLevel level, boolean freed) {
       return town(level, freed, "town.");
    }
@@ -150,7 +164,7 @@ public final class People {
       List<Folk> all = new ArrayList<>();
       Roll roll = Roll.of(level);
       LIVES.forEach((who, life) -> {
-         if (who.equals("greer") || life.freed && !freed || roll.away.contains(who)) {
+         if (who.equals("greer") || ELSEWHERE.containsKey(who) || life.freed && !freed || roll.away.contains(who)) {
             return;
          }
          Folk one = get(level, who);

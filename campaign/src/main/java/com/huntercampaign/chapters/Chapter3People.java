@@ -33,46 +33,11 @@ final class Chapter3People {
       life("hesper", "sick.door", Stance.READ, true, 7, 1.05, false, false, Stance.ARMS_FOLDED, Stance.READ);
    }
 
-   @SuppressWarnings("unchecked")
    private static void life(String who, String work, Stance at, boolean always, int home, double pace, boolean minds, boolean child, Stance... habits) {
-      try {
-         Class<?> life = Class.forName("com.huntercampaign.people.People$Life");
-         var make = life.getDeclaredConstructors()[0];
-         make.setAccessible(true);
-         var lives = People.class.getDeclaredField("LIVES");
-         lives.setAccessible(true);
-         ((Map<String, Object>)lives.get(null)).put(who, make.newInstance(work, at, always, home, pace, minds, child, true, habits));
-      } catch (ReflectiveOperationException e) {
-         throw new IllegalStateException("no life for " + who, e);
-      }
+      People.lives(who, "madder.", new People.Life(work, at, always, home, pace, minds, child, true, habits));
    }
-
-   /** Whose spots somebody lives by. */
-   static void lives(Folk one, String place) {
-      try {
-         var day = Folk.class.getDeclaredField("day");
-         day.setAccessible(true);
-         var field = day.get(one).getClass().getDeclaredField("place");
-         field.setAccessible(true);
-         field.set(day.get(one), place);
-      } catch (ReflectiveOperationException e) {
-         Campaign.LOG.error("[campaign] {} cannot be told where to live", one.who(), e);
-      }
-   }
-
-   /** Threescore's roll call must not look for them at Threescore's doors. */
-   static void started(ServerLevel level) {
-      for (String who : Chapter3Looks.ALL) {
-         if (People.get(level, who) == null) {
-            People.leaves(level, who);
-         }
-      }
-   }
-
    static Folk make(ServerLevel level, String who, Spots.Spot spot) {
-      Folk one = People.make(level, who, spot);
-      lives(one, "madder.");
-      return one;
+      return People.make(level, who, spot);
    }
 
    /** Everybody at home in Madder, where a hunter is near. */
