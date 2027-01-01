@@ -66,7 +66,7 @@ final class Chapter5Camp {
       // who says what when they are spoken to
       for (String who : Chapter5Looks.EVERY) {
          People.TALKS.put(who, hunter -> switch (who) {
-            case "ivo" -> "c5_ivo";
+            case "ivo" -> Steps.now(hunter).startsWith("c5_") ? "c5_ivo" : null; // at home he has other things to say, folk_ivo
             case "c5_maud" -> "c5_maud";
             case "c5_hob" -> "c5_hob";
             case "c5_sella" -> "c5_sella";

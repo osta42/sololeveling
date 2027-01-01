@@ -162,6 +162,9 @@ final class TownHouse {
       }
       this.windows();
       this.entrance();
+      if (this.p.trade.equals("school") && !this.empty) {
+         this.school();
+      }
       this.chimney(roof);
       if (this.empty) {
          this.decay(roof);
@@ -541,6 +544,26 @@ final class TownHouse {
       }
    }
 
+   /** A board beside the door, and a bench before the wall for whoever is early. */
+   private void school() {
+      int side = this.doorAt > 0 ? -1 : 1, v = this.d + 1;
+      for (int y = this.f + 2; y <= this.f + 3; y++) {
+         for (int a = 2; a <= 2; a++) {
+            this.t.set(this.doorAt + side * a, y, this.d, this.t.log(this.beam, true));
+         }
+      }
+      BlockState board = Blocks.DARK_OAK_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, this.t.to(0, 1));
+      this.k.sign(this.t.x(this.doorAt + side * 2, v), this.f + 2, this.t.z(this.doorAt + side * 2, v), board, "", "SCHOOL", "from eight", "");
+      for (int a = 3; a <= 4; a++) {
+         int u = this.doorAt + side * a, g = this.t.g(u, v);
+         if (Math.abs(u) <= this.w && this.t.free(u, g + 1, v)) {
+            this.t.set(u, g + 1, v, TownKit.stair(Blocks.SPRUCE_STAIRS, this.t.to(0, -1)));
+         }
+      }
+      Town.spot(this.k, "town.school", this.t.x(this.doorAt + side * 2, this.d + 3), this.t.z(this.doorAt + side * 2, this.d + 3), this.p.front.toYRot());
+      Town.spot(this.k, "town.schoolyard", this.t.x(this.doorAt + side * 4, this.d + 4), this.t.z(this.doorAt + side * 4, this.d + 4), this.p.front.toYRot());
+   }
+
    /** Which end the stack stands at when the ridge runs along the street: 1 right, -1 left. */
    private int stack() {
       return this.p.has(Extra.WING) ? -1 : this.p.has(Extra.LEAN) ? 1 : this.p.n % 2 == 0 ? 1 : -1;
@@ -711,6 +734,31 @@ final class TownHouse {
    void door(String spot) {
       int v = this.d + 2;
       this.t.spot(spot, this.doorAt, this.stand(this.doorAt, v), v, this.p.front);
+   }
+
+   /** Before the door, or a step beside it where a lamp post or a wall stands in the way; null when there is no room at all. Asked when everything is drawn. */
+   private Spots.Spot step() {
+      for (int v = this.d + 2; v <= this.d + 3; v++) {
+         for (int a : new int[]{0, 1, -1}) {
+            int u = this.doorAt + a, x = this.t.x(u, v), z = this.t.z(u, v);
+            double y = Town.stand(this.k, x, z);
+            if (!Double.isNaN(y) && Math.abs(y - this.f - 1) < 2.1) {
+               return new Spots.Spot(new net.minecraft.world.phys.Vec3(x + 0.5, y, z + 0.5), this.p.front.toYRot());
+            }
+         }
+      }
+      return null;
+   }
+
+   boolean doorFree() {
+      return this.step() != null;
+   }
+
+   void step(String spot) {
+      Spots.Spot at = this.step();
+      if (at != null) {
+         this.k.spot(spot, at.at().x, at.at().y, at.at().z, at.yaw());
+      }
    }
 
    /** Where feet are on this column outside. */

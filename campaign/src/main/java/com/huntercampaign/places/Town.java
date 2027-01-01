@@ -6,6 +6,7 @@ import com.huntercampaign.places.TownHouse.State;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,15 @@ public final class Town {
    public static final String TABLE = "table";
    /** A fire in the smithy. */
    public static final String SMITHY = "smithy";
-   public static final List<String> PARTS = List.of(HOMES, TABLE, SMITHY);
+   /** Two posts between the inn and the well, for Madder's cloths. */
+   public static final String LINE = "line";
+   /** The empty stall has a doctor behind it. */
+   public static final String DOCTOR = "doctor";
+   public static final List<String> PARTS = List.of(HOMES, TABLE, SMITHY, LINE, DOCTOR);
+
+   /** Whoever can have a house of their own later ({@link #open}), and the number of its door, town.home.N. The first eleven are there from the start. */
+   public static final Map<String, Integer> DOORS = Map.of("school", 13, "doorman", 14, "yard1", 15, "yard2", 16, "yard3", 17, "yard4", 18, "yard5", 19);
+   private static final Map<String, String> THEIRS = Map.of("school", "school", "doorman", "carpenter", "yard1", "fisher", "yard2", "weaver", "yard3", "farmer", "yard4", "ringer", "yard5", "baker");
 
    /** The middle of the square in the land of seed 3220 (docs/campaign/SEED.md); a test sets its own before it builds. Only x and z count. */
    public static BlockPos origin = new BlockPos(-30141, 65, -3165);
@@ -58,7 +67,7 @@ public final class Town {
 
    /** How many chimneys smoke. */
    public static int chimneys(ServerLevel level) {
-      return 9 + (has(level, HOMES) ? 3 : 0) + (has(level, SMITHY) ? 1 : 0);
+      return 9 + (has(level, HOMES) ? 3 : 0) + (has(level, SMITHY) ? 1 : 0) + opened(TownGround.of(level).parts).size();
    }
 
    /** The long table in the square, and everything else as it stands. */
@@ -68,6 +77,172 @@ public final class Town {
          Set<String> with = new java.util.HashSet<>(land.parts);
          with.add(TABLE);
          become(level, with);
+      }
+   }
+
+   // ---------------------------------------------------------------- houses for those who come later
+
+   private static final int SPARE = 30;
+
+   /** Whose house is which: "school@17" among the parts is the house with the number 17. */
+   static Map<String, Integer> opened(Set<String> parts) {
+      Map<String, Integer> all = new java.util.TreeMap<>();
+      for (String part : parts) {
+         int at = part.indexOf('@');
+         if (at > 0) {
+            all.put(part.substring(0, at), Integer.parseInt(part.substring(at + 1)));
+         }
+      }
+      return all;
+   }
+
+   /** The town has been built in this world, by whatever version of this. */
+   public static boolean stands(ServerLevel level) {
+      TownGround land = TownGround.of(level);
+      return land.middle != Long.MIN_VALUE && land.posthouse;
+   }
+
+   public static boolean isOpen(ServerLevel level, String who) {
+      return opened(TownGround.of(level).parts).containsKey(who);
+   }
+
+   /** How far this hunter is from the middle of the square; endless in another world. */
+   public static double far(ServerLevel level, net.minecraft.world.entity.player.Player hunter) {
+      BlockPos o = middle(level);
+      return hunter.level() == level ? Math.hypot(hunter.getX() - o.getX(), hunter.getZ() - o.getZ()) : Double.MAX_VALUE;
+   }
+
+   /**
+    * Adds these to a town that stands, all at once: names of {@link #PARTS}, and of {@link #DOORS} for a house of its own, one that is shut now. Only
+    * where nobody sees it. Whatever the player has put there stays, and a house the player has made their own is never taken: then it is the next one.
+    */
+   public static void add(ServerLevel level, java.util.Collection<String> wanted) {
+      List<String> missing = missing(level, wanted);
+      if (!missing.isEmpty()) {
+         TownKit before = draw(level, TownGround.of(level).parts);
+         Set<String> parts = choose(before, TownGround.of(level).parts, missing);
+         if (!parts.equals(TownGround.of(level).parts)) {
+            put(level, before, draw(level, parts), parts);
+         }
+      }
+   }
+
+   /** What {@link #addQuietly} is busy with: the town as it is, and as it will be. */
+   private static final class Work {
+      final ServerLevel level;
+      final Set<String> from;
+      final BlockPos o;
+      /** A copy of its own: the game goes on reading and writing the other. */
+      final TownGround land;
+      java.util.concurrent.CompletableFuture<TownKit> before, after;
+      Set<String> to;
+
+      Work(ServerLevel level, Set<String> from) {
+         this.level = level;
+         this.from = from;
+         this.o = middle(level);
+         this.land = TownGround.of(level).copy();
+         this.before = java.util.concurrent.CompletableFuture.supplyAsync(() -> draw(level, from, this.o, this.land));
+      }
+   }
+
+   private static Work work;
+
+   /** The same, drawn beside the game: call it again and again while nobody is near, and some calls later it stands. */
+   public static void addQuietly(ServerLevel level, java.util.Collection<String> wanted) {
+      TownGround land = TownGround.of(level);
+      if (work != null && (work.level != level || !work.from.equals(land.parts))) {
+         work = null; // another world, or somebody else has changed the town meanwhile
+      }
+      List<String> missing = missing(level, wanted);
+      if (missing.isEmpty()) {
+         work = null;
+         return;
+      }
+      try {
+         if (work == null) {
+            work = new Work(level, new TreeSet<>(land.parts));
+         } else if (work.after == null && work.before.isDone()) {
+            Set<String> to = choose(work.before.join(), work.from, missing);
+            work.to = to;
+            Work now = work;
+            work.after = java.util.concurrent.CompletableFuture.supplyAsync(() -> draw(level, to, now.o, now.land));
+         } else if (work.after != null && work.after.isDone()) {
+            Work done = work;
+            work = null;
+            if (!done.to.equals(done.from)) {
+               put(level, done.before.join(), done.after.join(), done.to);
+            }
+         }
+      } catch (java.util.concurrent.CompletionException e) {
+         com.huntercampaign.Campaign.LOG.error("[campaign town] it could not be drawn", e);
+         work = null;
+      }
+   }
+
+   private static List<String> missing(ServerLevel level, java.util.Collection<String> wanted) {
+      if (!stands(level)) {
+         return List.of();
+      }
+      Set<String> parts = TownGround.of(level).parts;
+      Map<String, Integer> opened = opened(parts);
+      return wanted.stream().filter(one -> !opened.containsKey(one) && !parts.contains(one) && !full.contains(one)).sorted(java.util.Comparator.comparingInt((String one) -> one.equals("school") ? 0 : 1).thenComparing(one -> one)).toList();
+   }
+
+   /** For whom no house is left: said once, and not tried again before the game is started anew. */
+   private static final Set<String> full = new java.util.HashSet<>();
+
+   private static Set<String> choose(TownKit before, Set<String> from, List<String> missing) {
+      Set<String> parts = new TreeSet<>(from);
+      Set<Integer> gone = new java.util.HashSet<>();
+      for (String one : missing) {
+         if (!DOORS.containsKey(one)) {
+            parts.add(one);
+            continue;
+         }
+         // the school is the nearest to the square that has room for a class
+         List<Plan> spare = new ArrayList<>(before.spare);
+         if (one.equals("school")) {
+            spare.removeIf(p -> p.w() < 4 || p.state() != State.SHUT);
+            spare.sort(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x(), p.z())));
+            spare.addAll(before.spare);
+         }
+         Plan house = spare.stream().filter(p -> !gone.contains(p.n()) && !before.claimed(p)).findFirst().orElse(null);
+         if (house == null) {
+            com.huntercampaign.Campaign.LOG.warn("[campaign town] no house is left for {}", one);
+            full.add(one);
+            continue;
+         }
+         gone.add(house.n());
+         parts.add(one + "@" + house.n());
+      }
+      return parts;
+   }
+
+   private static void put(ServerLevel level, TownKit before, TownKit after, Set<String> parts) {
+      TownGround land = TownGround.of(level);
+      long began = System.nanoTime();
+      land.learn(after.land);
+      after.change(before, key -> TownWorks.posthouse(key) || before.foreign(key));
+      after.kindle();
+      land.parts.clear();
+      land.parts.addAll(parts);
+      Spots.Spot line = after.spots.get("line.town");
+      if (parts.contains(LINE) && line == null) {
+         land.parts.remove(LINE); // no room: chapter 3 looks for a place of its own
+         full.add(LINE);
+      } else if (line != null && parts.stream().noneMatch(one -> one.startsWith("line="))) {
+         land.parts.add("line=" + (int) Math.floor(line.at().x) + "," + (int) Math.floor(line.at().z));
+      }
+      land.setDirty();
+      com.huntercampaign.Campaign.LOG.info("[campaign town] {} stands, put there in {} ms: {} chimneys", parts, (System.nanoTime() - began) / 1000000L, chimneys(level));
+   }
+
+   /** The long table is put away. */
+   public static void clearTable(ServerLevel level) {
+      Set<String> parts = new TreeSet<>(TownGround.of(level).parts);
+      if (parts.remove(TABLE)) {
+         become(level, parts);
       }
    }
 
@@ -134,7 +309,12 @@ public final class Town {
    }
 
    static TownKit draw(ServerLevel level, Set<String> parts) {
-      TownKit k = new TownKit(level, middle(level));
+      BlockPos o = middle(level);
+      return draw(level, parts, o, TownGround.of(level));
+   }
+
+   private static TownKit draw(ServerLevel level, Set<String> parts, BlockPos o, TownGround land) {
+      TownKit k = new TownKit(level, o, land);
       k.bounds = (x, z) -> !Road.mine(x, z);
       Town town = new Town(k, parts);
       town.ground();
@@ -143,7 +323,10 @@ public final class Town {
       new TownWorks(k, parts).build();
       new TownSquare(k, parts).build();
       new TownGreen(k, town.all).build();
+      opened(parts).forEach((who, n) -> town.all.stream().filter(p -> p.n() == n).forEach(p -> new TownHouse(k, p).step("town.home." + DOORS.get(who))));
       town.walks();
+      new TownSquare(k, parts).line();
+      k.spare.removeIf(p -> !new TownHouse(k, p).doorFree());
       k.roofs = town.all.size() + 3;
       return k;
    }
@@ -365,11 +548,11 @@ public final class Town {
       List<Plan> lived = new ArrayList<>();
       List<double[]> smoke = new ArrayList<>();
       smoke.add(new double[]{TownWorks.INN_X, TownWorks.INN_Z});
-      while (lived.size() < 11) {
+      while (lived.size() < 11 + SPARE) {
          Plan best = null;
          double most = -1;
          for (Plan p : found) {
-            if (lived.contains(p) || p.has(Extra.BACKLEAN) && !p.has(Extra.ALONG) || Math.hypot(p.x(), p.z()) > 50) {
+            if (lived.contains(p) || p.has(Extra.BACKLEAN) && !p.has(Extra.ALONG) || Math.hypot(p.x(), p.z()) > (lived.size() < 11 ? 50 : 66)) {
                continue;
             }
             // seen from the hill it is the angle that keeps two columns of smoke apart
@@ -389,12 +572,17 @@ public final class Town {
          lived.add(best);
          smoke.add(new double[]{best.x(), best.z()});
       }
+      Map<String, Integer> opened = opened(this.parts);
       for (Plan p : found) {
-         int home = lived.indexOf(p);
+         int home = lived.indexOf(p) < 11 ? lived.indexOf(p) : -1;
          boolean now = home >= 0 && (home < 8 || this.parts.contains(HOMES));
          double e = edge(p.x(), p.z()), c = TownKit.chance(p.x(), 50, p.z());
          State state = now ? State.LIVED : home >= 0 ? State.SHUT : e + c * 0.5 > 1.12 ? State.RUIN : e + c * 0.6 > 0.72 ? State.FAILING : State.SHUT;
-         Plan q = new Plan(p.n(), p.x(), p.z(), p.front(), p.w(), p.d(), p.floors(), p.look(), state, home >= 0 ? TRADES[home] : "", p.extras());
+         String whose = opened.entrySet().stream().filter(one -> one.getValue() == p.n()).map(Map.Entry::getKey).findFirst().orElse(null);
+         if (whose != null) {
+            state = State.LIVED;
+         }
+         Plan q = new Plan(p.n(), p.x(), p.z(), p.front(), p.w(), p.d(), p.floors(), p.look(), state, home >= 0 ? TRADES[home] : whose != null ? THEIRS.get(whose) : "", p.extras());
          TownHouse house = new TownHouse(this.k, q);
          house.build();
          house.path();
@@ -402,6 +590,10 @@ public final class Town {
             house.door("town.home." + (home + 1));
          }
          this.all.add(q);
+      }
+      // whole roofs first, then those let go; nobody mends what has fallen in
+      for (State state : List.of(State.SHUT, State.FAILING)) {
+         lived.stream().skip(11).forEach(p -> this.all.stream().filter(q -> q.n() == p.n() && q.state() == state).forEach(this.k.spare::add));
       }
    }
 
@@ -429,6 +621,7 @@ public final class Town {
       this.named("town.square", 2, 9, 180);
       this.named("town.streetend", 58, -7, 90);
       this.named("town.toll", 3, -33, 0);
+      this.named("town.innstep", TownWorks.INN_X + 3, TownWorks.INN_Z + 8, 20);
    }
 
    private void named(String name, int x, int z, float yaw) {

@@ -79,6 +79,27 @@ final class TownGround extends SavedData {
       return w == DRY ? null : w;
    }
 
+   /** For drawing beside the game: nobody else touches this one. */
+   TownGround copy() {
+      TownGround g = new TownGround();
+      g.land.putAll(this.land);
+      g.parts.addAll(this.parts);
+      g.middle = this.middle;
+      g.posthouse = this.posthouse;
+      return g;
+   }
+
+   /** Columns the copy has looked at and this has not. */
+   void learn(TownGround other) {
+      if (other != this) {
+         other.land.long2LongEntrySet().forEach(one -> this.land.putIfAbsent(one.getLongKey(), one.getLongValue()));
+      }
+   }
+
+   static TownGround read(CompoundTag tag) {
+      return load(tag, null);
+   }
+
    private static TownGround load(CompoundTag tag, HolderLookup.Provider lookup) {
       TownGround g = new TownGround();
       long[] keys = tag.getLongArray("columns"), values = tag.getLongArray("heights");

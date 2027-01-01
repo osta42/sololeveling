@@ -1,0 +1,3 @@
+{"who": "The sorter", "start": "start", "nodes": {"start": {"say": ["I've got three spoons and I know where each of them came from. You can't imagine how restful that is."], "answers": [{"say": "And the bellows boy?", "to": "boy"}, {"say": "I can, a little."}]},
+ "boy": {"say": ["He stays with me. He blows on the fire as if it owed him money. We've never been so warm."], "answers": [{"say": "I'm glad."}]}},
+ "passing": {"people": ["If anything needs sorting, you know my door.", "Somebody lent me a saucepan. I'm to give it back! To a person!", "That's our chimney. He feeds it too much."]}}

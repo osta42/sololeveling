@@ -133,7 +133,7 @@ final class Day {
          want = mine ? Stance.CHAT : Stance.STAND;
       } else {
          this.me.turn(this.plan.yaw);
-         Stance[] habits = People.life(this.me.who()).habits();
+         Stance[] habits = People.life(this.me).habits();
          want = habits[(this.idle++ / 260) % habits.length];
       }
       if (this.me.stance() != want && !(want == Stance.SIT && this.me.stance() == Stance.GROUND)) {
@@ -146,7 +146,7 @@ final class Day {
    }
 
    private Plan plan() {
-      People.Life life = People.life(this.me.who());
+      People.Life life = People.life(this.me);
       int i = People.index(this.me.who()), hour = this.hour(), up = 100 + i * 173 % 1300, bed = 12300 + i * 137 % 900;
       if (life.child()) {
          bed -= 900;
@@ -171,7 +171,10 @@ final class Day {
       if (doors.isEmpty()) {
          return null;
       }
-      String name = this.place + "home." + (Math.floorMod(life.home() - 1, doors.size()) + 1);
+      String name = this.place + "home." + life.home(); // the later ones have numbers of their own
+      if (!doors.containsKey(name)) {
+         name = this.place + "home." + (Math.floorMod(life.home() - 1, doors.size()) + 1);
+      }
       Spots.Spot door = doors.containsKey(name) ? doors.get(name) : doors.values().iterator().next();
       return new Plan(name, door.at(), door.yaw(), null, true);
    }
