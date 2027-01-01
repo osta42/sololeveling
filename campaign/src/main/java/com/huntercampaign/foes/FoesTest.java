@@ -332,6 +332,9 @@ public final class FoesTest {
       within(80, "he comes again", () -> man.fights());
       finish(() -> man, 300);
       once(() -> {
+         if (Story.of(hunter).get("scene.road").equals("won")) {
+            Steps.done(hunter, "tollmen"); // in play the scene ends the step once the fight is won; here no scene runs
+         }
          check("the step is over, 90 paid (" + Story.of(hunter).get("foes.xp") + "), the hunter is level " + Sys.data(hunter).level, Steps.now(hunter).equals("town") && Story.of(hunter).number("foes.xp") == 90 && Sys.data(hunter).level == 2);
          check("and dying is dying again", Story.of(hunter).get("foes.wake").isEmpty());
          stand(at(0, 0));
