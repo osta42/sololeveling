@@ -215,7 +215,7 @@ public final class TownLater {
       Play play = Stage.of(hunter);
       for (One one : ALL) {
          Folk there = People.get(level, one.who);
-         if (play != null && there != null && play.in(one.who)) {
+         if (play != null && there != null && (play.in(one.who) || there.told())) {
             continue; // a scene has them
          }
          if (!one.since.test(hunter)) {
