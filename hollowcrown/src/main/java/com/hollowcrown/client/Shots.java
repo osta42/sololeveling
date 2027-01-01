@@ -34,6 +34,8 @@ public final class Shots {
    private static final String SAVED = System.getProperty("hollowcrown.shots.saved", "");
    /** Ticks at each view before its picture: time for the chunks to be made and drawn. */
    private static final int WAIT = Integer.getInteger("hollowcrown.shots.wait", 700);
+   /** -Dhollowcrown.shots.land=true: each view waits for its land before the clock goes on (-Pland). */
+   private static final boolean LAND = Boolean.getBoolean("hollowcrown.shots.land");
       /** -Dhollowcrown.shots.fps=true: log the frame rate over the second half of each view (the pack run). */
       private static final boolean FPS = Boolean.getBoolean("hollowcrown.shots.fps");
       private long fpsSum;
@@ -516,7 +518,7 @@ public final class Shots {
          .filter(view -> java.util.Arrays.stream(System.getProperty("hollowcrown.shots.only", "").split(",", -1)).anyMatch(view.name::startsWith)).toArray(View[]::new);
 
    private boolean worldStarted, done;
-   private int titleTicks, waitTicks, worldTicks, t;
+   private int titleTicks, waitTicks, worldTicks, t, held, land, steady;
 
    /** In a scripted view: what hurts the hunter and whatever they ride, for the log. */
    @SubscribeEvent
@@ -570,6 +572,32 @@ public final class Shots {
          HollowCrown.LOG.info("[hollowcrown shots] done");
          mc.stop();
          return;
+      }
+      // -Pland: far from the spawn the land can take minutes to come (Streams Reflowing plans its rivers first), so the
+      // view's clock stands until the land around the camera is there; six minutes at most
+      if (LAND && phase == 60) {
+         View here = VIEWS[i];
+         int rd = mc.options.renderDistance().get() - 3, cx = (int) Math.floor(here.x) >> 4, cz = (int) Math.floor(here.z) >> 4, there = 0, all = 0;
+         for (int dx = -rd; dx <= rd; dx++) {
+            for (int dz = -rd; dz <= rd; dz++) {
+               if (dx * dx + dz * dz <= rd * rd) {
+                  all++;
+                  there += mc.level.getChunkSource().hasChunk(cx + dx, cz + dz) ? 1 : 0;
+               }
+            }
+         }
+         this.steady = there == this.land ? this.steady + 1 : 0; // the game sends fewer than the circle holds: it is all there when no more comes
+         this.land = there;
+         boolean ready = there > all * 0.5 && this.steady > 160 && Math.abs(mc.player.getX() - here.x) < 16 && Math.abs(mc.player.getZ() - here.z) < 16;
+         boolean late = ++this.held >= 20 * 360;
+         if (ready || late || this.held % 600 == 0) {
+            HollowCrown.LOG.info("[hollowcrown shots] {} land {}: {} of {} chunks after {} s", here.name, ready ? "READY" : late ? "LATE, picture taken anyway" : "waits", there, all, this.held / 20);
+         }
+         if (ready || late) {
+            this.held = this.steady = this.land = 0;
+         } else {
+            this.t--; // the same moment again next tick
+         }
       }
       View view = VIEWS[i];
       String[] script = SCRIPTS.get(view.name);

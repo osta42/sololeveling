@@ -1,0 +1,35 @@
+{
+  "who": "Tess",
+  "start": "snore",
+  "nodes": {
+    "snore": {
+      "say": ["You snore.", "Not badly. Like a small saw."],
+      "answers": [
+        {"say": "How far is it?", "to": "before"},
+        {"say": "I don't snore.", "to": "before"},
+        {"say": "(Say nothing.)", "to": "before"}
+      ]
+    },
+    "before": {
+      "say": [
+        "Threescore's over that hill. Don't picture a town. Picture a town that somebody sat on.",
+        "What were you, before you answered a notice that says HANDS WANTED and nothing else?"
+      ],
+      "answers": [
+        {"say": "A soldier. I left early.", "to": "answer", "set": {"past": "soldier"}},
+        {"say": "A farmhand. The farm went.", "to": "answer", "set": {"past": "farm"}},
+        {"say": "I mended things.", "to": "answer", "set": {"past": "mender"}},
+        {"say": "I'd rather not say.", "to": "answer", "set": {"past": "quiet"}}
+      ]
+    },
+    "answer": {
+      "say": [
+        {"if": "past=soldier", "say": "Good. The ones who stayed don't answer notices."},
+        {"if": "past=farm", "say": "They're all going. You'll fit right in."},
+        {"if": "past=mender", "say": "Then you'll never have a free day again."},
+        {"if": "past=quiet", "say": "That's the most honest one I've had."}
+      ],
+      "answers": [{"say": "(Listen to the rain.)"}]
+    }
+  }
+}

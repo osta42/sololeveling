@@ -1,0 +1,43 @@
+package com.huntercampaign;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** The single player campaign, an add-on to Solo Leveling. Design: docs/campaign in the repo. */
+@Mod(Campaign.MODID)
+public final class Campaign {
+   public static final String MODID = "hunter_campaign";
+   public static final Logger LOG = LoggerFactory.getLogger("HunterCampaign");
+
+   private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
+   private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MODID);
+
+   public static final DeferredHolder<EntityType<?>, EntityType<Tess>> TESS = TYPES.register("tess",
+      () -> EntityType.Builder.of(Tess::new, MobCategory.MISC).sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).updateInterval(2).build("tess"));
+
+   /** What the story remembers of its hunter. Kept through death. */
+   public static final DeferredHolder<AttachmentType<?>, AttachmentType<Story>> STORY = ATTACHMENTS.register("story",
+      () -> AttachmentType.builder(Story::new).serialize(Story.CODEC).copyOnDeath().build());
+
+   public Campaign(IEventBus bus) {
+      TYPES.register(bus);
+      ATTACHMENTS.register(bus);
+      bus.addListener((EntityAttributeCreationEvent event) -> event.put(TESS.get(), Tess.attributes().build()));
+      bus.addListener(Talk::packets);
+   }
+
+   public static ResourceLocation id(String path) {
+      return ResourceLocation.fromNamespaceAndPath(MODID, path);
+   }
+}

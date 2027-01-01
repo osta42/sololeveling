@@ -1,3 +1,4 @@
 pluginManagement { repositories { gradlePluginPortal(); maven { url = 'https://maven.neoforged.net/releases' } } }
 rootProject.name = 'sololeveling'
 include 'hollowcrown' // Hollow Crown: the fixed centre region, its own mod and jar
+include 'campaign' // The single player campaign: people, talk and story on top of both mods; its own jar, for the campaign pack only

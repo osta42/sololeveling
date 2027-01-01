@@ -5,25 +5,25 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 /** The System's look: colours and the few shapes every System panel is drawn from. */
-final class Ui {
-   static final int CYAN = 0xFF4FD8FF;
-   static final int BRIGHT = 0xFFC8F4FF;
-   static final int TEXT = 0xFFEAF6FF;
-   static final int DIM = 0xFF7FA6C4;
-   static final int FAINT = 0xFF4A6C88;
-   static final int FRAME = 0xFF2FA8E0;
-   static final int GOLD = 0xFFFFD866;
+public final class Ui {
+   public static final int CYAN = 0xFF4FD8FF;
+   public static final int BRIGHT = 0xFFC8F4FF;
+   public static final int TEXT = 0xFFEAF6FF;
+   public static final int DIM = 0xFF7FA6C4;
+   public static final int FAINT = 0xFF4A6C88;
+   public static final int FRAME = 0xFF2FA8E0;
+   public static final int GOLD = 0xFFFFD866;
 
    private Ui() {
    }
 
    /** Same colour with another alpha (0–255). */
-   static int alpha(int color, int alpha) {
+   public static int alpha(int color, int alpha) {
       return (color & 0x00FFFFFF) | (Math.clamp(alpha, 0, 255) << 24);
    }
 
    /** A dark blue translucent panel with a cyan frame, a soft outer glow and bright corner brackets. */
-   static void panel(GuiGraphics g, int x, int y, int w, int h) {
+   public static void panel(GuiGraphics g, int x, int y, int w, int h) {
       g.renderOutline(x - 2, y - 2, w + 4, h + 4, 0x184FD8FF);
       g.renderOutline(x - 1, y - 1, w + 2, h + 2, 0x404FD8FF);
       g.fillGradient(x, y, x + w, y + h, 0xE60A1C36, 0xE6030A16);
@@ -46,7 +46,7 @@ final class Ui {
    }
 
    /** A horizontal rule that fades out towards both ends. */
-   static void divider(GuiGraphics g, int x0, int x1, int y) {
+   public static void divider(GuiGraphics g, int x0, int x1, int y) {
       int w = x1 - x0;
       int steps = 8;
       int fade = Math.min(w / 3, 40);
@@ -61,7 +61,7 @@ final class Ui {
    }
 
    /** A framed bar filled to {@code fraction} with a vertical gradient from {@code light} to {@code dark}. */
-   static void bar(GuiGraphics g, int x, int y, int w, int h, float fraction, int light, int dark) {
+   public static void bar(GuiGraphics g, int x, int y, int w, int h, float fraction, int light, int dark) {
       g.fill(x, y, x + w, y + h, 0xD0050D1A);
       int inner = w - 2;
       int filled = Math.round(inner * Math.clamp(fraction, 0.0F, 1.0F));
@@ -77,24 +77,24 @@ final class Ui {
       g.renderOutline(x, y, w, h, 0xFF1F5578);
    }
 
-   static void text(GuiGraphics g, Font font, Component text, int x, int y, int color) {
+   public static void text(GuiGraphics g, Font font, Component text, int x, int y, int color) {
       g.drawString(font, text, x, y, color, false);
    }
 
-   static void textRight(GuiGraphics g, Font font, Component text, int right, int y, int color) {
+   public static void textRight(GuiGraphics g, Font font, Component text, int right, int y, int color) {
       g.drawString(font, text, right - font.width(text), y, color, false);
    }
 
-   static void textCentered(GuiGraphics g, Font font, Component text, int centerX, int y, int color) {
+   public static void textCentered(GuiGraphics g, Font font, Component text, int centerX, int y, int color) {
       g.drawString(font, text, centerX - font.width(text) / 2, y, color, false);
    }
 
    /** Text drawn larger than the font's size, centred on {@code centerX}. */
-   static void textScaled(GuiGraphics g, Font font, Component text, float centerX, float y, float scale, int color) {
+   public static void textScaled(GuiGraphics g, Font font, Component text, float centerX, float y, float scale, int color) {
       textScaled(g, font, text, centerX, y, scale, color, false);
    }
 
-   static void textScaled(GuiGraphics g, Font font, Component text, float centerX, float y, float scale, int color, boolean shadow) {
+   public static void textScaled(GuiGraphics g, Font font, Component text, float centerX, float y, float scale, int color, boolean shadow) {
       g.pose().pushPose();
       g.pose().translate(centerX - font.width(text) * scale / 2.0F, y, 0.0F);
       g.pose().scale(scale, scale, 1.0F);

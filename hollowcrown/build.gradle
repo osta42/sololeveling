@@ -73,6 +73,8 @@ neoForge {
             systemProperty 'hollowcrown.shots.only', (project.findProperty('only') ?: '').toString() // -Ponly=mtn: just those views
             systemProperty 'hollowcrown.shots.wait', (project.findProperty('wait') ?: '700').toString() // ticks at each view
             systemProperty 'hollowcrown.shots.views', project.hasProperty('views') ? rootProject.file(project.findProperty('views')).absolutePath : ''
+            if (project.hasProperty('rd')) systemProperty 'hollowcrown.shots.rd', project.findProperty('rd').toString()
+            systemProperty 'hollowcrown.shots.land', project.hasProperty('land').toString() // -Pland: wait for the land at every view
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx6G'
         }
@@ -89,6 +91,7 @@ neoForge {
             systemProperty 'hollowcrown.shots.wait', (project.findProperty('wait') ?: '700').toString()
             systemProperty 'hollowcrown.shots.views', project.hasProperty('views') ? rootProject.file(project.findProperty('views')).absolutePath : ''
             if (project.hasProperty('rd')) systemProperty 'hollowcrown.shots.rd', project.findProperty('rd').toString() // -Prd=12: the render distance at every view
+            systemProperty 'hollowcrown.shots.land', project.hasProperty('land').toString() // -Pland: wait for the land at every view
             systemProperty 'hollowcrown.shots.structures', project.hasProperty('structures').toString() // -Pstructures: the test world has structures (off by default, as it always was)
             systemProperty 'hollowcrown.seed', (project.findProperty('seed') ?: '1').toString()
             jvmArgument '-Xmx8G'

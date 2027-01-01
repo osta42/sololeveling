@@ -1,0 +1,69 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        {"if": "!tess.met", "say": "You're upright. That's a start."},
+        {"if": "tess.met", "say": "What is it?"}
+      ],
+      "answers": [
+        {"say": "Where were we?", "to": "where", "set": {"tess.met": "yes"}},
+        {"say": "Teach me something.", "to": "teach", "set": {"tess.met": "yes"}},
+        {"say": "Wait here.", "if": "!tess.waits", "to": "wait", "do": "tess.wait"},
+        {"say": "Come on.", "if": "tess.waits", "to": "come", "do": "tess.come"},
+        {"say": "Nothing."}
+      ]
+    },
+    "where": {
+      "say": [
+        "We hit a ditch, you hit three men, and I lost a wheel.",
+        "Threescore's over the hill. Bed first."
+      ],
+      "answers": [{"say": "Bed first."}]
+    },
+    "teach": {
+      "say": ["I can tell you what I see. You'll have to do the rest."],
+      "answers": [
+        {"say": "How do I not get hit?", "to": "dodge"},
+        {"say": "What about their shields?", "to": "guard"},
+        {"say": "And your crossbow?", "to": "bow"},
+        {"say": "Later."}
+      ]
+    },
+    "dodge": {
+      "say": [
+        "Watch the shoulder, not the blade. The shoulder can't lie.",
+        "And step past them, not back. Back is where the next one lands."
+      ],
+      "answers": [{"say": "Something else.", "to": "teach"}, {"say": "I'll try that."}]
+    },
+    "guard": {
+      "say": [
+        "Keep hitting it. Nobody's arm is made of oak.",
+        "When he drops it, he's sorry for about two seconds. Use both."
+      ],
+      "answers": [{"say": "Something else.", "to": "teach"}, {"say": "Both. Right."}]
+    },
+    "bow": {
+      "say": [
+        "Pulls left. Always has. I aim at his friend.",
+        "I'll wear them down. The last blow's yours; you get more out of it than I do."
+      ],
+      "answers": [{"say": "Something else.", "to": "teach"}, {"say": "Deal."}]
+    },
+    "wait": {
+      "say": ["Here? Fine. If I'm gone when you come back, I got hungry."],
+      "answers": [{"say": "I won't be long."}]
+    },
+    "come": {
+      "say": ["Finally. I'd started naming the stones."],
+      "answers": [{"say": "Let's go."}]
+    }
+  },
+  "passing": {
+    "down": ["I'm fine. I'm just going to kneel here a while.", "Don't look at me. Look at them!", "All right. That one counted."],
+    "helped": ["Thanks. We don't tell anyone.", "Up. Good. Where were we?", "You've got a good grip for a stranger."],
+    "up": ["No, no. I've got it.", "Still here. Sorry to disappoint."]
+  }
+}

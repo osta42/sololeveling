@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All rights reserved"
+
+[[mods]]
+modId="hunter_campaign"
+version="0.1.0"
+displayName="Hunter Campaign"
+description="The single player campaign: Threescore, its people and the road to the bell."
+
+[[dependencies.hunter_campaign]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.hunter_campaign]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.hunter_campaign]]
+modId="solo_leveling"
+type="required"
+versionRange="*"
+ordering="AFTER"
+side="BOTH"
