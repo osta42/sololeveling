@@ -326,7 +326,9 @@ One line when you come back to the game, from Tess or Hesper, by step:
 - Motley chokes when it loses about a twentieth of its health while it drinks.
 
 ## Built, and only written
-**Built** (branch `claude/campaign-chapter3`): all eleven scenes from Threescore to the red light, every talk, both choices with what they change, and the three side stories; Madder with its line, the twelve vats, the sick house, the dye house and the stair, three lofts, seven houses, the brook, and the cellar with three vats and the drain; nine people with a day of their own; the vat moth, the Bolt-Eater and Motley with its four hues and the clear one; jars one can throw; rooms and a town that lose and regain their colours before one's eyes; Hesper as a companion who throws powder and heals.
+**Built** (branch `claude/campaign-chapter3`): all eleven scenes from Threescore to the red light, every talk, both choices with what they change, and the three side stories; Madder with its line, the twelve vats, the sick house, the dye house and the stair, three lofts, seven houses, the brook, and the cellar with three vats and the drain; nine people with a day of their own; the vat moth, the Bolt-Eater and Motley with its four hues and the clear one; jars one can throw; rooms and a town that lose and regain their colours before one's eyes; Hesper as a companion who throws powder and heals. When the town has its colours back, its people wear theirs too (in a world of one's own; on a server far away they stay pale).
+
+**Tested** (`tests.sh chapter3`, 2027-01-01): 101 checks, all passed. A robot plays all eleven scenes twice, once for each answer, falls once at the lamps and once to Motley, wins the class trial in the lofts, and does the three side stories. It walks through walls and does not get tired: nobody has played the chapter by hand yet, and the numbers of the fights are guesses. The trial needs the Bolt-Eater in the tag `solo_leveling:elites` (see the builder's report).
 
 **Only written, not built:**
 - Ruddock on the milestone, if he was let go (scene 1).
@@ -335,5 +337,4 @@ One line when you come back to the game, from Tess or Hesper, by step:
 - The bag one carries in scene 3 has no weight and is not seen.
 - Hesper's powder does not bring Motley itself down.
 - "Where were we?": the lines stand above; Tess's own talk (`talk/tess.json`) is not ours to change.
-- Nobody of Madder is changed in looks once the colours are back; only the town is.
 - No mark stands over the side stories, as Threescore's have one: that list is the scenes' own.
