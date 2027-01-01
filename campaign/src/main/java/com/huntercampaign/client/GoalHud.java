@@ -68,6 +68,15 @@ final class GoalHud {
       }
    }
 
+   /**
+    * Over everything else on the screen, and still on it: the game puts each layer 200 further to the front and sees no further
+    * than the last of them, so that a fixed step forward was out of sight among the many layers of the whole pack.
+    */
+   static void above(GuiGraphics g, float below) {
+      float front = net.neoforged.neoforge.client.ClientHooks.getGuiFarPlane() - 11000.0F - below;
+      g.pose().translate(0.0F, 0.0F, front - g.pose().last().pose().m32());
+   }
+
    private static void card(GuiGraphics g, Font font) {
       if (card == null) {
          return;
@@ -79,7 +88,7 @@ final class GoalHud {
       }
       int black = (int)(255 * Math.clamp((CARD - age) / 900.0F, 0.0F, 1.0F)), white = (int)(255 * Math.clamp(Math.min((age - 500) / 600.0F, (CARD - 700 - age) / 600.0F), 0.0F, 1.0F));
       g.pose().pushPose();
-      g.pose().translate(0.0F, 0.0F, 600.0F);
+      above(g, 100.0F);
       g.fill(0, 0, g.guiWidth(), g.guiHeight(), black << 24);
       if (white > 8) {
          int y = g.guiHeight() / 2;

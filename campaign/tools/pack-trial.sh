@@ -24,6 +24,7 @@ setup() {
   rm -rf "${pack:?}/mods" "${pack:?}/config"; mkdir -p "$pack/mods"
   cp "$from"/mods/*.jar "$pack/mods/" # what ends in .jar.disabled stays out
   for x in config defaultconfigs resourcepacks shaderpacks moonlight-global-datapacks options.txt; do [ -e "$from/$x" ] && cp -r "$from/$x" "$pack/"; done
+  cp "$from"/../../meta/libraries/net/minecraft/client/1.21.1-*/client-1.21.1-*-srg.jar "$pack/clean-minecraft.jar" || exit 1 # for Sinytra Connector, see build.gradle
   # Essential would load more of itself and ask for its terms; Dynamic FPS slows a window that is not in front
   rm -f "$pack"/mods/Essential_*.jar "$pack"/mods/dynamic-fps-*.jar "$pack"/mods/solo-leveling-system-*.jar "$pack"/mods/hollow-crown-*.jar
   sed -i 's/^fullscreen:.*/fullscreen:false/;s/^pauseOnLostFocus:.*/pauseOnLostFocus:false/' "$pack/options.txt"

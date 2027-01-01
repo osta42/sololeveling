@@ -55,6 +55,7 @@ neoForge {
             loadedMods = []
             gameDirectory = project.file(project.findProperty('packDir') ?: 'run/pack')
             systemProperty 'huntercampaign.pack', project.findProperty('trial') ?: ''
+            systemProperty 'connector.clean.path', 'clean-minecraft.jar' // Sinytra Connector looks for the game as it was, and does not find it in a development run
             systemProperty 'huntercampaign.pack.opt', project.findProperty('opt') ?: ''
             systemProperty 'huntercampaign.field', project.findProperty('field') ?: ''
             systemProperty 'huntercampaign.views', project.findProperty('views') ?: ''
