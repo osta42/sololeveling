@@ -405,16 +405,21 @@ final class Chapter1 {
       Vec3 at = low(p.level(), load.at().add(Vec3.directionFromRotation(0.0F, load.yaw()).scale(1.9)));
       p.notes.put("lamp", p.prop(Thing.of(p.level(), "lamp", new ItemStack(Items.LANTERN), "", Thing.BLOCK), at, load.yaw()));
       for (Vec3 by : List.of(at, p.spot("road.ditch").at(), p.spot("road.tess").at())) {
-         BlockPos light = BlockPos.containing(by.add(0.0, 2.0, 0.0));
-         if (p.level().getBlockState(light).isAir()) {
-            ServerLevel level = p.level();
-            level.setBlock(light, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 12), 2);
-            p.closing.add(() -> {
-               if (level.getBlockState(light).is(Blocks.LIGHT)) {
-                  level.setBlock(light, Blocks.AIR.defaultBlockState(), 2);
-               }
-            });
-         }
+         glow(p, by, 12);
+      }
+   }
+
+   /** Light in the air above a place, gone when the scene is. */
+   private static void glow(Play p, Vec3 by, int strong) {
+      ServerLevel level = p.level();
+      BlockPos light = BlockPos.containing(by.add(0.0, 2.0, 0.0));
+      if (level.getBlockState(light).isAir()) {
+         level.setBlock(light, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, strong), 2);
+         p.closing.add(() -> {
+            if (level.getBlockState(light).is(Blocks.LIGHT)) {
+               level.setBlock(light, Blocks.AIR.defaultBlockState(), 2);
+            }
+         });
       }
    }
 
@@ -1209,6 +1214,7 @@ final class Chapter1 {
          p.bell(0.34F);
          p.hunter.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(null, SoundSource.RECORDS));
          Others.greer(p);
+         glow(p, p.actor("greer").position(), 11);
       });
       s.pause(70);
       s.act(p -> p.way("@greer"));
