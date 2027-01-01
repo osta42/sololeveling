@@ -84,6 +84,46 @@ public final class EndingView {
       return at == null ? null : at.at().add(Vec3.directionFromRotation(0.0F, at.yaw()).scale(ahead)).add(Vec3.directionFromRotation(0.0F, at.yaw() + 90.0F).scale(side));
    }
 
+   /** The wins as the two mods write them down themselves, and whether each is noticed: nothing is pretended here. For a world of the pictures only. */
+   public static void listens(ServerPlayer hunter) {
+      Set<String> before = EndingWatch.pretend;
+      EndingWatch.pretend = null;
+      ServerLevel level = hunter.serverLevel();
+      Object clears = EndingBridge.call("com.hollowcrown.Clears", "of", null, new Class<?>[] {ServerLevel.class}, level);
+      for (int i = 0; i < 6; i++) {
+         boolean was = EndingWatch.won(hunter, "boss." + i);
+         try {
+            var bits = clears.getClass().getDeclaredField("bits");
+            bits.setAccessible(true);
+            bits.setInt(clears, bits.getInt(clears) | 1 << i);
+         } catch (ReflectiveOperationException e) {
+            Campaign.LOG.warn("[ending land] no bits", e);
+         }
+         said("boss " + i, was, EndingWatch.won(hunter, "boss." + i));
+      }
+      boolean was = EndingWatch.won(hunter, "vael");
+      try {
+         Class<?> area = Class.forName("com.hollowcrown.Places$Area");
+         EndingBridge.call("com.hollowcrown.Explored", "add", null, new Class<?>[] {ServerPlayer.class, area, String.class, String.class}, hunter, EndingBridge.field("com.hollowcrown.Places$Area", "ASH", null), "beaten", "vael");
+      } catch (ReflectiveOperationException e) {
+         Campaign.LOG.warn("[ending land] no area", e);
+      }
+      said("vael", was, EndingWatch.won(hunter, "vael"));
+      var data = com.sololeveling.Sys.data(hunter);
+      for (int floor : EndingWatch.ROAD) {
+         was = EndingWatch.won(hunter, "floor." + floor);
+         EndingWatch.open(hunter, floor);
+         boolean open = com.sololeveling.Floors.cleared(level.getServer()) >= floor - 1;
+         data.time("descent.mine", data.time("descent.mine") | 1L << floor - 1);
+         said("floor " + floor + (open ? ", open" : ", SHUT"), was || !open, EndingWatch.won(hunter, "floor." + floor));
+      }
+      EndingWatch.pretend = before;
+   }
+
+   private static void said(String what, boolean before, boolean after) {
+      Campaign.LOG.info("[ending land] {} a win of {} is noticed", !before && after ? "ok  " : "FAIL", what);
+   }
+
    /** Said in the log: where the plan had a spot and where it lies, and whether everybody about it stands on ground and in no wall. */
    public static void judge(ServerPlayer hunter, String spot) {
       ServerLevel level = hunter.serverLevel();

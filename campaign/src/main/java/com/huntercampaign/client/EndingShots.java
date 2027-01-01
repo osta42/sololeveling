@@ -123,8 +123,13 @@ final class EndingShots {
       }
       if (this.at >= shots().size()) {
          this.done = true;
-         Campaign.LOG.info("[ending land] done");
-         mc.stop();
+         server.execute(() -> {
+            if (!HOME) {
+               EndingView.listens(server.getPlayerList().getPlayers().getFirst());
+            }
+            Campaign.LOG.info("[ending land] done");
+            mc.execute(mc::stop);
+         });
          return;
       }
       Shot shot = shots().get(this.at);
