@@ -31,7 +31,7 @@ import org.joml.Vector3f;
  * ground, and one jumps it. After every third he has to lean on the thing and breathe.
  */
 public final class Weigher extends Foe {
-   static final int HEAVE_AT = 30, AGAIN_AT = 17, SWING_AT = 20, LEAN_FOR = 64, REEL_FOR = 50;
+   static final int HEAVE_AT = 30, AGAIN_AT = 12, SWING_AT = 20, LEAN_FOR = 64, REEL_FOR = 50;
    static final float SLAM_SHARE = 0.34F, RING_SHARE = 0.2F, SWEEP_SHARE = 0.24F;
    /** The ring: how fast it runs, how far, how thick it is and how high one has to be over it. */
    static final double RING_SPEED = 0.42, RING_FAR = 11.0, RING_HALF = 0.4, RING_HIGH = 0.35;
@@ -91,6 +91,7 @@ public final class Weigher extends Foe {
       }
       super.begin(one);
       this.bar.addPlayer(one);
+      this.rings.clear();
       this.slams = 0;
       this.twice = this.getHealth() < this.getMaxHealth() * 0.5F;
       Story story = Story.of(one);
@@ -133,7 +134,14 @@ public final class Weigher extends Foe {
          return;
       }
       this.bar.setProgress(this.getHealth() / this.getMaxHealth());
-      this.rings.removeIf(ring -> this.run(ring, one));
+      for (Ring ring : List.copyOf(this.rings)) { // a copy: a ring that brings the hunter down ends the fight, and all rings with it
+         if (this.run(ring, one)) {
+            this.rings.remove(ring);
+         }
+      }
+      if (this.mode != FIGHT) {
+         return;
+      }
       if (!this.twice && this.getHealth() < this.getMaxHealth() * 0.5F) {
          this.twice = true;
          this.says(one, "foe_weigher", "twice");
@@ -178,7 +186,7 @@ public final class Weigher extends Foe {
             }
          }
          case SLAM -> {
-            if (since > (this.twice && !this.second ? 9 : 24)) {
+            if (since > (this.twice && !this.second ? 5 : 24)) {
                if (this.twice && !this.second) {
                   this.second = true;
                   this.act(HEAVE);

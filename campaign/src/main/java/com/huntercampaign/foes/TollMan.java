@@ -149,7 +149,7 @@ public class TollMan extends Foe {
          case BEATEN -> {
             if (this.flees && this.since() > 60) {
                this.mode = GONE;
-               this.act(STAND);
+               this.act(FLEE);
             } else if (!this.flees && this.since() > 20 * 90 && one.distanceToSqr(this) > 20.0 * 20.0) {
                this.discard();
             }
@@ -172,6 +172,9 @@ public class TollMan extends Foe {
    }
 
    private void fight(ServerPlayer one) {
+      if (this.notice() > 0) {
+         this.notice(this.notice() - 2);
+      }
       LivingEntity foe = this.victim(one);
       double far = this.distanceTo(foe);
       int since = this.since();
@@ -323,7 +326,7 @@ public class TollMan extends Foe {
       }
       this.turn(foe.position(), 20.0F);
       if (this.kind == WAITER) {
-         boolean swings = one == foe && one.swinging && one.swingTime <= 1 && far < 4.5;
+         boolean swings = one == foe && com.sololeveling.Sys.data(one).time("parry.until") < this.level().getGameTime() && one.swinging && one.swingTime <= 1 && far < 4.5;
          if (swings) {
             this.slip(one);
          } else if (since > 75 && far < 4.5 && sees && Foes.mayStrike(one, this)) {
@@ -525,7 +528,7 @@ public class TollMan extends Foe {
       this.setTarget(null);
       this.notice(0);
       this.mode = GONE;
-      this.act(STAND);
+      this.act(FLEE);
    }
 
    protected final Story story(ServerPlayer one) {

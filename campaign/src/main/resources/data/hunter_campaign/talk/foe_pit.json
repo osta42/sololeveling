@@ -1,5 +1,6 @@
 {
   "who": "Guard",
+  "nodes": {"start": {"say": ["I never saw you. You never saw me. Good day."]}},
   "passing": {
     "seen": ["You! You're not on my list!", "Hey! Who let you out?", "There! Over there!"],
     "overseer": ["Intruder! Every man to me!"],

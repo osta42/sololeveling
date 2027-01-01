@@ -32,7 +32,7 @@ public final class Captive extends PathfinderMob {
       return this.entityData.get(LOOK);
    }
 
-   void look(int look) {
+   public void look(int look) {
       this.entityData.set(LOOK, look);
    }
 
