@@ -43,9 +43,9 @@ final class Chapter2Emptyfold {
    private static final Direction N = Direction.NORTH, S = Direction.SOUTH, E = Direction.EAST, W = Direction.WEST;
    /** How far the village ground reaches, as half lengths. */
    private static final double WIDE = 47.0, DEEP = 37.0;
-   private static final Stuff DAUB = mix(Blocks.WHITE_TERRACOTTA, Blocks.CALCITE, Blocks.CALCITE, Blocks.MUSHROOM_STEM, Blocks.CALCITE);
+   private static final Stuff DAUB = mix(Blocks.MUSHROOM_STEM, Blocks.CALCITE, Blocks.CALCITE, Blocks.CALCITE, Blocks.MUSHROOM_STEM);
    private static final Stuff FOOT = mix(Blocks.COBBLESTONE, Blocks.ANDESITE, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE);
-   private static final Stuff PATH = mix(Blocks.PACKED_MUD, Blocks.DIRT_PATH, Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.DIRT_PATH);
+   private static final Stuff PATH = (x, y, z) -> (noise(x, 1, z, 3.0) * 0.7 + chance(x, 1, z) * 0.3 > 0.68 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState();
    private static final Stuff HAY = (x, y, z) -> Blocks.HAY_BLOCK.defaultBlockState();
    private static final Stuff BRICK = mix(Blocks.BRICKS, Blocks.BRICKS, Blocks.GRANITE);
    /** The road from the plank to the village and out of it again, inwards. */
@@ -75,6 +75,7 @@ final class Chapter2Emptyfold {
       e.stops();
       e.dress();
       kit.place();
+      e.people();
    }
 
    // ---------------------------------------------------------------- the ground
@@ -460,9 +461,12 @@ final class Chapter2Emptyfold {
             }
          }
          for (int v = -7; v <= 7; v++) {
+            if (u < 0) {
+               break; // the loft is there
+            }
             t.set(u, 8, v, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
          }
-         t.set(u, 7, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+         t.set(u, u < 0 ? 5 : 7, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
       }
       // the loft at the west end, where somebody has made himself a home
       for (int u = -a + 1; u <= -6; u++) {
@@ -615,11 +619,18 @@ final class Chapter2Emptyfold {
          this.k.set(x, g + y, z, Blocks.OAK_WOOD);
       }
       for (Direction way : new Direction[]{E, N, W, S}) {
-         int at = g + high - 2 + (int)(chance(x, way.ordinal(), z) * 3), long_ = 2 + (int)(chance(z, way.ordinal(), x) * 2);
+         int at = g + high - 2 + (int)(chance(x, way.ordinal(), z) * 3), long_ = 3 + (int)(chance(z, way.ordinal(), x) * 2);
          for (int n = 1; n <= long_; n++) {
-            this.k.set(x + way.getStepX() * n, at, z + way.getStepZ() * n, n == long_ ? Blocks.OAK_FENCE.defaultBlockState() : log(Blocks.OAK_WOOD, way.getAxis()));
+            this.k.set(x + way.getStepX() * n, at, z + way.getStepZ() * n, n == 1 ? log(Blocks.OAK_WOOD, way.getAxis()) : Blocks.OAK_FENCE.defaultBlockState());
          }
          this.k.set(x + way.getStepX() * long_, at + 1, z + way.getStepZ() * long_, Blocks.OAK_FENCE);
+         int low = at - 2, side = 2;
+         if (low > g + 2) {
+            for (int n = 1; n <= side; n++) {
+               this.k.set(x + way.getClockWise().getStepX() * n, low, z + way.getClockWise().getStepZ() * n, Blocks.OAK_FENCE);
+            }
+            this.k.set(x + way.getClockWise().getStepX() * side, low + 1, z + way.getClockWise().getStepZ() * side, Blocks.OAK_FENCE);
+         }
          if (lamps && way != N) {
             this.k.set(x + way.getStepX() * long_, at - 1, z + way.getStepZ() * long_, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
          }
@@ -662,8 +673,8 @@ final class Chapter2Emptyfold {
       this.tent(cx - 6, cz + 5, E);
       this.tent(cx, cz + 8, N);
       this.tent(cx + 7, cz + 5, W);
-      this.tree(cx - 6, cz - 4, 6, true);
-      this.tree(cx + 7, cz - 5, 5, true);
+      this.tree(cx - 7, cz - 5, 8, true);
+      this.tree(cx + 7, cz - 6, 7, true);
       this.k.set(cx - 3, 1, cz + 6, Blocks.BARREL);
       this.k.set(cx + 3, 1, cz + 6, Blocks.CRAFTING_TABLE);
       this.k.spot("c2.camp", cx, 1, cz - 4, 0);
@@ -745,9 +756,19 @@ final class Chapter2Emptyfold {
       this.k.set(mx, mg + 3, mz, slab(Blocks.STONE_BRICK_SLAB, false));
       this.k.set(mx + 1, mg + 1, mz, stair(Blocks.STONE_BRICK_STAIRS, W));
       this.k.set(mx - 1, mg + 1, mz, stair(Blocks.MOSSY_STONE_BRICK_STAIRS, E));
-      this.tree(mx + 5, mz - 3, 5, false);
+      this.tree(mx + 5, mz + 6, 7, false);
       this.k.spot("c2.stone", mx, this.k.g(mx, mz + 2) + 1, mz + 2, 180);
       this.k.spot("c2.hill", -74, this.k.g(-74, 3) + 1, 3, -90);
+   }
+
+   /** The straw men of the fields: made anew each time. */
+   private void people() {
+      Chapter2Straw.clear(this.k.level, "field");
+      Chapter2Straw.clear(this.k.level, "road");
+      for (int n = 0; n <= 5; n++) {
+         com.huntercampaign.places.Spots.Spot at = com.huntercampaign.places.Spots.get(this.k.level, "c2.straw." + n);
+         Chapter2Straw.make(this.k.level, at, 5, n % 2 == 0 ? Chapter2Straw.FIELD : Chapter2Straw.FIELD_OTHER, n == 0 ? "road" : "field");
+      }
    }
 
    // ---------------------------------------------------------------- what makes it lived in
