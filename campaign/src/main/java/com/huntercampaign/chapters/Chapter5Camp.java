@@ -75,6 +75,11 @@ final class Chapter5Camp {
       return one.hide(false);
    }
 
+   /** A new day, or a jump in time: everybody is where they belong, nobody walks there first. */
+   static void begin() {
+      GIVEN.clear();
+   }
+
    static void give(String who) {
       TAKEN.remove(who);
    }

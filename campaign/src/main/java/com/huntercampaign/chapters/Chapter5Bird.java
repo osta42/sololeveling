@@ -60,7 +60,7 @@ public final class Chapter5Bird extends Monster {
    public static final double REACH = 3.9;
    static final float KICK_SHARE = 0.28F, BEAK_SHARE = 0.42F, RUN_SHARE = 0.45F, STAMP_SHARE = 0.5F;
    /** The most one blow takes of it: as it stands, and while it is open; and all blows of one opening together. */
-   static final float MOST = 0.008F, OPEN_MOST = 0.026F, OPENING = 0.15F;
+   static final float MOST = 0.008F, OPEN_MOST = 0.018F, OPENING = 0.11F;
    static final int WAITING = 0, FIGHT = 1, OVER = 2;
    static final int SPEAKS = 46, CALLS = 46, FOLLOWS = 46;
    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(Chapter5Bird.class, EntityDataSerializers.INT);

@@ -440,7 +440,7 @@ final class Chapter5Place {
       for (int x = -3; x <= 3; x++) {
          for (int z = -3; z <= 3; z++) {
             boolean edge = Math.abs(x) == 3 || Math.abs(z) == 3;
-            if (x >= 0 || z <= 0 || edge) {
+            if (edge || x < 1 || z > -1) { // two planks by two are still missing
                this.k.set(ox + x, f, oz + z, edge ? log(Blocks.STRIPPED_SPRUCE_LOG, Math.abs(x) == 3 && Math.abs(z) < 3 ? Direction.Axis.Z : Direction.Axis.X) : (chance(x, 31, z) < 0.3 ? Blocks.BIRCH_PLANKS : Blocks.SPRUCE_PLANKS).defaultBlockState());
             }
             if (edge && !(x == 3 && Math.abs(z) < 2)) {

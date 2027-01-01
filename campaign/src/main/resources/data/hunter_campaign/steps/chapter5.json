@@ -11,6 +11,6 @@
     {"id": "c5_boss", "goal": "Listen. Beat what answers in the fog", "where": "", "xp": 34000, "journal": "What has answered the camp for two years is an old, blind, wading thing that says back what it hears. I beat it, and it went away along the wall."},
     {"id": "c5_dawn", "goal": "Talk with Ivo", "where": "", "xp": 24000, "journal": "In the morning somebody called hello, and nobody answered. Then they all looked at Ivo, and he looked at me."},
     {"id": "c5_after", "goal": "See Ivo and the camp off", "where": "", "xp": 18000, "long": "Find out where the bell rings", "journal": "I said what I thought, and Ivo did the rest. Tess is coming on with me."},
-    {"id": "c5_wall", "goal": "Walk into the wall of fog", "where": "", "xp": 20000, "journal": "The fog opened in front of me, and only in front of me. Tess held on to my sleeve. Behind it lies a land without a colour."}
+    {"id": "c5_wall", "goal": "Walk into the wall of fog", "where": "", "xp": 0, "journal": "The fog opened in front of me, and only in front of me. Tess held on to my sleeve. Behind it lies a land without a colour."}
   ]
 }

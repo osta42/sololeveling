@@ -233,6 +233,7 @@ final class Chapter5Scenes {
             p.story().set("c5.morning", "yes");
             Steps.card(p.hunter, "", "MORNING");
             stand(p, "c5.bed");
+            Chapter5Camp.begin();
          }
       });
       s.dark(30, 50).sky(1000L, 1, 500L, 9000L);
@@ -324,7 +325,10 @@ final class Chapter5Scenes {
 
    private static void night() {
       Scene s = Scene.of("c5_night").needs("c5.cause.in", "c5.bed");
-      s.act(p -> stand(p, "c5.bed"));
+      s.act(p -> {
+         stand(p, "c5.bed");
+         Chapter5Camp.begin();
+      });
       s.dark(50, 60).sky(18200L, 1, 17900L, 19500L);
       s.bring("tess", "c5.cause.in");
       s.act(p -> {

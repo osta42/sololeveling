@@ -156,7 +156,7 @@ In between: Tess and Ivo peel turnips side by side and do not look at each other
 | **It is quiet** | the rest | You have knocked the bells off it. No more bells. **On the shore Ivo strikes the pot with the ladle,** every six seconds, and at each stroke its whole shape shines through the fog for a moment. The camp wakes, and one after the other they strike what they have |
 
 - **Ivo** sits in the last bay with his lantern and cannot be harmed. In the third part he is the one who has run back to the pot.
-- **Tess** shoots at every glow. She says nothing in the whole fight. That is how you can tell.
+- **Tess** stays at the head of the causeway and says nothing in the whole fight. That is how you can tell. (Written: she shoots at every glow. Not built.)
 - **If you fall** you wake at the head of the causeway, wet; she has pulled you out. It stands at full strength again for the part it was in. A new line for each of the first four times, and then what got you.
 
 **The end.** It does not die. It stands still, and its throat glows once more, and it says back everything it has, very quietly, one voice after the other, like somebody emptying their pockets. Then it turns round and wades off along the wall. What hung on it lies in the water.
@@ -230,11 +230,11 @@ Names are the builder's own. The other twenty are seen as tents, smoke and voice
 
 ## The fight in numbers
 - Shares of your health, not fixed damage: kick 28%, beak 42%, run 45%, step 50%; armour takes off up to a third; parry and dodge take off all.
-- No single blow takes more than 2.5% of its health, 5% while it is open; open for 3 to 4 seconds. A good hunter needs about 5 minutes.
+- No single blow takes more than 0.8% of its health, 1.8% while it is open, and all blows of one opening together 11%. It is open for 2.6 to 3.4 seconds. So strength alone does not shorten it below about a dozen openings.
 - Nobody dies here.
 
 ## What the numbers must do
-- Level 64 to 85 asks for 180,800 XP. Steps pay 158,000, the fight 14,000, the three side stories 2,900 each: 180,700. Whoever arrives a little lower gets what is missing at the wall, so that it always opens.
+- Level 64 to 85 asks for 180,800 XP. The steps pay 152,000 (34,000 of it for the fight), the three side stories 2,900 each; the last step, the wall, gives exactly what is still missing to 85. Whoever arrives a little lower gets what is missing at the wall, so that it always opens.
 - `c5_wall` never depends on a side story.
 
 ## The place

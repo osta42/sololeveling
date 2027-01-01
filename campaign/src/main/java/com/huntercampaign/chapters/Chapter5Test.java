@@ -333,7 +333,7 @@ public final class Chapter5Test {
                   he.hurt(level.damageSources().playerAttack(hunter), 100000.0F);
                }
                float took = (before - he.getHealth()) / he.getMaxHealth();
-               check(name + ": fourteen great blows take " + Math.round(took * 100) + "%", took > 0.02F && took < 0.37F);
+               check(name + ": fourteen great blows take " + Math.round(took * 100) + "%", took > 0.1F && took < 0.27F);
                return true;
             }
          }
