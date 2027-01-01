@@ -83,7 +83,8 @@ final class Chapter5Place {
          // soft humps, and the rise one comes over
          double flat = 1.3 * (noise(x, z, 15) - 0.45) * ramp(-4, -16, x) + 6.4 * (1 - ramp(0, 24, Math.hypot(x + 66, z * 0.45)));
          if (x < -74) {
-            flat = flat * 0.5 + 0.5 * this.natural(x, z) * ramp(-74, -100, x);
+            double lean = 0.5 * ramp(-74, -100, x);
+            flat = flat * (1 - lean) + this.natural(x, z) * lean;
          }
          double y = flat * ours + this.natural(x, z) * (1 - ours);
          double water = this.mere(x, z);
@@ -493,7 +494,13 @@ final class Chapter5Place {
             this.k.set(lx - 1, g + y, lz, y == STOREY ? log(WOODS[Math.min(3, n + 1)][0], Direction.Axis.Z) : WOODS[n][1].defaultBlockState());
             this.k.set(lx, g + y, lz, ladder(Direction.EAST));
          }
-         this.k.set(lx, g + STOREY + 1, lz, AIR);
+         // two of them come up in the wall of the next storey: nothing nailed across at head height, and a rail outside
+         for (int y = 1; y <= 3; y++) {
+            this.k.set(lx, g + STOREY + y, lz, AIR);
+         }
+         if (n % 2 == 0) {
+            this.k.set(lx - 1, g + STOREY + 1, lz, WOODS[n + 1][3]);
+         }
       }
       this.k.set(cx, base + 1, cz + 4, AIR);
       this.k.spot("tower", cx + 0.5, this.feet(cx, cz + 5), cz + 5.5, 180);

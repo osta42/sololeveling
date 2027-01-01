@@ -213,9 +213,10 @@ public final class Chapter5Test {
 
    // ---------------------------------------------------------------- the place
 
+   /** A ladder is a thin thing on a wall: one fits beside it. */
    private static boolean free(BlockPos p) {
       BlockState s = level.getBlockState(p);
-      return s.getCollisionShape(level, p).isEmpty() || s.getBlock() instanceof net.minecraft.world.level.block.CarpetBlock;
+      return s.getCollisionShape(level, p).isEmpty() || s.is(Blocks.LADDER) || s.getBlock() instanceof net.minecraft.world.level.block.CarpetBlock;
    }
 
    /** Something one can stand in or on with the feet at this block. */
