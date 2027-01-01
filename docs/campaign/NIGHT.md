@@ -1,6 +1,10 @@
 # Overnight build, from 2027-01-01 02:00
 
-The owner asked for a massive overnight build. **Goal by morning: chapter 1 can be played from the cart to the last picture, on seed 3220.** After that, chapters 2 to 5 written scene by scene, and groundwork for chapter 2. The lead session joins everything on `claude/campaign`.
+The owner asked for a massive overnight build, and then: "can we build the map story and all other things and have a very solid foundation for all chapters?" This goes before the rule in `OUTLINE.md` that chapter 2 waits until chapter 1 has been played. The lead session joins everything on `claude/campaign`.
+
+1. **First wave:** chapter 1 can be played from the cart to the last picture on seed 3220, and chapters 2 to 8 are written scene by scene.
+2. **Second wave,** as builders come free: a first version of Emptyfold, Madder, the Casting Yard and the camp at the wall on the map, their people and foes, the road with its stops, and the fittings of chapters 6 to 8.
+3. **Third:** the scenes of chapter 2 and on, in order, as far as the night goes. A chapter that can be played comes before three that are begun.
 
 ## Rules for every builder
 1. Read `CLAUDE.md`, this page, `OUTLINE.md`, `CHAPTER-1.md`, `NEEDS.md` section 6, and the code in `campaign/`. Design choices are yours: decide, build on, write each down in your own doc page. Ask nobody; do not wait for the owner.
@@ -21,7 +25,7 @@ The owner asked for a massive overnight build. **Goal by morning: chapter 1 can 
 | `people` | `people/`, `client/People*`, `client/Folk*`, `tools/Folk*`, textures `entity/folk/`, talks `talk/folk_*.json`, `docs/campaign/PEOPLE.md` | Osbert, Marrit, Greer, and the townspeople, with days of their own |
 | `foes` | `foes/`, `client/Foe*`, `client/Foes*`, `tools/Foe*`, textures `entity/foes/`, talks `talk/foe_*.json`, `docs/campaign/FOES.md` | Three kinds of toll men, the Weigher, the man with the cold, the overseer's whistle |
 | `scenes` | `scenes/`, `client/Scene*`, `client/Scenes*`, talks `talk/scene_*.json`, `docs/campaign/SCENES.md` | The stage for scenes, and scenes 1 to 11 with the three side stories |
-| `writer` | `docs/campaign/CHAPTER-2.md` to `CHAPTER-5.md`, `docs/campaign/ROAD-STOPS.md` | Chapters 2 to 5 as `CHAPTER-1.md` is, and the 14 stops |
+| `writer` | `docs/campaign/CHAPTER-2.md` to `CHAPTER-8.md`, `docs/campaign/ROAD-STOPS.md` | Chapters 2 to 8 as `CHAPTER-1.md` is, and the 14 stops |
 
 ## What they agree on
 - **A place** puts itself into `Places.ALL` in its own `init()` and builds with the same result every time; it takes its ground from `SEED.md`, fits itself to the real height, and sets its `Spots`. It must also build on a flat field (give `build` an origin of its own inside the class) so that it can be tried without the land.
