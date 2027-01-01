@@ -127,7 +127,7 @@ State of 1 January 2027.
 | Listening for the mist, Vael, the six bosses, the floors, the ending | yes | yes | yes: a win written down by the two mods themselves is noticed (six bosses, Vael, eight floors). **Nobody has fought them in a test** |
 | Opening the next floor of the road | yes | yes | yes, and that the last one is never given away |
 | The bell on Osbert's hook, rung by hand | yes | yes | on the field |
-| The long evening | yes | yes | on the field, and looked at in the plain town of the scene field; **not in the real Threescore** |
+| The long evening | yes | yes | on the field, and looked at in the real Threescore |
 | Waking at the last fire after a fall | yes | yes | no |
 | Lines on the way at the side places | yes | yes | no |
 | Greer in the throne room, the harder telling | yes | as a duel of three blows that one can read and step out of; not a whole fight like chapter 4's | on the field |
@@ -141,7 +141,9 @@ State of 1 January 2027.
 
 **Stand-ins:** none are left. Wat, Hesper and Ivo have bodies of their own since chapters 2, 3 and 5 are joined, and these are used everywhere. The table `EndingFolk` keeps the old names, in case a look is ever taken out.
 
-**Choices of 1 January (change them freely):** the town sent Ruddock away with boots, a loaf and the road north, by a show of hands; Osbert says so at the table. Sella has eaten already and only stands behind her boy's chair. On this evening a chain with lanterns hangs from lamp to lamp over the table.
+**Choices of 1 January (change them freely):** the town sent Ruddock away with boots, a loaf and the road north, by a show of hands; Osbert says so at the table. Sella has eaten already and only stands behind her boy's chair. On this evening a chain with lanterns hangs from lamp to lamp over the table. The hunter sits down on the bench, and Tess sits across; she has nothing in her hand. Lamps stand on the stones round the table as long as the evening lasts. Osbert and Marrit wait beside the bell post, not before it. The cook stays on her feet: it is the one chair too few. When the card at the end is over, everybody is back on the ground beside the table.
+
+**Who else comes to the last table** follows from the choice at the pin in chapter 4: the ploughman and the lace girl, or the sorter and the bellows boy (CHAPTER-4). The longest evening has thirteen lines at the table, about 75 seconds. So that nobody has to listen to all of them in a row, the talk with Greer, or about Greer, now comes in the middle, before the line about the cloth. Any line can be skipped like everywhere else.
 
 **Words of earlier chapters** are read in one table, `EndingWords`, anew at each step: `ruddock.end`, `foes.cold`, `c2.wat`, `c3.phial`, `c3.book`, `c4.end` (`broken` or `rung`), `ivo.end`. Whoever jumps in without them gets a story that holds together.
 
@@ -152,4 +154,6 @@ Looked at on the land of seed 3220, with Hollow Crown in the test game: 24 pictu
 - Put right after the first pictures: the fire scene stood in a dark corner (now before the hearth of the corner room); two people stood in the same place; before the castle the crowd stood inside the hollow stairs; at the pass the spot lay on the edge of a tent platform.
 - People now stand only where they can be seen from the spot, and no two on the same place.
 - **The camps on the road are empty** unless the hunter takes the System's offer to clear them. So a talk there is not disturbed; if the hunter has accepted, the fight comes first.
+- Second look, 1 January, evening and night in Threescore too: the lift hall had nothing in it that said somebody waits (now a lamp, a blanket, a kettle); the crowd in the great hall stood in a row (now a half circle about the stone); grass hid people's legs before the castle (trodden down for the scene); the health frame of the System stood over everybody one looked at (not over people of the story any more).
+- The System no longer asks whether to clear a camp while a scene is being played in it (`c6_inn`, `c6_night`, `c6_foot`, `c7_pass`); it may ask afterwards.
 - For these pictures the world was on Peaceful and the bosses were only said to be won.

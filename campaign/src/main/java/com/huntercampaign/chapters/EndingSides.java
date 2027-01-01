@@ -107,7 +107,7 @@ final class EndingSides {
          }
       }
       THINGS.getOrDefault(hunter.getUUID(), Map.of()).forEach((name, thing) -> {
-         if (!thing.isRemoved() && (name.equals("post") || story.holds("c7.houses=ask"))) {
+         if (!thing.isRemoved() && story.holds(name.equals("post") ? "c7.post=has" : "c7.houses=ask")) {
             marks.add(new Scenes.Mark(thing.getX(), thing.getY() + 1.3, thing.getZ(), -1, Scenes.Mark.SIDE));
          }
       });
@@ -247,7 +247,7 @@ final class EndingSides {
          return false; // another hunter's
       }
       if (name.equals("post")) {
-         return Talk.open(hunter, one, "c7_post_wall");
+         return Story.of(hunter).holds("c7.post=has") && Talk.open(hunter, one, "c7_post_wall");
       }
       house(hunter, name, one);
       return true;

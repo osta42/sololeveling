@@ -242,15 +242,18 @@ final class Ending8 {
          return p.at("town.table.1", 3.0);
       });
       s.act(p -> sit(p, p.hunter, "town.table.1", -0.35));
+      s.act(Ending8::seated);
       s.way();
       for (String[] one : LINES) {
+         if (one[2].equals(ASKS)) { // in the middle the hunter is asked something: nobody listens to a dozen people in a row
+            s.when("e.trust=yes", w -> EndingFolk.talk(w, "greer", "c8_greer", "c8.greer"));
+            s.when("e.trust=no", w -> EndingFolk.talk(w, "hesper", "c8_hesper", "c8.greer"));
+         }
          if (one[2].equals("wat.mum")) {
             s.when(one[0], w -> w.act(Ending8::mother));
          }
          s.when(one[0], w -> tune(w, one[1], one[2]));
       }
-      s.when("e.trust=yes", w -> EndingFolk.talk(w, "greer", "c8_greer", "c8.greer"));
-      s.when("e.trust=no", w -> EndingFolk.talk(w, "hesper", "c8_hesper", "c8.greer"));
       EndingFolk.talk(s, "tess", "c8_tess", "c8.after");
       tuned(s, 60);
       s.sky(14200L, 200, 13900L, 19000L);
@@ -264,6 +267,8 @@ final class Ending8 {
       s.done().add();
    }
 
+   /** Before this line comes the talk with Greer, or about her. */
+   private static final String ASKS = "cloth.colour";
    /** When, who, which line. In this order. */
    private static final String[][] LINES = {
       {"", "tess", "sit"},
@@ -353,7 +358,7 @@ final class Ending8 {
    /** Everybody who is left to sit there, out of the doors and up the street. */
    private static void table(Play p) {
       Story story = p.story();
-      List<String> who = new ArrayList<>(List.of("osbert", "marrit", "posy", "cook"));
+      List<String> who = new ArrayList<>(List.of("osbert", "marrit", "posy"));
       who.add("hesper");
       if (story.holds("e.trust=yes")) {
          who.add("greer");
@@ -381,7 +386,7 @@ final class Ending8 {
          if (body != null && body.distanceTo(p.hunter) < 40.0F) {
             Spots.Spot at = p.spot(name);
             p.actor(EndingFolk.of(one)); // the scene's own now, and given back at its end
-            p.notes.put("sits." + one, body);
+            p.notes.put("sits." + name, body);
             body.walk(at.at(), at.yaw(), 1.3).hold(Stance.EAT);
          } else {
             EndingFolk.bring(p, one, name, 0.0, 0.0, 0.0F, Stance.EAT);
@@ -392,18 +397,30 @@ final class Ending8 {
       }
       // and when it is over nobody is left standing on the bench
       EndingBridge.after(p, () -> {
-         for (Folk one : p.level().getEntitiesOfClass(Folk.class, new net.minecraft.world.phys.AABB(p.spot("town.table.4").at(), p.spot("town.table.11").at()).inflate(4.5, 1.5, 1.2))) {
-            Vec3 down = EndingSpots.free(p.level(), one.position().subtract(Vec3.directionFromRotation(0.0F, one.getYRot()).scale(1.6)).subtract(0.0, 0.5, 0.0), 1);
-            if (down != null) {
-               one.moveTo(down.x, down.y, down.z, one.getYRot(), 0.0F);
+         List<Vec3> seats = java.util.stream.IntStream.rangeClosed(1, 14).mapToObj(i -> "town.table." + i).filter(p::has).map(at -> p.spot(at).at()).toList();
+         for (Folk one : p.level().getEntitiesOfClass(Folk.class, p.hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> seats.stream().anyMatch(at -> at.distanceTo(one.position()) < 1.2))) {
+            Vec3 down = EndingSpots.free(p.level(), one.position().subtract(Vec3.directionFromRotation(0.0F, one.getYRot()).scale(1.6)).subtract(0.0, 0.5, 0.0), 2);
+            if (down != null) { // made anew there: whoever has no home here keeps to the place they were made at, and that was the bench
+               com.huntercampaign.people.People.make(p.level(), one.who(), new Spots.Spot(down, one.getYRot())).free();
             }
          }
       });
+      EndingFolk.bring(p, "cook", "town.table.7", -1.9, 0.0, 0.0F, Stance.STAND); // on her feet, she always is; and there is one chair too few
       String across = p.has("town.table." + ACROSS) ? "town.table." + ACROSS : "town.table.1";
       net.minecraft.world.entity.Mob tess = p.bring("tess", p.spot(across));
       hands(p);
       if (!across.endsWith(".1")) {
          sit(p, tess, across, -0.95);
+      }
+   }
+
+   /** Whoever is still on the way when the hunter sits down (the steps of the square can hold somebody up for ever) is at the table now. */
+   private static void seated(Play p) {
+      hands(p);
+      for (int i = 1; i <= 14; i++) {
+         if (p.notes.get("sits.town.table." + i) instanceof Folk late && !late.there()) {
+            late.place(p.spot("town.table." + i)).hold(Stance.EAT);
+         }
       }
    }
 
@@ -423,7 +440,7 @@ final class Ending8 {
 
    /** Nobody brings a crossbow to supper. */
    private static void hands(Play p) {
-      if (p.actor("tess") instanceof com.huntercampaign.Tess tess && !tess.emptyHanded) {
+      if (p.actor("tess") instanceof com.huntercampaign.Tess tess) {
          tess.emptyHanded = true;
          EndingBridge.after(p, () -> tess.emptyHanded = false);
       }
