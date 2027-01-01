@@ -7,16 +7,17 @@ bash campaign/tools/compile.sh || exit 1
 [ $# -eq 0 ] && set -- scenes foes town pit people ruddock tess
 run="campaign/run"; mkdir -p "$run"; queue="$run/tests-queue"; rm -rf "$queue"; mkdir "$queue"; i=10
 for t in "$@"; do i=$((i + 1)); echo "$t" > "$queue/$i"; rm -f "$run/test-$t.txt"; done
+named() { case $1 in sceneswatch) echo "scenes watch" ;; scenesreal) echo "scenes real" ;; *) echo "$1" ;; esac; }
 lane() {
   for q in "$queue"/[0-9][0-9]; do
     mv "$q" "$queue/$1-$(basename "$q")" 2>/dev/null || continue
-    t="$(cat "$queue/$1-$(basename "$q")")"; log="$run/test-$t.txt"
+    t="$(cat "$queue/$1-$(basename "$q")")"; log="$run/test-$t.txt"; n="$(named $t)"
     case $t in ruddock) task=":campaign:runRuddockServer" ;; tess) task=":campaign:runTessServer" ;; *) task=":campaign:runFieldServer -Pfield=$t" ;; esac
     LIMIT=6m NEED=5 bash hollowcrown/tools/test-game.sh $task > "$log" 2>&1
-    end="$(grep -E "(\[field $t\]|$t test\]) (PASSED|FAILED)" "$log" | tail -1 | sed -E 's/.*(PASSED|FAILED)/\1/')"
+    end="$(grep -E "(\[field $n\]|$t test\]) (PASSED|FAILED)" "$log" | tail -1 | sed -E 's/.*(PASSED|FAILED)/\1/')"
     echo "$t: ${end:-NO RESULT, see $log}"
-    grep -E "(\[field $t\]|$t test\]) FAIL " "$log" | sed 's/.*\] FAIL/   FAIL/' | cut -c1-220
+    grep -E "(\[field $n\]|$t test\]) FAIL " "$log" | sed 's/.*\] FAIL/   FAIL/' | cut -c1-220
   done
 }
 lane a & sleep 1; lane b & wait
-bad=0; for t in "$@"; do grep -qE "(\[field $t\]|$t test\]) PASSED" "$run/test-$t.txt" || bad=1; done; rm -rf "$queue"; exit $bad
+bad=0; for t in "$@"; do n="$(named $t)"; grep -qE "(\[field $n\]|$t test\]) PASSED" "$run/test-$t.txt" || bad=1; done; rm -rf "$queue"; exit $bad

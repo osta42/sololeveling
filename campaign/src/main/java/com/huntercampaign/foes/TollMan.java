@@ -39,6 +39,7 @@ public class TollMan extends Foe {
    /** On duty: which post is his, and where he has been sent in between. */
    int post = -1, looking;
    Vec3 sent;
+   private Vec3 heading, stood;
    boolean flees = true;
 
    public TollMan(EntityType<? extends TollMan> type, Level level, int kind) {
@@ -422,6 +423,25 @@ public class TollMan extends Foe {
       return true;
    }
 
+   /** He climbs down steps and never drops further: the lamp brackets under the benches are two and three blocks down, and nobody gets off them again. */
+   @Override
+   public int getMaxFallDistance() {
+      return 1;
+   }
+
+   /** On duty he looks for his way across the whole Pit (posts lie up to 90 blocks of walking apart); in a fight only as far as he sees. */
+   @Override
+   protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(net.minecraft.world.level.Level level) {
+      return new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(this, level) {
+         @Override
+         protected net.minecraft.world.level.pathfinder.Path createPath(java.util.Set<net.minecraft.core.BlockPos> targets, int offset, boolean up, int accuracy, float range) {
+            boolean duty = TollMan.this.mode == DUTY;
+            this.setMaxVisitedNodesMultiplier(duty ? 8.0F : 1.0F);
+            return super.createPath(targets, offset, up, accuracy, duty ? 192.0F : range);
+         }
+      };
+   }
+
    private void duty(ServerPlayer one) {
       Watch watch = Watch.of(one);
       if (watch == null) {
@@ -456,11 +476,16 @@ public class TollMan extends Foe {
       }
       Vec3 to = this.sent != null ? this.sent : this.home;
       if (to.distanceToSqr(this.position()) > 1.6) {
-         if (this.tickCount % 10 == 0 || this.getNavigation().isDone()) {
-            this.getNavigation().moveTo(to.x, to.y, to.z, this.sent != null ? 1.15 : 0.85);
+         if ((this.tickCount + this.getId()) % 20 == 0 && this.getNavigation().isDone() || to != this.heading) {
+            this.heading = to;
+            this.getNavigation().moveTo(this.getNavigation().createPath(net.minecraft.core.BlockPos.containing(to), 0), this.sent != null ? 1.15 : 0.95); // to the very block: one beside it is not his post
          }
-         // a way he cannot find, and nobody looking: he has arrived
-         if (++this.lost > 400 && (one.distanceToSqr(this) > 24.0 * 24.0 || !one.hasLineOfSight(this))) {
+         if (this.stood == null || this.position().distanceToSqr(this.stood) > 2.25) {
+            this.stood = this.position(); // he gets on
+            this.lost = 0;
+         }
+         // no step further for ten seconds, and nobody looking: he has arrived
+         if (++this.lost > 200 && (one.distanceToSqr(this) > 24.0 * 24.0 || !one.hasLineOfSight(this))) {
             this.lost = 0;
             this.teleportTo(to.x, to.y, to.z);
          }
