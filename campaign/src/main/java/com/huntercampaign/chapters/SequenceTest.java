@@ -82,7 +82,7 @@ public final class SequenceTest {
    private static ServerLevel level;
    private static FakePlayer hunter;
    private static boolean started, finished;
-   private static int passed, failed, inStep, whole, stood, died;
+   private static int passed, failed, inStep, whole, stood, died, warm;
    private static String step = "", beatWas = "";
    private static final Map<String, Integer> ASKED = new HashMap<>();
    private static final Set<String> SAID = new HashSet<>();
@@ -379,6 +379,10 @@ public final class SequenceTest {
       whole++;
       inStep++;
       level.getChunkSource().move(hunter); // the chapters' own fields are always awake; here only the land round the hunter is
+      if (whole == 1 && warm++ < 200) { // the land round somebody who has just come in is still being read
+         whole = inStep = 0;
+         return;
+      }
       if (!hunter.isAlive()) { // a test hunter has no screen to wake from; whoever plays would begin again at the last mark
          died++;
          var by = hunter.getLastDamageSource();

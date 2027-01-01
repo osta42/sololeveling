@@ -17,7 +17,7 @@ for part in "$@"; do
   log="campaign/run/sequence-$part.txt"
   LIMIT="${LIMIT:-6m}" NEED=6 bash hollowcrown/tools/test-game.sh :campaign:runSequenceServer -Ppart="$part" > "$log" 2>&1
   echo "part $part: $(grep -E "\[field sequence\] (PASSED|FAILED)" "$log" | tail -1 | sed 's/.*\[field sequence\] //')"
-  grep -qE "\[field sequence\] PASSED" "$log" || { bad=1; [ "$chain" = all ] && fresh; # what failed is not handed on
+  grep -qE "\[field sequence\] PASSED" "$log" || { bad=1; [ "$chain" = all ] && ! grep -q "ok .*is played to its end" "$log" && fresh; # who did not get through is not handed on
     grep -qE "\[field sequence\] FAILED" "$log" || echo "   NO RESULT, see $log"; }
   grep -E "\[field (sequence|scenes real|chapter[2-5]|ending)\] (FAIL |arrival|played|jumped|the hunter died|the knitter)" "$log" | sed -E 's/.*\[field ([a-z0-9 ]+)\]/   \1:/' | cut -c1-260
 done
