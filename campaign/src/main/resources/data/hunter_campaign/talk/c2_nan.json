@@ -1,0 +1,12 @@
+{
+  "who": "Old Nan",
+  "start": "ask",
+  "nodes": {
+    "ask": {
+      "say": ["You've been out that way. Inwards. Did you see my boy? Big fellow. Slow. Kind to horses."],
+      "answers": [{"say": "I saw him. He's eating well.", "to": "told", "set": {"c2.nan.end": "told"}, "do": "c2.nan"}, {"say": "No. I'm sorry.", "to": "kept", "set": {"c2.nan.end": "kept"}, "do": "c2.nan"}]
+    },
+    "told": {"say": ["Eating.", "He told you not to tell me, didn't he? He's a fool. He gets it from me. Sit down. Tell it again, slowly."], "answers": [{"say": "He was sitting by a fire."}]},
+    "kept": {"say": ["You're a bad liar. That's all right. It means he's alive, and that he's ashamed, and I can wait for the one if I have the other."], "answers": [{"say": "He'll write."}]}
+  }
+}

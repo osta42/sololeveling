@@ -1,0 +1,8 @@
+{
+  "who": "The lace girl",
+  "start": "hello",
+  "nodes": {
+    "hello": {"say": ["I thought I was going mad, you know. For a whole year! I made eleven yards of lace, all crooked.", "Then Greer sat down beside me and said, \"Loud tonight.\" I cried on her hat."], "answers": [{"say": "And now?", "to": "now"}, {"say": "Poor hat."}]},
+    "now": {"say": ["Now I'm one of twenty-four who are mad in exactly the same way. It's ever so much nicer."], "answers": [{"say": "I can see that."}]}
+  }
+}

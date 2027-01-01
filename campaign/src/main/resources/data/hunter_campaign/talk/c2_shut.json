@@ -1,0 +1,19 @@
+{
+  "who": "Tess",
+  "start": "room",
+  "nodes": {
+    "room": {
+      "say": ["Somebody was ill here, for a long time. Look at the bed. She couldn't have walked. So they ... Oh.", "There's a page under the flower. Shall I?"],
+      "answers": [{"say": "Read it.", "to": "page"}]
+    },
+    "page": {
+      "say": ["\"They have all gone, and I told them to. I have asked the boy to bring in the straw man from the top field. I like a face at the window.\"", "\"I put my husband's coat on him. I lay for two again. He is no trouble.\""],
+      "answers": [{"say": "Is there more?", "to": "last"}]
+    },
+    "last": {
+      "say": ["\"If I am not here in the morning, somebody must go on laying the table. Else they will think nobody waited.\"", "That's all. ... The flower's fresh, you know."],
+      "answers": [{"say": "It's still doing it. For her.", "set": {"c2.shut": "yes"}, "do": "c2.shut"}, {"say": "(Close the door quietly.)", "set": {"c2.shut": "yes"}, "do": "c2.shut"}]
+    }
+  },
+  "passing": {"door": ["Every door in this village is open. This one isn't."]}
+}

@@ -1,0 +1,9 @@
+{
+  "who": "Tess",
+  "start": "what",
+  "nodes": {
+    "what": {"say": ["What?"], "answers": [{"say": "He moved.", "to": "straw", "set": {"c2.moved": "told"}}, {"say": "Nothing.", "to": "nothing", "set": {"c2.moved": "kept"}}]},
+    "straw": {"say": ["It's straw. Straw is exactly the thing that doesn't."], "answers": [{"say": "The other arm was up."}]},
+    "nothing": {"say": ["You've got a face like a horse that's seen a bag. Nothing, then."], "answers": [{"say": "Nothing."}]}
+  }
+}

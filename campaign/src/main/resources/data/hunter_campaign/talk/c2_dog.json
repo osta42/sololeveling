@@ -1,0 +1,14 @@
+{
+  "who": "The dog at the gate",
+  "start": "ball",
+  "nodes": {
+    "ball": {
+      "say": ["He looks at the ball. He looks at the road. He looks at the ball."],
+      "answers": [{"say": "Come with me.", "set": {"c2.dog": "mine"}, "do": "c2.dog"}, {"say": "Go and find Wat.", "set": {"c2.dog": "wat"}, "do": "c2.dog", "if": "c2.loft"}, {"say": "(Throw it, and let him stay.)", "set": {"c2.dog": "stays"}, "do": "c2.dog"}]
+    }
+  },
+  "passing": {
+    "liar": ["That's the dog. Listen to him. As if they were all just coming round the corner. ... Liar."],
+    "ball": ["A leather ball. Chewed. Somebody has a dog who's missing this."]
+  }
+}

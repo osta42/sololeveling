@@ -1,0 +1,47 @@
+{
+  "who": "Tess",
+  "start": "road",
+  "nodes": {
+    "road": {
+      "say": [{"if": "where=emptyfold", "say": "Emptyfold. Ivo ate there. You have a horse called Receipt. That's the whole of it."},
+        {"if": "where=lodger", "say": "Something lives in that village, and it isn't the village. A woman in grey hit it. We like her so far."},
+        {"if": "where=madder", "say": "They walked inwards, all of them, and Ivo with them. Next is Madder. And there's a boy."}],
+      "answers": [{"say": "Right. Let's go."}]
+    }
+  },
+  "passing": {
+    "hill": ["One. Out of eleven. Well, somebody's in."],
+    "ride": ["Three days on foot, he said. He didn't say there'd be nothing to look at."],
+    "faster": ["Ride a bit faster, though."],
+    "stone": ["Wait. That's a post stone. Carriers leave each other notes in those."],
+    "gate": ["Good evening! ... Hello? It's the middle of the day, Tess. Hello!"],
+    "table": ["They all got up. Nobody knocked anything over. You don't get up like that if you're frightened."],
+    "smoke": ["Hello? We're... Hello? It's hot. Who cooks and then goes out?"],
+    "well": ["No footprints. Lines, as from a broom. Somebody sweeps the road."],
+    "back": ["Let's sit down a moment. At the table. Nobody will mind."],
+    "taken": ["Those weren't there."],
+    "place": ["One chair's free, and there's a candle lit. I'd rather it was for you."],
+    "what": ["What? Where? That? It was there all along, wasn't it?"],
+    "nothing": ["There's nothing. You keep turning round. Stop it, I'm starting too."],
+    "behind": ["Behind you! Now!"],
+    "stare": ["Stop staring at it! It likes that!"],
+    "caught": ["That's it! It can't bear being looked at. Hit it!"],
+    "fell1": ["You're in the barn. It carried you. It put a blanket on you, and I don't know how I feel about that."],
+    "fell2": ["Barn again. It tucked you in this time. I let it. I had a pitchfork ready, for the record."],
+    "fell3": ["It left you soup. I tried it. It needs salt. Get up."],
+    "fell4": ["It's started laying a place for me too. So do hurry up."],
+    "fell": ["Up you get. It's straightening the forks again."],
+    "by.back": ["Look away, listen for the spoons, and turn round late. Not at once. Late."],
+    "by.dark": ["When it's dark for a moment, don't look for it. It'll be in front of you. Step aside."],
+    "by.plate": ["It throws plates if you only stare. Look away now and then. Or send the plate back."],
+    "by.pinch": ["The others pinch. Leave them. It's the one with the blue scarf."],
+    "sat": ["It laid a place for you, you know. The whole time."],
+    "sat.shut": ["It never wanted to hurt anybody. It wanted her to have company. Somebody should have told it."],
+    "cap": ["That's his cap. That's his post cap. He left it at his place, as if he'd be back for it."],
+    "quiet": ["I'm not angry. Ask me again in a mile."],
+    "brave": ["That was the right thing. It was also horrible. Both."],
+    "chimneys": ["Don't count aloud. It's bad luck. ... How many did you get?"],
+    "madder": ["Madder. That's the dyers' town. He'd have liked that. He only ever owned one colour."],
+    "start": ["Bags are on. Say goodbye to your bed."]
+  }
+}

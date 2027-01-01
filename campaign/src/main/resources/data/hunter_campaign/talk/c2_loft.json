@@ -1,0 +1,18 @@
+{
+  "who": "Wat",
+  "start": "wat",
+  "nodes": {
+    "wat": {
+      "say": ["I'm Wat. I live here. Not in the barn. HERE.", "It lays the table every evening. It puts them in their chairs and it takes them out again. It does the cooking.", "I eat it. It's good. Is that bad?"],
+      "answers": [{"say": "No.", "to": "wants"}, {"say": "I'd have eaten it too.", "to": "wants"}, {"say": "What does it want?", "to": "wants"}]
+    },
+    "wants": {
+      "say": ["It wants everybody to sit down.", "It's got my mum's scarf on. The blue one. That's how you tell it from the others, if it sits among them."],
+      "answers": [{"say": "Where did they all go, Wat?", "to": "gone"}, {"say": "I'll get the scarf back.", "to": "gone"}]
+    },
+    "gone": {
+      "say": ["I'll tell you when it's gone. Not while it's listening."],
+      "answers": [{"say": "Then I'll see to it.", "set": {"c2.loft": "yes"}}]
+    }
+  }
+}

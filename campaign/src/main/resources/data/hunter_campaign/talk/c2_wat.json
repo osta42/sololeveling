@@ -1,0 +1,22 @@
+{
+  "who": "A voice in the hay",
+  "start": "voice",
+  "nodes": {
+    "voice": {
+      "say": ["Stop there. Say something only a person would say."],
+      "answers": [{"say": "My feet hurt.", "to": "feet"}, {"say": "I'm told I snore.", "to": "snore"}, {"say": "That's a very big coat.", "to": "coat"}]
+    },
+    "feet": {"say": ["... All right. It never says that."], "answers": [{"say": "Can I come up?", "set": {"c2.voice": "yes"}}]},
+    "snore": {"say": ["Who told you? ... All right. It hasn't got anybody who'd tell it."], "answers": [{"say": "Can I come up?", "set": {"c2.voice": "yes"}}]},
+    "coat": {"say": ["It's my dad's. I'm growing into it. ... All right. It's only ever polite."], "answers": [{"say": "Can I come up?", "set": {"c2.voice": "yes"}}]}
+  },
+  "passing": {
+    "dont": ["Don't sit down! It'll think you're staying!"],
+    "ladder": ["I'll let the ladder down. Don't bring it up with you."],
+    "scarf": ["It's hiding in them! It's got my mum's scarf on! THE BLUE ONE!"],
+    "wrong": ["Not that one! THE BLUE SCARF!"],
+    "dark": ["It's putting the lights out! It does that when it's sad!"],
+    "begin": ["Look away from it! Go on! LOOK AT ME!"],
+    "done": ["Is it ... Did it sit down by itself?"]
+  }
+}

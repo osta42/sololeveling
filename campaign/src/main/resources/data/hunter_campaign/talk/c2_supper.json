@@ -1,0 +1,37 @@
+{
+  "who": "Wat",
+  "start": "mine",
+  "nodes": {
+    "mine": {
+      "say": ["That's my mum's chair. This one's mine. I kept it free. I told it, that one's taken.", "It was a Thursday. The post came, so there was cake."],
+      "answers": [{"say": "Ivo.", "to": "ivo"}, {"say": "(Wait.)", "to": "ivo"}]
+    },
+    "ivo": {
+      "say": ["He sat there. He was tired. Everybody was talking, and then it was quiet, like it is sometimes.", "And he put down his fork and said: \"Does anybody else hear that?\""],
+      "answers": [{"say": "And then?", "to": "yes"}],
+      "do": "c2.candles1"
+    },
+    "yes": {
+      "say": ["Nobody said anything. And then the smith said, \"Yes.\" And then old Annie. And then my dad.", "And then ALL of them. They'd heard it for years. Every one of them thought they were the only one.", "They laughed. My mum cried, and she laughed too. I'd never seen them like that."],
+      "answers": [{"say": "They weren't alone with it.", "to": "up"}, {"say": "Nobody made them go?", "to": "up"}],
+      "do": "c2.candles2"
+    },
+    "up": {
+      "say": ["Nobody made them. They got up. Mum said, \"Get your coat, Wat.\" They went out by that road, singing.", "I said I couldn't hear it. I said it because I wanted to stay. I can hear it."],
+      "answers": [{"say": "I know. So can I.", "to": "back", "set": {"c2.same": "yes"}}, {"say": "You could have gone with them.", "to": "could"}],
+      "do": "c2.candles3"
+    },
+    "could": {"say": ["Then there'd be nobody here when they come back."], "answers": [{"say": "(Nod.)", "to": "back"}]},
+    "back": {
+      "say": ["Are they coming back?"],
+      "answers": [{"say": "No. I don't think so.", "to": "no", "set": {"c2.truth": "no"}}, {"say": "I don't know.", "to": "know", "set": {"c2.truth": "unknown"}}, {"say": "Not by themselves. We'll look for them.", "to": "look", "set": {"c2.truth": "look"}}]
+    },
+    "no": {"say": ["... Nobody ever said it. Greer said, \"We'll see.\" Thank you."], "answers": [{"say": "(Stay sitting beside him.)", "set": {"c2.told": "yes"}}]},
+    "know": {"say": ["That's what I think too. I think I don't know. It's a horrible thing to think on your own."], "answers": [{"say": "(Stay sitting beside him.)", "set": {"c2.told": "yes"}}]},
+    "look": {"say": ["Ivo left his cap under the plate. There's a bit of paper in it. It says MADDER NEXT.", "I didn't tell it. I didn't tell anybody."], "answers": [{"say": "(Stay sitting beside him.)", "set": {"c2.told": "yes"}}]}
+  },
+  "passing": {
+    "scarf": ["It still smells of her. And of straw."],
+    "cap": ["There's his cap, under the plate. There's a bit of paper in it. MADDER NEXT."]
+  }
+}

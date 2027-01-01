@@ -1,0 +1,12 @@
+{
+  "who": "Wat",
+  "start": "hello",
+  "nodes": {
+    "hello": {
+      "say": [{"if": "!c2.dog=wat", "say": "Posy says I'm allowed to count the chimneys on Tuesdays. She does all the other days."}, {"if": "c2.dog=wat", "say": "He sleeps on my feet. He still barks at the road. I told him he's a liar. He doesn't mind."}, "There's a boy here who can whistle through a door. Through a whole door!"],
+      "answers": [{"say": "Do you sleep?", "to": "sleep"}, {"say": "Show me the whistle.", "to": "whistle"}, {"say": "See you later, Wat."}]
+    },
+    "sleep": {"say": ["Till midnight. Then I sit on the step. You do too. I saw you."], "answers": [{"say": "I'll leave room on the step."}]},
+    "whistle": {"say": ["I can't yet. I only do wind."], "answers": [{"say": "Wind's a start."}]}
+  }
+}

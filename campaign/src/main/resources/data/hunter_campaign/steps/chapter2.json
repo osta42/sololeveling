@@ -1,0 +1,17 @@
+{
+  "chapter": "Chapter Two",
+  "name": "Emptyfold",
+  "steps": [
+    {"id": "c2_plan", "goal": "Meet Tess at the end of the street", "where": "emptyfold", "xp": 300, "journal": "We set out for Emptyfold, three days east. Ivo ate there every second Thursday, with forty-one people at one table."},
+    {"id": "c2_bar", "goal": "Take the road to Emptyfold", "where": "emptyfold", "xp": 600, "journal": "One toll man stood on the road alone, behind a plank on two barrels. I have a horse now. He is called Receipt."},
+    {"id": "c2_road", "goal": "Ride on to Emptyfold", "where": "emptyfold", "xp": 900, "journal": "Nothing grows in the fields out here. There was a straw man in one of them. I think he moved. Tess found a note of Ivo's: do stay for supper."},
+    {"id": "c2_village", "goal": "Find somebody in Emptyfold", "where": "emptyfold", "xp": 1200, "journal": "The table is laid and the doors stand open. There is hot soup, and nobody. When we came back, straw people sat in all the chairs but one. A child called from the barn: don't sit down."},
+    {"id": "c2_cross", "goal": "Get to the long barn", "where": "lodger", "xp": 1300, "journal": "Something tall lives here. It only moves when I do not look. A woman in grey struck it once, and it flew twenty steps."},
+    {"id": "c2_greer", "goal": "Eat with Greer Averill", "where": "lodger", "xp": 1300, "journal": "Greer Averill gathers people who hear the bell. She feeds them. At midnight four of us lifted our heads, and for once I was not the only one. Tess looked into the fire."},
+    {"id": "c2_wat", "goal": "Find the boy in the long barn", "where": "lodger", "xp": 900, "journal": "Wat is ten and has been here alone. The thing in the village cooks for him. It wears his mother's blue scarf. He will tell me the rest when it is gone."},
+    {"id": "c2_lodger", "goal": "Bring down the Lodger", "where": "lodger", "xp": 4500, "journal": "The Lodger sat down in the last free chair, and then it was only straw and some clothes. It had laid a place for me the whole time."},
+    {"id": "c2_supper", "goal": "Hear what Wat has to tell", "where": "madder", "xp": 1600, "journal": "Nobody took them. They all heard the bell, and each thought they were the only one. One evening they said so, and got up, and went together. Ivo went with them, to Madder."},
+    {"id": "c2_choice", "goal": "Decide where Wat goes", "where": "madder", "xp": 900, "journal": "Wat could not stay. I told him so myself."},
+    {"id": "c2_home", "goal": "Go home to Threescore", "where": "madder", "xp": 1500, "journal": "We counted the chimneys again. Next is Madder, where the dyers live."}
+  ]
+}

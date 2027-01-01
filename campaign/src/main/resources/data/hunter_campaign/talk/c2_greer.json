@@ -1,0 +1,22 @@
+{
+  "who": "Greer Averill",
+  "start": "door",
+  "nodes": {
+    "door": {
+      "say": ["You were looking at it. Everybody does. It wants to be looked at.", "Look AWAY, listen for the spoons, and turn round at the last moment. It hates that.", "Good evening. We've nearly met."],
+      "answers": [{"say": "You were in Threescore. At the lamp.", "to": "lamp"}, {"say": "Is it dead?", "to": "dead"}]
+    },
+    "lamp": {"say": ["I was. You had people round you and a full plate. One doesn't break into that."], "answers": [{"say": "And now?", "to": "eat"}]},
+    "dead": {"say": ["No. Only cross. It'll spend the night picking itself up. Nobody comes to harm before tomorrow."], "answers": [{"say": "And until then?", "to": "eat"}]},
+    "eat": {"say": ["Now you come and eat something. My camp's out by the road. Both of you."], "answers": [{"say": "Gladly.", "set": {"c2.met": "yes"}}]}
+  },
+  "passing": {
+    "way": ["I don't sleep inside the ring. It folds the blankets."],
+    "boy": ["There's a boy in that barn. He won't come down to me. I think I smiled too much."],
+    "tess": ["It's worse for the one who can't. Everybody forgets to say so."],
+    "good": ["Well. Would you look at that. It took me four tries, the first time."],
+    "ours": ["Sixteen of us now, when he's had his soup. Come and see us one day. There's a chair."],
+    "theirs": ["Then he'll need somebody at midnight. See that it's you."],
+    "off": ["I'll be further in. People who hear it always end up further in."]
+  }
+}

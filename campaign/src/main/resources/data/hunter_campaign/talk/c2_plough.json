@@ -1,0 +1,16 @@
+{
+  "who": "The ploughman",
+  "start": "from",
+  "nodes": {
+    "from": {
+      "say": [{"if": "!c2.nan", "say": "Threescore, are you? Is old Nan still on her feet? Red scarf. Stick. She's my mother."}, {"if": "c2.nan", "say": "Is there more soup? There's always more soup. That's what I like about it here."}],
+      "answers": [{"say": "She's well. She never mentioned you.", "to": "wrote", "if": "!c2.nan"}, {"say": "I'll leave you to it."}]
+    },
+    "wrote": {
+      "say": ["No. She wouldn't. I got up one night and went, and I never wrote. What does one write?", "Don't tell her you met me. Would you? It's kinder."],
+      "answers": [{"say": "I won't say a word.", "to": "good", "set": {"c2.nan": "promised"}}, {"say": "I can't promise you that.", "to": "bad", "set": {"c2.nan": "open"}}]
+    },
+    "good": {"say": ["Thank you. I'll write. I've got the paper. I've had it since spring."], "answers": [{"say": "Write soon."}]},
+    "bad": {"say": ["No. I suppose not. ... If you do: say I'm eating. She'll ask that first."], "answers": [{"say": "I'll say it."}]}
+  }
+}

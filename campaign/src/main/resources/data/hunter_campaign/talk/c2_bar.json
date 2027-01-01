@@ -1,0 +1,24 @@
+{
+  "who": "Toll man",
+  "start": "halt",
+  "nodes": {
+    "halt": {
+      "say": ["Halt. Toll. One... what have you got?",
+        {"if": "foes.cold=friend", "say": "Oh, it's you! You were enormous. I told everybody."},
+        {"if": "foes.cold=beaten", "say": "Atchoo. ... Do I know you? I've got my lamp in front of my face for a reason."},
+        {"if": "ruddock.end=town", "say": "There's no Pit. There's no Ruddock. There's me, and a plank."},
+        {"if": "ruddock.end=work", "say": "They kept the strong ones in Threescore. I'm more of a talker."},
+        {"if": "ruddock.end=walk", "say": "He went by in the night, Ruddock. Lifted the plank himself. Put it back after him."}],
+      "answers": [{"say": "Here. Bread.", "to": "paid", "set": {"c2.bar": "paid"}, "do": "c2.bread"}, {"say": "There's work in Threescore. And soup.", "to": "soup", "set": {"c2.bar": "town"}}, {"say": "Move the plank.", "to": "moved", "set": {"c2.bar": "moved"}}]
+    },
+    "paid": {"say": ["That's ... nobody's ever PAID before. They throw it, mostly."], "answers": [{"say": "Good day to you.", "to": "horse"}]},
+    "soup": {"say": ["For me? After ... With a door that shuts?"], "answers": [{"say": "With a door that shuts.", "to": "horse"}]},
+    "moved": {"say": ["All right! All right. That was the fight. You won it."], "answers": [{"say": "Thank you.", "to": "horse"}]},
+    "horse": {"say": ["Take the horse. He's called Receipt. You get him when you've paid.", "And don't stay the night in Emptyfold. There's always a light on, and there's nobody there."], "answers": [{"say": "Receipt.", "set": {"c2.horse": "yes"}}]}
+  },
+  "passing": {
+    "halt": ["Halt! Is it halt? Halt."],
+    "off.town": ["Threescore! That way, is it? Left at the nothing. Right."],
+    "off": ["Mind the plank."]
+  }
+}
