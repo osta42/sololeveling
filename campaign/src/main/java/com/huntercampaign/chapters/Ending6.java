@@ -67,12 +67,10 @@ final class Ending6 {
       Scene s = Scene.of("c6_mist").needs("ash.edge", "ash.edge").stand(p -> EndingWords.read(p.hunter));
       s.way("ash.edge");
       s.until("through the mist", p -> {
-         if (p.age == 60 && !EndingWatch.won(p.hunter, "mist")) {
+         if (p.age == 60 && !EndingWatch.won(p.hunter, "mist") && EndingWatch.level(p.hunter) < com.sololeveling.Mistward.LEVEL) { // whoever may go in keeps the mark on the other side
             p.way("ash.wall");
-            if (EndingWatch.level(p.hunter) < com.sololeveling.Mistward.LEVEL) {
-               p.aim("Reach level 85: then the mist lets you in");
-               p.say("tess", "c6_mist", "known");
-            }
+            p.aim("Reach level 85: then the mist lets you in");
+            p.say("tess", "c6_mist", "known");
          }
          return EndingWatch.won(p.hunter, "mist");
       });

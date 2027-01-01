@@ -383,6 +383,14 @@ public final class SequenceTest {
          whole = inStep = 0;
          return;
       }
+      if (whole % 20 == 7 && Sys.data(hunter).level >= com.sololeveling.Mistward.LEVEL) { // Mistward's own tick leaves test hunters out
+         com.sololeveling.Mistward.check(hunter);
+         try {
+            Class.forName("com.hollowcrown.FogWall").getMethod("lift", ServerPlayer.class, boolean.class).invoke(null, hunter, true);
+         } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+         }
+      }
       if (!hunter.isAlive()) { // a test hunter has no screen to wake from; whoever plays would begin again at the last mark
          died++;
          var by = hunter.getLastDamageSource();
@@ -522,6 +530,18 @@ public final class SequenceTest {
       PRETEND.add("mist");
       PRETEND.add("vael");
       return false;
+   }
+
+   private static int blows;
+
+   /** Who strikes the hunter outside a chapter's own fights. */
+   @SubscribeEvent
+   public static void onBlow(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+      if (ON && hunter != null && event.getEntity() == hunter && Set.of("c4_choice", "c4_home", "c5_road", "c5_camp", "c2_plan", "line", "c4_road", "c6_mist", "c6_inn").contains(Steps.now(hunter)) && blows++ < 40) {
+         Entity by = event.getSource().getEntity();
+         log("a blow in {} / {}: {} of {} by {}{}", Steps.now(hunter), beat(), (int)event.getNewDamage(), (int)hunter.getMaxHealth(), event.getSource().getMsgId(),
+            by == null ? "" : " of " + by.getType().toShortString() + " at " + by.blockPosition().toShortString() + (by instanceof Chapter4Greer she ? " in mode " + she.mode() + (Chapter4Greer.of(hunter) == she ? "" : ", not the hunter's own") : ""));
+      }
    }
 
    // ---------------------------------------------------------------- a hunter who only follows the marks
