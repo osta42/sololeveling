@@ -2,6 +2,7 @@
 # The finished map: a world of seed 3220 in which every place of the campaign stands (docs/campaign/MAP.md).
 #   bash campaign/tools/make-map.sh          makes it, or goes on with it, ten minutes a game, until it is done
 #   bash campaign/tools/make-map.sh new      from the beginning (throws the map in campaign/run/map away)
+#   bash campaign/tools/make-map.sh again emptyfold   only this place from its bare land on, after its builder was changed
 # MODS=<folder with mods and config of the terrain mods>: where they are copied from, if campaign/run/map has none yet.
 # The map: campaign/run/map/world. What was done and how long it took: campaign/run/map/progress.txt. Ends with 1 if it failed.
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -19,6 +20,18 @@ if [ "$1" = new ]; then
   rm -rf "$run/rivers"; [ -d "$run/world/streamsreflowing" ] && mv "$run/world/streamsreflowing" "$run/rivers"
   rm -rf "$run/world" "$run/progress.txt" "$run/spots.txt" "$run"/make-*.txt
   [ -d "$run/rivers" ] && mkdir -p "$run/world" && mv "$run/rivers" "$run/world/streamsreflowing"
+fi
+if [ "$1" = again ]; then # one place from its bare land on; the camp lies in the same files as the land of the ending, so for that one: new
+  case "$2" in
+    threescore) x="-61 -56" z="-9 -5" data="town pit" ;;
+    emptyfold) x="-51 -48" z="0 4" data="chapter2" ;;
+    madder) x="-39 -36" z="-5 -2" data="madder" ;;
+    yard) x="-28 -24" z="0 3" data="yard" ;;
+    *) echo "again threescore, emptyfold, madder or yard"; exit 1 ;;
+  esac
+  for folder in region entities poi; do for a in $(seq $x); do for b in $(seq $z); do rm -f "$run/world/$folder/r.$a.$b.mca"; done; done; done
+  for one in $data; do rm -f "$run/world/data/hunter_campaign_$one.dat"; done
+  sed -i "/^land:$2 /d; /^built:$2\$/d; /^note:[a-z]* $2 /d" "$run/progress.txt"
 fi
 bash campaign/tools/compile.sh || exit 1
 for n in $(seq 1 20); do

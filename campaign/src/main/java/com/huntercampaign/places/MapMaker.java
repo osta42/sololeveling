@@ -64,7 +64,7 @@ public final class MapMaker {
 
    private static final List<Site> SITES = List.of(
       new Site("threescore", List.of("town", "road", "pit"), around(-30141, -3165, -224, -432, 208, 208), "town.", "road.", "pit."),
-      new Site("emptyfold", List.of("emptyfold"), around(-25085, 1314, -88, -368, 118, 68), "c2."),
+      new Site("emptyfold", List.of("emptyfold"), around(-25085, 1314, -88, -368, 118, 68), "c2.", "emptyfold."),
       new Site("madder", List.of("madder"), around(-19275, -1500, -116, -88, 92, 88), "madder."),
       new Site("yard", List.of("yard"), around(-13310, 850, -190, -94, 94, 94), "yard."),
       new Site("camp", List.of("camp"), around(-3108, -52, -160, -70, 100, 70), "c5."),
