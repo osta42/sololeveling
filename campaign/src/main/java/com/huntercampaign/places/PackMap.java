@@ -1,6 +1,8 @@
 package com.huntercampaign.places;
 
 import com.huntercampaign.Campaign;
+import com.huntercampaign.Steps;
+import com.huntercampaign.Talk;
 import com.huntercampaign.scenes.Stage;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -31,10 +33,12 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class PackMap {
    private static final boolean ON = System.getProperty("huntercampaign.pack", "").equals("map");
    private static final List<String> STOPS = List.of("town.square", "pit.gate", "c2.gate", "madder.square", "yard.gate", "c5.start", "c5.gate", "ash.edge", "ash.inn", "ash.street", "ash.shoal", "ash.foot", "vale.mouth", "keep.front", "keep.hall", "road.hill");
-   /** From these places outwards, west or north, until land has to be made. */
+   /** From these places outwards, to all four sides, until land has to be made. */
    private static final List<String> EDGES = List.of("town.square", "c2.gate", "madder.square", "yard.gate", "c5.start");
-   private static final int STAY = 300, FAR = 400;
+   private static final int STAY = 300, FAR = 300;
+   private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
    private static final Set<Long> MADE = new HashSet<>();
+   private static final List<ChunkPos> NOW = new ArrayList<>();
    private static ServerPlayer hunter;
    private static ServerLevel level;
    private static int stop = -1, edge = -1, out, waited, counted, made, faults;
@@ -56,6 +60,7 @@ public final class PackMap {
    public static void onChunk(ChunkEvent.Load event) {
       if (ON && event.isNewChunk() && event.getLevel() instanceof ServerLevel where && where.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
          made++;
+         NOW.add(event.getChunk().getPos());
          MADE.add(event.getChunk().getPos().toLong());
       }
    }
@@ -93,6 +98,12 @@ public final class PackMap {
 
    private static void told() {
       log("arrival at {}: longest tick {} ms, middle {} ms over {} ticks, {} chunks newly made", at, longest / 1000000L, String.format(java.util.Locale.ROOT, "%.1f", sum / 1e6 / Math.max(1, counted)), counted, made);
+      if (!NOW.isEmpty() && hunter != null) {
+         ChunkPos mid = hunter.chunkPosition();
+         NOW.sort(java.util.Comparator.comparingInt(one -> one.getChessboardDistance(mid)));
+         log("the new chunks are {} to {} chunks away from the hunter in {}: {}", NOW.getFirst().getChessboardDistance(mid), NOW.getLast().getChessboardDistance(mid), mid, NOW.subList(0, Math.min(NOW.size(), 45)));
+      }
+      NOW.clear();
       longest = sum = counted = made = 0;
    }
 
@@ -106,12 +117,17 @@ public final class PackMap {
       waited = 0;
       faults += made > 0 ? 1 : 0;
       told();
+      if (stop >= 0 && Spots.get(level, at) != null && hunter.position().distanceTo(Spots.get(level, at).at()) > 8.0) {
+         log("FAIL the hunter did not stay at {} but is at {}", at, hunter.blockPosition().toShortString());
+         faults++;
+      }
       Map<String, Integer> who = new TreeMap<>();
       level.getEntitiesOfClass(Entity.class, hunter.getBoundingBox().inflate(100.0), one -> one != hunter && !(one instanceof Animal)).forEach(one -> who.merge(BuiltInRegistries.ENTITY_TYPE.getKey(one.getType()).toString(), 1, Integer::sum));
       log("who is there besides animals: {}", who);
       if (stop < 0) { // the story must not fetch the hunter back to the cart, nor the fog throw them out
          hunter.setGameMode(GameType.CREATIVE);
-         log("the story is set to its end: {}", Stage.jump(hunter, "end", ""));
+         level.setDayTime(6000L);
+         log("the story is set to its end: {}, now '{}'", Stage.jump(hunter, "c8_ring", "") && Steps.done(hunter, "c8_ring"), Steps.now(hunter));
       }
       if (++stop >= STOPS.size()) {
          edge = 0;
@@ -132,6 +148,8 @@ public final class PackMap {
    }
 
    private static void go(Vec3 to) {
+      hunter.stopRiding();
+      Talk.close(hunter);
       hunter.teleportTo(level, to.x, to.y, to.z, hunter.getYRot(), hunter.getXRot());
    }
 
@@ -139,21 +157,23 @@ public final class PackMap {
 
    private static void next() {
       waited = 0;
-      if (edge >= EDGES.size()) {
+      if (edge >= EDGES.size() * 4) {
          over = true;
-         result = (faults == 0 ? "PASSED" : "FAILED") + " map: " + faults + " places with new land or without a spot";
+         result = (faults == 0 ? "PASSED" : "FAILED") + " map: " + faults + " places with new land, without a spot or without the hunter";
          log(result);
          return;
       }
       out++;
-      Vec3 from = Spots.get(level, EDGES.get(edge)).at();
-      at = step = "the edge beyond " + EDGES.get(edge);
-      double x = from.x - out * 96.0, y = 200.0;
+      Vec3 from = Spots.get(level, EDGES.get(edge / 4)).at();
+      int[] side = SIDES[edge % 4];
+      at = step = "the edge beyond " + EDGES.get(edge / 4) + ", " + List.of("east", "west", "south", "north").get(edge % 4);
+      double x = from.x + side[0] * out * 96.0, z = from.z + side[1] * out * 96.0, y = 200.0;
       hunter.getAbilities().flying = true;
       hunter.onUpdateAbilities();
-      go(new Vec3(x, y, from.z));
-      look = new Vec3(x - 90.0, 70.0, from.z);
+      go(new Vec3(x, y, z));
+      look = new Vec3(x + side[0] * 90.0, 70.0, z + side[1] * 90.0);
       longest = sum = counted = made = 0;
+      NOW.clear();
    }
 
    private static void outwards() {
@@ -178,7 +198,7 @@ public final class PackMap {
    private static void seam() {
       List<Integer> there = new ArrayList<>(), inside = new ArrayList<>();
       ChunkPos mid = hunter.chunkPosition();
-      int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+      int wet = 0;
       String worst = "";
       int most = -1;
       for (int cx = mid.x - 12; cx <= mid.x + 12; cx++) {
@@ -187,7 +207,7 @@ public final class PackMap {
             if (old == null || MADE.contains(ChunkPos.asLong(cx, cz))) {
                continue;
             }
-            for (int[] side : sides) {
+            for (int[] side : SIDES) {
                LevelChunk fresh = level.getChunkSource().getChunkNow(cx + side[0], cz + side[1]);
                if (fresh == null || !MADE.contains(ChunkPos.asLong(cx + side[0], cz + side[1]))) {
                   continue;
@@ -195,6 +215,10 @@ public final class PackMap {
                for (int i = 0; i < 16; i++) {
                   int x = side[0] == 0 ? i : side[0] > 0 ? 15 : 0, z = side[1] == 0 ? i : side[1] > 0 ? 15 : 0;
                   int step = Math.abs(top(old, x, z) - top(fresh, side[0] == 0 ? x : 15 - x, side[1] == 0 ? z : 15 - z));
+                  if (!old.getFluidState(x, top(old, x, z), z).isEmpty() && step == 0) { // open water is level everywhere
+                     wet++;
+                     continue;
+                  }
                   there.add(step);
                   if (step > most) {
                      most = step;
@@ -205,7 +229,7 @@ public final class PackMap {
             }
          }
       }
-      log("seam at {}: {} columns; {}; inside the made land: {}; the highest step {} at {}", at, there.size(), steps(there), steps(inside), most, worst);
+      log("seam at {}: {} columns on land, {} on water; {}; inside the made land: {}; the highest step {} at {}", at, there.size(), wet, steps(there), steps(inside), most, worst);
    }
 
    private static int top(LevelChunk chunk, int x, int z) {
