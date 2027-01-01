@@ -37,6 +37,8 @@ final class CombatHud {
    private static int bossBottomNext;
    /** Where the left column of trackers starts this frame. */
    private static int leftTop = MinimapSpace.TOP;
+   /** Where the column on the left ends; the campaign puts its goal line under it (its GoalHud, by this name). */
+   static int leftBottom;
    /** Test hook: a target to show whatever the crosshair is on. */
    static LivingEntity forcedTarget;
 
@@ -95,7 +97,7 @@ final class CombatHud {
       if (camp > 0) {
          boxY += camp + 4;
       }
-      PartyClient.frames(g, mc, boxY);
+      leftBottom = PartyClient.frames(g, mc, boxY);
       RaidHud.renderResult(g, mc, data, time);
       PartyClient.renderPrompt(g, mc);
       if (mc.screen != null) {

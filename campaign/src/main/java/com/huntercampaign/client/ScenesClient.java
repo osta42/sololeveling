@@ -122,7 +122,7 @@ final class ScenesClient {
       return layer.getNamespace().equals(Campaign.MODID) && STAYS.contains(layer.getPath());
    }
 
-   private static boolean wrapped;
+   private static boolean wrapped, armless;
    private static long carded = -100000L;
 
    private static void onTick(ClientTickEvent.Post event) {
@@ -138,6 +138,10 @@ final class ScenesClient {
             carded = Util.getMillis();
             card.accept(next);
          };
+      }
+      if (hud.bare() != armless) { // some mods draw the arm themselves and never ask RenderHandEvent
+         armless = hud.bare();
+         Minecraft.getInstance().gameRenderer.setRenderHand(!armless);
       }
       while (SKIP.consumeClick()) {
          skip();
@@ -192,7 +196,7 @@ final class ScenesClient {
 
    /** Under the goal, in its column: a box and a few words for each part of it, then what runs beside the road, dimmer. */
    private static void lines(GuiGraphics g, Font font) {
-      int x = 10, y = g.guiHeight() / 3 + font.split(Component.literal(GoalHud.goal.goal()), 130).size() * 10 + (GoalHud.goal.lasting().isEmpty() ? 0 : 11) + 8;
+      int x = 10, y = GoalHud.top(g) + font.split(Component.literal(GoalHud.goal.goal()), 130).size() * 10 + (GoalHud.goal.lasting().isEmpty() ? 0 : 11) + 8;
       long now = Util.getMillis();
       for (int i = 0; i < hud.lines().size(); i++) {
          boolean done = (hud.ticked() & 1 << i) != 0;
@@ -356,7 +360,7 @@ final class ScenesClient {
       int alpha = (int)(255 * dark());
       if (alpha > 2) {
          g.pose().pushPose();
-         g.pose().translate(0.0F, 0.0F, 400.0F);
+         GoalHud.above(g, 50.0F);
          g.fill(0, 0, g.guiWidth(), g.guiHeight(), alpha << 24);
          g.pose().popPose();
       }

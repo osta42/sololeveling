@@ -121,6 +121,17 @@ final class Chapter1 {
       return (Ride)p.notes.get("ride");
    }
 
+   /** Nothing in the hand: a new world of the whole pack begins with other mods' guide books in it. */
+   private static void empty(net.minecraft.server.level.ServerPlayer hunter) {
+      for (int i = 0; i < 9; i++) {
+         if (hunter.getInventory().getItem(i).isEmpty()) {
+            hunter.getInventory().selected = i;
+            hunter.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(i));
+            return;
+         }
+      }
+   }
+
    private static void saddle(Play p) {
       ServerLevel level = p.level();
       Others.road(level, false);
@@ -132,6 +143,7 @@ final class Chapter1 {
       p.notes.put("ride", ride);
       p.closing.add(() -> light(ride, level, null));
       Vec3 from = ride.along(level, 0.0);
+      empty(p.hunter);
       p.hunter.stopRiding();
       p.hunter.teleportTo(from.x, from.y + 1.0, from.z);
       ride.cart = p.prop(Wagon.of(level, Wagon.CART, 5), from, p.spot("road.cart").yaw());
