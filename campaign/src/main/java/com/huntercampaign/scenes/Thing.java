@@ -20,8 +20,8 @@ public final class Thing extends Entity {
    private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(Thing.class, EntityDataSerializers.ITEM_STACK);
    private static final EntityDataAccessor<String> LABEL = SynchedEntityData.defineId(Thing.class, EntityDataSerializers.STRING);
    private static final EntityDataAccessor<Integer> HOW = SynchedEntityData.defineId(Thing.class, EntityDataSerializers.INT);
-   /** Flat on the ground, leaning on something, lying as a block lies, or not seen at all (only a glint). */
-   public static final int FLAT = 0, LEANS = 1, BLOCK = 2, HIDDEN = 3;
+   /** Flat on the ground, leaning on something, lying as a block lies, not seen at all, or a flour sack. */
+   public static final int FLAT = 0, LEANS = 1, BLOCK = 2, HIDDEN = 3, SACK = 4;
    private String what = "";
 
    public Thing(EntityType<? extends Thing> type, Level level) {

@@ -50,9 +50,9 @@ final class SceneShots {
    private static final List<Shot> SHOTS = List.of(
       shot("01-cart-rain", "campaign play cart", "", "", 175, ""), seen("02-cart-front", "", 5, "", CameraType.THIRD_PERSON_FRONT), seen("03-cart-back", "", 5, "", CameraType.THIRD_PERSON_BACK), shot("04-cart-talk", "", "", "", 5, "talk"),
       shot("05-cart-lean", "", "", "", 0, "lean"), shot("06-cart-bolt", "", "", "", 100, ""), shot("07-card", "", "", "", 0, "card"),
-      shot("08-ditch", "campaign play tollmen take", "road.ditch", "road.load", 90, ""), shot("09-weapons", "", "road.load+-2,0,-3", "road.load", 20, ""), shot("10-wreck", "", "road.ditch+-3,0,4", "road.wreck", 20, ""),
+      shot("08-ditch", "set weapon=; campaign play tollmen take", "road.ditch", "road.load", 90, ""), shot("09-weapons", "", "road.load+-2,0,-3", "road.load", 20, ""), shot("10-wreck", "", "road.ditch+-3,0,4", "road.wreck", 20, ""),
       shot("11-tollmen", "set weapon=sword; campaign play tollmen fight", "road.ditch", "road.tollmen.2", 60, ""), shot("12-flour", "campaign play town", "road.load+-3,0,-3", "road.load", 90, ""),
-      shot("13-road", "campaign play town road", "", "road.hill", 240, ""), shot("14-osbert", "campaign play town walk", "town.bellpost+-3,0,3", "town.bellpost", 120, ""),
+      shot("12b-greeting", "set weapon=; campaign play tollmen", "", "road.tess", 165, ""), shot("13-road", "campaign play town road", "", "road.hill", 150, ""), shot("13b-hill", "", "road.hill", "town.gate", 120, ""), shot("14-osbert", "campaign play town walk", "town.bellpost+-3,0,3", "town.bellpost", 120, ""),
       shot("15-toll", "campaign play toll", "town.square", "town.toll", 260, ""), shot("16-toll-talk", "", "", "town.toll", 10, "talk"), shot("17-roof", "campaign play roof build", "town.posthouse.door+0,0,-4", "town.posthouse.bed", 150, ""),
       shot("18-board", "campaign play roof board", "town.posthouse.board+2,0,-4", "town.posthouse.board", 60, ""), shot("19-post", "campaign play post midnight", "town.bellpost+1,0,1", "town.bellpost", 100, "talk"),
       shot("20-posy", "campaign play post", "town.square", "town.sign", 80, ""), shot("21-cold", "set foes.cold=; campaign play way", "road.pitbend+-2,0,-11", "road.pitbend", 100, ""),
