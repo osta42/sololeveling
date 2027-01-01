@@ -378,6 +378,15 @@ final class Ending8 {
       if (!story.holds("e.ruddock=town")) {
          EndingFolk.bring(p, "ruddock", "town.table.1", 5.0, 5.0, Stance.STAND);
       }
+      // and when it is over nobody is left standing on the bench
+      EndingBridge.after(p, () -> {
+         for (Folk one : p.level().getEntitiesOfClass(Folk.class, new net.minecraft.world.phys.AABB(p.spot("town.table.4").at(), p.spot("town.table.11").at()).inflate(4.5, 1.5, 1.2))) {
+            Vec3 down = EndingSpots.free(p.level(), one.position().subtract(Vec3.directionFromRotation(0.0F, one.getYRot()).scale(1.6)).subtract(0.0, 0.5, 0.0), 1);
+            if (down != null) {
+               one.moveTo(down.x, down.y, down.z, one.getYRot(), 0.0F);
+            }
+         }
+      });
       String across = p.has("town.table." + ACROSS) ? "town.table." + ACROSS : "town.table.1";
       net.minecraft.world.entity.Mob tess = p.bring("tess", p.spot(across));
       hands(p);
@@ -402,13 +411,9 @@ final class Ending8 {
 
    /** Nobody brings a crossbow to supper. */
    private static void hands(Play p) {
-      if (p.actor("tess") instanceof com.huntercampaign.Tess tess && !tess.getMainHandItem().isEmpty() && !tess.fights() && !tess.down()) {
-         tess.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
-         EndingBridge.after(p, () -> {
-            if (!tess.isRemoved() && tess.getMainHandItem().isEmpty() && !tess.down()) {
-               tess.pose("");
-            }
-         });
+      if (p.actor("tess") instanceof com.huntercampaign.Tess tess && !tess.emptyHanded) {
+         tess.emptyHanded = true;
+         EndingBridge.after(p, () -> tess.emptyHanded = false);
       }
    }
 

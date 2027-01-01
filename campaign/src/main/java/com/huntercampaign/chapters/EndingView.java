@@ -69,6 +69,7 @@ public final class EndingView {
          return false;
       }
       Vec3 to = at.at().add(Vec3.directionFromRotation(0.0F, at.yaw()).scale(ahead)).add(Vec3.directionFromRotation(0.0F, at.yaw() + 90.0F).scale(side)).add(0.0, up, 0.0);
+      hunter.stopRiding();
       hunter.teleportTo(to.x, to.y, to.z);
       EndingSpots.near(hunter);
       return true;
