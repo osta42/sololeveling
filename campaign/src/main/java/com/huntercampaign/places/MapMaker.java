@@ -133,6 +133,7 @@ public final class MapMaker {
             finished = true;
             return;
          }
+         villages(level);
          try {
             if (Files.exists(PROGRESS)) {
                Files.readAllLines(PROGRESS).forEach(line -> DONE.add(line.split(" ", 2)[0]));
@@ -148,6 +149,26 @@ public final class MapMaker {
          Campaign.LOG.error("[map] broke at {} phase {}", at < 0 ? "the start" : SITES.get(at).name, phase, e);
          log("FAILED it broke");
          finished = true;
+      }
+   }
+
+   /** The land's own villages are left out of this map: one of ninety-six pieces would stand in the middle of Threescore. */
+   private static void villages(ServerLevel level) {
+      try {
+         var state = level.getChunkSource().getGeneratorState();
+         var field = state.getClass().getDeclaredField("possibleStructureSets");
+         field.setAccessible(true);
+         List<net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.StructureSet>> sets = new ArrayList<>(state.possibleStructureSets());
+         sets.removeIf(set -> {
+            boolean out = set.unwrapKey().map(key -> key.location().getPath().contains("village")).orElse(false);
+            if (out) {
+               log("left out of the land: {}", set.unwrapKey().get().location());
+            }
+            return out;
+         });
+         field.set(state, List.copyOf(sets));
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
       }
    }
 
