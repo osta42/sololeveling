@@ -127,7 +127,7 @@ public final class TownLaterTest {
       for (String who : due) {
          Folk one = People.get(level, who);
          if (one == null || !one.place().equals("town.") || one.told()) {
-            missing.add(who + (one == null ? " (not there)" : one.told() ? " (told)" : " (of " + one.place() + ")"));
+            missing.add(who + (one == null ? " (not there: " + People.why(level, who, "town.home." + (who.equals("hesper") ? 2 : 13)) + ")" : one.told() ? " (told)" : " (of " + one.place() + ")"));
          } else if (!one.gone() && !level.noCollision(one, one.getBoundingBox().deflate(0.1))) {
             stuck.add(who + " at " + one.position());
          }
@@ -238,6 +238,14 @@ public final class TownLaterTest {
       STEPS.add(() -> looks(300));
       step(() -> {
          people("after chapter 3", "wat", "doorman", "hesper");
+         // she also goes along with the hunter: not both at once
+         hunter.setXRot(0.0F);
+         for (int i = 0; i < 4; i++) {
+            hunter.setYRot(i * 90.0F);
+            Chapter3Hesper.keep(hunter);
+         }
+         check("Hesper is at home and not at the hunter's side too", Chapter3Hesper.of(hunter) == null && People.get(level, "hesper") != null);
+         hunter.setXRot(-89.0F);
          far();
          words("c4.end=broken");
          Steps.jump(hunter, "c4_home");

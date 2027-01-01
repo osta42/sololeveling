@@ -66,6 +66,7 @@ The chapters only keep words (`town.chimneys`, `c2.wat`, ...). `chapters/TownLat
 **Choices:**
 - Those of the yard keep their faces and trades; each says which smoke is theirs.
 - The cloths hang on a line of their own, so that they are never where the long table stands in chapter 8. Chapter 3 finds them hung and does not look for a place.
+- Hesper also walks with the hunter since chapter 3. In Threescore she is at her stall instead; on the road she is at the hunter's side again (`Chapter3Hesper.keep`).
 - The long table stands only in chapter 1 and on the last evening.
 - After the last evening everybody gets up from the table some time.
 
@@ -85,6 +86,7 @@ The chapters only keep words (`town.chimneys`, `c2.wat`, ...). `chapters/TownLat
 ## Tests
 - Field test `town` (own flat field): every spot set, free, on the ground and walkable, every sign standing; nine and twelve chimneys; about forty roofs; the same blocks when built again, after stage 1 and back, and after the carts are taken away and brought back; the post house left alone. Nothing is left out of the comparison.
 - Field test `townlater`: the town from nine chimneys through the words of every chapter, both ways of the choices: chimneys counted against the word, spots, people at home and in no wall, cloths, table and trophy clear of each other, a chest and a block of the player kept, nothing changed while the hunter is there, the same when drawn anew and after saving.
-- A view in `town-views.txt` with stage 2 shows the town as late as it gets, 3 the last evening.
+- A view in `town-views.txt` with stage 2 shows the town as late as it gets, 3 the last evening. A name like `door-13-in` counts from that house's door: steps out of it, up, steps beside it.
+- The line for the cloths needs fourteen free steps; where the land has none, chapter 3 looks for its own place as before.
 - Pictures with `-Pviews=town -Pdir=land` run the same spot check, the second build and the stage round trip on the real land of seed 3220.
 - Town and road each draw only on their own columns (`TownKit.bounds`); what crosses that border is cut off, so keep new things clear of it.

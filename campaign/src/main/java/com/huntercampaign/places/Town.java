@@ -227,6 +227,13 @@ public final class Town {
       after.kindle();
       land.parts.clear();
       land.parts.addAll(parts);
+      Spots.Spot line = after.spots.get("line.town");
+      if (parts.contains(LINE) && line == null) {
+         land.parts.remove(LINE); // no room: chapter 3 looks for a place of its own
+         full.add(LINE);
+      } else if (line != null && parts.stream().noneMatch(one -> one.startsWith("line="))) {
+         land.parts.add("line=" + (int) Math.floor(line.at().x) + "," + (int) Math.floor(line.at().z));
+      }
       land.setDirty();
       com.huntercampaign.Campaign.LOG.info("[campaign town] {} stands, put there in {} ms: {} chimneys", parts, (System.nanoTime() - began) / 1000000L, chimneys(level));
    }

@@ -169,6 +169,13 @@ public final class People {
       return one;
    }
 
+   /** For the tests: why somebody is not there. */
+   public static String why(ServerLevel level, String who, String door) {
+      Roll roll = Roll.of(level);
+      Spots.Spot at = first(level, door, "town.square");
+      return "number " + roll.serials.get(who) + ", away " + roll.away.contains(who) + ", id " + roll.ids.get(who) + ", door " + at + ", loaded " + level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(net.minecraft.core.BlockPos.containing(at.at()))) + ", seen " + seen(level, at.at());
+   }
+
    /** Everybody of Threescore, Greer too. */
    public static java.util.Set<String> residents() {
       return LIVES.keySet().stream().filter(who -> !ELSEWHERE.containsKey(who)).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new));

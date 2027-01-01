@@ -166,44 +166,77 @@ final class TownSquare {
       Town.spot(this.k, "town.doctor", x, z + 3, 0);
    }
 
-   /** Two posts for a line of fourteen steps between the inn and the well, where nobody's way goes through a post. The cloths themselves are Madder's. */
+   /**
+    * Two posts for a line of fourteen steps, as near as can be to the gap between the inn and the well, where nobody's way goes through a post. The
+    * cloths themselves are Madder's. Once it stands its place is kept among the parts ("line=-17,-10"): what comes later must not move it.
+    */
    void line() {
       if (!this.parts.contains(Town.LINE)) {
          return;
       }
-      for (int z : new int[]{-10, -9, -11, -8, -12}) {
-         for (int x : new int[]{-18, -17, -19, -16, -20, -15, -21}) {
-            int top = Math.max(this.k.g(x, z), this.k.g(x + 13, z));
-            boolean free = Math.abs(this.k.g(x, z) - this.k.g(x + 13, z)) < 2;
-            for (int a = 0; a <= 13 && free; a++) {
-               free = this.k.g(x + a, z) <= top;
-               for (int b = -1; b <= 1; b++) {
-                  for (int y = a == 0 || a == 13 ? this.k.g(x + a, z) + 1 : top + 2; y <= top + 6; y++) {
-                     free &= this.k.free(x + a, y, z + b);
-                  }
-               }
+      for (String part : this.parts) {
+         if (part.startsWith("line=")) {
+            String[] n = part.substring(5).split(",");
+            this.posts(Integer.parseInt(n[0]), Integer.parseInt(n[1]));
+            return;
+         }
+      }
+      java.util.List<int[]> places = new java.util.ArrayList<>();
+      for (int z = -20; z <= 20; z++) {
+         for (int x = -32; x <= 18; x++) {
+            // the long table, the founders' post and the bell stay clear
+            if (z < -4 || z > 12 || x > 8 || x + 13 < -8) {
+               places.add(new int[]{x, z});
             }
-            for (Spots.Spot s : this.k.spots.values()) {
-               for (int a = 0; a <= 13; a += 13) {
-                  free &= Math.hypot(s.at().x - x - a - 0.5, s.at().z - z - 0.5) > 1.6;
-               }
-            }
-            if (!free) {
-               continue;
-            }
-            for (int a = 0; a <= 13; a += 13) {
-               int g = this.k.g(x + a, z);
-               this.stone(x + a, z, g);
-               this.k.set(x + a, g + 1, z, Blocks.COBBLESTONE_WALL);
-               for (int y = g + 2; y <= top + 5; y++) {
-                  this.k.set(x + a, y, z, Blocks.SPRUCE_FENCE);
-               }
-            }
-            this.k.spot("line.town", x, top + 1, z, 0);
+         }
+      }
+      places.sort(java.util.Comparator.comparingInt(at -> (at[0] + 18) * (at[0] + 18) + (at[1] + 10) * (at[1] + 10)));
+      for (int[] at : places) {
+         if (this.roomForLine(at[0], at[1])) {
+            this.posts(at[0], at[1]);
             return;
          }
       }
       com.huntercampaign.Campaign.LOG.warn("[campaign town] no room for the line");
+   }
+
+   private boolean roomForLine(int x, int z) {
+      int top = Math.max(this.k.g(x, z), this.k.g(x + 13, z));
+      if (Math.abs(this.k.g(x, z) - this.k.g(x + 13, z)) > 3) {
+         return false;
+      }
+      for (int a = 0; a <= 13; a++) {
+         boolean post = a == 0 || a == 13;
+         if (this.k.g(x + a, z) > top) {
+            return false;
+         }
+         for (int b = -1; b <= 1; b++) {
+            for (int y = post && b == 0 ? this.k.g(x + a, z) + 1 : top + 2; y <= top + 6; y++) {
+               if (!this.k.free(x + a, y, z + b)) {
+                  return false;
+               }
+            }
+         }
+      }
+      for (Spots.Spot s : this.k.spots.values()) {
+         if (Math.hypot(s.at().x - x - 0.5, s.at().z - z - 0.5) < 1.6 || Math.hypot(s.at().x - x - 13.5, s.at().z - z - 0.5) < 1.6) {
+            return false;
+         }
+      }
+      return true;
+   }
+
+   private void posts(int x, int z) {
+      int top = Math.max(this.k.g(x, z), this.k.g(x + 13, z));
+      for (int a = 0; a <= 13; a += 13) {
+         int g = this.k.g(x + a, z);
+         this.stone(x + a, z, g);
+         this.k.set(x + a, g + 1, z, Blocks.COBBLESTONE_WALL);
+         for (int y = g + 2; y <= top + 5; y++) {
+            this.k.set(x + a, y, z, Blocks.SPRUCE_FENCE);
+         }
+      }
+      this.k.spot("line.town", x, top + 1, z, 0);
    }
 
    /** Room for fourteen, south of the founders' post; the table itself stands there only on the evening it is needed. */

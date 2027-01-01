@@ -196,6 +196,7 @@ final class TownShots {
             VIEWS.add(new View("room-" + room++, r[0], r[1] + 200, r[2], r[3], r[4] + 200, r[5], 3000L, 0));
          }
       }
+      com.huntercampaign.Steps.jump(first, "c5_wall"); // not the first chapter, which would take the camera along on its cart
       ready = true;
    }
 
@@ -213,6 +214,18 @@ final class TownShots {
       // up of 100 and more: a height of its own, over the town's middle (for rooms)
       double y = (v.up >= 100 ? o.getY() + v.up - 200 : Town.ground(level, (int) Math.floor(x), (int) Math.floor(z)) + 1 + v.up);
       double ty = (v.tup >= 100 ? o.getY() + v.tup - 200 : Town.ground(level, (int) Math.floor(tx), (int) Math.floor(tz)) + 1 + v.tup);
+      Spots.Spot door = v.name.startsWith("door-") ? Spots.get(level, "town.home." + v.name.split("-")[1]) : null;
+      if (door != null) {
+         // "door-13-in": a house by its door's number, eye and aim as steps out of the door (x) and beside it (z); up from the doorstep
+         net.minecraft.world.phys.Vec3 out = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, door.yaw()), by = new net.minecraft.world.phys.Vec3(-out.z, 0.0, out.x);
+         net.minecraft.world.phys.Vec3 eye = door.at().add(out.scale(v.x)).add(by.scale(v.z)), aim = door.at().add(out.scale(v.tx)).add(by.scale(v.tz));
+         x = eye.x;
+         y = eye.y + v.up;
+         z = eye.z;
+         tx = aim.x;
+         ty = aim.y + v.tup;
+         tz = aim.z;
+      }
       float yaw = (float) Math.toDegrees(Math.atan2(-(tx - x), tz - z));
       float pitch = (float) -Math.toDegrees(Math.atan2(ty - y, Math.hypot(tx - x, tz - z)));
       hunter.getAbilities().flying = true;
