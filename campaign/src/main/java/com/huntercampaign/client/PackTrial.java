@@ -75,7 +75,8 @@ public final class PackTrial {
    private static long frameAt;
    private static final List<Long> FRAMES = new ArrayList<>();
    private static final Map<String, Integer> STRANGERS = new TreeMap<>();
-   private static long tickAt, slowest, ticked;
+   private static volatile long tickAt;
+   private static long slowest, ticked;
    private static int ticks;
 
    @SubscribeEvent
@@ -90,6 +91,9 @@ public final class PackTrial {
    @SubscribeEvent
    public static void beforeTick(ServerTickEvent.Pre event) {
       tickAt = System.nanoTime();
+      if (ON) {
+         wired(hunter(event.getServer().getPlayerList().getPlayers().stream().findFirst().orElse(null)));
+      }
    }
 
    @SubscribeEvent
@@ -107,6 +111,36 @@ public final class PackTrial {
             strangers(level, hunter);
          }
       }
+   }
+
+   /** A test's hunter has no line to anybody, and other mods ask it what the other end understands: a line that leads nowhere. */
+   private static void wired(Entity hunter) {
+      if (hunter instanceof ServerPlayer one && one.connection != null && one.connection.getConnection().channel() == null) {
+         try {
+            Field channel = net.minecraft.network.Connection.class.getDeclaredField("channel");
+            channel.setAccessible(true);
+            channel.set(one.connection.getConnection(), new io.netty.channel.embedded.EmbeddedChannel());
+         } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+         }
+      }
+   }
+
+   /** A server that has fallen leaves the client standing: the run ends itself then. */
+   private static void watch() {
+      Thread one = new Thread(() -> {
+         while (tickAt == 0L || System.nanoTime() - tickAt < 420L * 1000000000L) {
+            try {
+               Thread.sleep(5000L);
+            } catch (InterruptedException e) {
+               return;
+            }
+         }
+         log("RESULT FAILED: the server has stood still for seven minutes, see crash-reports");
+         Runtime.getRuntime().halt(1);
+      }, "pack trial watch");
+      one.setDaemon(true);
+      one.start();
    }
 
    /** Monsters of the game or of another mod near the hunter of a scene, and whom they are after. */
@@ -170,6 +204,7 @@ public final class PackTrial {
       if (!begun) {
          if (mc.getOverlay() == null && mc.level == null && mc.screen != null && ++titled == 60) {
             begun = true;
+            watch();
             log("the title after {} s, {} mods", ManagementFactory.getRuntimeMXBean().getUptime() / 1000L, net.neoforged.fml.ModList.get().size());
             keys(mc);
             measure("title");
