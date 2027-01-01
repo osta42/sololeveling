@@ -97,6 +97,22 @@ public final class Stage {
       });
    }
 
+   /** The System's own guide line points to raids and the fog: one goal at a time, so it waits until the story is over. */
+   private static void guide(ServerPlayer hunter, boolean waits) {
+      var data = com.sololeveling.Sys.data(hunter);
+      Story story = Story.of(hunter);
+      if (waits && (data.num("guide.given") != 1 || data.num("guide.step") != com.sololeveling.Guide.DONE)) {
+         story.set("scene.guide", String.valueOf(data.num("guide.given") == 1 ? data.num("guide.step") : 0));
+         data.num("guide.given", 1);
+         data.num("guide.step", com.sololeveling.Guide.DONE);
+         hunter.syncData(com.sololeveling.SoloLeveling.DATA);
+      } else if (!waits && !story.get("scene.guide").isEmpty()) {
+         data.num("guide.step", story.number("scene.guide"));
+         story.set("scene.guide", "");
+         hunter.syncData(com.sololeveling.SoloLeveling.DATA);
+      }
+   }
+
    private static void tick(ServerPlayer hunter) {
       String step = Steps.now(hunter);
       if (step.isEmpty()) {
@@ -104,6 +120,9 @@ public final class Stage {
             Steps.begin(hunter); // a new hunter in a land where the road is built: the story begins
          }
          return;
+      }
+      if (hunter.tickCount % 10 == 0) {
+         guide(hunter, !step.equals("end"));
       }
       Play p = PLAYS.get(hunter.getUUID());
       if (p != null && !p.scene.step.equals(step)) {

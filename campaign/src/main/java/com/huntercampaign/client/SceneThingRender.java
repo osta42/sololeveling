@@ -30,7 +30,14 @@ final class SceneThingRender extends EntityRenderer<Thing> {
    @Override
    public void render(Thing thing, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
       boolean aimed = Minecraft.getInstance().crosshairPickEntity == thing;
-      if (thing.how() != Thing.HIDDEN && !thing.item().isEmpty()) {
+      if (thing.how() == Thing.SACK) {
+         pose.pushPose();
+         pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+         pose.scale(1.35F, 1.35F, 1.35F);
+         boolean lies = thing.getId() % 3 != 0;
+         SceneWagonRender.sack(Minecraft.getInstance().getBlockRenderer(), pose, buffers, aimed ? 0xF000F0 : light, lies ? 0.25 : 0.0, lies ? 0.17 : 0.0, 0.0, 0.0F, lies ? 84.0F : 5.0F);
+         pose.popPose();
+      } else if (thing.how() != Thing.HIDDEN && !thing.item().isEmpty()) {
          pose.pushPose();
          pose.mulPose(Axis.YP.rotationDegrees(-yaw));
          ItemDisplayContext how = ItemDisplayContext.FIXED;

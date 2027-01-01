@@ -44,10 +44,14 @@ final class SceneWagonRender extends EntityRenderer<Wagon> {
 
    /** A beam of this block: middle and size in blocks; x to the left, z forward. */
    private void beam(PoseStack pose, MultiBufferSource buffers, int light, BlockState of, double x, double y, double z, double wide, double tall, double deep) {
+      beam(this.blocks, pose, buffers, light, of, x, y, z, wide, tall, deep);
+   }
+
+   private static void beam(BlockRenderDispatcher blocks, PoseStack pose, MultiBufferSource buffers, int light, BlockState of, double x, double y, double z, double wide, double tall, double deep) {
       pose.pushPose();
       pose.translate(x - wide / 2.0, y - tall / 2.0, z - deep / 2.0);
       pose.scale((float)wide, (float)tall, (float)deep);
-      this.blocks.renderSingleBlock(of, pose, buffers, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+      blocks.renderSingleBlock(of, pose, buffers, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
       pose.popPose();
    }
 
@@ -73,14 +77,19 @@ final class SceneWagonRender extends EntityRenderer<Wagon> {
    }
 
    private void sack(PoseStack pose, MultiBufferSource buffers, int light, double x, double y, double z, float turn, float lies) {
+      sack(this.blocks, pose, buffers, light, x, y, z, turn, lies);
+   }
+
+   /** A flour sack, standing on its foot. */
+   static void sack(BlockRenderDispatcher blocks, PoseStack pose, MultiBufferSource buffers, int light, double x, double y, double z, float turn, float lies) {
       pose.pushPose();
       pose.translate(x, y, z);
       pose.mulPose(Axis.YP.rotationDegrees(turn));
       pose.mulPose(Axis.ZP.rotationDegrees(lies));
-      this.beam(pose, buffers, light, CLOTH, 0.0, 0.22, 0.0, 0.36, 0.44, 0.3);
-      this.beam(pose, buffers, light, CLOTH, 0.0, 0.2, 0.0, 0.42, 0.3, 0.36);
-      this.beam(pose, buffers, light, TIE, 0.0, 0.46, 0.0, 0.17, 0.04, 0.17);
-      this.beam(pose, buffers, light, CLOTH, 0.0, 0.51, 0.0, 0.22, 0.08, 0.2);
+      beam(blocks, pose, buffers, light, CLOTH, 0.0, 0.22, 0.0, 0.36, 0.44, 0.3);
+      beam(blocks, pose, buffers, light, CLOTH, 0.0, 0.2, 0.0, 0.42, 0.3, 0.36);
+      beam(blocks, pose, buffers, light, TIE, 0.0, 0.46, 0.0, 0.17, 0.04, 0.17);
+      beam(blocks, pose, buffers, light, CLOTH, 0.0, 0.51, 0.0, 0.22, 0.08, 0.2);
       pose.popPose();
    }
 
@@ -91,7 +100,7 @@ final class SceneWagonRender extends EntityRenderer<Wagon> {
       pose.mulPose(Axis.YP.rotationDegrees(-yaw));
       pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partial, wagon.xRotO, wagon.getXRot())));
       if (tip > 0.0F) { // over on its left wheels
-         pose.translate(0.9 * tip / 90.0, 0.0, 0.0);
+         pose.translate(0.9 * tip / 90.0, -0.22 * tip / 90.0, 0.0);
          pose.mulPose(Axis.ZP.rotationDegrees(-tip));
          pose.translate(-0.9 * tip / 90.0, 0.0, 0.0);
       }
@@ -203,15 +212,16 @@ final class SceneWagonRender extends EntityRenderer<Wagon> {
    }
 
    private void lantern(Wagon wagon, PoseStack pose, MultiBufferSource buffers, int light, float partial, float age, boolean broken) {
-      // a post beside the bench with an arm out over the horses
-      this.beam(pose, buffers, light, DARK, -0.8, 1.62, 0.78, 0.07, 1.3, 0.07);
-      this.beam(pose, buffers, light, IRON, -0.8, 2.24, 1.02, 0.05, 0.05, 0.5);
+      // a post beside the bench with an arm in front of both: the one light, and both can see it
+      this.beam(pose, buffers, light, DARK, -0.84, 1.95, 1.1, 0.07, 1.9, 0.07);
+      this.beam(pose, buffers, light, DARK, -0.52, 2.86, 1.1, 0.7, 0.06, 0.06);
+      this.beam(pose, buffers, light, IRON, -0.2, 2.8, 1.1, 0.05, 0.1, 0.05);
       if (broken) {
          return;
       }
       float since = wagon.sinceLean(partial), lean = since < 0.0F || since > 90.0F ? 0.0F : (float)(Math.sin(Math.min(1.0F, since / 14.0F) * Math.PI / 2.0) * Math.clamp((90.0F - since) / 50.0F, 0.0F, 1.0F));
       pose.pushPose();
-      pose.translate(-0.8, 2.22, 1.22);
+      pose.translate(-0.2, 2.78, 1.1);
       float speed = (float)Math.min(1.0, (wagon.rolled - wagon.rolledO) * 9.0);
       pose.mulPose(Axis.XP.rotationDegrees(Mth.sin(age * 0.16F) * (1.5F + 7.0F * speed)));
       pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin(age * 0.11F + 1.0F) * (1.0F + 5.0F * speed) + lean * 32.0F));

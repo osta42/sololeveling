@@ -234,6 +234,9 @@ public final class ScenesTest {
       return SEEN.add(what);
    }
 
+   private static String tessDue = "";
+   private static int tessSince;
+
    private static void one() {
       tick++;
       inStep++;
@@ -245,19 +248,29 @@ public final class ScenesTest {
          if (!step.isEmpty()) {
             TIMES.add(step + " " + inStep / 20 + " s");
             after(step);
+            if (!step.equals("cart") && tessDue.isEmpty()) {
+               tessDue = step;
+               tessSince = 0;
+            }
          }
          step = now;
          inStep = 0;
          leftAt = 60;
          if (now.equals("end")) {
+            check("at the end Tess is there", Company.tess(hunter) != null);
+            tessDue = "";
             over();
             return;
          }
       }
+      tess();
       if (inStep > 9000) {
          check(step + " comes to its end (it stands at " + beat() + ", the hunter at " + near() + ")", false);
          end();
          return;
+      }
+      if (step.equals("toll") && hunter.getHealth() <= 1.5F) {
+         KEPT.put("down", 1);
       }
       Play p = Stage.of(hunter);
       if (p == null) {
@@ -282,6 +295,18 @@ public final class ScenesTest {
 
    private static String near() {
       return Spots.under(level, "").entrySet().stream().min(java.util.Comparator.comparingDouble(e -> e.getValue().at().distanceToSqr(hunter.position()))).map(e -> e.getKey()).orElse("?") + " " + hunter.blockPosition().subtract(Fields.origin("scenes")).toShortString();
+   }
+
+   /** After every step Tess is there: at once, or within ten seconds where the game was just left and she has to come back. */
+   private static void tess() {
+      if (tessDue.isEmpty()) {
+         return;
+      }
+      boolean there = Company.tess(hunter) != null;
+      if (there || ++tessSince > 200) {
+         check("after " + tessDue + " Tess is there, " + tessSince + " ticks later", there);
+         tessDue = "";
+      }
    }
 
    /** In the middle of everything the game is left, and comes back: the scene goes on, and is not further than it was. */
@@ -639,7 +664,7 @@ public final class ScenesTest {
             && level.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.Horse.class, all()).isEmpty() && !story.get("past").isEmpty());
          case "tollmen" -> check("armed with the " + run.weapon + ", level " + Sys.data(hunter).level, story.get("weapon").equals(run.weapon) && !hunter.getMainHandItem().isEmpty() && thing("axe") == null);
          case "town" -> check("the whole town is about (" + People.loaded(level).size() + ")", People.loaded(level).size() >= 12);
-         case "toll" -> check("one blow", hunter.getHealth() <= hunter.getMaxHealth() && story.get("ruddock.met").equals("yes"));
+         case "toll" -> check("one blow, and the hunter lies there", KEPT.containsKey("down"));
          case "roof" -> check("the bag was found", thing("bag") == null);
          case "post" -> check("the bell, and five letters", !story.get("bell.like").isEmpty() && !story.get("ivo.said").isEmpty() && !story.get("side.letters").isEmpty());
          case "way" -> check("in by " + story.get("pit.way") + ", past him as " + story.get("foes.cold"), story.get("foes.cold").equals(run.cold));

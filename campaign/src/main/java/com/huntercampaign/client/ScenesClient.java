@@ -50,7 +50,7 @@ final class ScenesClient {
    private static Steps.Goal own = GoalHud.goal;
    private static final long[] TICKED = new long[32];
    private static int darkIn, darkHold, darkOut;
-   private static long darkAt = -1L, skipSeen = -100000L;
+   private static long darkAt = -1L, skipSeen = -100000L, greeted = -100000L;
    private static final Matrix4f VIEW = new Matrix4f(), PROJECTION = new Matrix4f();
    private static Vec3 camera;
 
@@ -68,6 +68,10 @@ final class ScenesClient {
          event.registerAboveAll(Campaign.id("scene_dark"), ScenesClient::black);
       });
       Scenes.hud = ScenesClient::take;
+      Scenes.greet = () -> {
+         greeted = Util.getMillis();
+         Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, 0.7F, 1.0F));
+      };
       Scenes.way = next -> way = next;
       Scenes.dark = next -> {
          darkIn = next.in();
@@ -86,6 +90,11 @@ final class ScenesClient {
       });
       NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre event) -> {
          if (hud.bare() && !stays(event.getName())) {
+            event.setCanceled(true);
+         }
+      });
+      NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderHandEvent event) -> {
+         if (hud.bare()) {
             event.setCanceled(true);
          }
       });
@@ -175,6 +184,7 @@ final class ScenesClient {
          }
       }
       hint(g, mc);
+      greeting(g, mc);
    }
 
    /** Under the goal, in its column: a box and a few words for each part of it, then what runs beside the road, dimmer. */
@@ -275,6 +285,33 @@ final class ScenesClient {
             g.drawString(mc.font, blocks, -mc.font.width(blocks) / 2, 0, Ui.alpha(Ui.TEXT, (int)(200 * alpha)), true);
             g.pose().popPose();
          }
+      }
+   }
+
+   /** The first window there ever was: it opens from a line, and writes itself. */
+   private static void greeting(GuiGraphics g, Minecraft mc) {
+      long since = Util.getMillis() - greeted;
+      if (since > 6500L) {
+         return;
+      }
+      float open = Math.clamp(since / 420.0F, 0.0F, 1.0F), shut = Math.clamp((6500L - since) / 300.0F, 0.0F, 1.0F);
+      open = Math.min(1.0F - (1.0F - open) * (1.0F - open), shut);
+      int wide = 216, tall = Math.max(2, Math.round(78 * open)), x = (g.guiWidth() - wide) / 2, mid = g.guiHeight() / 3;
+      Ui.panel(g, x, mid - tall / 2, wide, tall);
+      if (open < 1.0F) {
+         return;
+      }
+      String[] rows = {"Welcome, hunter.", "Level 1  -  Rank E", "Nobody else can see this window."};
+      int y = mid - 30;
+      Ui.textScaled(g, mc.font, Component.literal("SYSTEM"), g.guiWidth() / 2.0F, y, 1.0F, Ui.CYAN);
+      Ui.divider(g, x + 14, x + wide - 14, y + 13);
+      int letters = (int)((since - 420L) * 32L / 1000L);
+      y += 20;
+      for (int i = 0; i < rows.length && letters > 0; i++) {
+         String part = rows[i].substring(0, Math.min(letters, rows[i].length()));
+         letters -= rows[i].length() + 8;
+         g.drawString(mc.font, part, g.guiWidth() / 2 - mc.font.width(rows[i]) / 2, y, i == 0 ? Ui.GOLD : i == 1 ? Ui.TEXT : Ui.DIM, false);
+         y += 13;
       }
    }
 

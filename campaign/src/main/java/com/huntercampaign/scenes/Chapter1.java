@@ -7,8 +7,6 @@ import com.huntercampaign.Story;
 import com.huntercampaign.Talk;
 import com.huntercampaign.places.Spots;
 import com.sololeveling.Net;
-import com.sololeveling.SoloLeveling;
-import com.sololeveling.Sys;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -188,7 +186,7 @@ final class Chapter1 {
             ride.team[i].setYHeadRot(yaw);
          }
       }
-      light(ride, level, BlockPos.containing(at.add(0.0, 3.0, 0.0)));
+      light(ride, level, BlockPos.containing(at.add(Vec3.directionFromRotation(0.0F, yaw).scale(2.0)).add(0.0, 2.5, 0.0)));
       int beat = ride.bolts ? 3 : 9;
       if (p.hunter.tickCount % beat == 0 && ride.speed > 0.02) {
          level.playSound(null, at.x, at.y, at.z, SoundEvents.HORSE_STEP_WOOD, SoundSource.NEUTRAL, ride.bolts ? 0.7F : 0.3F, 0.7F + p.hunter.getRandom().nextFloat() * 0.2F);
@@ -209,7 +207,7 @@ final class Chapter1 {
       }
       ride.lit = at != null && level.getBlockState(at).isAir() ? at : null;
       if (ride.lit != null) {
-         level.setBlock(ride.lit, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 13), 2);
+         level.setBlock(ride.lit, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15), 2);
       }
    }
 
@@ -241,8 +239,6 @@ final class Chapter1 {
       Scene s = Scene.of("cart").needs("road.cart", "road.cart");
       s.stand(p -> p.bare(true));
       s.act(p -> {
-         // the System keeps still until scene 2: it is there, and nobody has seen it yet
-         Sys.data(p.hunter).num("guide.given", 1);
          p.story().set("where", "");
          Scenes.dark(p.hunter, 0, 70, 50);
       });
@@ -400,6 +396,28 @@ final class Chapter1 {
       }
    }
 
+   /** The cart's lantern, thrown clear and still burning: whoever fights here sees whom. */
+   private static void lamp(Play p) {
+      if (p.notes.containsKey("lamp") || !p.has("road.load")) {
+         return;
+      }
+      Spots.Spot load = p.spot("road.load");
+      Vec3 at = low(p.level(), load.at().add(Vec3.directionFromRotation(0.0F, load.yaw()).scale(1.9)));
+      p.notes.put("lamp", p.prop(Thing.of(p.level(), "lamp", new ItemStack(Items.LANTERN), "", Thing.BLOCK), at, load.yaw()));
+      for (Vec3 by : List.of(at, p.spot("road.ditch").at(), p.spot("road.tess").at())) {
+         BlockPos light = BlockPos.containing(by.add(0.0, 2.0, 0.0));
+         if (p.level().getBlockState(light).isAir()) {
+            ServerLevel level = p.level();
+            level.setBlock(light, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 12), 2);
+            p.closing.add(() -> {
+               if (level.getBlockState(light).is(Blocks.LIGHT)) {
+                  level.setBlock(light, Blocks.AIR.defaultBlockState(), 2);
+               }
+            });
+         }
+      }
+   }
+
    /** The cart on its side, if the road was not built with one. */
    private static void wreck(Play p) {
       if (p.has("road.wreck") && !p.notes.containsKey("wreck")) {
@@ -412,7 +430,7 @@ final class Chapter1 {
 
    private static void tollmen() {
       Scene s = Scene.of("tollmen").needs("road.ditch", "road.ditch");
-      s.stand(Chapter1::wreck);
+      s.stand(Chapter1::wreck).stand(Chapter1::lamp);
       s.act(p -> {
          p.bare(true);
          Scenes.dark(p.hunter, 0, 20, 20);
@@ -424,16 +442,15 @@ final class Chapter1 {
       s.bring("tess", "road.tess").look("tess", "hunter");
       s.pause(76);
       s.act(p -> {
-         // now it is there. The System greets in its own words, as it greets everybody
+         // now it is there, in the middle of the air, and only the hunter sees it
          p.bare(false);
-         Sys.data(p.hunter).num("guide.given", 0);
-         p.hunter.syncData(SoloLeveling.DATA);
+         Scenes.greet(p.hunter);
       });
-      s.pause(50).talk("tess", "scene_road");
+      s.pause(110).talk("tess", "scene_road");
       s.mark("take");
       s.act(p -> {
          p.bare(false);
-         if (Sys.data(p.hunter).num("guide.step") == 0 && p.story().get("weapon").isEmpty()) {
+         if (p.story().get("weapon").isEmpty()) {
             lay(p);
          }
       });
@@ -472,7 +489,7 @@ final class Chapter1 {
    private static void sack(Play p, int n) {
       Spots.Spot at = p.spot("road.load");
       Vec3 side = Vec3.directionFromRotation(0.0F, at.yaw() + 90.0F);
-      p.notes.put("thing.sack" + n, p.prop(Thing.of(p.level(), "sack", new ItemStack(Blocks.WHITE_WOOL), "A sack of flour", Thing.BLOCK), low(p.level(), at.at().add(side.scale((n - 1) * 2.6)).add(0.0, 0.0, n == 1 ? 1.2 : -0.6)), 30.0F * n));
+      p.notes.put("thing.sack" + n, p.prop(Thing.of(p.level(), "sack", new ItemStack(Blocks.WHITE_WOOL), "A sack of flour", Thing.SACK), low(p.level(), at.at().add(side.scale((n - 1) * 2.6)).add(0.0, 0.0, n == 1 ? 1.2 : -0.6)), 30.0F * n));
    }
 
    /** The horse that came back: it goes after Tess on its lead, with the flour. */
@@ -493,7 +510,7 @@ final class Chapter1 {
 
    private static void town() {
       Scene s = Scene.of("town").needs("town.square", "road.ditch");
-      s.stand(Chapter1::wreck);
+      s.stand(Chapter1::wreck).stand(Chapter1::lamp);
       s.bring("tess", "road.tess").look("tess", "hunter");
       s.say("tess", "scene_road", "quick").pause(20);
       s.aim("Help Tess with the flour");
@@ -516,16 +533,19 @@ final class Chapter1 {
          }
          return had >= 3;
       });
-      s.sky(23600L, 900, 23400L, 11500L);
+      s.sky(23500L, 500, 23400L, 11500L);
       s.mark("road");
       s.stand(p -> {
          p.aim("");
          p.way();
       });
       s.act(Chapter1::packhorse);
-      s.sky(23600L, 600, 23400L, 11500L);
+      s.sky(23500L, 320, 23400L, 11500L);
       s.act(p -> p.notes.put("says", "road"));
       s.lead("tess", "road.hill", 9.0);
+      s.run("dawn", 200, p -> {
+      }, p -> !Sky.moving(), p -> {
+      });
       s.look("tess", "hunter").say("tess", "scene_town", "count").pause(70).say("tess", "scene_town", "nine");
       s.mark("gate");
       s.act(Others::roadClear);
@@ -569,7 +589,11 @@ final class Chapter1 {
       s.act(p -> {
          p.sound(SoundEvents.WOODEN_DOOR_CLOSE, "town.square", 0.8F, 0.8F);
          p.say("tess", "scene_toll", "quiet");
-         Cast.face(p.actor("tess"), p.spot("town.toll").at().add(0.0, 1.6, 0.0));
+         // beside the hunter, out of the way between them and the road he comes by
+         Spots.Spot from = p.spot("town.toll");
+         Vec3 by = from.at().subtract(p.hunter.position()).multiply(1.0, 0.0, 1.0).normalize();
+         Mob tess = p.actor("tess");
+         Cast.walk(tess, new Spots.Spot(low(p.level(), p.hunter.position().add(new Vec3(-by.z, 0.0, by.x).scale(2.6)).subtract(by.scale(0.6))), (float)Math.toDegrees(Math.atan2(by.z, by.x)) - 90.0F), 1.1);
       });
       s.pause(24).sound(SoundEvents.WOODEN_DOOR_CLOSE, "town.toll", 1.2F, 0.7F).pause(16).sound(SoundEvents.WOODEN_TRAPDOOR_CLOSE, "town.founders", 1.0F, 0.6F);
       // he does the rest himself, and ends the step

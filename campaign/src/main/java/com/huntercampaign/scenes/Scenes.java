@@ -77,6 +77,19 @@ public final class Scenes {
       }
    }
 
+   /** Server to client: the System's first window, in the middle of the air. */
+   public record Greet() implements CustomPacketPayload {
+      public static final Type<Greet> TYPE = new Type<>(Campaign.id("scene_greet"));
+      static final StreamCodec<RegistryFriendlyByteBuf, Greet> CODEC = StreamCodec.unit(new Greet());
+
+      @Override
+      public Type<Greet> type() {
+         return TYPE;
+      }
+   }
+
+   public static Runnable greet = () -> {
+   };
    public static Consumer<Hud> hud = h -> {
    };
    public static Consumer<Way> way = w -> {
@@ -97,6 +110,7 @@ public final class Scenes {
          registrar.playToClient(Hud.TYPE, Hud.CODEC, (payload, context) -> hud.accept(payload));
          registrar.playToClient(Way.TYPE, Way.CODEC, (payload, context) -> way.accept(payload));
          registrar.playToClient(Dark.TYPE, Dark.CODEC, (payload, context) -> dark.accept(payload));
+         registrar.playToClient(Greet.TYPE, Greet.CODEC, (payload, context) -> greet.run());
          registrar.playToServer(Skip.TYPE, Skip.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer hunter) {
                Stage.skip(hunter);
@@ -109,6 +123,10 @@ public final class Scenes {
             event.setCanceled(true);
          }
       });
+   }
+
+   static void greet(ServerPlayer hunter) {
+      PacketDistributor.sendToPlayer(hunter, new Greet());
    }
 
    static void dark(ServerPlayer hunter, int in, int hold, int out) {
