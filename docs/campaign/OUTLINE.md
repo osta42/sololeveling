@@ -101,14 +101,16 @@ Hours and levels are aims, not measurements. Levels end where the land's own lev
 ## How it plays
 - **A chapter's shape:** home, hook, road, strong place, a turn, boss, choice, home again in the evening.
 - **Three or four side stories in each chapter,** each with a talk, a surprise or a choice. None is "kill ten".
-- **No grinding on the main road.** In a campaign world the story pays enough levels to be ready for its next chapter.
+- **No grinding on the main road.** The story pays enough levels to be ready for its next chapter.
 - **The road in** follows one line of places. Waystones and mounts bring you back.
 - **Losing** is talked about, never only punished.
 - **Choices return:** each is seen again at least twice, in the town and in chapter 7.
 
 ## What it is, technically
-- **A switch when you make a world:** Campaign or Open World. Your server and today's worlds do not change.
-- **One player.** Friends in a campaign world: not planned.
+- **A pack of its own for one player** (owner, 31 December: "this can be a different version of the same modpack for single palyer"). The pack with friends and the server do not change. The story is its own add-on mod, so both packs go on sharing Solo Leveling and Hollow Crown (Claude's pick).
+- **One made map, the same for everybody** (owner, same day). Claude's pick for how: a hand-picked seed as the ground; Claude's code for towns, roads and people, as the Citadel was made; WorldEdit in the game (7.3.8 has a NeoForge 1.21.1 build) for the last touches by hand; then the story's land is saved and comes with the pack. WorldPainter only if a whole landscape must be drawn.
+- **Afterwards it is an ordinary Minecraft world** (owner asked for it): same save, no end screen that closes it. Land beyond the map goes on being made by the game, without a seam, as it is the same seed and the same mods.
+- **One player.** Friends: not planned.
 - People are ours, sculpted like the gate bosses. Places use the game's own blocks. Text only, no recorded voices. No downloads needed.
 - Talk boxes and the goal line stand in the System's look.
 
@@ -118,7 +120,8 @@ New: Threescore with the Toll Pit, Emptyfold, Madder, the Casting Yard, the camp
 ## Not settled
 - Whether floors can be skipped in order without breaking the lift and its rewards. Not looked at yet.
 - Levels and gear for a lone hunter in chapters 7 and 8; today's numbers were raised for a strong party.
-- How the town finds flat ground near the start in any seed.
+- Which seed, and the exact ground for the five places. Terrain mods must then stay at one version, or the edge of the saved land shows a seam.
+- Whether Axiom (Fabric only on 1.21.1) runs through the pack's Connector. Not needed.
 
 ## Order of work
 1. This outline, changed until the owner likes it.
