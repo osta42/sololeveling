@@ -663,6 +663,28 @@ public final class SequenceTest {
          if (!fault.isEmpty()) {
             log("{}:{}", spot, fault);
          }
+         Map<String, String> who = new java.util.TreeMap<>();
+         level.getEntitiesOfClass(Entity.class, hunter.getBoundingBox().inflate(120.0), one -> one != hunter && !(one instanceof net.minecraft.world.entity.animal.Animal)).forEach(one -> who.merge(one.getType().toShortString(), "1 first at " + one.blockPosition().toShortString(), (a, b) -> (Integer.parseInt(a.split(" ")[0]) + 1) + a.substring(a.indexOf(' '))));
+         log("who is at {} besides animals: {}", spot, who);
+         // what the land itself has put there, above the ground
+         net.minecraft.world.level.ChunkPos mid = new net.minecraft.world.level.ChunkPos(hunter.blockPosition());
+         for (int x = -9; x <= 9; x++) {
+            for (int z = -9; z <= 9; z++) {
+               var chunk = level.getChunkSource().getChunkNow(mid.x + x, mid.z + z);
+               if (chunk == null) {
+                  continue;
+               }
+               chunk.getAllStarts().forEach((structure, start) -> {
+                  String name = String.valueOf(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getKey(structure));
+                  if (start.isValid() && start.getBoundingBox().maxY() > hunter.getY() - 12.0 && SAID.add(name + start.getBoundingBox())) {
+                     log("near {} the land has a {} of {} pieces: {}", spot, name, start.getPieces().size(), start.getBoundingBox());
+                     if (name.contains("village")) {
+                        start.getPieces().forEach(one -> log("   {}", one.getBoundingBox()));
+                     }
+                  }
+               });
+            }
+         }
       }
       if (stop >= STOPS.size()) {
          over();

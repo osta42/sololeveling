@@ -75,7 +75,7 @@ public final class MapMaker {
    private static ArrayDeque<ChunkPos> queue;
    private static List<ChunkPos> site = List.of();
    private static int at = -1, phase, waited, all;
-   private static long began, phaseBegan, tickBegan, longest;
+   private static long began, phaseBegan, tickBegan, longest, said;
    private static boolean started, stopping, whole;
    private static volatile boolean finished;
 
@@ -235,7 +235,8 @@ public final class MapMaker {
          level.getChunkSource().addRegionTicket(LAND, c, 0, Unit.INSTANCE);
          FLYING.add(c);
       }
-      if (++waited % 600 == 0) {
+      if (System.nanoTime() - said > 30_000_000_000L) { // an empty test game ticks far faster than twenty a second
+         said = System.nanoTime();
          log("{}: {} of {} chunks, {} s, longest tick {} ms", s.name, all - queue.size() - FLYING.size(), all, (System.nanoTime() - phaseBegan) / 1000000000L, longest / 1000000L);
       }
       if (!FLYING.isEmpty()) {
@@ -325,6 +326,7 @@ public final class MapMaker {
          }
       }
       AABB all = new AABB(s.box[0], level.getMinBuildHeight(), s.box[1], s.box[2], level.getMaxBuildHeight(), s.box[3]);
+      level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, all).forEach(Entity::discard); // what fell off while it was built
       Map<String, Integer> who = new TreeMap<>();
       level.getEntitiesOfClass(Entity.class, all).forEach(one -> who.merge(one.getType().toShortString(), 1, Integer::sum));
       log("{}: {} spots, {} with a fault; who is there: {}", s.name, many, bad, who);
@@ -391,7 +393,9 @@ public final class MapMaker {
             }
             try (Stream<Path> files = Files.list(world.resolve(folder))) {
                for (Path file : files.toList()) {
-                  if (!ours.contains(file.getFileName().toString())) {
+                  String[] r = file.getFileName().toString().split("\\.");
+                  boolean middle = r.length > 2 && Math.abs(Integer.parseInt(r[1])) < 9 && Math.abs(Integer.parseInt(r[2])) < 9; // the castle stands there, in whatever run it was made
+                  if (!middle && !ours.contains(file.getFileName().toString())) {
                      Files.delete(file);
                      gone++;
                   }
