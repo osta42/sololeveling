@@ -307,7 +307,7 @@ In the square:
 | Wat, the ploughman, the lace girl, the toll man as doorman | Built: skins; Greer is the one of `people/` |
 | All eleven scenes, both answers of scene 10 | Built (`Chapter2Scenes.java`, `talk/c2_*.json`, `steps/chapter2.json`) |
 | The three side stories | Built (`Chapter2Sides.java`); no marks on the map yet |
-| The land made ahead of time (`Chapter2Ahead.java`), a few chunks at a time from the Ruddock fight on | Built; in one go it stops the game for about three minutes |
+| The land made ahead of time (`Chapter2Ahead.java`), a few chunks at a time from the Ruddock fight on | Built; in one go it stops the game for about three minutes. Even so the first building took 27 s in the dark, and a fresh world stood still for 82 s once (cause not found) |
 | The ride of three days | A cut in black, then the last stretch is ridden |
 | New chimneys on Threescore's roofs, a schoolroom | **Only written.** The number is counted (`town.chimneys`), the town does not show it |
 | Ivo's cap on the nail by the post house | **Only written.** The hunter keeps the cap |

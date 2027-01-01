@@ -268,9 +268,13 @@ final class Chapter2Scenes {
             dark(p.hunter, 0, 70, 24); // still on the road: the land there is not made yet
          }
          return Chapter2Ahead.ready(p.level());
-      }, p -> dark(p.hunter, 0, 70, 24));
+      }, p -> dark(p.hunter, 0, p.has("c2.gate") ? 70 : 2400, 24)); // the first building holds the game up for a while
+      s.pause(3);
       s.act(Chapter2Scenes::built);
-      s.act(p -> arrive(p, "c2.bar.from"));
+      s.act(p -> {
+         arrive(p, "c2.bar.from");
+         dark(p.hunter, 0, 60, 24);
+      });
       s.sky(4000L, 20, 2500L, 9500L).pause(50);
       s.act(p -> {
          horse(p);

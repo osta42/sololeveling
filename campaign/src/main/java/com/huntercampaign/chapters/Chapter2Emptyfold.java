@@ -837,7 +837,7 @@ final class Chapter2Emptyfold {
          }
       }
       this.field(-22, -240, 2, -216);
-      this.straw(0, -11, -228, 90);
+      this.straw(0, -17, -228, 90);
       int sx = -35, sz = -228, sg = this.k.g(sx, sz);
       this.k.ground(sx, sz);
       this.k.sign(sx, sg + 1, sz, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 12), "", "EMPTYFOLD", "< - -", "");
