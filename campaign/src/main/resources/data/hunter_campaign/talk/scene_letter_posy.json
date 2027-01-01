@@ -1,0 +1,16 @@
+{
+  "who": "Posy", "start": "stands",
+  "nodes": {
+    "stands": {
+      "who": "A letter",
+      "say": ["(For the girl who draws, at Threescore. No letter, only a map, and under it: This one is real. I have been there. I.)"],
+      "answers": [
+        {"say": "(Give it to them.)", "to": "given", "set": {"side.letter.posy": "given"}, "do": "scenes.letter.posy"},
+        {"say": "(Not yet.)"},
+        {"say": "(It is too late for this one. Keep it.)", "set": {"side.letter.posy": "kept"}, "do": "scenes.letter.posy"}
+      ]
+    },
+    "given": {"say": ["It has got edges! Real ones don't have edges. Who is I.?"], "answers": [{"say": "Tess's brother. He carried the post.", "to": "more"}]},
+    "more": {"say": ["He drew a bell in the middle. He drew it over and over till the paper tore."], "answers": [{"say": "(Look at it.)"}]}
+  }
+}

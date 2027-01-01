@@ -1,0 +1,30 @@
+{
+  "who": "Tess",
+  "start": "bag",
+  "nodes": {
+    "bag": {
+      "say": ["What have you got there? ...That's a post bag.", "That's my name on that. Give it here."],
+      "answers": [
+        {"say": "Who is I.?", "to": "who"},
+        {"say": "I'm sorry. (Give it to her.)", "to": "give", "set": {"bag.kind": "yes"}}
+      ]
+    },
+    "who": {"say": ["Mine."], "answers": [{"say": "(Give it to her.)", "to": "give"}]},
+    "give": {
+      "say": ["Tonight. Osbert can tell you half of it. He tells it better.", "He can't hear himself."],
+      "answers": [{"say": "Where?", "to": "where"}]
+    },
+    "where": {"say": ["The bell post, at midnight. Sleep till then, if you can. I'll wake you."], "answers": [{"say": "I'll be there."}]}
+  },
+  "passing": {
+    "need": ["A door, a roof over the bed, a light and a fire. Anything beyond that is showing off."],
+    "tools": ["Here. Blunt, both of them, but so am I. The wood's behind the houses."],
+    "nobed": ["And a bed, if you don't mind. You can't sleep in an idea."],
+    "door": ["A door that shuts. We'll have thieves next, out of respect."],
+    "roof": ["Look at that. You can't see one star."],
+    "light": ["Better. I'd forgotten it had corners."],
+    "fire": ["That's the tenth chimney. They'll have seen that, all nine of them."],
+    "done": ["That's a house. I've seen it be one before.", "I've seen it be a house before. It suits it."],
+    "draught": ["There's a draught behind that bed. One of the boards is loose."]
+  }
+}

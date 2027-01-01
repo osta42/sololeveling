@@ -1,0 +1,41 @@
+{
+  "who": "Tess",
+  "start": "window",
+  "nodes": {
+    "window": {
+      "say": ["Who are you looking at?"],
+      "answers": [
+        {"say": "There's a window. In the air.", "to": "up", "set": {"told.window": "yes"}},
+        {"say": "Nobody.", "to": "up"}
+      ]
+    },
+    "up": {
+      "say": [
+        {"if": "told.window", "say": "You hit your head. Later."},
+        {"if": "!told.window", "say": "You looked at nobody for quite a while. Later."},
+        "Get up. Somebody's coming, and it isn't help."
+      ],
+      "answers": [{"say": "(Get up.)"}]
+    }
+  },
+  "passing": {
+    "leak": ["...and the roof leaks, but only when it rains."],
+    "whoa": ["Whoa. WHOA! What's got into you two?"],
+    "hold": ["Hold on to something!"],
+    "take": ["The load's all over the ditch. Take something that hurts people."],
+    "take.again": ["Any of them. They're all somebody else's.", "Pick one. They won't wait for us to be ready."],
+    "sword": ["A sword. Fine. The flat end goes in your hand."],
+    "axe": ["The axe. Good. Nobody argues with an axe."],
+    "bow": ["A bow? Then we're two. I'll take the ugly ones."],
+    "staff": ["The staff. It's yours. It has been humming since Tuesday."],
+    "shield": ["Shield and blade. Somebody taught you once. Or nobody did, and you're careful."],
+    "teach1": ["He swings like a barn door. Step aside, then hit him."],
+    "teach2": ["He's hiding behind that thing. Keep hitting it till it drops."],
+    "teach3": ["He wants you to miss. So don't. Let him come, and turn his blade."],
+    "quick": ["You got quicker. In the middle of it. I saw you."],
+    "flour": ["...Later. Help me with the flour. Three sacks, and the horse came back."],
+    "flour1": ["That's one. Mind the rip."],
+    "flour2": ["Two."],
+    "flour3": ["And that's the week's bread for nine houses. Come on. Over the hill."]
+  }
+}

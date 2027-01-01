@@ -1,0 +1,22 @@
+{
+  "who": "Tess",
+  "start": "bread",
+  "nodes": {
+    "bread": {
+      "say": [
+        "Sit up. Slowly. Eat this, it's the last that he didn't find.",
+        "All of it. He took all of it, and he said good morning."
+      ],
+      "answers": [
+        {"say": "He could see it. The window.", "to": "one"},
+        {"say": "I didn't even see him move.", "to": "nobody"}
+      ]
+    },
+    "one": {"say": ["Then there are two of you, and I don't like either window.", "You need a bed before you need an answer. Post house. Come on."], "answers": [{"say": "(Get up.)"}]},
+    "nobody": {"say": ["Nobody does. He's been like that since he came.", "You need a bed before you need revenge. Post house. Come on."], "answers": [{"say": "(Get up.)"}]}
+  },
+  "passing": {
+    "quiet": ["It's toll day. Don't look at anybody. Look at your feet."],
+    "men": ["All of it, he said. That one too."]
+  }
+}

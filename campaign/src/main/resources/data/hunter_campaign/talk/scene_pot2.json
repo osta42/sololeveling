@@ -1,0 +1,18 @@
+{
+  "who": "The sexton", "start": "looks",
+  "nodes": {
+    "looks": {
+      "say": ["It isn't what it looks like.", "...It's exactly what it looks like."],
+      "answers": [{"say": "You could have asked.", "to": "asked"}, {"say": "(Wait.)", "to": "asked"}]
+    },
+    "asked": {
+      "say": ["I dig the graves. Nobody's had money for one since spring. That's good news for everybody but me.", "I've eaten at that inn for thirty years and I always paid. I'd sooner it was a badger."],
+      "answers": [
+        {"say": "Then it was a badger.", "to": "badger", "set": {"side.pot": "badger"}},
+        {"say": "They'd feed you. I'm going to say so.", "to": "tell", "set": {"side.pot": "tell"}}
+      ]
+    },
+    "badger": {"say": ["...Here. I've washed it. Tell them it was a big one."], "answers": [{"say": "(Take the pot.)"}]},
+    "tell": {"say": ["I can't stop you. I've tried being angry, and I'm too hungry for it.", "I've washed it, at least."], "answers": [{"say": "(Take the pot.)"}]}
+  }
+}

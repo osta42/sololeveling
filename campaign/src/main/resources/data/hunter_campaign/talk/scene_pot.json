@@ -1,0 +1,18 @@
+{
+  "who": "The cook", "start": "badger",
+  "nodes": {
+    "badger": {
+      "say": ["Somebody's had my pot. The good one. There's only ever been the one.", "It was a badger. I know it was a badger. There's stew all down the back step."],
+      "answers": [
+        {"say": "A badger took a pot?", "to": "clever"},
+        {"say": "I'll follow the stew.", "to": "go", "set": {"side.pot": "asked"}},
+        {"say": "I'm sorry for your loss."}
+      ]
+    },
+    "clever": {"say": ["They've got hands. Look at one some time."], "answers": [{"say": "I'll follow the stew.", "to": "go", "set": {"side.pot": "asked"}}, {"say": "I'll keep my eyes open."}]},
+    "go": {"say": ["Good. Be firm with it."], "answers": [{"say": "I will."}]}
+  },
+  "passing": {
+    "on": ["Anything? It'll have gone to ground by now. Follow the drips."]
+  }
+}

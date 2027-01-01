@@ -1,0 +1,21 @@
+{
+  "who": "Posy", "start": "maps",
+  "nodes": {
+    "maps": {
+      "say": ["I draw maps. Of places I haven't been. It's quicker.", "Three of them are marked, and nobody will go and look. You've got boots."],
+      "answers": [
+        {"say": "Show me.", "to": "show", "set": {"side.map": "1"}},
+        {"say": "How can you draw a place you haven't seen?", "to": "how"},
+        {"say": "Later."}
+      ]
+    },
+    "how": {"say": ["You start at the edge and stop when it's finished."], "answers": [{"say": "Show me.", "to": "show", "set": {"side.map": "1"}}, {"say": "Later."}]},
+    "show": {"say": ["One is a giant's tooth. One is the sea. One I'm not telling, you'll only laugh.", "I've put gold on them. You'll see it if you look properly."], "answers": [{"say": "I'll go and look."}]}
+  },
+  "passing": {
+    "find1": ["(It is a milestone, fallen over. THREESCORE, 1 MILE. Somebody has buried a tin under it.)"],
+    "find2": ["(It is a puddle. Somebody has put a boat in it, and a lamp, in case it rises.)"],
+    "find3": ["(A door, standing in a field. Nothing in front of it, nothing behind it. Just as she drew it.)"],
+    "on": ["Have you been? You haven't been. Follow the gold."]
+  }
+}
