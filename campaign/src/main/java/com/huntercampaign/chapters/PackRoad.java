@@ -124,8 +124,12 @@ public final class PackRoad {
       if (from.matches("c8_[0-9]+")) { // the floors before it count as won when the road begins here
          Floors.setCleared(hunter.server, Integer.parseInt(from.substring(3)) - 1);
       }
-      check("the story can begin at " + from, Stage.jump(hunter, from, ""));
-      Company.join(hunter);
+      if (from.equals("c5_wall") && !opt.contains("straight")) {
+         tried = 0;
+      } else {
+         check("the story can begin at " + from, Stage.jump(hunter, from, ""));
+         Company.join(hunter);
+      }
       on = true;
    }
 
@@ -195,6 +199,10 @@ public final class PackRoad {
    }
 
    private static void one() {
+      if (tried >= 0) {
+         tries();
+         return;
+      }
       inStep++;
       hunter.getFoodData().eat(20, 1.0F);
       String now = Steps.now(hunter);
@@ -333,10 +341,33 @@ public final class PackRoad {
 
    // ---------------------------------------------------------------- the wall of fog
 
-   private static int wallAt;
-   private static Vec3 deepest;
+   private static int tried = -1, wallAt;
 
-   /** First with level 80 (the quests done on the way give some levels), who is thrown back; then with 85, who walks through. True while this is going on. */
+   /** Before the step begins, because the story itself gives the levels that are missing there: a hunter of level 80 runs at the wall and is thrown back. */
+   private static void tries() {
+      Spots.Spot in = Spots.get(hunter.serverLevel(), "c5.in"), before = Spots.get(hunter.serverLevel(), "c5.wall");
+      look = in.at().add(40.0, 1.6, 0.0);
+      if (tried++ == 0) {
+         put(before.at());
+         deepest = before.at().x;
+      }
+      walks = tried > 60;
+      deepest = Math.max(deepest, hunter.getX());
+      if (tried == 200) {
+         picture = "road-wall-below";
+      }
+      if (tried > 400) {
+         walks = false;
+         check("a hunter of level " + Sys.data(hunter).level + " does not get through (got to " + Math.round(deepest) + ", is at " + Math.round(hunter.getX()) + ", the other side is " + Math.round(in.at().x) + ")", !lifted() && hunter.getX() < in.at().x - 8.0);
+         tried = -2;
+         check("the story can begin at c5_wall", Stage.jump(hunter, "c5_wall", ""));
+         Company.join(hunter);
+      }
+   }
+
+   private static double deepest;
+
+   /** Then on foot through it. True while this is going on. */
    private static boolean wall(Play p) {
       Spots.Spot in = Spots.get(hunter.serverLevel(), "c5.in"), before = Spots.get(hunter.serverLevel(), "c5.wall");
       if (!beat().equals("through the wall") || in == null || before == null) {
@@ -344,37 +375,13 @@ public final class PackRoad {
       }
       wallAt++;
       look = in.at().add(40.0, 1.6, 0.0);
+      walks = wallAt > 60;
       if (wallAt == 1) {
          put(before.at());
-         log("before the wall at {}, the other side is {}", before.at(), in.at());
-         deepest = hunter.position();
-      } else if (wallAt < 360) {
-         walks = true;
-         if (hunter.getX() > deepest.x) {
-            deepest = hunter.position();
-         }
-         if (wallAt == 200) {
-            picture = "road-wall-80";
-         }
-      } else if (wallAt == 360) {
-         walks = false;
-         check("a hunter of level " + Sys.data(hunter).level + " does not get through (got to " + Math.round(deepest.x) + ", is at " + Math.round(hunter.getX()) + ")", Steps.now(hunter).equals("c5_wall") && hunter.position().horizontalDistance() > 2960.0);
-         gear(85);
-         put(before.at());
-      } else if (wallAt == 440) {
-         check("level 85 gives the skill that opens it", com.sololeveling.Mistward.earned(Sys.data(hunter)) && lifted());
-      } else if (wallAt > 440) {
-         walks = true;
-         if (wallAt % 200 == 100) {
-            picture = "road-wall-85-" + wallAt;
-         }
-         if (wallAt > 1400 && wallAt % 10 == 0) { // the ground is in the way: on, a little at a time
-            if (ONCE.add("pushed")) {
-               log("the legs alone do not get through: at {}", hunter.blockPosition().toShortString());
-            }
-            int x = hunter.getBlockX() + 2, z = hunter.getBlockZ();
-            put(new Vec3(x + 0.5, hunter.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5));
-         }
+      } else if (wallAt == 60) {
+         check("the story has given the level that opens it (" + Sys.data(hunter).level + ")", com.sololeveling.Mistward.earned(Sys.data(hunter)) && lifted());
+      } else if (wallAt == 120) {
+         picture = "road-wall-through";
       }
       return true;
    }
