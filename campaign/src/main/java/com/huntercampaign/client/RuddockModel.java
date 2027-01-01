@@ -153,9 +153,17 @@ final class RuddockModel extends HumanoidModel<Ruddock> {
          this.handle.visible = true;
       }
       this.hat.copyFrom(this.head);
-      // a bent back carries the head and shoulders forwards
-      float lean = Mth.sin(this.body.xRot);
-      this.head.z = 0.0F;
+      // he bends at the hips, not at the neck: the back leans out over legs that stay where they are
+      float lean = Mth.sin(this.body.xRot), twist = this.body.yRot, down = 12.0F * (1.0F - Mth.cos(this.body.xRot)), out = -12.0F * lean;
+      this.body.y = down;
+      this.body.z = out;
+      this.head.y = this.hat.y = down;
+      this.head.z = this.hat.z = out;
+      this.rightArm.y = this.leftArm.y = 2.0F + down;
+      this.rightArm.x = -5.0F * Mth.cos(twist);
+      this.leftArm.x = 5.0F * Mth.cos(twist);
+      this.rightArm.z = out + 5.0F * Mth.sin(twist);
+      this.leftArm.z = out - 5.0F * Mth.sin(twist);
       float right = this.rightLeg.xRot, left = this.leftLeg.xRot, sway = Mth.sin(age * 0.06F) * 0.03F, run = Math.min(1.0F, pace);
       this.skirtRight.xRot = Math.min(0.0F, right) - 0.04F - this.body.xRot;
       this.skirtLeft.xRot = Math.min(0.0F, left) - 0.04F - this.body.xRot;
