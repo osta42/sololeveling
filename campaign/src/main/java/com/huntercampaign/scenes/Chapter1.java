@@ -878,6 +878,8 @@ final class Chapter1 {
          if (p.story().get("pit.marrit").isEmpty()) {
             Mob marrit = p.bring("marrit", "pit.cage");
             Cast.hold(marrit, "HAMMER");
+         } else if (!p.story().get("pit.mended").equals("yes")) {
+            p.bring("marrit", before(p)); // the game was left while she was at it
          }
          if (p.story().get("pit.ledger").isEmpty()) {
             Spots.Spot at = p.spot("pit.ledger");
@@ -944,7 +946,7 @@ final class Chapter1 {
       if (since == 45) {
          p.sound(SoundEvents.CHAIN_BREAK, "pit.cage", 1.2F, 0.7F);
          Others.opens(p);
-         Cast.face(marrit, p.hunter);
+         Cast.walk(marrit, before(p), 1.0);
       }
       if (p.talking()) {
          p.notes.put("talked", p.age);
@@ -985,7 +987,22 @@ final class Chapter1 {
       p.sound(SoundEvents.ANVIL_USE, "@marrit", 0.8F, 1.1F);
       p.say("marrit", "scene_pit", "mend");
       Cast.hold(p.actor("marrit"), "STAND");
-      p.free("marrit");
+   }
+
+   /** Outside her cage, a step beside its door so that she does not stand in it. */
+   private static Spots.Spot before(Play p) {
+      Spots.Spot door = p.spot("pit.cage.door");
+      if (door == null || !p.has("pit.cage.door")) {
+         return p.spot("pit.cage");
+      }
+      for (int[] by : new int[][]{{0, 2}, {0, -2}, {-1, 2}, {-1, -2}, {0, 1}, {0, -1}}) {
+         Vec3 at = door.at().add(by[0], 0.0, by[1]);
+         BlockPos foot = BlockPos.containing(at);
+         if (p.level().getBlockState(foot.below()).isFaceSturdy(p.level(), foot.below(), net.minecraft.core.Direction.UP) && p.level().getBlockState(foot).getCollisionShape(p.level(), foot).isEmpty() && p.level().getBlockState(foot.above()).getCollisionShape(p.level(), foot.above()).isEmpty()) {
+            return new Spots.Spot(at, door.yaw());
+         }
+      }
+      return door;
    }
 
    private static ItemStack weapon(ServerPlayer hunter) {
