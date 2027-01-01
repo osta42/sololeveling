@@ -14,6 +14,6 @@
     {"id": "c4_truth", "goal": "Find out what you have made", "where": "c4yard", "xp": 6000, "journal": "Greer kept her word and showed me what it is, and why. Tess put her hand on the pin that holds it. Greer drew her blade, and I was standing between them."},
     {"id": "c4_greer", "goal": "Stand against Greer", "where": "c4yard", "xp": 24000, "journal": "I beat Greer with what she taught me. I did not enjoy it."},
     {"id": "c4_choice", "goal": "Decide what becomes of it", "where": "c4after", "xp": 8000, "journal": "They all looked at me, and I decided what becomes of the Work. Ivo is alive. He is at the camp by the wall, mending things."},
-    {"id": "c4_home", "goal": "Go home to Threescore", "where": "c4after", "xp": 6000, "journal": "There is more smoke over Threescore. Posy has drawn a wall, a long fence, and a man mending it. Tess knows how he stands. It is Ivo."}
+    {"id": "c4_home", "goal": "Go home to Threescore", "where": "c4home", "xp": 6000, "journal": "There is more smoke over Threescore. Posy has drawn a wall, a long fence, and a man mending it. Tess knows how he stands. It is Ivo."}
   ]
 }

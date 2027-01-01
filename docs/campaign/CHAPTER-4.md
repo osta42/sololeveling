@@ -275,6 +275,7 @@ Tess takes the paper to the lamp. She looks at how the man is standing.
 - On the way in: *"Ivo mended a cart. So we follow the cart. It's the best plan we've had."*
 - In the yard: *"Greer's building something enormous, you're helping, and I'm sorting saucepans. Ivo's gone on to the wall."*
 - After scene 11: *"You beat her. I didn't enjoy it either. Now they all want to know what happens to the thing."*
+- On the way home: *"Home first. Then the wall. He's alive, and he's bored."*
 
 ## What the numbers must do
 - Level 43 to 64 asks for about 150,000 XP. The steps pay 131,000, the three side stories 5,000 each, the clinkers the rest. Nobody has to grind, nobody has to do a side story.
