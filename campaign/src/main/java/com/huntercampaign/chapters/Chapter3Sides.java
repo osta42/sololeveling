@@ -70,7 +70,7 @@ final class Chapter3Sides {
       return false;
    }
 
-   private static void act(ServerPlayer hunter, String act) {
+   static void act(ServerPlayer hunter, String act) {
       Story story = Story.of(hunter);
       switch (act) {
          case "c3.red.show" -> {

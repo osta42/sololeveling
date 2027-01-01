@@ -19,6 +19,7 @@ final class Chapter3Client {
          event.registerEntityRenderer(Chapter3.HESPER.get(), PeopleRender::new);
          event.registerEntityRenderer(Chapter3.THING.get(), Chapter3ThingRender::new);
       });
+      NeoForge.EVENT_BUS.addListener(Chapter3Dyed::tick);
       if ("chapter3".equals(System.getProperty("huntercampaign.views"))) {
          NeoForge.EVENT_BUS.register(new Chapter3Shots());
       }

@@ -32,6 +32,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -306,8 +309,14 @@ public final class Chapter3Test {
          inStep = 0;
       }
       if (!STEPS.contains(step)) {
-         over();
-         end();
+         if (inStep == 0) {
+            sides = 0;
+         }
+         inStep++;
+         if (sides()) {
+            over();
+            end();
+         }
          return;
       }
       inStep++;
@@ -475,6 +484,54 @@ public final class Chapter3Test {
          default -> {
          }
       }
+   }
+
+   private static int sides;
+
+   private static void give(Item what) {
+      hunter.getInventory().add(new ItemStack(what));
+      Chapter3Sides.act(hunter, "c3.red.show");
+   }
+
+   /** After the last scene: the three side stories, as somebody would do them who goes back. */
+   private static boolean sides() {
+      Story story = Story.of(hunter);
+      if (++sides < 60) {
+         return false;
+      }
+      if (run == 1) {
+         return true;
+      }
+      if (sides == 60) {
+         Chapter3Sides.act(hunter, "c3.red.show");
+         check("with nothing red in the bag Pia says so", story.get("c3.side.red").isEmpty());
+         give(Items.POPPY);
+         give(Items.TORCH);
+         check("two red things are not three", !story.get("c3.side.red").equals("done"));
+         give(Items.SWEET_BERRIES);
+         check("the first side story: what red is", story.get("c3.side.red").equals("done"));
+         story.set("c3.side.jars", "open");
+         hunter.setPos(Chapter3Sides.jar(level, 2).add(0.0, 0.0, 1.0));
+      } else if (sides == 100) {
+         for (int n = 1; n <= 4; n++) {
+            String who = "smell." + n;
+            level.getEntitiesOfClass(Chapter3Thing.class, hunter.getBoundingBox().inflate(12.0), one -> one.getPersistentData().getString("campaign.who").equals(who)).forEach(one -> hunter.interactOn(one, InteractionHand.MAIN_HAND));
+         }
+         check("the four jars stand there and can be smelt", List.of("1", "2", "3", "4").stream().allMatch(n -> story.get("c3.smelt." + n).equals("yes")));
+         Chapter3Sides.act(hunter, "c3.jars.right");
+         check("the second side story: forty years a dyer", story.get("c3.side.jars").equals("done"));
+         story.set("c3.side.chair", "open");
+      } else if (sides > 100) {
+         var corwen = People.get(level, "corwen");
+         if (corwen != null) {
+            hunter.setPos(corwen.position().add(0.0, 0.0, 1.5));
+         }
+         if (story.get("c3.side.chair").equals("done") || sides > 1600) {
+            check("the third side story: Corwen's chair (" + (sides - 100) / 20 + " s)", story.get("c3.side.chair").equals("done"));
+            return true;
+         }
+      }
+      return false;
    }
 
    private static void over() {

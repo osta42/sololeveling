@@ -24,6 +24,78 @@ public final class Chapter3Skin {
       for (String who : Chapter3Looks.ALL) {
          ImageIO.write(paint(who), "png", new File(args[0], who + ".png"));
       }
+      for (String who : DYED) {
+         dye(Look.of(who));
+         bright = true;
+         ImageIO.write(paint(who), "png", new File(args[1], who + "_dyed.png"));
+         bright = false;
+      }
+   }
+
+   private static final java.util.List<String> DYED = java.util.List.of("orla", "bastian", "corwen", "madder1", "madder2", "madder3", "pia", "pia_red");
+   private static boolean bright;
+
+   /** What they wear once the dyes hold again: everybody in what they made themselves. */
+   private static void dye(Look l) {
+      switch (l.who) {
+         case "orla" -> {
+            l.skin = 0xe0ad90;
+            l.shirt = 0x9c3b2e;
+            l.skirt = 0x31507c;
+            l.apron = 0xe3c98e;
+            l.legs = 0x5a4632;
+            l.shoes = 0x4a3324;
+            l.hat = 0xd6a02e;
+         }
+         case "bastian" -> {
+            l.skin = 0xd99a78;
+            l.hair = 0x8a5a34;
+            l.shirt = 0xd9a93c;
+            l.over = 0x2f5590;
+            l.legs = 0x5d4631;
+            l.shoes = 0x3f2c1e;
+         }
+         case "corwen" -> {
+            l.skin = 0xdcae92;
+            l.hair = 0x7d5a3c;
+            l.shirt = 0xe2d3ae;
+            l.over = 0x3f7350;
+            l.legs = 0x54423a;
+            l.shoes = 0x3f2e24;
+         }
+         case "madder1" -> {
+            l.skin = 0xb9805c;
+            l.hair = 0x3c2a20;
+            l.shirt = 0x2f7f86;
+            l.apron = 0xc9a46a;
+            l.legs = 0x5b3b2c;
+            l.shoes = 0x35251b;
+         }
+         case "madder2" -> {
+            l.skin = 0xe8bda2;
+            l.hair = 0xb4562a;
+            l.shirt = 0xe7d9b2;
+            l.skirt = 0x8a3a78;
+            l.legs = 0x6a4a3a;
+            l.shoes = 0x46301f;
+            l.shawl = 0xe08a2c;
+         }
+         case "madder3" -> {
+            l.skin = 0xcb9878;
+            l.shirt = 0xc9a23a;
+            l.over = 0x7c2c30;
+            l.legs = 0x4b4a40;
+            l.shoes = 0x35271c;
+         }
+         default -> {
+            l.skin = 0xecc3a8;
+            l.hair = 0xb98a4e;
+            l.shirt = 0xe9c65a;
+            l.skirt = 0x3f8f8a;
+            l.legs = 0xb04a38;
+            l.shoes = 0x5a3c28;
+         }
+      }
    }
 
    static BufferedImage paint(String who) {
@@ -52,7 +124,7 @@ public final class Chapter3Skin {
             if (old >>> 24 == 0) {
                continue;
             }
-            old = pale(old, FADED.getOrDefault(who, 0.0));
+            old = pale(old, bright ? 0.0 : FADED.getOrDefault(who, 0.0));
             double x = (px + 0.5) / 4, y = (py + 0.5) / 4;
             int c = who.equals("hesper") ? hesper(old & 0xFFFFFF, part, side, x, y, w, h, px, py) : who.equals("orla") ? orla(old & 0xFFFFFF, part, side, x, y, h, px, py) : who.equals("bastian") ? bastian(old & 0xFFFFFF, part, y, px, py) : old & 0xFFFFFF;
             img.setRGB(u * 4 + px, v * 4 + py, 0xFF000000 | c);

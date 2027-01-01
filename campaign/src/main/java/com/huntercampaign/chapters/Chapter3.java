@@ -87,6 +87,9 @@ public final class Chapter3 {
       });
    }
 
+   /** Whether Madder has its colours again; for the client of a world of one's own. */
+   public static volatile boolean coloured;
+
    /** From now on the hunter wakes there instead of dying; null: no longer. */
    static void guard(ServerPlayer hunter, String spot, String who, String occasion) {
       if (spot == null) {
@@ -99,6 +102,7 @@ public final class Chapter3 {
    private static void onTick(ServerTickEvent.Post event) {
       Chapter3Colour.tick();
       ServerLevel level = event.getServer().overworld();
+      coloured = Chapter3Ground.of(level).coloured;
       Chapter3People.tick(level);
       Chapter3Sides.tick(level);
       Chapter3Hesper.keep(level);

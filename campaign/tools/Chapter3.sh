@@ -8,5 +8,5 @@ javac -nowarn -d campaign/build/skin3 $main/client/{TessParts,FolkParts,FolkPose
 case "$1" in
   view) java -cp campaign/build/skin3 Chapter3Skin "$@" ;;
   moth) java -cp campaign/build/skin3 Chapter3Moths view "$2" "$3" ;;
-  *) java -cp campaign/build/skin3 Chapter3Skin $tex/folk && java -cp campaign/build/skin3 Chapter3Moths $tex/c3 ;;
+  *) java -cp campaign/build/skin3 Chapter3Skin $tex/folk $tex/c3 && java -cp campaign/build/skin3 Chapter3Moths $tex/c3 ;;
 esac

@@ -96,8 +96,10 @@ public final class Chapter3Hesper extends PathfinderMob implements Posed {
       if (level.getGameTime() % 20 != 0) {
          return;
       }
-      for (ServerPlayer hunter : level.getServer().getPlayerList().getPlayers()) {
-         keep(hunter);
+      for (ServerLevel one : level.getServer().getAllLevels()) {
+         for (ServerPlayer hunter : java.util.List.copyOf(one.players())) {
+            keep(hunter);
+         }
       }
    }
 
