@@ -110,6 +110,9 @@ final class ScenesClient {
          darkAt = -1L;
          // the consumers stay as they are
       });
+      if (System.getProperty("huntercampaign.views", "").equals("scenesland")) {
+         NeoForge.EVENT_BUS.register(new SceneLand());
+      }
       if (System.getProperty("huntercampaign.views", "").matches("scenes|all")) {
          NeoForge.EVENT_BUS.register(new SceneShots());
       }

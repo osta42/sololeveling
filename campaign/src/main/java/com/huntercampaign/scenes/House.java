@@ -36,10 +36,26 @@ record House(boolean bed, boolean door, boolean roof, boolean light, boolean fir
                head = p.immutable();
             }
          }
-         boolean burns = state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT) || state.getBlock() instanceof BaseFireBlock || state.getBlock() instanceof AbstractFurnaceBlock;
-         fire |= burns;
-         light |= !burns && state.getLightEmission(level, p) >= 7;
          door |= state.getBlock() instanceof DoorBlock;
+      }
+      // fire and light only in the same room: a neighbour's hearth behind a wall warms nobody here
+      java.util.Set<BlockPos> room = new java.util.HashSet<>();
+      java.util.ArrayDeque<BlockPos> next = new java.util.ArrayDeque<>(java.util.List.of(middle.above(), middle));
+      while (!next.isEmpty()) {
+         BlockPos at = next.poll();
+         for (Direction way : Direction.values()) {
+            BlockPos p = at.relative(way);
+            if (Math.abs(p.getX() - middle.getX()) > ROUND || Math.abs(p.getZ() - middle.getZ()) > ROUND || p.getY() < middle.getY() - 1 || p.getY() > middle.getY() + 4 || !room.add(p)) {
+               continue;
+            }
+            BlockState state = level.getBlockState(p);
+            boolean burns = state.getBlock() instanceof CampfireBlock ? state.getValue(CampfireBlock.LIT) : state.getBlock() instanceof BaseFireBlock || state.getBlock() instanceof AbstractFurnaceBlock;
+            fire |= burns;
+            light |= !burns && state.getLightEmission(level, p) >= 7;
+            if (!(state.getBlock() instanceof DoorBlock) && state.getCollisionShape(level, p).isEmpty()) {
+               next.add(p);
+            }
+         }
       }
       // a door further off, where the house had its door
       for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(doorAt).offset(-2, -1, -2), BlockPos.containing(doorAt).offset(2, 2, 2))) {

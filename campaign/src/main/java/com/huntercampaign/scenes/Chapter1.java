@@ -55,10 +55,11 @@ final class Chapter1 {
 
    /** Every word the chapter has set, for a fresh beginning. */
    static void forget(ServerPlayer hunter) {
+      Others.grown(hunter.serverLevel(), false);
       Story story = Story.of(hunter);
       for (String word : List.of("step", "where", "past", "weapon", "told.window", "bag.kind", "post.hand", "bell.like", "ivo.said", "pit.way", "pit.marrit", "pit.mended", "scene.road", "pit.ledger", "pit.freed", "ruddock.met", "ruddock.parried", "ruddock.falls", "ruddock.end",
          "home.said", "town.chimneys", "scene.mark", "tess", "tess.waits", "tess.met", "falls", "foes.cold", "foes.shed", "foes.weigher", "foes.overseer", "foes.watch", "foes.wake", "foes.xp", "foes.settled", "foes.drain", "foes.soup", "foes.falls",
-         "side.map", "side.maps", "side.built", "side.pot", "side.pot.had", "side.tools", "side.letters", "side.letter.osbert", "side.letter.cook", "side.letter.folk6", "side.letter.ansel", "side.letter.posy")) {
+         "side.map", "side.maps", "side.built", "side.at.1", "side.at.2", "side.at.3", "side.at.pot", "side.bed", "side.pot", "side.pot.had", "side.tools", "side.letters", "side.letter.osbert", "side.letter.cook", "side.letter.folk6", "side.letter.ansel", "side.letter.posy")) {
          story.set(word, "");
       }
    }
@@ -107,7 +108,11 @@ final class Chapter1 {
    private static List<Vec3> road(Play p) {
       List<Vec3> way = new java.util.ArrayList<>();
       way.add(p.spot("road.cart").at());
-      Spots.under(p.level(), "road.way.").entrySet().stream().sorted(java.util.Comparator.comparingInt(e -> Integer.parseInt(e.getKey().substring(9)))).forEach(e -> way.add(e.getValue().at()));
+      var named = Spots.under(p.level(), "road.way.");
+      if (named.isEmpty()) {
+         way.addAll(Others.trace(p.level(), way.getFirst(), p.spot("road.ditch").at()));
+      }
+      named.entrySet().stream().sorted(java.util.Comparator.comparingInt(e -> Integer.parseInt(e.getKey().substring(9)))).forEach(e -> way.add(e.getValue().at()));
       way.add(p.spot("road.ditch").at());
       return way;
    }
@@ -118,6 +123,7 @@ final class Chapter1 {
 
    private static void saddle(Play p) {
       ServerLevel level = p.level();
+      Others.road(level, false);
       Ride ride = new Ride();
       ride.way = road(p);
       for (int i = 0; i + 1 < ride.way.size(); i++) {
@@ -292,6 +298,7 @@ final class Chapter1 {
          p.level().playSound(null, p.hunter.blockPosition(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.NEUTRAL, 1.0F, 0.6F);
          p.level().playSound(null, p.hunter.blockPosition(), SoundEvents.HORSE_ANGRY, SoundSource.NEUTRAL, 1.0F, 1.1F);
          unsaddle(p);
+         Others.road(p.level(), true);
          stand(p, "road.ditch");
       });
       s.pause(18).card("CHAPTER ONE", "THREESCORE").done();
@@ -679,7 +686,12 @@ final class Chapter1 {
       s.mark("build");
       s.act(p -> Others.town(p, false));
       s.stand(p -> {
-         p.list("A door", "A roof over the bed", "A light", "A fire");
+         boolean bed = House.look(p.level(), p.spot("town.posthouse.bed").at(), p.spot("town.posthouse.door").at()).bed();
+         if (bed && p.story().get("side.bed").isEmpty()) {
+            p.list("A door", "A roof over the bed", "A light", "A fire");
+         } else {
+            p.list("A door", "A roof over the bed", "A light", "A fire", "A bed");
+         }
          p.way("town.posthouse.door");
       });
       s.free("tess");
@@ -689,7 +701,11 @@ final class Chapter1 {
             p.story().set("side.tools", "yes");
             p.give(new ItemStack(Items.STONE_AXE));
             p.give(new ItemStack(Items.STONE_PICKAXE));
-            p.say("tess", "scene_roof", "tools");
+            if (p.hud.lines().size() > 4) { // no bed has been left there: she has brought one
+               p.story().set("side.bed", "yes");
+               p.give(new ItemStack(Items.RED_BED));
+            }
+            p.say("tess", "scene_roof", p.hud.lines().size() > 4 ? "tools.bed" : "tools");
          }
       });
       s.pause(110).act(p -> p.say("tess", "scene_roof", "need"));
@@ -699,9 +715,9 @@ final class Chapter1 {
          }
          House house = House.look(p.level(), p.spot("town.posthouse.bed").at(), p.spot("town.posthouse.door").at());
          boolean near = p.at("town.posthouse.bed", 20.0);
-         String[] what = {"door", "roof", "light", "fire"};
-         boolean[] is = {house.door(), house.roof(), house.light(), house.fire()};
-         for (int i = 0; i < 4; i++) {
+         String[] what = {"door", "roof", "light", "fire", "bed"};
+         boolean[] is = {house.door(), house.roof(), house.light(), house.fire(), house.bed()};
+         for (int i = 0; i < p.hud.lines().size(); i++) {
             if (p.tick(i, is[i]) && near && p.age > 0) {
                p.say("tess", "scene_roof", what[i]);
                p.level().playSound(null, p.hunter.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.4F, 1.0F + 0.15F * Integer.bitCount(p.hud.ticked()));
@@ -719,7 +735,7 @@ final class Chapter1 {
       s.act(p -> {
          p.say("tess", "scene_roof", "draught");
          Spots.Spot at = p.spot("town.posthouse.board");
-         p.notes.put("thing.board", p.prop(Thing.of(p.level(), "board", new ItemStack(Items.SPRUCE_TRAPDOOR), "A loose board", Thing.HIDDEN), at.at(), at.yaw()));
+         p.notes.put("thing.board", p.prop(Thing.of(p.level(), "board", new ItemStack(Items.SPRUCE_TRAPDOOR), "A loose board", Thing.HIDDEN), low(p.level(), at.at()), at.yaw()));
       });
       s.until("use board", p -> {
          if (p.age % 50 == 25) {
@@ -731,7 +747,7 @@ final class Chapter1 {
          takeAway(p, "board");
          p.sound(SoundEvents.WOODEN_TRAPDOOR_OPEN, "town.posthouse.board", 1.0F, 0.7F);
          Spots.Spot at = p.spot("town.posthouse.board");
-         p.notes.put("thing.bag", p.prop(Thing.of(p.level(), "bag", new ItemStack(Items.BUNDLE), "", Thing.LEANS), at.at().add(Vec3.directionFromRotation(0.0F, at.yaw()).scale(0.4)), at.yaw()));
+         p.notes.put("thing.bag", p.prop(Thing.of(p.level(), "bag", new ItemStack(Items.BUNDLE), "", Thing.LEANS), low(p.level(), at.at().add(Vec3.directionFromRotation(0.0F, at.yaw()).scale(0.2))), at.yaw()));
       });
       s.way();
       s.act(p -> {
@@ -930,13 +946,12 @@ final class Chapter1 {
          Others.opens(p);
          Cast.face(marrit, p.hunter);
       }
-      if (since > 60 && !p.talking() && (since == 61 || p.used("marrit") || far > 7.0 && p.notes.remove("near") == null)) {
-         if (since == 61 || far < 7.0) {
-            p.open("marrit", "scene_pit");
-         }
+      if (p.talking()) {
+         p.notes.put("talked", p.age);
       }
-      if (far < 4.0) {
-         p.notes.put("near", 1);
+      // by herself; a talk that a fight, a fall or the hunter has cut off begins again when they are near her and some seconds have gone by, or when she is used
+      if (since > 60 && !p.talking() && (p.used("marrit") || far < 6.0 && p.age - (int)p.notes.getOrDefault("talked", -1000) > 140)) {
+         p.open("marrit", "scene_pit");
       }
    }
 
@@ -1122,7 +1137,7 @@ final class Chapter1 {
       });
       s.when("ruddock.end=walk", w -> {
          w.say("ruddock", "scene_scales", "walk.ruddock").act(Chapter1::map).say("ruddock", "scene_scales", "walk.ruddock2").say("marrit", "scene_scales", "walk.marrit");
-         w.act(p -> walks(p, rim(p, 60.0, 0.0)));
+         w.act(p -> walks(p, p.spot("pit.road").at()));
          w.pause(90).say("tess", "scene_scales", "walk.tess");
       });
       s.act(Chapter1::settled);
@@ -1180,6 +1195,7 @@ final class Chapter1 {
       s.act(p -> {
          p.story().set("town.chimneys", "12");
          p.say("tess", "scene_home", "road");
+         Others.grown(p.level(), true);
          Others.after(p);
          Others.town(p, true);
       });
