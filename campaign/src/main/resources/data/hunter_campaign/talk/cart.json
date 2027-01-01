@@ -29,7 +29,7 @@
         {"if": "past=mender", "say": "Then you'll never have a free day again."},
         {"if": "past=quiet", "say": "That's the most honest one I've had."}
       ],
-      "answers": [{"say": "(Listen to the rain.)"}]
+      "answers": [{"say": "(Listen to the wheels.)"}]
     }
   }
 }

@@ -82,7 +82,7 @@ final class SceneLand {
       if (!now.equals(this.last)) {
          this.last = now;
          this.since = 0;
-      } else if (++this.since == 50 && !now.isEmpty()) {
+      } else if (++this.since == 14 && !now.isEmpty()) {
          String name = "land-" + now.replaceAll("[^a-zA-Z0-9]+", "-") + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[scene land] {}", name));
       }
