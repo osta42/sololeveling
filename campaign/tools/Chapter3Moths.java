@@ -24,12 +24,57 @@ public final class Chapter3Moths {
          view(a[1]);
          return;
       }
-      for (String who : new String[] {"vat_moth", "bolt_eater", "motley", "motley_red", "motley_yellow", "motley_blue", "motley_clear"}) {
+      for (String who : new String[] {"vat_moth", "vat_moth_fed", "vat_moth_ash", "bolt_eater", "bolt_eater_stripes", "bolt_eater_rings", "bolt_eater_waves", "motley", "motley_red", "motley_yellow", "motley_blue", "motley_clear"}) {
          ImageIO.write(paint(who), "png", new File(a[0], who + ".png"));
       }
    }
 
-   static BufferedImage paint(String who) {
+   /** The same moth after what happened to it in the lofts: fed on lamplight, under ashes, or with a bolt's pattern on its wings. */
+   private static int changed(int c, String how, String part, int px, int py, int w, int h) {
+      boolean wing = part.startsWith("fore") || part.startsWith("hind");
+      double out = (part.endsWith("right") ? w * K - px : px) / (double)K, back = (h * K - py) / (double)K;
+      double lum = ((c >> 16 & 255) + (c >> 8 & 255) + (c & 255)) / 765.0;
+      return switch (how) {
+         case "fed" -> TessSkin.mix(c, TessSkin.shade(0xffc23a, 0.45 + 0.7 * lum), wing ? 0.35 + 0.5 * Math.min(1, out / 14) : 0.4);
+         case "ash" -> TessSkin.mix(c, TessSkin.shade(0x3a3734, 0.6 + 0.7 * TessSkin.noise(px / 2, py / 2, 7)), 0.55 + 0.4 * TessSkin.soft(px, py, 9, 21));
+         default -> {
+            if (!wing) {
+               yield c;
+            }
+            int pale = TessSkin.cloth(0xe9e5e4, px, py, 12), dark = TessSkin.cloth(0x3f3a42, px, py, 13);
+            boolean on = switch (how) {
+               case "stripes" -> Math.floorMod((int)Math.floor(out / 2.3), 2) == 0;
+               case "rings" -> {
+                  double r = Math.hypot(out - (part.startsWith("fore") ? 15 : 10.5), back - (part.startsWith("fore") ? 7.5 : 9.5));
+                  yield r < 1.3 || r > 2.9 && r < 4.5 || r > 6.2 && r < 7.6;
+               }
+               default -> Math.floorMod((int)Math.floor((back + 1.1 * Math.sin(out * 0.95)) / 1.9), 2) == 0;
+            };
+            yield TessSkin.shade(on ? dark : pale, 0.72 + 0.34 * Math.min(1, out / 8));
+         }
+      };
+   }
+
+   static BufferedImage paint(String name) {
+      int cut = name.startsWith("vat_moth_") ? 9 : name.startsWith("bolt_eater_") ? 11 : 0;
+      String who = cut == 0 ? name : name.substring(0, cut - 1);
+      if (cut > 0) {
+         BufferedImage img = paint(who);
+         for (Part part : Chapter3Parts.MOTH) {
+            Box b = part.box();
+            for (int py = b.v() * K; py < (b.v() + b.d() + b.h()) * K; py++) {
+               for (int px = b.u() * K; px < (b.u() + 2 * (b.w() + b.d())) * K; px++) {
+                  int c = px < 0 || px >= img.getWidth() || py >= img.getHeight() ? 0 : img.getRGB(px, py);
+                  if (c >>> 24 != 0) {
+                     // a wing is one flat sheet: where on it, whichever side
+                     int x = Math.floorMod(px - (b.u() + b.d()) * K, Math.max(1, b.w() * K)), y = py - b.v() * K;
+                     img.setRGB(px, py, 0xFF000000 | changed(c & 0xFFFFFF, name.substring(cut), part.name(), x, y, b.w(), b.h() == 0 ? b.d() : b.h()));
+                  }
+               }
+            }
+         }
+         return img;
+      }
       BufferedImage img = new BufferedImage(Chapter3Parts.W * K, Chapter3Parts.H * K, BufferedImage.TYPE_INT_ARGB);
       for (Part part : Chapter3Parts.MOTH) {
          Box b = part.box();

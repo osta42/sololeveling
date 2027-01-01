@@ -14,8 +14,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Things of this chapter one can put a hand to: Orla's jars of dye, the book, the phial, the plug. Gone with the game that made them. */
 public final class Chapter3Thing extends Entity {
-   public static final int JAR = 0, BOOK = 1, PHIAL = 2, PLUG = 3, SLEEPER = 4;
-   public static final int RED = 0xC8242F, BLUE = 0x2F5FC0, YELLOW = 0xEDB41F, GREEN = 0x3F9A46;
+   public static final int JAR = 0, BOOK = 1, PHIAL = 2, PLUG = 3, SLEEPER = 4, TIN = 5, PEGS = 6, ELL = 7;
+   public static final int RED = 0xC8242F, BLUE = 0x2F5FC0, YELLOW = 0xEDB41F, GREEN = 0x3F9A46, ASH = 0x3A3836;
    private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Chapter3Thing.class, EntityDataSerializers.INT), COLOR = SynchedEntityData.defineId(Chapter3Thing.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Boolean> SPENT = SynchedEntityData.defineId(Chapter3Thing.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<String> LABEL = SynchedEntityData.defineId(Chapter3Thing.class, EntityDataSerializers.STRING);
