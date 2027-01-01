@@ -312,9 +312,9 @@ public final class MapMaker {
             int steps = (int)Math.ceil(by.get(i).distanceTo(by.get(i - 1)) / 16.0);
             for (int n = 0; n <= steps; n++) {
                ChunkPos mid = new ChunkPos(BlockPos.containing(by.get(i - 1).lerp(by.get(i), n / (double)Math.max(1, steps))));
-               for (int x = -ROUND + 2; x <= ROUND - 2; x++) {
-                  for (int z = -ROUND + 2; z <= ROUND - 2; z++) {
-                     if (x * x + z * z <= (ROUND - 2) * (ROUND - 2)) {
+               for (int x = -ROUND - 2; x <= ROUND + 2; x++) {
+                  for (int z = -ROUND - 2; z <= ROUND + 2; z++) {
+                     if (x * x + z * z <= (ROUND + 2) * (ROUND + 2)) {
                         way.add(new ChunkPos(mid.x + x, mid.z + z));
                      }
                   }

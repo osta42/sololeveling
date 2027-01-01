@@ -75,7 +75,7 @@ public final class SequenceTest {
       5, new Part("c5_road", 64, FOUR, List.of("c6_mist", "c6_inn"), "c6_night"),
       6, new Part("c6_mist", 85, ENDING, List.of("c7_pass", "c7_west"), "c7_bridge"),
       7, new Part("c7_pass", 86, ENDING, List.of("c8_down"), "c8_5"),
-      8, new Part("c8_down", 88, ENDING, List.of(), "end"));
+      8, new Part("c8_down", 88, ENDING + ",c7.with=greer", List.of(), "end"));
    private static final Map<String, Integer> WHOSE = new HashMap<>();
    private static final Class<?>[] TESTS = {null, ScenesTest.class, Chapter2Test.class, Chapter3Test.class, Chapter4Test.class, Chapter5Test.class, EndingTest.class, EndingTest.class, EndingTest.class};
 
@@ -412,7 +412,7 @@ public final class SequenceTest {
          over();
          return;
       }
-      if (seam || PART >= 6 && walked()) {
+      if (seam && PART < 6 || PART >= 6 && walked()) { // over the seams of the ending its own test goes on
          follow();
          return;
       }
@@ -472,7 +472,7 @@ public final class SequenceTest {
             return true;
          }
       } else {
-         if (EndingWatch.pretend == null && PART >= 7) {
+         if (EndingWatch.pretend == null && chapter() >= 7) {
             EndingWatch.pretend = PRETEND;
             PRETEND.addAll(List.of("mist", "vael"));
             log("jumped from here on: the six of the castle and the floors are only said to be won");

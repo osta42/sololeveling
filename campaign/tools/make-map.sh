@@ -27,7 +27,8 @@ if [ "$1" = again ]; then # one place from its bare land on; the camp lies in th
     emptyfold) x="-51 -48" z="0 4" data="chapter2" ;;
     madder) x="-39 -36" z="-5 -2" data="madder" ;;
     yard) x="-28 -24" z="0 3" data="yard" ;;
-    *) echo "again threescore, emptyfold, madder or yard"; exit 1 ;;
+    ending) x="1 0" z="1 0" data="" ;; # nothing is taken away: what land is missing is added
+    *) echo "again threescore, emptyfold, madder, yard or ending"; exit 1 ;;
   esac
   for folder in region entities poi; do for a in $(seq $x); do for b in $(seq $z); do rm -f "$run/world/$folder/r.$a.$b.mca"; done; done; done
   for one in $data; do rm -f "$run/world/data/hunter_campaign_$one.dat"; done
