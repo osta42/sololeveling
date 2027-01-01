@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Tess on a bare field with a hunter moved by hand: :campaign:runTessServer, "[campaign test]" in the log. */
+/** Tess on a bare field with a hunter moved by hand: :campaign:runTessServer, "[tess test]" in the log. */
 @EventBusSubscriber(modid = Campaign.MODID)
 @GameTestHolder(Campaign.MODID)
 public final class TessTest {
@@ -63,7 +63,7 @@ public final class TessTest {
       } else {
          failed++;
       }
-      Campaign.LOG.info("[campaign test] {} {}", good ? "ok  " : "FAIL", what);
+      Campaign.LOG.info("[tess test] {} {}", good ? "ok  " : "FAIL", what);
    }
 
    private static void once(Runnable what) {
@@ -122,7 +122,7 @@ public final class TessTest {
    private static void plan() {
       once(() -> {
          List<String> faults = Talk.faults();
-         faults.forEach(fault -> Campaign.LOG.info("[campaign test] talk: {}", fault));
+         faults.forEach(fault -> Campaign.LOG.info("[tess test] talk: {}", fault));
          check("the talks are whole (" + Talk.scripts.size() + " read)", faults.isEmpty() && Talk.scripts.size() >= 2);
          for (BlockPos p : BlockPos.betweenClosed(-60, Y - 1, -24, 92, Y + 10, 24)) {
             level.setBlock(p, Blocks.AIR.defaultBlockState(), 2); // the Spire stands here
@@ -241,7 +241,7 @@ public final class TessTest {
       STEPS.add(age -> {
          if (age % 20 == 0) {
             var way = tess().getNavigation().createPath(hunter, 0);
-            Campaign.LOG.info("[campaign test]   coming: {} at {} ground {} hunter {} way {} goals {}", age, tess().position(), tess().onGround(), hunter.position(), way == null ? "none" : way.getNodeCount() + " to " + way.getEndNode().asBlockPos().toShortString() + " reaches " + way.canReach(), tess().running());
+            Campaign.LOG.info("[tess test]   coming: {} at {} ground {} hunter {} way {} goals {}", age, tess().position(), tess().onGround(), hunter.position(), way == null ? "none" : way.getNodeCount() + " to " + way.getEndNode().asBlockPos().toShortString() + " reaches " + way.canReach(), tess().running());
          }
          return age >= 100 || tess().distanceTo(hunter) < 7.0;
       });
@@ -278,7 +278,7 @@ public final class TessTest {
       // the story's road
       once(() -> {
          List<String> faults = Steps.faults();
-         faults.forEach(fault -> Campaign.LOG.info("[campaign test] steps: {}", fault));
+         faults.forEach(fault -> Campaign.LOG.info("[tess test] steps: {}", fault));
          check("the road is whole (" + Steps.road.size() + " steps, " + Steps.road.stream().mapToInt(Steps.Step::xp).sum() + " XP)", faults.isEmpty() && Steps.road.stream().filter(s -> s.chapter().equals("Chapter One")).count() == 11);
          Steps.begin(hunter);
          check("the story begins with the cart", Steps.now(hunter).equals("cart"));
@@ -443,13 +443,13 @@ public final class TessTest {
                age = 0;
             }
          } catch (RuntimeException e) {
-            Campaign.LOG.error("[campaign test] step {} broke", at, e);
+            Campaign.LOG.error("[tess test] step {} broke", at, e);
             failed++;
             at++;
             age = 0;
          }
       } else {
-         Campaign.LOG.info("[campaign test] {}: {} passed, {} failed", failed == 0 ? "PASSED" : "FAILED", passed, failed);
+         Campaign.LOG.info("[tess test] {}: {} passed, {} failed", failed == 0 ? "PASSED" : "FAILED", passed, failed);
          finished = true;
       }
    }
