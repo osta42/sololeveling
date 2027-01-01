@@ -44,7 +44,7 @@ These times were taken with other test games running on the same PC. The very fi
 
 Every spot was looked at. What the check calls a fault is a seat, a lamp, a bed, a moth in the air and the like, where nobody stands on their feet, except what is listed under "open".
 
-**Arriving at the places on the finished map**, a hunter set there from far off, view distance 10: no chunk is made anywhere. The longest tick, in ms: cart 120, town square 163, Pit 57, before Emptyfold 116, its gate 190, the line to Madder 170, its square 102, the way to the yard 120, its gate 70, the way to the camp 205, its gate 195, the edge of the Ash 671, the inn 252, the street 47, the shoal 117, the foot 80, the vale 139, the castle 114, its hall 41, the hill 231. The middle tick is 2 to 10 ms. Other measurements of the same points were between 42 and 276 ms; once the town took 1661 ms.
+**Arriving at the places on the finished map**, a hunter set there from far off, view distance 10: no chunk is made anywhere. The longest tick, in ms: cart 120, town square 163, Pit 57, before Emptyfold 116, its gate 190, the line to Madder 170, its square 102, the way to the yard 120, its gate 70, the way to the camp 205, its gate 195, the edge of the Ash 671, the inn 252, the street 47, the shoal 117, the foot 80, the vale 139, the castle 114, its hall 41, the hill 231. The middle tick is 2 to 10 ms. Other measurements of the same points were between 42 and 276 ms; once the town took 1661 ms, and the way to Emptyfold 1055 ms when the hunter came from chapter 1.
 
 **The world's folder `streamsreflowing` belongs to the map.** It holds the planned rivers. Without it the river mod plans them again on the first visit, and the game stands still meanwhile.
 
@@ -67,7 +67,12 @@ Every spot was looked at. What the check calls a fault is a seat, a lamp, a bed,
 - The fog is lifted by the test, because the main mod's own tick for it leaves test hunters out. The level it asks for was reached by playing.
 - The test hunter has no gear and no points in any stat. Nothing here says how hard a fight is.
 
-RESULTS
+**The last whole run (2027-01-01, 13:40 to 14:30, one hunter from the first step to the last):** every step of chapters 1 to 8 was reached in its order and no part had to begin anew. No place was built again. 315 checks were green; four were red:
+- Chapter 1: one of the ten in the Pit vanishes six blocks before the drain, every time the same one. Probably the rule that sets down whoever is stuck while nobody looks.
+- Chapter 7: the letter of a side story was not yet given when the test asked for it; the hunter had it later. Beginning with chapter 7 alone this check is green.
+- Chapter 8: whoever was chosen was not seen by the lift. In the whole run before that they were there. Cause not found.
+
+The Lord of chapter 6 was there on the real shoal, and the scene went on only after he was beaten. The test's blows are a fixed share of his health, so this says nothing about how hard he is.
 
 ## How it would be shipped
 
