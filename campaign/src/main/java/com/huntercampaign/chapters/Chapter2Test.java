@@ -47,7 +47,10 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @EventBusSubscriber(modid = Campaign.MODID)
 @GameTestHolder("hunter_chapter2")
 public final class Chapter2Test {
-   private static final boolean ON = Fields.on("chapter2");
+   /** In the land of seed 3220, with the real Threescore: :campaign:runViewsClient -Pviews=chapter2land -Pdir=land (client/Chapter2Land opens the world). */
+   static final boolean LAND = System.getProperty("huntercampaign.views", "").equals("chapter2land");
+   private static final boolean ON = LAND || Fields.on("chapter2");
+   private static boolean there;
 
    private static final class Hunter extends FakePlayer {
       Hunter(ServerLevel level, String name) {
@@ -88,7 +91,8 @@ public final class Chapter2Test {
    private static Run run;
    private static int at = -1, passed, failed, inStep, talked, longest;
    private static String step = "";
-   private static boolean started, finished;
+   private static boolean started;
+   public static boolean finished;
    private static final Set<String> SEEN = new HashSet<>();
    private static Method feet;
    private static Object walker;
@@ -135,7 +139,11 @@ public final class Chapter2Test {
                started = true;
                level = event.getServer().overworld();
                level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
-               place();
+               if (LAND) {
+                  town();
+               } else {
+                  place();
+               }
             }
          } else if (event.getServer().getTickCount() > 120) {
             if (hunter == null) {
@@ -155,6 +163,7 @@ public final class Chapter2Test {
 
    private static void place() throws ReflectiveOperationException {
       BlockPos zero = Chapter2.middle(level);
+      if (!LAND) {
       for (net.minecraft.world.level.ChunkPos chunk : Chapter2Ahead.chunks(zero)) {
          level.setChunkForced(chunk.x, chunk.z, true);
       }
@@ -171,6 +180,7 @@ public final class Chapter2Test {
       Map<BlockPos, BlockState> second = copy(zero);
       long other = first.entrySet().stream().filter(e -> second.get(e.getKey()) != e.getValue()).count();
       check("built twice it is the same (" + other + " blocks differ)", other == 0);
+      }
       List<String> want = new ArrayList<>(List.of("c2.hill", "c2.gate", "c2.table", "c2.smoke", "c2.smoke.door", "c2.well", "c2.barn", "c2.barn.in", "c2.barn.tess", "c2.ladder", "c2.loft", "c2.wat", "c2.lodger", "c2.green", "c2.wake", "c2.camp", "c2.camp.1", "c2.camp.2", "c2.camp.3", "c2.camp.4", "c2.camp.5", "c2.dog",
          "c2.ball", "c2.shut", "c2.shut.in", "c2.bar", "c2.bar.from", "c2.bar.man", "c2.bar.horse", "c2.field", "c2.stone", "c2.table.end", "c2.east"));
       for (int n = 1; n <= 42; n++) {
@@ -187,15 +197,13 @@ public final class Chapter2Test {
             }
          }
       }
-      Class<?> type = Class.forName("com.huntercampaign.scenes.ScenesFeet");
-      Constructor<?> made = type.getDeclaredConstructor(ServerLevel.class);
-      made.setAccessible(true);
-      walker = made.newInstance(level);
-      feet = type.getDeclaredMethod("way", Vec3.class, Vec3.class, double.class, Vec3.class, double.class);
-      feet.setAccessible(true);
+      feet();
       for (String[] w : new String[][]{{"c2.bar.from", "c2.field"}, {"c2.field", "c2.stone"}, {"c2.stone", "c2.gate"}, {"c2.gate", "c2.table"}, {"c2.table", "c2.smoke"}, {"c2.table", "c2.well"}, {"c2.seat.42", "c2.barn"}, {"c2.barn", "c2.barn.in"},
          {"c2.barn.in", "c2.loft"}, {"c2.barn", "c2.camp"}, {"c2.table", "c2.shut.in"}, {"c2.table", "c2.dog"}, {"c2.table", "c2.ball"}, {"c2.table", "c2.east"}}) {
          check("a way on foot from " + w[0] + " to " + w[1], way(Spots.get(level, w[0]).at(), Spots.get(level, w[1]).at(), 1.2) != null);
+      }
+      if (LAND) {
+         return;
       }
       // a small Threescore beside it: only its spots
       int y = zero.getY();
@@ -204,6 +212,39 @@ public final class Chapter2Test {
       for (int i = 0; i < names.length; i++) {
          Spots.set(level, names[i], town.add(i == 5 ? -30.0 : i * 6.0, 0.0, i % 2 * 5.0), 90.0F);
       }
+   }
+
+   private static void feet() throws ReflectiveOperationException {
+      if (feet != null) {
+         return;
+      }
+      Class<?> type = Class.forName("com.huntercampaign.scenes.ScenesFeet");
+      Constructor<?> made = type.getDeclaredConstructor(ServerLevel.class);
+      made.setAccessible(true);
+      walker = made.newInstance(level);
+      feet = type.getDeclaredMethod("way", Vec3.class, Vec3.class, double.class, Vec3.class, double.class);
+      feet.setAccessible(true);
+   }
+
+   /** The real Threescore and its road; Emptyfold comes by itself, as it does for a hunter. */
+   private static void town() throws ReflectiveOperationException {
+      BlockPos town = com.huntercampaign.places.Town.origin;
+      for (int x = town.getX() - 160 >> 4; x <= town.getX() + 160 >> 4; x++) {
+         for (int z = town.getZ() - 160 >> 4; z <= town.getZ() + 160 >> 4; z++) {
+            level.setChunkForced(x, z, true);
+            level.getChunk(x, z);
+         }
+      }
+      Places.ALL.get("town").build(level);
+      Places.ALL.get("road").build(level);
+      BlockPos hill = BlockPos.containing(Spots.get(level, "road.hill").at());
+      for (int x = -4; x <= 4; x++) {
+         for (int z = -4; z <= 4; z++) {
+            level.setChunkForced((hill.getX() >> 4) + x, (hill.getZ() >> 4) + z, true);
+         }
+      }
+      feet();
+      Campaign.LOG.info("[field chapter2] the real Threescore stands");
    }
 
    private static int top(int x, int z) {
@@ -228,6 +269,8 @@ public final class Chapter2Test {
 
    private static void next() throws ReflectiveOperationException {
       if (++at == 0) {
+         Chapter2Watch.worst = 0L;
+         Chapter2Watch.slow = 0;
          List<String> faults = Talk.faults().stream().filter(f -> f.contains("c2_")).toList();
          faults.forEach(f -> Campaign.LOG.info("[field chapter2] talk: {}", f));
          check("the talks are whole", faults.isEmpty());
@@ -249,15 +292,22 @@ public final class Chapter2Test {
       Sys.data(hunter).level = 10;
       Sys.applyAttributes(hunter);
       hunter.setHealth(hunter.getMaxHealth());
-      Field tested = Stage.class.getDeclaredField("TESTED");
-      tested.setAccessible(true);
-      ((Set<UUID>)tested.get(null)).add(hunter.getUUID());
+      Stage.TESTED.add(hunter.getUUID());
       Story.of(hunter).set("foes.cold", run.name.equals("town") ? "beaten" : "");
       Story.of(hunter).set("ruddock.end", run.name.equals("town") ? "town" : "walk");
       inStep = talked = longest = 0;
       step = "";
       way = null;
       check("the chapter begins", Steps.jump(hunter, "c2_plan"));
+   }
+
+   public static Entity hunter() {
+      return hunter;
+   }
+
+   /** Step and beat, for the one who goes along and takes pictures. */
+   public static String where() {
+      return hunter == null || !started ? "" : run.name + " " + step + " " + beat();
    }
 
    private static String beat() {
@@ -296,7 +346,7 @@ public final class Chapter2Test {
             tess.discard();
          }
          BlockPos zero = Chapter2.middle(level);
-         level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(zero).inflate(420.0, 400.0, 420.0), one -> !(one instanceof Chapter2Straw straw && (straw.group().equals("field") || straw.group().equals("road")))).forEach(Entity::discard);
+         level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(zero).inflate(LAND ? 9000.0 : 420.0, 400.0, LAND ? 9000.0 : 420.0), one -> !(one instanceof Chapter2Straw straw && (straw.group().equals("field") || straw.group().equals("road")))).forEach(Entity::discard);
          hunter.discard();
          level.removePlayerImmediately(hunter, Entity.RemovalReason.DISCARDED);
       }
@@ -318,6 +368,18 @@ public final class Chapter2Test {
             done();
             over();
             return;
+         }
+      }
+      if (LAND && !there) {
+         if (!Chapter2Ahead.ready(level)) {
+            inStep = Math.min(inStep, 4000); // however long the land takes
+         } else {
+            there = true;
+            for (net.minecraft.world.level.ChunkPos chunk : Chapter2Ahead.chunks(Chapter2.middle(level))) {
+               level.setChunkForced(chunk.x, chunk.z, true);
+            }
+            Campaign.LOG.info("[field chapter2] the longest tick while the land was made: {} ms, {} over 100 ms", Chapter2Watch.worst, Chapter2Watch.slow);
+            place();
          }
       }
       if (++inStep > 9000) {

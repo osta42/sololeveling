@@ -4,9 +4,15 @@ import com.huntercampaign.Campaign;
 import com.huntercampaign.Steps;
 import com.huntercampaign.Story;
 import com.huntercampaign.Talk;
+import com.huntercampaign.people.Folk;
 import com.huntercampaign.people.People;
+import com.huntercampaign.people.Stance;
 import com.huntercampaign.places.Spots;
+import com.huntercampaign.scenes.Scenes;
+import com.huntercampaign.scenes.Sides;
 import com.sololeveling.Sys;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -37,11 +43,77 @@ public final class Chapter2Sides {
    }
 
    static void init() {
+      lives("wat", 1, 1.2, true, Stance.LOOK_UP, Stance.GROUND);
+      lives("plough", 2, 0.85, false, Stance.STAND, Stance.ARMS_FOLDED);
+      lives("lace", 2, 1.0, false, Stance.STAND, Stance.CHAT);
+      lives("doorman", 1, 0.9, false, Stance.LEAN, Stance.HEAD_DOWN);
+      Sides.MARKS.add(Chapter2Sides::marks);
+      Sides.LINES.add(Chapter2Sides::lines);
       People.TALKS.put("folk4", hunter -> !Story.of(hunter).get("c2.nan").isEmpty() && Story.of(hunter).get("c2.nan.end").isEmpty() ? "c2_nan" : null);
       People.TALKS.put("plough", hunter -> "c2_plough");
       People.TALKS.put("lace", hunter -> "c2_lace");
       People.TALKS.put("wat", hunter -> "c2_wat_town");
       People.TALKS.put("doorman", hunter -> "c2_doorman");
+   }
+
+   private static void lives(String who, int home, double pace, boolean child, Stance... habits) {
+      People.lives(who, "emptyfold.", new People.Life("", null, false, home, pace, false, child, true, habits));
+   }
+
+   /** The dog as last seen: marks are asked for every tick. */
+   private static java.lang.ref.WeakReference<Wolf> seen = new java.lang.ref.WeakReference<>(null);
+
+   /** Open once met: 1 the ball is still to be found, 2 the hunter has it. */
+   private static int dogAt(Story story) {
+      return !story.get("c2.dog").isEmpty() ? 0 : !story.get("c2.ball").isEmpty() ? 2 : !story.get("c2.dog.met").isEmpty() ? 1 : 0;
+   }
+
+   private static boolean nan(Story story) {
+      return !story.get("c2.nan").isEmpty() && story.get("c2.nan.end").isEmpty();
+   }
+
+   private static boolean shut(Story story) {
+      return !story.get("c2.shut.seen").isEmpty() && story.get("c2.shut").isEmpty();
+   }
+
+   private static List<Scenes.Mark> marks(ServerPlayer hunter) {
+      Story story = Story.of(hunter);
+      List<Scenes.Mark> marks = new ArrayList<>();
+      if (dogAt(story) == 1) {
+         mark(hunter, marks, "c2.ball", 1.2);
+      } else if (dogAt(story) == 2 && seen.get() instanceof Wolf dog && !dog.isRemoved() && dog.level() == hunter.level()) {
+         marks.add(new Scenes.Mark(dog.getX(), dog.getY() + 1.5, dog.getZ(), dog.getId(), Scenes.Mark.SIDE));
+      }
+      if (shut(story)) {
+         mark(hunter, marks, "c2.shut.in", 2.2);
+      }
+      if (nan(story) && People.get(hunter.serverLevel(), "folk4") instanceof Folk her) {
+         marks.add(new Scenes.Mark(her.getX(), her.getY() + her.getBbHeight() + 0.7, her.getZ(), her.getId(), Scenes.Mark.SIDE));
+      }
+      return marks;
+   }
+
+   private static void mark(ServerPlayer hunter, List<Scenes.Mark> marks, String spot, double over) {
+      Spots.Spot at = Spots.get(hunter.serverLevel(), spot);
+      if (at != null && hunter.position().distanceToSqr(at.at()) < 128.0 * 128.0) {
+         marks.add(new Scenes.Mark(at.at().x, at.at().y + over, at.at().z, -1, Scenes.Mark.SIDE));
+      }
+   }
+
+   private static List<String> lines(ServerPlayer hunter) {
+      Story story = Story.of(hunter);
+      List<String> lines = new ArrayList<>();
+      int dog = dogAt(story);
+      if (dog > 0) {
+         lines.add(dog == 1 ? "The dog at the east gate: find his ball" : "The dog at the east gate: give him his ball");
+      }
+      if (shut(story)) {
+         lines.add("The shut door in Emptyfold: look inside");
+      }
+      if (nan(story)) {
+         lines.add("Old Nan in Threescore: tell her about her son");
+      }
+      return lines;
    }
 
    static void act(ServerPlayer hunter, String what) {
@@ -86,6 +158,7 @@ public final class Chapter2Sides {
       // the dog at the east gate
       if (story.get("c2.dog").isEmpty()) {
          Wolf dog = dog(level);
+         seen = new java.lang.ref.WeakReference<>(dog);
          Spots.Spot gate = Spots.get(level, "c2.dog");
          if (dog == null && gate != null) {
             dog = EntityType.WOLF.create(level);

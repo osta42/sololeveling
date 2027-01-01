@@ -40,10 +40,20 @@ final class Chapter2Ground extends SavedData {
       if (this.land.containsKey(key)) {
          return this.land.get(key);
       }
+      if (!level.hasChunk(x >> 4, z >> 4)) {
+         com.huntercampaign.Campaign.LOG.info("[chapter2] the column {} {} is read late", x, z);
+      }
       long found = read(level, x, z);
       this.land.put(key, found);
       this.setDirty();
       return found;
+   }
+
+   /** The whole of a chunk, while it is there. */
+   void read(ServerLevel level, net.minecraft.world.level.ChunkPos chunk) {
+      for (int i = 0; i < 256; i++) {
+         this.look(level, chunk.getMinBlockX() + (i & 15), chunk.getMinBlockZ() + (i >> 4));
+      }
    }
 
    /** Ground and water of this column as they are now; remembers nothing. */
