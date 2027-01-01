@@ -53,6 +53,9 @@ public final class People {
    /** Another talk than folk_NAME when somebody is spoken to: by name, asked each time; null for the usual one. Side stories put theirs here. */
    public static final Map<String, java.util.function.Function<ServerPlayer, String>> TALKS = new java.util.concurrent.ConcurrentHashMap<>();
 
+   /** Another life than the one of {@link #lives}, asked each time; null for the usual one: who has moved to another place, or has something else to do now. */
+   public static final Map<String, java.util.function.Function<Folk, Life>> TURNS = new java.util.concurrent.ConcurrentHashMap<>();
+
    static {
       LIVES.put("osbert", new Life("bellpost", Stance.POLISH, true, 1, 0.85, false, false, false, Stance.HANDS_BACK, Stance.LOOK_UP));
       LIVES.put("marrit", new Life("smithy", Stance.HAMMER, true, 10, 1.1, false, false, true, Stance.ARMS_FOLDED, Stance.STAND));
@@ -141,14 +144,29 @@ public final class People {
       return id != null && level.getEntity(id) instanceof Folk one && !one.isRemoved() ? one : null;
    }
 
-   /**
-    * Everybody who lives in Threescore now, each at their own day: the nine chimneys, and with freed also those back from the
-    * Pit. Call it as often as you like (after building, after loading, after a chapter): who is there already is left alone.
-    */
    /** Somebody of a later chapter: how they spend their days, and where. Call it while the mod loads. */
    public static void lives(String who, String place, Life life) {
       LIVES.put(who, life);
       ELSEWHERE.put(who, place);
+   }
+
+   /**
+    * Lives in Threescore from now on, whatever place they come from, by the life {@link #TURNS} says. Who is not there yet comes out of this door;
+    * null when that would happen before a hunter's eyes, or the door is not built: ask again later.
+    */
+   public static Folk settles(ServerLevel level, String who, String door) {
+      Folk one = get(level, who);
+      if (one == null) {
+         Spots.Spot at = first(level, door, "town.square");
+         if (at == null || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(net.minecraft.core.BlockPos.containing(at.at()))) || seen(level, at.at())) {
+            return null;
+         }
+         home(level, who);
+         one = make(level, who, at);
+      }
+      one.day.place = "town.";
+      one.free();
+      return one;
    }
 
    /** Everybody of Threescore, Greer too. */
@@ -156,6 +174,10 @@ public final class People {
       return LIVES.keySet().stream().filter(who -> !ELSEWHERE.containsKey(who)).collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new));
    }
 
+   /**
+    * Everybody who lives in Threescore now, each at their own day: the nine chimneys, and with freed also those back from the
+    * Pit. Call it as often as you like (after building, after loading, after a chapter): who is there already is left alone.
+    */
    public static List<Folk> town(ServerLevel level, boolean freed) {
       return town(level, freed, "town.");
    }
@@ -274,6 +296,11 @@ public final class People {
 
    // ---------------------------------------------------------------- behind it
 
+   static Life life(Folk one) {
+      Life other = TURNS.containsKey(one.who()) ? TURNS.get(one.who()).apply(one) : null;
+      return other != null ? other : life(one.who());
+   }
+
    static Life life(String who) {
       return LIVES.getOrDefault(who, LIVES.get("folk1"));
    }
@@ -308,13 +335,17 @@ public final class People {
 
    /** Whether a hunter could see somebody stand there. */
    static boolean seen(Folk one, Vec3 at) {
+      return seen((ServerLevel)one.level(), at);
+   }
+
+   static boolean seen(ServerLevel level, Vec3 at) {
       Vec3 head = at.add(0.0, 1.4, 0.0);
-      for (Player hunter : one.level().players()) {
+      for (Player hunter : level.players()) {
          Vec3 to = head.subtract(hunter.getEyePosition());
          if (hunter.isSpectator() || to.length() > 64.0) {
             continue;
          }
-         if (to.length() < 4.0 || to.normalize().dot(hunter.getLookAngle()) > 0.2 && one.level().clip(new ClipContext(hunter.getEyePosition(), head, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, hunter)).getType() == HitResult.Type.MISS) {
+         if (to.length() < 4.0 || to.normalize().dot(hunter.getLookAngle()) > 0.2 && level.clip(new ClipContext(hunter.getEyePosition(), head, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, hunter)).getType() == HitResult.Type.MISS) {
             return true;
          }
       }

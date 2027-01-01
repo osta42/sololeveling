@@ -38,7 +38,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Pictures of the town and the road: :campaign:runViewsClient -Pviews=town on a flat field, with -Pdir=land on the real land of seed
  * 3220. The land is made once and kept (saves/town-pristine); every run works on a copy. -Pviews=town-survey writes the ground down.
  * What is photographed stands in town-views.txt in the game folder, one a line: name, then eye and aim as x up z from the town's
- * middle (up: blocks over the ground there), then the time of day and the town's stage if wanted.
+ * middle (up: blocks over the ground there), then the time of day and the town's stage if wanted (2: as late as it gets, 3: on
+ * the last evening, with the long table; these come after the others, there is no way back).
  */
 @EventBusSubscriber(modid = Campaign.MODID, value = Dist.CLIENT)
 final class TownShots {
@@ -202,7 +203,11 @@ final class TownShots {
       ServerLevel level = hunter.serverLevel();
       level.setDayTime(v.time);
       level.setWeatherParameters(100000, 0, false, false);
-      Town.stage(level, v.stage);
+      if (v.stage < 2) {
+         Town.stage(level, v.stage);
+      } else {
+         com.huntercampaign.chapters.TownLater.show(level, hunter, v.stage == 3);
+      }
       BlockPos o = Town.middle(level);
       double x = o.getX() + v.x, z = o.getZ() + v.z, tx = o.getX() + v.tx, tz = o.getZ() + v.tz;
       // up of 100 and more: a height of its own, over the town's middle (for rooms)

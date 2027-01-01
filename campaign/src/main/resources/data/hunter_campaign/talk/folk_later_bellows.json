@@ -1,0 +1,3 @@
+{"who": "The bellows boy", "start": "start", "nodes": {"start": {"say": ["I can make our smoke go faster than anybody's. Watch the roof. Wait here. Watch the roof!"], "answers": [{"say": "I'm watching.", "to": "roof"}, {"say": "Another time."}]},
+ "roof": {"say": ["Did you see it? That was me!"], "answers": [{"say": "Fastest smoke in town."}]}},
+ "passing": {"people": ["Ours is the one that puffs!", "Posy says I'm on the map now.", "Do you want to bet on something? Anything!"]}}

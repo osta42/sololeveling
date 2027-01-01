@@ -323,6 +323,8 @@ final class TownWorks {
             t.keep(u, v);
          }
       }
+      // the nail beside the door, in the post on its right; what hangs there is not a block
+      t.spot("nail.posthouse", 2, f + 2.55, d + 1, t.to(0, 1));
       // hearth and stack at the left gable, cold
       for (int a = -1; a <= 1; a++) {
          t.foot(w + 1, a, f + 3, TownHouse.RUBBLE);

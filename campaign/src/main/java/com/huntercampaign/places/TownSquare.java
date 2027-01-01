@@ -25,6 +25,9 @@ final class TownSquare {
       this.well(-10, -4);
       this.stall(-9, 6, Blocks.RED_CARPET, Blocks.WHITE_CARPET, true);
       this.stall(11, 4, Blocks.LIGHT_GRAY_CARPET, Blocks.GRAY_CARPET, false);
+      if (this.parts.contains(Town.DOCTOR)) {
+         this.doctor(11, 4);
+      }
       this.table();
       this.sign();
       this.lamps();
@@ -141,6 +144,66 @@ final class TownSquare {
          this.k.set(x - 1, g + 2, z - 1, Blocks.CAKE);
          this.k.set(x - 1, g + 1, z + 1, Blocks.COMPOSTER);
       }
+   }
+
+   /** Bottles, herbs and something to sit on while one says where it hurts; yellow and white over it, the first colour that came from Madder. */
+   private void doctor(int x, int z) {
+      int g = this.k.g(x, z);
+      for (int a = -2; a <= 2; a++) {
+         for (int b = -1; b <= 1; b++) {
+            int top = g + (b > 0 ? 4 : 3);
+            this.k.set(x + a, top, z + b, TownKit.slab(Blocks.SPRUCE_SLAB, true));
+            this.k.set(x + a, top + 1, z + b, (a & 1) == 0 ? Blocks.YELLOW_CARPET : Blocks.WHITE_CARPET);
+         }
+      }
+      this.k.set(x - 1, g + 1, z - 1, TownKit.slab(Blocks.SPRUCE_SLAB, true));
+      this.k.set(x, g + 1, z - 1, TownKit.slab(Blocks.SPRUCE_SLAB, true));
+      this.k.set(x + 1, g + 1, z - 1, Blocks.BARREL);
+      this.k.set(x - 1, g + 2, z - 1, Blocks.BREWING_STAND);
+      this.k.set(x, g + 2, z - 1, Blocks.POTTED_AZURE_BLUET);
+      this.k.set(x + 1, g + 2, z - 1, Blocks.POTTED_FERN);
+      this.k.set(x - 1, g + 1, z + 1, TownKit.stair(Blocks.SPRUCE_STAIRS, Direction.WEST));
+      Town.spot(this.k, "town.doctor", x, z + 3, 0);
+   }
+
+   /** Two posts for a line of fourteen steps between the inn and the well, where nobody's way goes through a post. The cloths themselves are Madder's. */
+   void line() {
+      if (!this.parts.contains(Town.LINE)) {
+         return;
+      }
+      for (int z : new int[]{-10, -9, -11, -8, -12}) {
+         for (int x : new int[]{-18, -17, -19, -16, -20, -15, -21}) {
+            int top = Math.max(this.k.g(x, z), this.k.g(x + 13, z));
+            boolean free = Math.abs(this.k.g(x, z) - this.k.g(x + 13, z)) < 2;
+            for (int a = 0; a <= 13 && free; a++) {
+               free = this.k.g(x + a, z) <= top;
+               for (int b = -1; b <= 1; b++) {
+                  for (int y = a == 0 || a == 13 ? this.k.g(x + a, z) + 1 : top + 2; y <= top + 6; y++) {
+                     free &= this.k.free(x + a, y, z + b);
+                  }
+               }
+            }
+            for (Spots.Spot s : this.k.spots.values()) {
+               for (int a = 0; a <= 13; a += 13) {
+                  free &= Math.hypot(s.at().x - x - a - 0.5, s.at().z - z - 0.5) > 1.6;
+               }
+            }
+            if (!free) {
+               continue;
+            }
+            for (int a = 0; a <= 13; a += 13) {
+               int g = this.k.g(x + a, z);
+               this.stone(x + a, z, g);
+               this.k.set(x + a, g + 1, z, Blocks.COBBLESTONE_WALL);
+               for (int y = g + 2; y <= top + 5; y++) {
+                  this.k.set(x + a, y, z, Blocks.SPRUCE_FENCE);
+               }
+            }
+            this.k.spot("line.town", x, top + 1, z, 0);
+            return;
+         }
+      }
+      com.huntercampaign.Campaign.LOG.warn("[campaign town] no room for the line");
    }
 
    /** Room for fourteen, south of the founders' post; the table itself stands there only on the evening it is needed. */
