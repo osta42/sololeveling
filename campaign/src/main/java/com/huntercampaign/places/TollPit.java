@@ -93,10 +93,23 @@ public final class TollPit {
       fell(level, s);
       new TollPitWorks(s).all();
       drain.build();
+      for (int[][] them : new int[][][] {GUARDS, HANDS}) {
+         for (int[] g : them) {
+            s.hold(g[0], g[2]);
+         }
+      }
+      for (int[] g : TollPitWorks.HIDES) {
+         s.hold(g[0], g[1]);
+      }
       s.dress();
       int changed = s.write(level);
       spots(level, s, drain);
-      Campaign.LOG.info("[pit] built at {} {} {}: {} blocks changed, {} ms", s.ox, s.floor, s.oz, changed, (System.nanoTime() - start) / 1000000);
+      Campaign.LOG.info("[pit] built at {} {} {}: {} blocks changed, {} ms {}", s.ox, s.floor, s.oz, changed, (System.nanoTime() - start) / 1000000, changed < 21 ? s.last : "");
+      if (changed > 0) {
+         TollPitWater.darken(level, s);
+         TollPitLight.again(level, s.ox - R, s.oz - R, s.ox + R, s.oz + R);
+         stock(level, s);
+      }
       return changed;
    }
 
@@ -117,6 +130,24 @@ public final class TollPit {
                   }
                }
             }
+         }
+      }
+   }
+
+   /** What the two chests hold. */
+   private static void stock(ServerLevel level, TollPitShape s) {
+      fill(level, s, 45, 19, 4, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 4), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW, 16),
+         new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 3), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH, 8));
+      fill(level, s, -29, 2, -15, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 6),
+         new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND));
+      fill(level, s, 9, 5, -15, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET, 23), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD, 4),
+         new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAPER, 9));
+   }
+
+   private static void fill(ServerLevel level, TollPitShape s, int u, int h, int v, net.minecraft.world.item.ItemStack... what) {
+      if (level.getBlockEntity(new BlockPos(s.ox + u, s.floor + h, s.oz + v)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest && chest.isEmpty()) {
+         for (int i = 0; i < what.length; i++) {
+            chest.setItem(4 + i * 5, what[i]);
          }
       }
    }
@@ -148,13 +179,13 @@ public final class TollPit {
          int[] g = HANDS[i];
          spot(level, s, "hand." + (i + 1), g[0], g[1], g[2], g[3]);
       }
-      spot(level, s, "shed", 33, 14, -8, 90);
+      spot(level, s, "shed", 32, 14, -8, 90);
       spot(level, s, "cage", 30, 7, 12, 90);
       spot(level, s, "cage.door", 26, 7, 12, -90);
       spot(level, s, "weigher", -3, 7, 24, -90);
       spot(level, s, "counting", 6, 4, -11, 180);
       spot(level, s, "ledger", 6, 4, -16, 180);
-      spot(level, s, "overseer", -3, 24, 35, 180);
+      spot(level, s, "overseer", 36, 24, 13, 90);
       spot(level, s, "ruddock", 0, 0, 2, 0);
       spot(level, s, "wake", 15, 0, 5, 90);
       for (int i = 0; i < TollPitWorks.LOADS.length; i++) {
@@ -165,11 +196,27 @@ public final class TollPit {
    /** u, height, v, yaw. An odd one and the even one after it change places at the whistle. */
    static final int[][] GUARDS = {
       {-6, 35, 56, 0}, {-9, 35, 47, 90}, {-20, 28, 43, 90}, {-36, 28, 33, 150}, {-34, 21, 5, 180}, {-28, 21, -22, -135}, {2, 14, -28, -90}, {26, 14, -19, -45},
-      {29, 14, -3, 0}, {23, 7, 12, 30}, {12, 7, 20, 90}, {-15, 7, 21, 60}, {-19, 0, 1, -90}, {3, 4, -11, 0}};
+      {29, 14, -3, 90}, {23, 7, 12, 30}, {12, 7, 20, 90}, {-15, 7, 21, 60}, {-19, 0, 1, -90}, {3, 4, -11, 0}};
    /** Where the twenty-two people of Threescore stand at their work: u, height, v, yaw. */
    static final int[][] HANDS = {
       {31, 14, -12, -90}, {31, 14, -10, -90}, {31, 14, -6, -90}, {33, 14, -12, 90}, {33, 14, -10, 90}, {33, 14, -6, 90}, {33, 14, -5, 90}, {31, 14, -4, 0}, {34, 14, -3, 90}, {31, 14, -7, -90},
       {3, 21, -35, 0}, {8, 21, -35, 0}, {12, 21, -35, 0}, {16, 14, -30, 180}, {4, 14, -28, 0}, {-13, 21, -36, 180}, {-16, 0, 8, 90}, {15, 0, -2, 180}, {17, 0, 8, 0}, {38, 21, 18, -90}, {30, 14, 21, -90}, {24, 28, 46, 0}};
+
+   /** Takes the bars out of Marrit's cage where she has sawn at them. Building the Pit again puts them back. */
+   public static void openCage(ServerLevel level) {
+      Spots.Spot in = Spots.get(level, "pit.cage");
+      if (in == null) {
+         return;
+      }
+      BlockPos p = BlockPos.containing(in.at()).offset(-2, 0, 0);
+      for (int v = 0; v <= 1; v++) {
+         for (int h = 0; h <= 2; h++) {
+            if (level.getBlockState(p.offset(0, h, v)).is(Blocks.IRON_BARS)) {
+               level.destroyBlock(p.offset(0, h, v), false);
+            }
+         }
+      }
+   }
 
    static int floor(ServerLevel level) {
       Ground kept = level.getServer().overworld().getDataStorage().get(Ground.FACTORY, "hunter_campaign_pit");

@@ -28,11 +28,11 @@ final class TollPitDrain {
    /** Part of the plan, before the digging: a cutting down to the grate. */
    void plan() {
       int u = 54;
-      while (u < 74 && 18 + u - 53 < Math.min(this.s.top(u, 12), this.s.top(u, 13))) {
+      while (u < 74 && 18 + u - 54 < Math.min(this.s.top(u, 12), this.s.top(u, 13))) {
          u++;
       }
       this.mouth = u;
-      this.high = 18 + u - 53;
+      this.high = 18 + u - 54;
       this.s.level(u, 11, Math.min(R, u + 3), 14, this.high);
    }
 
@@ -58,9 +58,9 @@ final class TollPitDrain {
       List<int[]> steps = new ArrayList<>();
       // down from the grate
       for (int u = this.mouth - 1; u >= 54; u--) {
-         int h = 18 + u - 53;
+         int h = 18 + u - 54;
          for (int v = 12; v <= 13; v++) {
-            this.hole(u, h, v, 3);
+            this.hole(u, h, v, 4);
             steps.add(new int[] {u, h + 1, v, 1});
          }
       }
@@ -84,20 +84,20 @@ final class TollPitDrain {
          this.hole(45, 18, v, 3);
          this.hole(46, 18, v, 3);
       }
-      for (int u = 44; u >= 36; u--) {
+      for (int u = 44; u >= 35; u--) {
          for (int v = -13; v <= -12; v++) {
-            this.hole(u, 17 - (44 - u), v, 3);
+            this.hole(u, 17 - (44 - u), v, 4);
             steps.add(new int[] {u, 18 - (44 - u), v, 1});
          }
       }
-      for (int u = 32; u <= 35; u++) {
+      for (int u = 32; u <= 34; u++) {
          for (int v = -13; v <= -12; v++) {
             this.hole(u, 8, v, 3);
          }
       }
       // up into the sorting shed
       for (int i = 0; i < 6; i++) {
-         for (int u = 34; u <= 35; u++) {
+         for (int u = 33; u <= 34; u++) {
             this.hole(u, 8 + i, -11 + i, i < 2 ? 4 : 14 - 8 - i + 2);
             steps.add(new int[] {u, 9 + i, -11 + i, 0});
          }
@@ -107,7 +107,7 @@ final class TollPitDrain {
          for (int v = -13; v <= -12; v++) {
             int h = Math.max(-3, 7 - (31 - u));
             this.hole(u, h, v, u > 24 ? 3 : u > 22 ? 5 : 2);
-            if (h > -3 || u == 21 + 0 && false) {
+            if (h > -3) {
                steps.add(new int[] {u, h + 1, v, 1});
             }
          }

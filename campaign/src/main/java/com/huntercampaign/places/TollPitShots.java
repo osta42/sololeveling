@@ -42,7 +42,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = Campaign.MODID, value = Dist.CLIENT)
 public final class TollPitShots {
    private static final boolean ON = System.getProperty("huntercampaign.views", "").equals("pit");
-   private static final int REACH = 9;
+   private static final int REACH = 9, WAIT = Integer.getInteger("huntercampaign.pitwait", 700);
 
    private record View(String name, double x, double y, double z, float yaw, float pitch, int time) {
    }
@@ -135,8 +135,8 @@ public final class TollPitShots {
          return;
       }
       t++;
-      int i = (t - 400) / 50, phase = (t - 400) % 50;
-      if (t < 400) {
+      int i = (t - WAIT) / 50, phase = (t - WAIT) % 50;
+      if (t < WAIT) {
          return;
       }
       if (i >= VIEWS.size()) {

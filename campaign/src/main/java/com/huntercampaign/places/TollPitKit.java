@@ -39,6 +39,8 @@ class TollPitKit {
 
    private final BlockState[] cells = new BlockState[W * W * H];
    final int ox, oz, floor;
+   /** The first few blocks the last writing changed, for the log. */
+   final List<String> last = new ArrayList<>();
 
    TollPitKit(int ox, int oz, int floor) {
       this.ox = ox;
@@ -207,6 +209,9 @@ class TollPitKit {
                   if (level.getBlockState(p) != state) {
                      level.setBlock(p, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
                      changed++;
+                     if (changed <= 20) {
+                        this.last.add("(" + u + ", " + h + ", " + v + ") " + state);
+                     }
                   }
                }
             }

@@ -40,7 +40,7 @@ public final class TollPitTest {
    private static final int[][] FRONT = {{26, -1, 77}, {10, -1, 74}, {0, -1, 66}, {-4, 35, 57}, {-9, 35, 47}, {-25, 28, 47}, {-29, 28, 40}, {-37, 28, 26}, {-37, 28, 9}, {-35, 21, -2}, {-34, 21, -12}, {-25, 21, -25}, {-11, 21, -32}, {7, 14, -31},
       {20, 14, -25}, {29, 14, -14}, {26, 14, -7}, {26, 7, 11}, {18, 7, 22}, {-3, 7, 24}, {-15, 7, 22}, {-26, 7, 13}, {-26, 0, -5}, {-15, 0, -1}, {6, 0, -4}, {6, 4, -11}, {6, 4, -15}};
    /** What the freed walk: from the shed up and out through the drain. */
-   private static final int[][] OUT = {{33, 14, -8}, {34, 14, -5}, {34, 8, -12}, {45, 18, -12}, {45, 18, -5}, {51, 18, -5}, {51, 18, 8}, {53, 18, 13}};
+   private static final int[][] OUT = {{33, 14, -8}, {33, 14, -5}, {33, 8, -12}, {45, 18, -12}, {45, 18, -5}, {51, 18, -5}, {51, 18, 8}, {53, 18, 13}};
    private static ServerLevel level;
    private static int passed, failed, age;
    private static boolean finished;
@@ -186,12 +186,24 @@ public final class TollPitTest {
       int stuck = 0;
       for (BlockPos p : all) {
          if (!out.contains(p) && !inCage(middle, p) && stuck++ < 12) {
-            Campaign.LOG.info("[field pit] {}: no way out from {}", name, local(middle, p));
+            Campaign.LOG.info("[field pit] {}: no way out from {} {}", name, local(middle, p), around(p));
          }
       }
       check(name + ": nobody can get stuck (" + all.size() + " places, " + stuck + " without a way out)", stuck == 0 && all.size() > 8000);
 
       cover(middle, name, spots);
+      TollPit.openCage(level);
+      check(name + ": Marrit's cage opens", reach(List.of(feet(spots, "pit.cage")), middle, 3).contains(feet(spots, "pit.cage.door")));
+      int sky = level.getBrightness(net.minecraft.world.level.LightLayer.SKY, middle.offset(0, 1, 7)), lamp = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, middle.offset(6, 5, -16));
+      check(name + ": daylight falls to the floor (" + sky + ") and lamps shine (" + lamp + ")", sky >= 12 && lamp >= 11);
+   }
+
+   private static String around(BlockPos p) {
+      StringBuilder said = new StringBuilder();
+      for (Direction way : Direction.values()) {
+         said.append(way.getName()).append(' ').append(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p.relative(way)).getBlock()).getPath()).append(", ");
+      }
+      return said.append("in ").append(level.getBlockState(p).getBlock()).toString();
    }
 
    private static boolean inCage(BlockPos middle, BlockPos p) {

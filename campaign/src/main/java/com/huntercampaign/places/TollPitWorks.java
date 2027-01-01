@@ -31,10 +31,21 @@ final class TollPitWorks {
       this.pulpit();
       this.derrick(-32, -3, 21, E, 6);
       this.derrick(20, 34, 14, O, 6);
-      this.derrick(38, 8, 21, O, 7);
       this.stacks();
       this.tools();
       this.lamps();
+      for (int[] f : new int[][] {{-11, 49}, {3, 49}, {22, 49}, {-14, -5}, {14, 17}, {-13, 28}, {-37, -19}, {22, 31}}) {
+         this.fire(f[0], f[1]);
+      }
+   }
+
+   /** A fire on a foot of stone, to see by and to warm one's hands. */
+   private void fire(int u, int v) {
+      int h = this.s.top(u, v);
+      if (this.s.open(u, h + 1, v) && !this.s.wet[u + R][v + R]) {
+         this.s.set(u, h + 1, v, COBBLE);
+         this.s.set(u, h + 2, v, Blocks.CAMPFIRE);
+      }
    }
 
    // ---------------------------------------------------------------- small things
@@ -130,7 +141,7 @@ final class TollPitWorks {
                   }
                   if (!near && (wall == null || wall.canOcclude())) {
                      set.add(new int[] {u, h, v});
-                     this.s.set(u, h + 4, v, along(LOG, way));
+                     this.s.set(u, h + 4, v, DFENCE);
                      this.s.set(u, h + 3, v, hanging());
                   }
                   break;
@@ -160,11 +171,24 @@ final class TollPitWorks {
             this.s.set(u, 20, v, bed ? BLACK() : COBBLE);
          }
       }
+      this.s.set(-25, 21, -16, WATER.setValue(BlockStateProperties.LEVEL, 1));
+      this.s.set(-25, 21, -15, WATER.setValue(BlockStateProperties.LEVEL, 1));
       for (int h = 20; h >= 1; h--) {
          for (int v = -16; v <= -15; v++) {
             this.s.set(-25, h, v, WATER.setValue(BlockStateProperties.LEVEL, 8));
          }
       }
+      // behind the falling water, dry: a hollow that is on nobody's plan
+      for (int u = -30; u <= -26; u++) {
+         for (int v = -17; v <= -14; v++) {
+            for (int h = 1; h <= 5; h++) {
+               boolean wall = u == -30 || v == -17 || v == -14 || h == 1 || h == 5;
+               this.s.set(u, h, v, wall ? chance(u, h, v, 95) < 0.4 ? SAWN : BLACK() : AIR);
+            }
+         }
+      }
+      this.s.set(-29, 2, -15, facing(Blocks.CHEST, E));
+      this.s.set(-29, 2, -16, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true).setValue(BlockStateProperties.CANDLES, 3));
       // planks where the cart road crosses it
       for (int u = -36; u <= -30; u++) {
          for (int v = -17; v <= -14; v++) {
@@ -202,7 +226,7 @@ final class TollPitWorks {
       this.s.set(-3, 15, 29, along(BEAM, S));
       for (int y = 11; y <= 13; y++) {
          this.s.set(1, y, 29, CHAIN);
-         this.s.set(-9, y, 29, y == 11 ? Blocks.ANVIL.defaultBlockState() : CHAIN);
+         this.s.set(-9, y, 29, y == 11 ? Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState() : CHAIN);
       }
       for (int u = 0; u <= 2; u++) {
          this.s.set(u, 10, 29, top(PSLAB));
@@ -450,10 +474,10 @@ final class TollPitWorks {
       for (int u = w0; u <= m - 3; u++) {
          for (int b = -1; b <= 1; b += 2) {
             this.s.set(u, DECK, m + b, along(BEAM, E));
-            this.s.set(u, DECK + 1, m + b, FENCE);
+            this.s.set(u, DECK + 1, m + b, (u - w0) % 5 == 0 ? LOG : FENCE);
             boolean upright = (u - w0) % 5 == 0;
-            this.s.set(u, DECK + 2, m + b, upright ? LOG : AIR);
-            this.s.set(u, DECK + 3, m + b, upright ? LOG : (u - w0) % 5 == 1 ? under(PSTAIR, O) : (u - w0) % 5 == 4 ? under(PSTAIR, E) : AIR);
+            this.s.set(u, DECK + 2, m + b, upright ? FENCE : AIR);
+            this.s.set(u, DECK + 3, m + b, upright ? FENCE : AIR);
             this.s.set(u, DECK + 4, m + b, along(LOG, E));
          }
          this.s.set(u, DECK, m, chance(u, 0, 0, 83) < 0.25 ? DARK : PLANK);
@@ -522,27 +546,31 @@ final class TollPitWorks {
    static final int[][] LOADS = {{-6, 0}, {6, 0}, {0, 5}, {-6, 10}, {6, 10}, {0, -3}};
 
    private void gantry() {
-      for (int side = -1; side <= 1; side += 2) {
-         int u = side * 11;
-         for (int v : new int[] {-3, 0, 10, 13}) {
-            this.s.box(u, 1, v, u, 14, v, v == -3 || v == 13 ? LOG : BEAM);
-            this.s.set(u, 1, v, SAWN);
-         }
-         for (int v = -4; v <= 14; v++) {
-            this.s.set(u, 15, v, along(BEAM, S));
-            if (v > -3 && v < 0 || v > 10 && v < 13) {
-               for (int h : new int[] {4, 8, 12}) {
-                  this.s.set(u, h, v, along(LOG, S));
-               }
+      // four towers, a cap beam over each pair, three runners from the north to the south that carry the loads
+      for (int v : new int[] {-4, 14}) {
+         for (int side = -1; side <= 1; side += 2) {
+            for (int u : new int[] {11, 13}) {
+               this.s.box(side * u, 1, v, side * u, 14, v, u == 11 ? LOG : BEAM);
+               this.s.set(side * u, 1, v, SAWN);
             }
+            for (int h : new int[] {3, 7, 11, 14}) {
+               this.s.set(side * 12, h, v, along(LOG, E));
+            }
+            this.s.set(side * 10, 14, v, under(PSTAIR, side < 0 ? O : E));
+            this.s.set(side * 11, 14, v == -4 ? -3 : 13, under(PSTAIR, v == -4 ? N : S));
          }
-         for (int v : new int[] {1, 9}) {
-            this.s.set(u, 14, v, under(PSTAIR, v == 1 ? N : S));
+         for (int u = -14; u <= 14; u++) {
+            this.s.set(u, 15, v, along(BEAM, E));
          }
       }
-      for (int v : new int[] {-3, 0, 5, 10}) {
-         for (int u = -12; u <= 12; u++) {
-            this.s.set(u, 16, v, along(LOG, E));
+      for (int u : new int[] {-6, 0, 6}) {
+         for (int v = -6; v <= 16; v++) {
+            this.s.set(u, 16, v, along(LOG, S));
+         }
+      }
+      for (int side = -1; side <= 1; side += 2) {
+         for (int v = -3; v <= 13; v++) {
+            this.s.set(side * 11, 15, v, along(BEAM, S));
          }
       }
       for (int[] load : LOADS) {
@@ -563,9 +591,6 @@ final class TollPitWorks {
             this.s.set(u, 0, v, p > 0.3 ? c < 0.7 ? SLATE : SAWN : p < -0.35 ? c < 0.6 ? COBBLE : TollPitShape.TUFF : c < 0.55 ? SAWN : c < 0.8 ? SLATE : Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState());
             this.s.box(u, 1, v, u, 10, v, AIR);
          }
-      }
-      for (int side = -1; side <= 1; side += 2) { // the floor was cleared first, the posts stand outside it
-         this.s.set(side * 11, 1, 5, AIR);
       }
    }
 
@@ -639,7 +664,7 @@ final class TollPitWorks {
       this.hangLamp(6, f + 4, -16, 1);
       for (int u = 5; u <= 7; u++) {
          for (int v = -16; v <= -14; v++) {
-            this.s.put(u, f + 1, v, Blocks.GRAY_CARPET.defaultBlockState());
+            this.s.put(u, f + 1, v, u == 6 && v == -16 ? AIR : Blocks.GRAY_CARPET.defaultBlockState());
          }
       }
       // the porch rail, and the steps down to the yard
@@ -687,7 +712,7 @@ final class TollPitWorks {
       this.s.set(-10, 0, -11, COBBLE);
       // a ladder out of the water at the eastern corner
       for (int y = -1; y <= f; y++) {
-         this.s.set(u1 + 1, y, v1, ladder(E));
+         this.s.set(u1 + 1, y, v1, ladder(E).setValue(BlockStateProperties.WATERLOGGED, y <= 0));
       }
       for (int y = 1; y <= 3; y++) {
          this.s.set(u1 + 1, f + y, v1, AIR);
@@ -767,33 +792,31 @@ final class TollPitWorks {
    /** Where the overseer stands and whistles: a boarded stage out over the benches, seen from everywhere. */
    private void pulpit() {
       int f = 24;
-      for (int u = -6; u <= -1; u++) {
-         for (int v = 33; v <= 38; v++) {
-            this.s.set(u, f, v, v == 33 || v == 38 ? along(BEAM, E) : PLANK);
+      for (int u = 34; u <= 39; u++) {
+         for (int v = 11; v <= 16; v++) {
+            this.s.set(u, f, v, u == 34 || u == 39 ? along(BEAM, S) : PLANK);
             this.s.box(u, f + 1, v, u, f + 5, v, AIR);
-            boolean edge = u == -6 || u == -1 || v == 33 || v == 38;
-            if (edge && !(v == 38 && u == -2)) {
-               this.s.set(u, f + 1, v, v == 33 ? board(N) : FENCE);
+            if ((u == 34 || u == 39 || v == 11 || v == 16) && !(u == 39 && v == 12)) {
+               this.s.set(u, f + 1, v, u == 34 ? board(O) : FENCE);
             }
          }
       }
-      for (int u : new int[] {-6, -1}) {
-         for (int v : new int[] {33, 38}) {
+      for (int u : new int[] {34, 39}) {
+         for (int v : new int[] {11, 16}) {
             this.post(u, f - 1, v, LOG);
             this.s.box(u, f + 1, v, u, f + 4, v, LOG);
          }
       }
-      this.roof(-7, 0, 32, 39, f + 5, E);
+      this.roof(33, 40, 10, 17, f + 5, S);
       for (int i = 0; i < 3; i++) {
-         this.s.set(-2, f - i, 39 + i, stair(PSTAIR, N));
-         this.s.box(-2, f - i + 1, 39 + i, -2, f - i + 3, 39 + i, AIR);
+         this.s.set(40 + i, f - i, 12, stair(PSTAIR, O));
+         this.s.box(40 + i, f - i + 1, 12, 40 + i, f + 3, 12, AIR);
          if (i < 2) {
-            this.s.set(-2, f - i - 1, 39 + i, PLANK);
+            this.s.set(40 + i, f - i - 1, 12, PLANK);
          }
       }
-      this.s.set(-6, f + 4, 34, along(BEAM, E));
-      this.hangLamp(-5, f + 4, 34, 1);
-      this.s.set(-5, f + 5, 34, along(BEAM, E));
+      this.s.set(35, f + 4, 11, along(BEAM, E));
+      this.hangLamp(35, f + 3, 11, 0);
    }
 
    /** A small crane on a bench's edge. */
