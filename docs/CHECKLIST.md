@@ -299,4 +299,5 @@ Every choice (anywhere but gates and the Spire, free, 30 seconds between calls, 
 
 ## X. Single player campaign (owner, 2026-12-31: "an entire single player playthrough that truly feels like an rpg experience"; branch `claude/campaign`)
 - [x] **X1. Research** (owner: "research what all good campaigns have, and then tie into how our current modpack works"): `docs/campaign/RESEARCH.md`.
-- [ ] **X2. The outline of the whole campaign,** then its first chapter in detail. Waits for the owner.
+- [~] **X2. The outline of the whole campaign** (owner: "rn i dont really follow the story ... write the outline"): `docs/campaign/OUTLINE.md`, draft 1, waits for the owner's changes. `docs/campaign/SEALED.md` holds the twists: builders only, never quoted to the owner.
+- [ ] **X3. Chapter 1 in detail,** then built and played before any other chapter.
