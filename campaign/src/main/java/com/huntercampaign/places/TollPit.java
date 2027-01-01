@@ -93,6 +93,8 @@ public final class TollPit {
       fell(level, s);
       new TollPitWorks(s).all();
       drain.build();
+      s.hold(drain.side - 2, 12);
+      s.hold(drain.side - 2, 13);
       for (int[][] them : new int[][][] {GUARDS, HANDS}) {
          for (int[] g : them) {
             s.hold(g[0], g[2]);
@@ -179,7 +181,7 @@ public final class TollPit {
          int[] g = HANDS[i];
          spot(level, s, "hand." + (i + 1), g[0], g[1], g[2], g[3]);
       }
-      spot(level, s, "shed", 32, 14, -8, 90);
+      spot(level, s, "shed", 32, 14, -3, 90);
       spot(level, s, "cage", 30, 7, 12, 90);
       spot(level, s, "cage.door", 26, 7, 12, -90);
       spot(level, s, "weigher", -3, 7, 24, -90);
@@ -193,10 +195,13 @@ public final class TollPit {
       }
    }
 
-   /** u, height, v, yaw. An odd one and the even one after it change places at the whistle. */
+   /**
+    * u, height, v, yaw. An odd one and the even one after it are a pair. Every second pair stands empty and at the whistle
+    * all move on by one pair (foes/Watch), so: an even number of pairs, in a round, down by the road and up by the steps.
+    */
    static final int[][] GUARDS = {
-      {-6, 35, 56, 0}, {-9, 35, 47, 90}, {-20, 28, 43, 90}, {-36, 28, 33, 150}, {-34, 21, 5, 180}, {-28, 21, -22, -135}, {2, 14, -28, -90}, {26, 14, -19, -45},
-      {29, 14, -3, 90}, {23, 7, 12, 30}, {12, 7, 20, 90}, {-15, 7, 21, 60}, {-19, 0, 1, -90}, {3, 4, -11, 0}};
+      {-6, 35, 56, 0}, {-9, 35, 47, 90}, {-34, 21, -4, 180}, {-28, 21, -22, -135}, {23, 7, 4, 30}, {29, 14, -3, 90}, {-19, 0, 1, -90}, {-26, 0, -5, -90},
+      {-26, 7, 13, -60}, {-15, 7, 21, 60}, {19, 21, 37, 90}, {8, 21, 37, -90}, {42, 28, -7, 0}, {43, 28, 2, 180}, {30, 28, 40, 40}, {20, 28, 43, 90}};
    /** Where the twenty-two people of Threescore stand at their work: u, height, v, yaw. */
    static final int[][] HANDS = {
       {31, 14, -12, -90}, {31, 14, -10, -90}, {31, 14, -6, -90}, {33, 14, -12, 90}, {33, 14, -10, 90}, {33, 14, -6, 90}, {33, 14, -5, 90}, {31, 14, -4, 0}, {34, 14, -3, 90}, {31, 14, -7, -90},

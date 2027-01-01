@@ -117,7 +117,8 @@ public final class TollPitShots {
                } else {
                   start = System.nanoTime();
                   if (land) {
-                     Places.ALL.get("pit").build(level);
+                     // the command itself, as a hunter would give it
+                     server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "campaign build pit");
                   } else {
                      TollPit.build(level, middle.atY(-46), java.nio.file.Files.exists(mc.gameDirectory.toPath().resolve("hill")) ? TollPit.Field.HILL : TollPit.Field.FLAT);
                   }
@@ -141,6 +142,12 @@ public final class TollPitShots {
       }
       if (i >= VIEWS.size()) {
          done = true;
+         if (land && !fresh) {
+            server.submit(() -> TollPitTest.ask(level, middle, "land")).exceptionally(e -> {
+               Campaign.LOG.error("[field pit] broke on the land", e);
+               return null;
+            }).join();
+         }
          Campaign.LOG.info("[pit shots] done");
          mc.stop();
          return;
@@ -150,7 +157,11 @@ public final class TollPitShots {
          server.execute(() -> {
             int floor = fresh ? 50 : TollPit.floor(level);
             level.setDayTime(view.time);
-            server.getPlayerList().getPlayers().getFirst().teleportTo(level, middle.getX() + view.x, floor + view.y - 1.62, middle.getZ() + view.z, Set.of(), view.yaw, view.pitch);
+            // a name with @ in it: x y z are counted from that spot, not from the middle of the floor
+            int mark = view.name.indexOf('@');
+            var spot = mark < 0 ? null : Spots.get(level, view.name.substring(mark + 1));
+            double x = spot == null ? middle.getX() : spot.at().x, y = spot == null ? floor : spot.at().y, z = spot == null ? middle.getZ() : spot.at().z;
+            server.getPlayerList().getPlayers().getFirst().teleportTo(level, x + view.x, y + view.y - 1.62, z + view.z, Set.of(), view.yaw, view.pitch);
          });
       }
       if (phase == 45) {

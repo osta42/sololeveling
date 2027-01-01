@@ -135,12 +135,21 @@ public final class TollPitTest {
       check(name + ": a second build changes nothing (" + again + " blocks)", again == 0 && sum(middle) == first);
    }
 
+   /** The same questions asked of a pit that stands on real land (TollPitShots asks them when its pictures are done). */
+   static void ask(ServerLevel of, BlockPos middle, String name) {
+      level = of;
+      passed = failed = 0;
+      first = sum(middle);
+      settled(middle, name);
+      Campaign.LOG.info("[field pit] {} {}: {} passed, {} failed", name, failed == 0 ? "PASSED" : "FAILED", passed, failed);
+   }
+
    /** Six seconds later: water has had the time to run and sand to fall. */
    private static void settled(BlockPos middle, String name) {
       int moved = TollPit.build(level, middle, TollPit.Field.NONE);
       check(name + ": nothing ran, fell or grew in six seconds (" + moved + " blocks)", moved == 0 && sum(middle) == first);
       Map<String, Spots.Spot> spots = Spots.under(level, "pit.");
-      for (String want : List.of("road", "gate", "drain", "crane", "terrace.1", "terrace.5", "guard.1", "guard.14", "shed", "cage", "weigher", "counting", "ledger", "overseer", "ruddock", "wake", "rim", "slate.1", "slate.6", "hand.22")) {
+      for (String want : List.of("road", "gate", "drain", "crane", "terrace.1", "terrace.5", "guard.1", "guard.16", "shed", "cage", "weigher", "counting", "ledger", "overseer", "ruddock", "wake", "rim", "slate.1", "slate.6", "hand.22")) {
          if (!spots.containsKey("pit." + want)) {
             check(name + ": pit." + want + " is set", false);
          }
@@ -206,6 +215,7 @@ public final class TollPitTest {
 
       check(name + ": the hollow behind the falling water can be reached and left", all.contains(middle.offset(-28, 2, -15)) && out.contains(middle.offset(-28, 2, -15)));
       cover(middle, name, spots);
+      foes(middle, name, spots);
       TollPit.openCage(level);
       check(name + ": Marrit's cage opens", reach(List.of(feet(spots, "pit.cage")), middle, 3).contains(feet(spots, "pit.cage.door")));
       int sky = level.getBrightness(net.minecraft.world.level.LightLayer.SKY, middle.offset(0, 1, 7)), lamp = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, middle.offset(6, 5, -16));
@@ -225,26 +235,129 @@ public final class TollPitTest {
       return l.getX() >= 28 && l.getX() <= 33 && l.getZ() >= 10 && l.getZ() <= 15 && l.getY() >= 7 && l.getY() <= 11;
    }
 
-   /** From no hiding place does a guard on the same bench see a crouching hunter, at one of the two watches at least. */
+   /**
+    * Each hiding place is out of every guard's sight at one watch at least, for a hunter who crouches: 9 blocks, 65 degrees
+    * to each side and the 38 he sways (foes/Watch, TollMan). At a watch every second pair stands.
+    */
    private static void cover(BlockPos middle, String name, Map<String, Spots.Spot> spots) {
-      int open = 0;
+      int open = 0, always = 0;
       for (int i = 1; i <= TollPitWorks.HIDES.length; i++) {
          Vec3 hide = spots.get("pit.hide." + i).at().add(0, 1.0, 0);
          boolean[] seen = new boolean[2];
          for (int g = 1; g <= TollPit.GUARDS.length; g++) {
             Spots.Spot guard = spots.get("pit.guard." + g);
             Vec3 eye = guard.at().add(0, 1.62, 0), to = hide.subtract(eye);
-            if (Math.abs(to.y) < 4 && to.length() < 24 && to.normalize().dot(Vec3.directionFromRotation(0, guard.yaw())) > 0.3
-               && level.clip(new net.minecraft.world.level.ClipContext(eye, hide, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
-               seen[g % 2] = true;
+            if (to.length() < 9.5 && new Vec3(to.x, 0, to.z).normalize().dot(Vec3.directionFromRotation(0, guard.yaw())) > -0.23
+               && level.clip(new net.minecraft.world.level.ClipContext(eye, hide, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+               seen[(g - 1) / 2 % 2] = true;
             }
          }
+         always += seen[0] || seen[1] ? 0 : 1;
          if (seen[0] && seen[1]) {
             open++;
             Campaign.LOG.info("[field pit] {}: hide.{} is seen at both watches", name, i);
          }
       }
-      check(name + ": each of the " + TollPitWorks.HIDES.length + " hiding places is out of sight at one watch or both", open == 0);
+      check(name + ": each of the " + TollPitWorks.HIDES.length + " hiding places is out of sight at one watch or both (" + always + " at both)", open == 0);
+      int bare = 0;
+      for (int g = 1; g <= TollPit.GUARDS.length; g++) {
+         Vec3 at = spots.get("pit.guard." + g).at();
+         double near = 99;
+         for (int i = 1; i <= TollPitWorks.HIDES.length; i++) {
+            Vec3 hide = spots.get("pit.hide." + i).at();
+            near = Math.min(near, Math.abs(hide.y - at.y) > 1.5 ? 99 : hide.distanceTo(at));
+         }
+         if (near > 24) {
+            bare++;
+            Campaign.LOG.info("[field pit] {}: no cover on the bench of guard {}", name, g);
+         }
+      }
+      check(name + ": cover within 24 blocks on the bench of every post (" + bare + " without)", bare == 0);
+   }
+
+   /** What the foes ask of the ground (docs/campaign/FOES.md), with their own bodies and the way they look for a way. */
+   private static void foes(BlockPos middle, String name, Map<String, Spots.Spot> spots) {
+      int posts = TollPit.GUARDS.length;
+      check(name + ": " + posts + " posts, an even number of pairs", posts >= 8 && posts % 4 == 0);
+      net.minecraft.world.entity.Mob guard = (net.minecraft.world.entity.Mob)com.huntercampaign.foes.Foes.CAPTIVE.get().create(level);
+      double own = guard.getAttributeValue(Attributes.FOLLOW_RANGE); // a captive's; a toll man's is 64
+      StringBuilder broken = new StringBuilder();
+      int longest = 0;
+      for (int i = 0; i < posts; i++) {
+         for (int to : new int[] {i ^ 1, (i + 2) % posts}) {
+            int far = hike(guard, spots.get("pit.guard." + (i + 1)).at(), spots.get("pit.guard." + (to + 1)).at(), 64);
+            longest = Math.max(longest, far);
+            if (far < 0) {
+               broken.append(' ').append(i + 1).append(" to ").append(to + 1).append(" ends at ").append(local(middle, guard.blockPosition())).append(',');
+            }
+         }
+      }
+      check(name + ": guards walk from post to post of a pair and on to the next pair, the longest " + longest + " blocks" + (broken.isEmpty() ? "" : "; not" + broken), broken.isEmpty());
+      // the ten, where foes/Shed puts them
+      Spots.Spot shed = spots.get("pit.shed");
+      Vec3 along = Vec3.directionFromRotation(0, shed.yaw() + 90), ahead = Vec3.directionFromRotation(0, shed.yaw()), drain = spots.get("pit.drain").at();
+      int there = 0, room = 0;
+      longest = 0;
+      for (int i = 0; i < 10; i++) {
+         Vec3 stand = shed.at().add(along.scale((i % 5 - 2) * 1.15)).add(ahead.scale(i < 5 ? 0.7 : -0.7));
+         room += stands(BlockPos.containing(stand)) ? 1 : 0;
+         int far = hike(guard, stand, drain, own);
+         there += far < 0 ? 0 : 1;
+         longest = Math.max(longest, far);
+         if (far < 0) {
+            Campaign.LOG.info("[field pit] {}: freed hunter {} ends at {}", name, i + 1, local(middle, guard.blockPosition()));
+         }
+      }
+      check(name + ": " + there + " of 10 freed find the way from the shed to the drain, " + longest + " blocks; " + room + " have a place of their own there", there == 10 && room == 10);
+      guard.discard();
+      // the Weigher: level ground he and the hunter can move on, with four blocks of air
+      Vec3 at = spots.get("pit.weigher").at();
+      BlockPos from = BlockPos.containing(at);
+      Set<BlockPos> flat = new HashSet<>(Set.of(from));
+      ArrayDeque<BlockPos> next = new ArrayDeque<>(flat);
+      int w = 0, e = 0, n = 0, s = 0;
+      while (!next.isEmpty()) {
+         BlockPos p = next.poll();
+         w = Math.min(w, p.getX() - from.getX());
+         e = Math.max(e, p.getX() - from.getX());
+         n = Math.min(n, p.getZ() - from.getZ());
+         s = Math.max(s, p.getZ() - from.getZ());
+         for (Direction way : Direction.Plane.HORIZONTAL) {
+            BlockPos q = p.relative(way);
+            if (!flat.contains(q) && q.distSqr(from) < 15 * 15 && stands(q) && level.noCollision(new AABB(q).expandTowards(0, 2, 0))) {
+               flat.add(q);
+               next.add(q);
+            }
+         }
+      }
+      check(name + ": the Weigher's ground: " + flat.size() + " level blocks, " + (e - w + 1) + " from west to east, " + (s - n + 1) + " from north to south", e - w + 1 >= 20 && flat.size() >= 200);
+   }
+
+   /** The length of the way he walks, looking for it again every three blocks as the foes do; -1 if he does not get there. */
+   private static int hike(net.minecraft.world.entity.Mob one, Vec3 from, Vec3 to, double reach) {
+      one.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(reach);
+      one.setNoAi(true);
+      one.moveTo(from.x, from.y, from.z, 0, 0);
+      Map<BlockPos, Integer> been = new HashMap<>();
+      for (int far = 0; far < 400;) {
+         if (one.position().distanceToSqr(to) < 1.6) {
+            return far;
+         }
+         if (been.merge(one.blockPosition(), 1, Integer::sum) > 2) {
+            return -1;
+         }
+         one.setOnGround(true);
+         one.getNavigation().stop();
+         Path path = one.getNavigation().createPath(BlockPos.containing(to), 0);
+         if (path == null || path.getNodeCount() < 2) {
+            return -1;
+         }
+         int step = Math.min(3, path.getNodeCount() - 1);
+         BlockPos end = path.getNodePos(step);
+         far += step;
+         one.moveTo(end.getX() + 0.5, end.getY(), end.getZ() + 0.5, 0, 0);
+      }
+      return -1;
    }
 
    private static BlockPos feet(Map<String, Spots.Spot> spots, String name) {
