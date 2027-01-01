@@ -261,3 +261,22 @@ Names are the builder's own. The other twenty are seen as tents, smoke and voice
 **Spots:** `c5.start`, `c5.put.1` to `.5`, `c5.stone`, `c5.rise` (the view), `c5.shore`, `c5.crowd.1` to `.12`, `c5.maud`, `c5.kitchen` (Ivo), `c5.peel.1`, `.2`, `c5.guest` (before the table), `c5.tent.1` to `.19`, `c5.bed` (yours), `c5.fire.1` to `.3`, `c5.tower`, `c5.tower.top`, `c5.board`, `c5.end.1` to `.4` (the three at the end, and you), `c5.cause.in`, `c5.cause.mid`, `c5.cause.out`, `c5.bay.1` to `.6`, `c5.wake`, `c5.dawn.1` to `.4`, `c5.day.<who>`, `c5.ruddock`, `c5.leave`, `c5.wall` (before the fog), `c5.in` (behind it, for chapter 6).
 
 **Story words:** `c5.heard` = `yes`; `ivo.end` = `home`, `stays` or `leads`; `c5.bag` = `read` or `yes`; `c5.sella` = `told` or `later`; `c5.seven` = `him`, `her`, `both`; `c5.falls`; `c5.beaten`.
+
+---
+## Built, and only written (2027-01-01)
+**Built:** all ten scenes, the camp with road, tower, kitchen, 19 tents, mere, causeway and bays (`/campaign build camp`), twelve people and Ivo with bodies and looks of this chapter, their day, evening, dusk and night, the fight with its signs and its fog, the choice with its three ends, and the three side stories as talks.
+
+**Only written, not built:**
+- Tess does not shoot at the glow in the fight; she stays at the head of the causeway.
+- "They change scarves" is said and not seen: Ivo's and Tess's scarves keep their colours.
+- The system shows no mark over the people of the side stories (the stage keeps those to chapter 1).
+- Ivo does not yet stand in Threescore after `ivo.end=home` or `leads`. That belongs to the town and to chapters 7 and 8.
+- "Where were we?" lines are not connected to Tess.
+
+**Choices made while building**
+- The wall is Hollow Crown's own and nothing of it is changed: it opens by itself at level 85. Before it, the campaign gives exactly the XP that is missing.
+- All three things of the day end in a talk: the bowls are handed out, the board is nailed up and the right number of tents is said there.
+- Without Hollow Crown in the game the chapter ends before the wall.
+- The fog on the causeway is drawn by this mod, for the one hunter on it. What answers is not drawn farther than one can see, so a shader pack without fog gives nothing away.
+
+**Files:** `chapters/Chapter5*.java`, `client/Chapter5*.java`, `tools/Chapter5*` and `tools/chapter5-shots.txt`, `steps/chapter5.json`, `talk/c5_*.json`, `textures/entity/c5/`. Textures are painted by `bash campaign/tools/Chapter5.sh`. Test: `-Pfield=chapter5`. Pictures: `-Pviews=chapter5`.

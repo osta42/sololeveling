@@ -106,15 +106,19 @@ final class Chapter5Place {
 
    /** How far inside the mere, in blocks; below 0: on land. */
    private double mere(int x, int z) {
-      double edge = 3.2 * (noise(x, z, 8) - 0.5) + 2.2 * (noise(x + 90, z, 19) - 0.5);
+      double edge = 3.6 * (noise(x, z, 8) - 0.5) + 6.0 * (noise(x + 90, z, 21) - 0.5);
       double end = Math.min(x - 1.5, LONG - 2.5 - x), side = MERE - Math.abs(z) * (1 + 0.1 * Math.sin(x * 0.07));
-      return Math.min(end, side) + edge * ramp(2, 9, Math.abs(z));
+      double in = end < 17 && side < 17 ? 17 - Math.hypot(17 - end, 17 - side) : Math.min(end, side); // round corners
+      return in + edge * ramp(2, 9, Math.abs(z));
    }
 
    private void land() {
-      Stuff grass = mix(Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.COARSE_DIRT);
-      Stuff trodden = mix(Blocks.DIRT_PATH, Blocks.COARSE_DIRT, Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.DIRT_PATH, Blocks.GRASS_BLOCK);
-      Stuff road = mix(Blocks.PACKED_MUD, Blocks.DIRT_PATH, Blocks.GRAVEL, Blocks.DIRT_PATH, Blocks.COARSE_DIRT);
+      Stuff grass = (x, y, z) -> (noise(x + 40, z, 9) * 0.8 + chance(x, 71, z) * 0.2 > 0.74 ? noise(x, z + 70, 5) > 0.5 ? Blocks.PODZOL : Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState();
+      Stuff trodden = Chapter5Place::trodden;
+      Stuff road = (x, y, z) -> {
+         double n = noise(x * 0.45, z + 20, 3.4) * 0.8 + chance(x, 72, z) * 0.2;
+         return (n > 0.72 ? Blocks.GRAVEL : n < 0.24 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH).defaultBlockState();
+      };
       Stuff mud = mix(Blocks.MUD, Blocks.CLAY, Blocks.MUD, Blocks.GRAVEL, Blocks.PACKED_MUD);
       for (int x = WEST; x <= EAST; x++) {
          for (int z = -WIDE - 20; z <= WIDE + 20; z++) {
@@ -131,7 +135,7 @@ final class Chapter5Place {
                continue; // as it was
             }
             for (int d = Math.min(y, raw) - 3; d < y; d++) {
-               this.k.set(x, d, z, water > 0 ? mud.at(x, d, z) : Blocks.DIRT.defaultBlockState());
+               this.k.set(x, d, z, water > 0 ? Blocks.MUD.defaultBlockState() : Blocks.DIRT.defaultBlockState());
             }
             this.k.set(x, y, z, water > 0 ? mud : lane ? road : tread > 0.72 ? trodden : grass);
             this.k.clear(x, z, y + 1);
@@ -142,6 +146,12 @@ final class Chapter5Place {
             }
          }
       }
+   }
+
+   /** Ground that forty people have walked on for two years: paths, with bare patches the size of a tent. */
+   private static BlockState trodden(int x, int y, int z) {
+      double n = noise(x, z + 33, 6) * 0.84 + chance(x, 73, z) * 0.16;
+      return (n > 0.66 ? Blocks.COARSE_DIRT : n < 0.2 ? Blocks.GRASS_BLOCK : Blocks.DIRT_PATH).defaultBlockState();
    }
 
    /** Feet height on the ground here. */
@@ -266,11 +276,16 @@ final class Chapter5Place {
             for (int d = y; d <= tall; d++) {
                this.k.set(x, d, z, log(d < 1 ? Blocks.SPRUCE_LOG : Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
             }
+            this.k.set(x, tall + 1, z, Blocks.SPRUCE_FENCE);
+            this.k.set(x, tall + 2, z, Blocks.SPRUCE_FENCE);
             for (int b = 0; b < 4; b++) {
                Direction to = Direction.from2DDataValue(b);
                int by = tall - 1 - b, far = 1 + (int)(chance(i, 4, b) * 3);
                for (int n = 1; n <= far && by > 1; n++) {
-                  this.k.set(x + to.getStepX() * n, by + (n == 3 ? 1 : 0), z + to.getStepZ() * n, log(Blocks.STRIPPED_SPRUCE_WOOD, to.getAxis()));
+                  this.k.set(x + to.getStepX() * n, by, z + to.getStepZ() * n, n == 1 && b == 0 ? log(Blocks.STRIPPED_SPRUCE_WOOD, to.getAxis()) : Blocks.SPRUCE_FENCE.defaultBlockState());
+                  if (n == far) {
+                     this.k.set(x + to.getStepX() * n, by + 1, z + to.getStepZ() * n, Blocks.SPRUCE_FENCE);
+                  }
                }
             }
          } else if (i % 5 < 3) {
@@ -494,7 +509,7 @@ final class Chapter5Place {
       int y = this.top(-14, 11);
       for (int x = -24; x <= -5; x++) {
          for (int z = 6; z <= 17; z++) {
-            this.k.set(x, y, z, mix(Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.DIRT_PATH, Blocks.COARSE_DIRT));
+            this.k.set(x, y, z, trodden(x, y, z));
             for (int d = y + 1; d <= this.top(x, z); d++) {
                this.k.set(x, d, z, AIR);
             }
@@ -523,9 +538,9 @@ final class Chapter5Place {
          for (int z = 8; z <= 14; z++) {
             int up = z == 11 ? 5 : Math.abs(z - 11) == 1 ? 5 : 4;
             boolean low = Math.abs(z - 11) == 3;
-            Block cloth = Math.floorMod(x, 4) < 2 ? Blocks.WHITE_WOOL : chance(x / 2, 44, z / 3) < 0.35 ? Blocks.YELLOW_WOOL : Blocks.LIGHT_GRAY_WOOL;
+            Block cloth = chance(Math.floorDiv(x, 2), 44, Math.floorDiv(z, 3)) < 0.14 ? Blocks.YELLOW_TERRACOTTA : Math.floorMod(x, 4) < 2 ? Blocks.WHITE_WOOL : Blocks.WHITE_TERRACOTTA;
             if (low && Math.floorMod(x, 2) == 0) {
-               this.k.set(x, y + up - 1, z, carpetless(cloth));
+               this.k.set(x, y + up - 1, z, cloth);
             }
             this.k.set(x, y + up, z, cloth);
          }
@@ -588,10 +603,6 @@ final class Chapter5Place {
       }
    }
 
-   private static Block carpetless(Block wool) {
-      return wool == Blocks.WHITE_WOOL ? Blocks.WHITE_WOOL : wool;
-   }
-
    /** Scene 5: three logs about a small fire, a little apart, with the wall behind it. */
    private void fire() {
       int cx = -30, cz = 9, y = this.top(cx, cz);
@@ -604,7 +615,7 @@ final class Chapter5Place {
                for (int d = this.top(x, z); d < y; d++) {
                   this.k.set(x, d, z, Blocks.DIRT);
                }
-               this.k.set(x, y, z, mix(Blocks.COARSE_DIRT, Blocks.DIRT_PATH, Blocks.PACKED_MUD));
+               this.k.set(x, y, z, trodden(x, y, z));
                this.tops.put(column(x, z), y);
             }
          }
@@ -618,7 +629,7 @@ final class Chapter5Place {
       this.k.spot("fire.1", cx - 2.5, y + 1, cz + 0.5, -90); // Ivo looks over the fire at the wall
       this.k.spot("fire.2", cx + 0.5, y + 1, cz - 2.5, 0);
       this.k.spot("fire.3", cx + 0.5, y + 1, cz + 1.9, 180);
-      this.k.spot("fire", cx + 2.5, y + 1, cz + 0.5, 90);
+      this.k.spot("fire", cx - 0.2, y + 1, cz - 1.4, 60);
    }
 
    private static BlockState stairlog(Direction back) {
@@ -648,8 +659,8 @@ final class Chapter5Place {
 
    // ---------------------------------------------------------------- tents
 
-   private static final Block[] CLOTH = {Blocks.WHITE_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.BROWN_WOOL, Blocks.WHITE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.GREEN_WOOL, Blocks.LIGHT_BLUE_WOOL};
-   private static final Block[] PATCH = {Blocks.PINK_WOOL, Blocks.ORANGE_WOOL, Blocks.GRAY_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.BROWN_WOOL, Blocks.WHITE_WOOL, Blocks.CYAN_WOOL};
+   private static final Block[] CLOTH = {Blocks.WHITE_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.WHITE_TERRACOTTA, Blocks.WHITE_WOOL, Blocks.BROWN_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.GREEN_TERRACOTTA, Blocks.CYAN_TERRACOTTA};
+   private static final Block[] PATCH = {Blocks.PINK_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.GRAY_WOOL, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.BROWN_WOOL, Blocks.WHITE_WOOL, Blocks.RED_TERRACOTTA};
 
    /** In half circles, every door towards the wall of fog. */
    private void tents() {
@@ -673,7 +684,7 @@ final class Chapter5Place {
             for (int d = this.top(x, z); d < y; d++) {
                this.k.set(x, d, z, Blocks.DIRT);
             }
-            this.k.set(x, y, z, mix(Blocks.COARSE_DIRT, Blocks.DIRT_PATH, Blocks.GRASS_BLOCK, Blocks.PODZOL));
+            this.k.set(x, y, z, trodden(x, y, z));
             this.tops.put(column(x, z), y);
          }
       }
@@ -682,7 +693,7 @@ final class Chapter5Place {
          for (int z = -half; z <= half; z++) {
             int up = half + 1 - Math.abs(z);
             double c = chance(x0 + d / 2, i, z0 + (z + 9) / 2);
-            Block b = c < 0.13 ? patch : z == 0 && d % 2 == 0 ? CLOTH[(i + 1) % CLOTH.length] : cloth;
+            Block b = c < 0.13 ? patch : cloth;
             this.k.set(x, y + up, z0 + z, b);
             if (d == deep - 1) { // the back wall
                for (int w = 1; w < up; w++) {

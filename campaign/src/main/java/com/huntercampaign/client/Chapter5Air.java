@@ -34,6 +34,7 @@ final class Chapter5Air {
       NeoForge.EVENT_BUS.addListener(Chapter5Air::tick);
       NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Chapter5Air::thick);
       NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Chapter5Air::color);
+      NeoForge.EVENT_BUS.addListener(Chapter5Air::sky);
       NeoForge.EVENT_BUS.addListener((PlaySoundEvent event) -> {
          if (hushed > 0 && event.getSound() != null && event.getSound().getSource() != net.minecraft.sounds.SoundSource.MASTER) {
             event.setSound(null);
@@ -79,14 +80,47 @@ final class Chapter5Air {
 
    private static void drift(ClientLevel level, Minecraft mc) {
       RandomSource r = level.random;
-      for (int i = 0; i < (now > 0.7F ? 3 : 1); i++) {
+      for (int i = 0; i < (now > 0.7F && level.getGameTime() % 2 == 0 ? 1 : 0); i++) {
          double a = r.nextDouble() * Math.PI * 2, far = 7.0 + r.nextDouble() * 9.0;
          double x = mc.player.getX() + Math.cos(a) * far, z = mc.player.getZ() + Math.sin(a) * far, y = mc.player.getY() - 1.2 + r.nextDouble() * 4.0;
-         level.addAlwaysVisibleParticle(r.nextInt(3) == 0 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.CLOUD, true, x, y, z, 0.02 + r.nextDouble() * 0.02, 0.001, (r.nextDouble() - 0.5) * 0.03);
+         level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x, y, z, 0.02 + r.nextDouble() * 0.02, 0.001, (r.nextDouble() - 0.5) * 0.03);
       }
    }
 
-   private static float day(ClientLevel level, float partial) {
+/** Sun, moon and stars do not shine through it: the fog's colour lies over the sky before the land is drawn. */
+private static void sky(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+   float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true), f = Math.min(1.0F, fog(partial) * 1.3F);
+   if (event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY || f < 0.01F) {
+      return;
+   }
+   float[] c = com.mojang.blaze3d.systems.RenderSystem.getShaderFogColor();
+   var was = new org.joml.Matrix4f(com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix());
+   var sort = com.mojang.blaze3d.systems.RenderSystem.getVertexSorting();
+   var stack = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
+   com.mojang.blaze3d.systems.RenderSystem.setProjectionMatrix(new org.joml.Matrix4f(), sort);
+   stack.pushMatrix().identity();
+   com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+   com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
+   com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
+   com.mojang.blaze3d.systems.RenderSystem.disableCull();
+   com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+   com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+   com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionColorShader);
+   var b = com.mojang.blaze3d.vertex.Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
+   for (int i = 0; i < 4; i++) {
+      b.addVertex(i == 1 || i == 2 ? 1.0F : -1.0F, i < 2 ? -1.0F : 1.0F, 0.0F).setColor(c[0], c[1], c[2], f);
+   }
+   com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(b.buildOrThrow());
+   com.mojang.blaze3d.systems.RenderSystem.enableCull();
+   com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+   com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+   com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+   stack.popMatrix();
+   com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+   com.mojang.blaze3d.systems.RenderSystem.setProjectionMatrix(was, sort);
+}
+
+private static float day(ClientLevel level, float partial) {
       return Mth.clamp((level.getSkyDarken(partial) - 0.2F) / 0.8F, 0.0F, 1.0F);
    }
 

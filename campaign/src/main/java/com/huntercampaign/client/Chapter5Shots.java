@@ -221,7 +221,7 @@ final class Chapter5Shots {
          case "fog" -> this.fog = Float.parseFloat(w[1]);
          case "sign" -> {
             BlockPos o = Chapter5.middle(level);
-            Chapter5Net.Sign sign = new Chapter5Net.Sign(Integer.parseInt(w[1]), (float)(o.getX() + Double.parseDouble(w[2])), o.getY() + 4.0F, (float)(o.getZ() + Double.parseDouble(w[3])), 200);
+            Chapter5Net.Sign sign = new Chapter5Net.Sign(Integer.parseInt(w[1]), (float)(o.getX() + Double.parseDouble(w[2])), o.getY() + 4.0F, (float)(o.getZ() + Double.parseDouble(w[3])), 70);
             mc.execute(() -> Chapter5Hud.take(sign));
          }
          default -> {

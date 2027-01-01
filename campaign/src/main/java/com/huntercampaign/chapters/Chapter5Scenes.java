@@ -194,6 +194,11 @@ final class Chapter5Scenes {
       ask(s, "ivo", "c5_meet", "c5.ivo=seen");
       s.mark("seen");
       s.act(p -> {
+         if (p.hunter.distanceTo(p.actor("tess")) > 8.0F || p.actor("tess").position().distanceTo(p.spot("c5.kitchen").at()) > 8.0) {
+            p.bring("tess", "c5.guest");
+         }
+      });
+      s.act(p -> {
          put(p, "ivo", "c5.kitchen", Stance.STAND);
          one(p, "ivo").face(p.actor("tess"));
       });

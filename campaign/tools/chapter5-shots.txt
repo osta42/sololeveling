@@ -1,24 +1,24 @@
 # client/Chapter5Shots reads this: name | commands | from | at | ticks [| gui]
 01-above        | time 6000                      | -70,62,62      | -5,0,0          | 90
-02-rise         | time 12000                     | rise+0,0,0     | 40,4,0          | 80
+02-rise         | time 11800                     | rise+0,0.4,0   | 40,4,0          | 80
 03-camp-east    | time 5000                      | 12,9,-20       | -22,5,0         | 60
 04-tower        | time 4000                      | -6,4,0         | -20,9,-14       | 60
-05-kitchen      | time 4000                      | -3,4,18        | -15,2,10        | 60
-06-tents        | time 9000                      | -22,4,12       | -36,2,22        | 60
+05-kitchen      | time 4000                      | -4,2.4,5       | -14,2.5,12      | 60
+06-tents        | time 9000                      | -24,6,6        | -38,2,26        | 60
 07-put-down     | time 9000                      | -143,3,-1      | -110,2,8        | 60
 08-causeway     | time 12300                     | cause.in+-4,2.2,0 | cause.out    | 60
 09-mere         | time 23500                     | 30,7,-30       | 40,0,0          | 60
-10-tower-top    | time 4000                      | tower.top+-2,0.6,-2 | 50,2,4     | 60
-11-ivo          | play c5_ivo; time 13000        | kitchen+2.6,0,-0.4 | kitchen+0,0.3,0 | 400
-12-crowd        | play c5_camp shore; time 12700 | shore+-3,0.4,1 | 10,2,0          | 120
-13-ivo-tess     | play c5_ivo seen; time 13000   | kitchen+1.2,0.2,3.2 | kitchen+1.0,0.2,0 | 110
-14-fire         | play c5_fire sit; time 15500   | fire+3,0.5,2.5 | fire.1+1,-0.4,0 | 120
-15-fire-talk    | talk; time 15500               | fire+0,0,0     | fire.1          | 60 | gui
-16-dawn         | play c5_dawn choice; time 23400 | dawn.3+0.6,0.2,1.2 | dawn.1+0,0,0 | 150
+10-tower-top    | time 4000                      | tower.top+0,0.8,-0.5 | 50,8,4    | 60
+11-ivo          | play c5_ivo; time 1000; talk   | kitchen+1.5,0.1,-1.1 | kitchen+0,0.25,0 | 60
+12-crowd        | play c5_camp shore; time 12700 | -12,4,7        | 6,2,0           | 120
+13-ivo-tess     | play c5_ivo seen; time 1000    | kitchen+0.4,0.3,-5.5 | kitchen+1.5,0,0 | 170
+14-fire         | play c5_fire sit; time 15500; talk | fire+1.6,0.3,-1.4 | fire.1+1,-0.3,0.4 | 60
+15-fire-talk    | talk; time 15500               | fire+0,0,0     | fire.1          | 30 | gui
+16-dawn         | play c5_dawn choice; time 23400; talk | dawn.3+1.2,0.2,1.2 | dawn.1+-0.3,0,0.5 | 60
+17-dawn-talk    | talk; time 23400               | dawn.3+0.6,0,0.4 | dawn.2        | 20 | gui
 20-bird-wade    | time 6000; bird wade 40 12 150 | 33,2,-2        | 40,5,12         | 40
 21-bird-stuck   | bird stuck 40 6 180            | 35,2,-1        | 40,3,4          | 40
 22-bird-call    | bird call 50 0 90              | 38,1,0         | 50,6,0          | 50
-23-bird-stand   | bird stand 40 0 90 bare        | 33,1,-2        | 40,4,0          | 40
 24-fog-voice    | time 18000; fog 1; bird speak 38 10 180 lit; sign 1 38 10 | 33,1,0 | 38,4,9 | 60 | gui
 25-fog-bells    | fog 1; nobird; bird circle 40 7 180; sign 0 40 7 | 33,1,0 | 40,4,6  | 60 | gui
 26-fog-horn     | fog 1; nobird; sign 2 60 0     | 33,1,0         | 60,4,0          | 60 | gui
