@@ -34,6 +34,34 @@ final class Cast {
       private int stuck, again;
       private net.minecraft.world.level.pathfinder.Path path;
 
+      /** On a sill or a shelf their way does not lead off: one step down to whichever side is free, and they look again. */
+      private void off() {
+         net.minecraft.world.level.Level level = this.one.level();
+         net.minecraft.core.BlockPos at = this.one.blockPosition();
+         net.minecraft.core.Direction best = null;
+         double least = Double.MAX_VALUE;
+         for (net.minecraft.core.Direction way : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            net.minecraft.core.BlockPos q = at.relative(way);
+            if (level.noCollision(this.one, this.one.getBoundingBox().move(way.getStepX(), 0.0, way.getStepZ())) && level.noCollision(this.one, this.one.getBoundingBox().move(way.getStepX(), -1.0, way.getStepZ())) && !level.noCollision(this.one, this.one.getBoundingBox().move(way.getStepX(), -3.5, way.getStepZ()))) {
+               double far = this.to.distanceToSqr(Vec3.atCenterOf(q));
+               if (far < least) {
+                  least = far;
+                  best = way;
+               }
+            }
+         }
+         if (best != null) {
+            this.one.getNavigation().stop();
+            this.one.setDeltaMovement(best.getStepX() * 0.32, 0.22, best.getStepZ() * 0.32);
+            this.again = 12;
+         } else if (this.one.onGround()) { // wedged in between things: a hop towards it
+            Vec3 by = this.to.subtract(this.one.position()).multiply(1.0, 0.0, 1.0).normalize();
+            this.one.getNavigation().stop();
+            this.one.setDeltaMovement(by.x * 0.25, 0.43, by.z * 0.25);
+            this.again = 12;
+         }
+      }
+
       private void step() {
          if (this.path == null || --this.again <= 0) {
             this.again = 60;
@@ -95,8 +123,11 @@ final class Cast {
                   this.one.getNavigation().stop();
                   return;
                }
-               if (this.stuck >= 4) { // no way there: there they are
-                  if (SET_DOWN.size() < 50) SET_DOWN.add(who(this.one) + " from " + this.one.blockPosition().toShortString() + " to " + net.minecraft.core.BlockPos.containing(this.to).toShortString());
+               if (this.stuck >= 2 && this.stuck <= 4) {
+                  this.off();
+               }
+               if (this.stuck >= 5) { // no way there: there they are
+                  if (SET_DOWN.size() < 50) SET_DOWN.add(who(this.one) + " from " + this.one.blockPosition().toShortString() + ground(this.one) + " to " + net.minecraft.core.BlockPos.containing(this.to).toShortString());
                   this.one.teleportTo(this.to.x, this.to.y, this.to.z);
                   this.stuck = 0;
                }
@@ -132,6 +163,21 @@ final class Cast {
    }
 
    /** Who this is to the story; empty: nobody. */
+   /** What they stand on, for the test's word about it. */
+   private static String ground(Mob one) {
+      var path = one.getNavigation().createPath(one.blockPosition().offset(0, 0, -6), 1);
+      net.minecraft.core.BlockPos at = one.blockPosition();
+      StringBuilder said = new StringBuilder(" (in " + one.level().getBlockState(at).getBlock().getDescriptionId() + " on " + one.level().getBlockState(at.below()).getBlock().getDescriptionId() + ", ground " + one.onGround() + ", beside");
+      for (net.minecraft.core.Direction way : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+         int down = 0;
+         while (down < 9 && one.level().getBlockState(at.relative(way).below(down)).getCollisionShape(one.level(), at.relative(way).below(down)).isEmpty()) {
+            down++;
+         }
+         said.append(" ").append(way).append(" ").append(down).append(" down ").append(one.level().getBlockState(at.relative(way).below(down)).getBlock().getDescriptionId().replace("block.minecraft.", ""));
+      }
+      return said.append(path == null ? ", no way" : ", way of " + path.getNodeCount()).append(")").toString();
+   }
+
    static String who(Entity one) {
       return one instanceof Tess ? "tess" : one instanceof Ruddock ? "ruddock" : one instanceof Thing thing ? thing.what() : one instanceof Folk folk ? folk.who() : one.getPersistentData().getString(WHO);
    }
@@ -184,12 +230,26 @@ final class Cast {
       return HELD.computeIfAbsent(one.getUUID(), id -> {
          Held held = new Held(one);
          one.goalSelector.addGoal(-1, held);
+         reach(one, true);
          if (one instanceof Tess tess) {
             tess.waits(true); // else she runs after her hunter
          }
          one.setTarget(null);
          return held;
       });
+   }
+
+   /** In a scene they plan their ways farther than in the field: a town has corners. */
+   private static void reach(Mob one, boolean far) {
+      var range = one.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+      var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.huntercampaign.Campaign.MODID, "scene_reach");
+      if (range != null) {
+         range.removeModifier(id);
+         if (far) {
+            range.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, 64.0, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+         }
+      }
+      one.getNavigation().setMaxVisitedNodesMultiplier(far ? 4.0F : 1.0F);
    }
 
    static void walk(Mob one, Spots.Spot spot, double pace) {
@@ -301,6 +361,7 @@ final class Cast {
       Held held = HELD.remove(one.getUUID());
       if (held != null) {
          one.goalSelector.removeGoal(held);
+         reach(one, false);
          one.getNavigation().stop();
       }
       if (one instanceof Tess tess) {
