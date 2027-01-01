@@ -25,7 +25,7 @@ final class EndingWords {
       // 3: who got the medicine: greer or town
       new Word("e.medicine", List.of("c3.phial", "c3.medicine", "c3.choice"), Map.of("madder", "town", "hesper", "town"), "town"),
       // 4: Greer's own work: broken or used
-      new Word("e.work", List.of("c4.bell", "c4.choice", "c4.end", "c4.work"), Map.of("break", "broken", "use", "used", "once", "used"), "broken"),
+      new Word("e.work", List.of("c4.end"), Map.of("rung", "used", "break", "broken", "use", "used", "once", "used"), "broken"),
       // 5: home, stays or asked
       new Word("e.ivo", List.of("ivo.end", "c5.ivo"), Map.of("bring", "home", "stay", "stays", "ask", "asked", "leads", "asked"), "asked"));
 

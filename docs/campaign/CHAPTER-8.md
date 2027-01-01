@@ -140,7 +140,7 @@ State of 1 January 2027.
 
 **Stand-ins:** until the chapters 2, 3 and 5 are joined, somebody of Threescore stands in for Wat, Hesper and Ivo. As soon as people by the names `wat`, `hesper` and `ivo` exist, they are used. One table: `EndingFolk`.
 
-**Words of earlier chapters** are read in one table, `EndingWords`, anew at each step: `ruddock.end`, `foes.cold`, `c2.wat`, `c3.phial`, `c3.book`, `c4.bell` (chapter 4 had not fixed its word yet), `ivo.end`. Whoever jumps in without them gets a story that holds together.
+**Words of earlier chapters** are read in one table, `EndingWords`, anew at each step: `ruddock.end`, `foes.cold`, `c2.wat`, `c3.phial`, `c3.book`, `c4.end` (`broken` or `rung`), `ivo.end`. Whoever jumps in without them gets a story that holds together.
 
 **To look at it:** `/campaign play <step>` as with chapter 1. Test: `bash campaign/tools/tests.sh ending`. Pictures at the real places: `:campaign:runViewsClient -Pviews=ending -Pdir=land`.
 

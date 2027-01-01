@@ -115,7 +115,7 @@ final class EndingShots {
                   server.getCommands().performPrefixedCommand(hunter.createCommandSourceStack().withPermission(4), what);
                }
             }
-            EndingView.begin(hunter, Map.of("ruddock.end", "work", "foes.cold", "friend", "c2.wat", "town", "c3.phial", "greer", "c4.bell", "broken", "ivo.end", "leads", "c7.with", "marrit", "e.cistern", "yes"));
+            EndingView.begin(hunter, Map.of("ruddock.end", "work", "foes.cold", "friend", "c2.wat", "town", "c3.phial", "greer", "c4.end", "broken", "ivo.end", "leads", "c7.with", "marrit", "e.cistern", "yes"));
          });
       }
       if (this.in < 80) {

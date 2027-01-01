@@ -63,9 +63,9 @@ public final class EndingTest {
    }
 
    private static final List<Run> RUNS = List.of(
-      new Run("work", Map.of("ruddock.end", "work", "foes.cold", "friend", "c2.wat", "town", "c3.phial", "greer", "c4.bell", "broken", "ivo.end", "leads", "past", "mender", "e.cistern", "yes"), "greer", true, "better"),
-      new Run("town", Map.of("ruddock.end", "town", "foes.cold", "beaten", "c2.wat", "greer", "c3.phial", "town", "c4.bell", "broken", "ivo.end", "home", "past", "quiet"), "marrit", false, "gone"),
-      new Run("walk", Map.of("ruddock.end", "walk", "foes.cold", "sneaked", "c2.wat", "town", "c3.phial", "town", "c4.bell", "used", "ivo.end", "stays", "past", "soldier"), "ruddock", true, "gone"));
+      new Run("work", Map.of("ruddock.end", "work", "foes.cold", "friend", "c2.wat", "town", "c3.phial", "greer", "c4.end", "broken", "ivo.end", "leads", "past", "mender", "e.cistern", "yes"), "greer", true, "better"),
+      new Run("town", Map.of("ruddock.end", "town", "foes.cold", "beaten", "c2.wat", "greer", "c3.phial", "town", "c4.end", "broken", "ivo.end", "home", "past", "quiet"), "marrit", false, "gone"),
+      new Run("walk", Map.of("ruddock.end", "walk", "foes.cold", "sneaked", "c2.wat", "town", "c3.phial", "town", "c4.end", "rung", "ivo.end", "stays", "past", "soldier"), "ruddock", true, "gone"));
    private static final List<String> ROAD = List.of("c6_mist", "c6_inn", "c6_night", "c6_town", "c6_ray", "c6_foot", "c7_pass", "c7_west", "c7_bridge", "c7_doors", "c7_up", "c7_throne", "c7_who",
       "c8_down", "c8_5", "c8_10", "c8_12", "c8_15", "c8_18", "c8_19", "c8_20", "c8_up", "c8_home", "c8_ring");
    /** Where the hunter goes at a step, one after the other, again and again. */
