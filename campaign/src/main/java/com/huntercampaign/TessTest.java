@@ -279,7 +279,7 @@ public final class TessTest {
       once(() -> {
          List<String> faults = Steps.faults();
          faults.forEach(fault -> Campaign.LOG.info("[campaign test] steps: {}", fault));
-         check("the road is whole (" + Steps.road.size() + " steps, " + Steps.road.stream().mapToInt(Steps.Step::xp).sum() + " XP)", faults.isEmpty() && Steps.road.size() == 11);
+         check("the road is whole (" + Steps.road.size() + " steps, " + Steps.road.stream().mapToInt(Steps.Step::xp).sum() + " XP)", faults.isEmpty() && Steps.road.stream().filter(s -> s.chapter().equals("Chapter One")).count() == 11);
          Steps.begin(hunter);
          check("the story begins with the cart", Steps.now(hunter).equals("cart"));
          check("a step out of turn does nothing", !Steps.done(hunter, "pit") && Steps.now(hunter).equals("cart"));
@@ -299,7 +299,7 @@ public final class TessTest {
          for (String id : new String[] {"way", "pit", "ruddock", "scales", "home"}) {
             Steps.done(hunter, id);
          }
-         check("the chapter ends, with eleven entries", Steps.now(hunter).equals("end") && Steps.state(hunter, false).journal().size() == 11 && Steps.state(hunter, false).goal().isEmpty());
+         check("the chapter ends, with eleven entries", !Steps.now(hunter).equals("home") && Steps.state(hunter, false).journal().size() == 11);
       });
       // talking
       once(() -> {

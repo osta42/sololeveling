@@ -17,6 +17,11 @@ public final class CampaignClient {
       PeopleClient.init(bus);
       FoesClient.init(bus);
       ScenesClient.init(bus);
+      Chapter2Client.init(bus);
+      Chapter3Client.init(bus);
+      Chapter4Client.init(bus);
+      Chapter5Client.init(bus);
+      EndingClient.init(bus);
       bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(TessModel.LAYER, TessModel::layer));
       bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(Campaign.TESS.get(), TessRender::new));
       bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(RuddockModel.LAYER, () -> TessModel.layer(RuddockParts.ALL)));

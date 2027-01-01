@@ -45,6 +45,11 @@ public final class Campaign {
       com.huntercampaign.foes.Foes.init(bus);
       com.huntercampaign.places.Places.init(bus);
       com.huntercampaign.scenes.Scenes.init(bus);
+      com.huntercampaign.chapters.Chapter2.init(bus);
+      com.huntercampaign.chapters.Chapter3.init(bus);
+      com.huntercampaign.chapters.Chapter4.init(bus);
+      com.huntercampaign.chapters.Chapter5.init(bus);
+      com.huntercampaign.chapters.Ending.init(bus);
    }
 
    public static ResourceLocation id(String path) {
