@@ -2,8 +2,9 @@
 
 The owner asked for a massive overnight build, and then: "can we build the map story and all other things and have a very solid foundation for all chapters?" This goes before the rule in `OUTLINE.md` that chapter 2 waits until chapter 1 has been played. The lead session joins everything on `claude/campaign`.
 
-**The owner's plan for the night: every chapter is built at the same time, and the tests are lumped together.** So:
-1. **One builder for each chapter** (6 to 8 share one) writes its chapter scene by scene, then builds its place, people, foes and scenes. Five builders make chapter 1 and with it what all chapters use: people, foes, the stage for scenes.
+**The owner's order: chapter 1 is fully built before everything else. Then all other chapters are built at the same time, and the tests are lumped together.** So:
+1. **First: chapter 1, whole,** by five builders (`town`, `pit`, `people`, `foes`, `scenes`). It is done when it plays from the cart to the last picture in one go on seed 3220. They also make what all later chapters use: people, foes, the stage for scenes.
+1a. **Then: one builder for each other chapter** (6 to 8 share one), all at once: each writes its chapter scene by scene, then builds its place, people, foes and scenes.
 2. **Tests in one go.** Each builder writes a field test, but does not run a game for every change: compile often (`bash campaign/tools/compile.sh`), run a game when a large piece stands. The lead runs `-Pfield=all`, all tests in one game, again and again as pieces are joined.
 3. Chapters 2 to 5 use the shared pieces as soon as they are joined: `git fetch origin && git merge origin/claude/campaign` now and then. Until then work on what needs none of them: the chapter's page, its place, its own bodies.
 
