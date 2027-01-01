@@ -1,0 +1,8 @@
+{
+  "who": "The ploughman",
+  "start": "start",
+  "nodes": {
+    "start": {"say": ["I never did write. I came instead. Mum says I could have done both."], "answers": [{"say": "Are you staying?", "to": "stay"}, {"say": "She's right."}]},
+    "stay": {"say": ["There's a horse here called Receipt. Yes. I think so."], "answers": [{"say": "Good."}]}
+  }
+}

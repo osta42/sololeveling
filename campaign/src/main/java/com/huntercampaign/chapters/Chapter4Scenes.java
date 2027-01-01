@@ -618,6 +618,7 @@ final class Chapter4Scenes {
          greer(p).place(p.spot("yard.tap.4"));
       });
       s.pause(30);
+      s.when("c4.village=asked", w -> w.say("tess", "c4_cold", "tess.village").pause(20));
       says(s, "greer", "c4_cold", "last");
       leads(s, "yard.cold", 7.0);
       says(s, "greer", "c4_cold", "moved");
