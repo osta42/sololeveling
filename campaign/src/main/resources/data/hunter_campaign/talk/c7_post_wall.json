@@ -1,0 +1,19 @@
+{
+  "who": "The letter",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["\"The castle.\" The string is still tied. There is no box by the door, and nobody to ask."],
+      "answers": [
+        {"say": "Nail it up by the door.", "do": "endside.nail"},
+        {"say": "Open it.", "to": "read", "set": {"c7.post.read": "yes"}},
+        {"say": "Take it down with us.", "do": "endside.take"},
+        {"say": "(Not yet.)"}
+      ]
+    },
+    "read": {
+      "say": ["\"I hear you at night. I'm up then too, with the baby. It's company. I thought somebody should tell you.\"", "\"If you ever need anything, we're the third house.\""],
+      "answers": [{"say": "Nail it up by the door.", "do": "endside.nail"}, {"say": "Take it down with us.", "do": "endside.take"}]
+    }
+  }
+}

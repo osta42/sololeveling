@@ -133,12 +133,15 @@ State of 1 January 2027.
 | Greer in the throne room, the harder telling | yes | as a duel of three blows that one can read and step out of; not a whole fight like chapter 4's | on the field |
 | The ride home on the cart | yes | shorter: see "Home" | |
 | The long table set for this evening, with the cloth | yes | yes, with a stand-in way of changing it | looked at |
-| Somebody's post; the numbers on the houses (chapter 6) | yes | **no** | |
+| Somebody's post; the house numbers (chapter 7) | yes | yes (`EndingSides`), see CHAPTER-7, "Side stories" | on the field |
+| Sella behind Wat's chair; Osbert's line on Ruddock if the town judged him | yes | yes | on the field |
 | The floors between: a line for each | yes | **no** | |
 
 **After a fall** one wakes at the last fire the road went past, not in the bed at Threescore: the town lies some 30,000 blocks away. The bed there is set again when one comes home.
 
-**Stand-ins:** until the chapters 2, 3 and 5 are joined, somebody of Threescore stands in for Wat, Hesper and Ivo. As soon as people by the names `wat`, `hesper` and `ivo` exist, they are used. One table: `EndingFolk`.
+**Stand-ins:** none are left. Wat, Hesper and Ivo have bodies of their own since chapters 2, 3 and 5 are joined, and these are used everywhere. The table `EndingFolk` keeps the old names, in case a look is ever taken out.
+
+**Choices of 1 January (change them freely):** the town sent Ruddock away with boots, a loaf and the road north, by a show of hands; Osbert says so at the table. Sella has eaten already and only stands behind her boy's chair. On this evening a chain with lanterns hangs from lamp to lamp over the table.
 
 **Words of earlier chapters** are read in one table, `EndingWords`, anew at each step: `ruddock.end`, `foes.cold`, `c2.wat`, `c3.phial`, `c3.book`, `c4.end` (`broken` or `rung`), `ivo.end`. Whoever jumps in without them gets a story that holds together.
 

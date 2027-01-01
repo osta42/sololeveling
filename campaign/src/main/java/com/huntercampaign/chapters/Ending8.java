@@ -60,6 +60,7 @@ final class Ending8 {
          tess(p, EndingSpots.by(p.level(), p.spot("keep.stone"), 3.0, 2.0, 180.0F));
          EndingFolk.bring(p, who, "lift.wait", 0.0, 0.0, 0.0F, Stance.STAND);
       }
+      EndingProps.wait(p, p.spot("lift.wait"), -0.2, 1.5);
    }
 
    private static void tess(Play p, Spots.Spot at) {
@@ -135,6 +136,7 @@ final class Ending8 {
       s.mark("outside");
       s.stand(p -> {
          if (!EndingScenes.home(p.hunter)) {
+            EndingProps.tread(p, "keep.front", 11);
             Ending7.crowd(p, "keep.front", false);
             p.bring("tess", EndingSpots.by(p.level(), p.spot("keep.front"), 2.0, 0.0, 180.0F));
             Entity cart = EndingBridge.cart(p.level());
@@ -226,6 +228,7 @@ final class Ending8 {
       s.mark("supper");
       s.act(Ending8::table);
       s.act(Ending8::cloth);
+      s.act(Ending8::lights);
       s.sky(13400L, 500, 12600L, 14500L);
       tuned(s, 160);
       s.aim("Sit down and eat");
@@ -236,6 +239,9 @@ final class Ending8 {
       });
       s.way();
       for (String[] one : LINES) {
+         if (one[2].equals("wat.mum")) {
+            s.when(one[0], w -> w.act(Ending8::mother));
+         }
          s.when(one[0], w -> tune(w, one[1], one[2]));
       }
       s.when("e.trust=yes", w -> EndingFolk.talk(w, "greer", "c8_greer", "c8.greer"));
@@ -258,12 +264,15 @@ final class Ending8 {
       {"", "tess", "sit"},
       {"e.ruddock=work", "ruddock", "chair"},
       {"e.ruddock=work", "ansel", "chair.ansel"},
+      {"e.ruddock=town", "osbert", "ruddock.town"},
       {"e.ruddock=town", "ansel", "head"},
       {"e.ruddock=walk", "ruddock", "soup"},
       {"e.wat=town", "wat", "wat.town"},
       {"e.wat=greer,e.trust=yes", "wat", "wat.greer"},
       {"e.wat=town", "wat", "wat.mum"},
       {"e.wat=greer,e.trust=yes", "wat", "wat.mum"},
+      {"e.wat=town", "c5_sella", "sella"},
+      {"e.wat=greer,e.trust=yes", "c5_sella", "sella"},
       {"e.ivo=home", "ivo", "ivo.home"},
       {"e.ivo=stays", "ivo", "ivo.stays"},
       {"e.ivo=asked", "ivo", "ivo.asked"},
@@ -305,6 +314,32 @@ final class Ending8 {
       }
    }
 
+   /** A chain from lamp to lamp above the boards, and lanterns on it: only where the town has put its two poles. */
+   private static void lights(Play p) {
+      if (!p.has("town.table.1") || !p.has("town.table.7")) {
+         return;
+      }
+      BlockPos one = BlockPos.containing(p.spot("town.table.1").at()).offset(-1, 0, 1), two = BlockPos.containing(p.spot("town.table.7").at()).offset(1, 0, 1);
+      int top = one.getY();
+      while (top < one.getY() + 6 && !p.level().getBlockState(one.atY(top)).is(Blocks.LANTERN)) {
+         top++;
+      }
+      if (!p.level().getBlockState(one.atY(top)).is(Blocks.LANTERN) || !p.level().getBlockState(two.atY(top)).is(Blocks.LANTERN)) {
+         return;
+      }
+      for (int x = one.getX() + 1; x < two.getX(); x++) {
+         BlockPos at = new BlockPos(x, top, one.getZ());
+         p.level().setBlock(at, Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, net.minecraft.core.Direction.Axis.X), 3);
+         if ((x - one.getX()) % 2 == 0) {
+            p.level().setBlock(at.below(), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), 3);
+         }
+      }
+      for (BlockPos pole : List.of(one.atY(top), two.atY(top))) {
+         p.level().setBlock(pole, Blocks.SPRUCE_FENCE.defaultBlockState(), 3);
+         p.level().setBlock(pole.above(), Blocks.LANTERN.defaultBlockState(), 3);
+      }
+   }
+
    /** Everybody who is left to sit there, out of the doors and up the street. */
    private static void table(Play p) {
       Story story = p.story();
@@ -340,6 +375,21 @@ final class Ending8 {
       }
       Spots.Spot first = p.spot("town.table.1");
       p.bring("tess", EndingSpots.by(p.level(), first, -1.3, 0.0, 0.0F));
+   }
+
+   /** Wat's mother comes up the square and stands behind his chair. She has eaten. */
+   private static void mother(Play p) {
+      Folk wat = People.get(p.level(), EndingFolk.of("wat"));
+      if (wat == null || p.notes.containsKey("mother")) {
+         return;
+      }
+      p.notes.put("mother", 1);
+      float yaw = wat.getYRot();
+      Vec3 back = Vec3.directionFromRotation(0.0F, yaw).scale(-1.0), by = wat.position().with(net.minecraft.core.Direction.Axis.Y, p.spot("town.table.1").at().y);
+      Vec3 from = EndingSpots.free(p.level(), by.add(back.scale(6.0)), 3), at = EndingSpots.free(p.level(), by.add(back.scale(1.3)), 1);
+      if (at != null && p.bring("c5_sella", new Spots.Spot(from == null ? at : from, yaw)) instanceof Folk she) {
+         she.walk(at, yaw, 1.0).hold(Stance.HEAD_DOWN);
+      }
    }
 
    /** Marrit's bell on Osbert's hook: a real one, and it stays. */

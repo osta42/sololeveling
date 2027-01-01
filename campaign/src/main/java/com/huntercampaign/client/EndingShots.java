@@ -4,11 +4,8 @@ import com.huntercampaign.Campaign;
 import com.huntercampaign.Talk;
 import com.huntercampaign.chapters.EndingView;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
@@ -34,43 +31,55 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  */
 final class EndingShots {
    /** At a spot, so far ahead and to its right and up; looks at another place by a spot; step and mark to play first; what is won. */
-   private record Shot(String name, String spot, double ahead, double side, double up, String to, double toAhead, double toSide, String step, String mark, String won, int ticks) {
+   private record Shot(String name, String spot, double ahead, double side, double up, String to, double toAhead, double toSide, double toUp, String step, String mark, String won, int ticks) {
    }
 
    private static final List<Shot> SHOTS = java.util.stream.Stream.of(
-      new Shot("01-wall", "ash.wall", -14, 0, 0, "ash.wall", 10, 0, "", "", "", 40),
-      new Shot("02-edge", "ash.edge", -3, 2, 0, "ash.edge", 20, 0, "c6_inn", "", "", 60),
-      new Shot("03-inn", "ash.inn", -10, 0, 0, "ash.inn", 6, 0, "", "", "", 40),
-      new Shot("04-fire", "ash.fire", -1, -2, 0, "ash.fire", 1, 1, "c6_night", "", "", 160),
-      new Shot("05-street", "ash.street", -6, 0, 0, "ash.street", 10, 0, "c6_town", "", "", 60),
-      new Shot("06-tents", "ash.tents", -5, 0, 0, "ash.tents", 4, 0, "", "", "", 40),
-      new Shot("07-crooked", "ash.crooked", -4, 0, 0, "ash.crooked", 6, 0, "", "", "", 40),
-      new Shot("08-shoal", "ash.shoal", -3, 0, 0, "ash.ray", 0, 0, "c6_ray", "", "", 80),
-      new Shot("09-foot", "ash.foot", -5, 0, 0, "ash.foot", 3, 0, "c6_foot", "", "vael", 120),
-      new Shot("10-pass", "vale.mouth", -3, 0, 0, "vale.mouth", 6, 0, "c7_pass", "", "", 140),
-      new Shot("11-westgate", "vale.gate", -8, 0, 0, "vale.gate", 10, 0, "c7_west", "", "", 60),
-      new Shot("12-front", "keep.front", -6, 0, 0, "keep.front", 4, 0, "c7_bridge", "", "", 120),
-      new Shot("13-warden", "keep.warden", -6, 0, 0, "keep.warden", 20, 0, "", "", "", 40),
-      new Shot("14-court", "keep.court", -4, 0, 0, "keep.door", 0, 0, "c7_doors", "", "boss.0", 120),
-      new Shot("15-door", "keep.door", 6, 0, 0, "keep.door", 0, 0, "", "", "", 40),
-      new Shot("16-hall", "keep.hall", -6, 0, 0, "keep.stone", 0, 0, "", "", "", 40),
-      new Shot("17-chapel", "keep.chapel", -5, 0, 0, "keep.chapel", 4, 0, "c7_up", "", "boss.1 boss.2", 120),
-      new Shot("18-upper", "keep.upper", -4, 0, 0, "keep.upper", 6, 0, "", "", "", 40),
-      new Shot("19-throne", "keep.throne", -4, 0, 0, "keep.steps", 0, 0, "", "", "", 40),
-      new Shot("20-greer", "keep.throne", 0, 0, 0, "keep.steps", 0, 2, "c7_throne", "greer", "boss.3 boss.4 boss.5", 150),
-      new Shot("21-who", "keep.stone", 2, 0, 0, "keep.hall", 2, 0, "c7_who", "", "", 120),
-      new Shot("22-lift", "lift.hall", -4, 0, 0, "lift.wait", 0, 0, "c8_down", "", "", 160),
-      new Shot("23-wait", "lift.hall", 0, -2, 0, "lift.wait", 0, 0, "c8_5", "", "floor.1", 80),
-      new Shot("24-out", "keep.front", -3, 0, 0, "keep.front", 6, 1, "c8_up", "outside", "floor.5 floor.10 floor.12 floor.15 floor.18 floor.19 floor.20", 160)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", ".*"))).toList();
-   /** The last evening, on the bare field of chapter 1 with the town on it: -Pviews=endinghome, no -Pdir. */
+      new Shot("01-wall", "ash.wall", -14, 0, 0, "ash.wall", 10, 0, 0, "", "", "", 40),
+      new Shot("02-edge", "ash.edge", -3, 2, 0, "ash.edge", 20, 0, 0, "c6_inn", "", "", 60),
+      new Shot("03-inn", "ash.inn", -10, 0, 0, "ash.inn", 6, 0, 0, "", "", "", 40),
+      new Shot("04-fire", "ash.fire", -1, -2, 0, "ash.fire", 1, 1, 0, "c6_night", "", "", 160),
+      new Shot("05-street", "ash.street", -6, 0, 0, "ash.street", 10, 0, 0, "c6_town", "", "", 60),
+      new Shot("06-tents", "ash.tents", -5, 0, 0, "ash.tents", 4, 0, 0, "", "", "", 40),
+      new Shot("07-crooked", "ash.crooked", -4, 0, 0, "ash.crooked", 6, 0, 0, "", "", "", 40),
+      new Shot("08-shoal", "ash.shoal", -3, 0, 0, "ash.ray", 0, 0, 0, "c6_ray", "", "", 80),
+      new Shot("09-foot", "ash.foot", -5, 0, 0, "ash.foot", 3, 0, 0, "c6_foot", "", "vael", 120),
+      new Shot("10-pass", "vale.mouth", -3, 0, 0, "vale.mouth", 6, 0, 0, "c7_pass", "", "", 140),
+      new Shot("11-westgate", "vale.gate", -8, 0, 0, "vale.gate", 10, 0, 0, "c7_west", "", "", 60),
+      new Shot("12-front", "keep.front", -6, 0, 0, "keep.front", 4, 0, 0, "c7_bridge", "", "", 120),
+      new Shot("13-warden", "keep.warden", -6, 0, 0, "keep.warden", 20, 0, 0, "", "", "", 40),
+      new Shot("14-court", "keep.court", -4, 0, 0, "keep.door", 0, 0, 0, "c7_doors", "", "boss.0", 120),
+      new Shot("15-door", "keep.door", 6, 0, 0, "keep.door", 0, 0, 0, "", "", "", 40),
+      new Shot("16-hall", "keep.hall", -6, 0, 0, "keep.stone", 0, 0, 0, "", "", "", 40),
+      new Shot("17-chapel", "keep.chapel", -5, 0, 0, "keep.chapel", 4, 0, 0, "c7_up", "", "boss.1 boss.2", 120),
+      new Shot("18-upper", "keep.upper", -4, 0, 0, "keep.upper", 6, 0, 0, "", "", "", 40),
+      new Shot("19-throne", "keep.throne", -4, 0, 0, "keep.steps", 0, 0, 0, "", "", "", 40),
+      new Shot("20-greer", "keep.throne", 0, 0, 0, "keep.steps", 0, 2, 0, "c7_throne", "greer", "boss.3 boss.4 boss.5", 150),
+      new Shot("21-who", "keep.stone", 2, 0, 0, "keep.hall", 2, 0, 0, "c7_who", "", "", 120),
+      new Shot("22-lift", "lift.hall", -4, 0, 0, "lift.wait", 0, 0, 0, "c8_down", "", "", 160),
+      new Shot("23-wait", "lift.hall", 0, -2, 0, "lift.wait", 0, 0, 0, "c8_5", "", "floor.1", 80),
+      new Shot("24-out", "keep.front", -3, 0, 0, "keep.front", 6, 1, 0, "c8_up", "outside", "floor.5 floor.10 floor.12 floor.15 floor.18 floor.19 floor.20", 160),
+      // from above, to see how a place lies: only when asked for
+      new Shot("x04-fire", "ash.fire", -6, 0, 7, "ash.fire", 0, 0, -1, "", "", "", 20),
+      new Shot("x09-foot", "ash.foot", -18, 0, 16, "ash.foot", 4, 0, 0, "", "", "", 20),
+      new Shot("x10-pass", "vale.mouth", -16, 0, 14, "vale.mouth", 2, 0, 0, "", "", "", 20),
+      new Shot("x06-tents", "ash.tents", -16, 0, 14, "ash.tents", 2, 0, 0, "", "", "", 20),
+      new Shot("x12-front", "keep.front", -18, 0, 16, "keep.front", 4, 0, 0, "", "", "", 20)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", "\\d.*"))).toList();
+   /** The last evening in Threescore itself: -Pviews=endinghome -Pdir=land, in the world saves/ending-home, where the land is made already. */
    private static final boolean HOME = System.getProperty("huntercampaign.views", "").equals("endinghome");
-   private static final List<Shot> EVENING = List.of(
-      new Shot("30-hill", "road.hill", 0, 0, 0, "town.square", 0, 0, "c8_home", "the hill", "", 60),
-      new Shot("31-bell", "town.bellpost", 4, 0, 0, "town.bellpost", 0, 0, "c8_ring", "", "", 90),
-      new Shot("32-table", "town.table.1", -5, -2, 1, "town.table.4", 0, 0, "c8_ring", "supper", "", 260),
-      new Shot("33-seats", "town.table.1", -1, 3, 2, "town.table.4", 1, 0, "", "", "", 260),
-      new Shot("34-late", "town.table.1", -2, 3, 0, "town.table.4", 0, 0, "", "", "", 900));
-   private int titled, stood, at, t, answered, in, waited;
+   private static final List<Shot> EVENING = java.util.stream.Stream.of(
+      new Shot("30-hill", "road.hill", 0, 0, 0, "town.square", 0, 0, 2, "c8_home", "the hill", "", 60),
+      new Shot("30b-hill", "road.hill", -5, -3, 1.5, "town.square", 0, 0, 2, "", "", "", 60),
+      new Shot("31-bell", "town.bellpost", 0, 0, 0, "town.bellpost", 2, 0.5, 1, "c8_ring", "", "", 120),
+      new Shot("31b-bell", "town.bellpost", -4.5, -5, 0, "town.bellpost", 1, 0, 0.8, "", "", "", 60),
+      new Shot("32-table", "town.table.1", -3.5, 1.5, 0, "town.table.5", 1, 0, 0, "c8_ring", "supper", "", 300),
+      new Shot("33-seats", "town.table.1", 1, 2.6, 0.2, "town.table.5", 1, 0, 0, "", "", "", 200),
+      new Shot("33b-high", "town.table.1", -5, 4, 4, "town.table.4", 1, 0, 0, "", "", "", 60),
+      new Shot("35-mother", "town.table.1", 3.4, -3, 0, "town.table.7", 0, 0, 0, "", "", "", 1100),
+      new Shot("34-late", "town.table.1", -3.5, 1.5, 0, "town.table.5", 1, 0, 0, "", "", "", 1100),
+      new Shot("36-night", "town.table.1", -6, 5, 5, "town.table.4", 1, 0, 0, "", "", "", 400)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", ".*"))).toList();
+   private int titled, stood, at, t, answered, in, waited, unseen;
+   private net.minecraft.client.gui.screens.Screen screen;
    private static volatile int asked, answeredBy;
    private static volatile boolean there;
    private boolean begun, done;
@@ -85,7 +94,7 @@ final class EndingShots {
          if (mc.getOverlay() == null && mc.level == null && ++this.titled == 60) {
             this.begun = true;
             mc.options.pauseOnLostFocus = false;
-            mc.options.renderDistance().set(7);
+            mc.options.renderDistance().set(HOME ? 16 : 10);
             mc.getWindow().setWindowed(1600, 900);
             world(mc);
          }
@@ -109,13 +118,23 @@ final class EndingShots {
             hunter.getAbilities().mayfly = true;
             hunter.getAbilities().flying = true;
             hunter.onUpdateAbilities();
+            hunter.getInventory().clearContent();
             server.overworld().setDayTime(6000L);
+            server.overworld().setWeatherParameters(100000, 0, false, false);
+            server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+            server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
             if (HOME) {
-               for (String what : List.of("campaign field", "campaign start")) {
-                  server.getCommands().performPrefixedCommand(hunter.createCommandSourceStack().withPermission(4), what);
+               com.huntercampaign.places.Places.ALL.get("town").build(server.overworld());
+               com.huntercampaign.places.Places.ALL.get("road").build(server.overworld());
+               com.huntercampaign.places.Town.stage(server.overworld(), 0);
+            }
+            Map<String, String> words = new java.util.HashMap<>(Map.of("ruddock.end", "work", "foes.cold", "friend", "c2.wat", "town", "c3.phial", "greer", "c4.end", "broken", "ivo.end", "leads", "c7.with", "marrit", "e.cistern", "yes"));
+            for (String one : System.getenv().getOrDefault("ENDING_WORDS", "").split(",")) { // other choices: a=b,c=d
+               if (one.contains("=")) {
+                  words.put(one.split("=")[0], one.split("=")[1]);
                }
             }
-            EndingView.begin(hunter, Map.of("ruddock.end", "work", "foes.cold", "friend", "c2.wat", "town", "c3.phial", "greer", "c4.end", "broken", "ivo.end", "leads", "c7.with", "marrit", "e.cistern", "yes"));
+            EndingView.begin(hunter, words);
          });
       }
       if (this.in < 80) {
@@ -168,7 +187,7 @@ final class EndingShots {
          server.execute(() -> {
             Vec3 to = EndingView.look(server.getPlayerList().getPlayers().getFirst(), shot.to, shot.toAhead, shot.toSide);
             if (to != null) {
-               mc.execute(() -> look(mc, to.add(0.0, 1.2, 0.0)));
+               mc.execute(() -> look(mc, to.add(0.0, 1.2 + shot.toUp, 0.0)));
             }
          });
       }
@@ -178,11 +197,25 @@ final class EndingShots {
             Talk.pick(hunter, Talk.serial(hunter), 0);
          });
       }
+      if (this.t == grab && !mc.levelRenderer.hasRenderedAllSections() && ++this.unseen < 900) {
+         this.t--;
+         return;
+      }
       if (this.t == grab) {
+         this.unseen = 0;
          String name = "ending-" + shot.name + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[ending land] {}", name));
          server.execute(() -> EndingView.judge(server.getPlayerList().getPlayers().getFirst(), shot.spot));
-      } else if (this.t > grab + 5) {
+      } else if (this.t == grab + 2) { // and once without windows and words
+         this.screen = mc.screen;
+         mc.screen = null;
+         mc.options.hideGui = true;
+      } else if (this.t == grab + 5) {
+         Screenshot.grab(mc.gameDirectory, "ending-" + shot.name + "-clean.png", mc.getMainRenderTarget(), said -> {
+         });
+      } else if (this.t > grab + 7) {
+         mc.screen = this.screen;
+         mc.options.hideGui = false;
          this.at++;
          this.t = 0;
       }
@@ -203,20 +236,17 @@ final class EndingShots {
       }
    }
 
+   /** The world of the last time if there is one: its land is made already. */
    private static void world(Minecraft mc) {
-      String name = "ending-land";
-      Path saves = mc.gameDirectory.toPath().resolve("saves").resolve(name);
-      if (Files.exists(saves)) {
-         try (Stream<Path> walk = Files.walk(saves)) {
-            walk.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
-         } catch (java.io.IOException e) {
-            Campaign.LOG.warn("[ending land] could not clear the old world", e);
-         }
+      String name = HOME ? "ending-home" : "ending-land";
+      if (Files.exists(mc.gameDirectory.toPath().resolve("saves").resolve(name).resolve("level.dat"))) {
+         mc.createWorldOpenFlows().openWorld(name, () -> Campaign.LOG.info("[ending land] the world would not open"));
+         return;
       }
       GameRules rules = new GameRules();
       rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
       rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
-      mc.createWorldOpenFlows().createFreshLevel(name, new LevelSettings(name, GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT), new WorldOptions(3220L, !HOME, false),
-         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(HOME ? WorldPresets.FLAT : WorldPresets.NORMAL).value().createWorldDimensions(), new TitleScreen());
+      mc.createWorldOpenFlows().createFreshLevel(name, new LevelSettings(name, GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT), new WorldOptions(3220L, true, false),
+         registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL).value().createWorldDimensions(), new TitleScreen());
    }
 }

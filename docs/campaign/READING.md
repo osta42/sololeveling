@@ -51,8 +51,8 @@
 ## More than words: for the lead
 1. **Greer must have met the village.** Forty people and Ivo passed her country two years ago, and in chapter 2 she only tells Wat "We'll see". Proposal: one answer in `c4_yard` or the supper, "You knew where they had gone", and she admits it. She never lies; she may have kept quiet.
 2. **Whoever set out after Greer's bell (`c4.end=rung`) never gets an end.** They stand on the ridge in chapter 7. Proposal: a few of them at the last table, or on the road home.
-3. **Ruddock, judged by the town,** has no fate anybody names. Proposal: one line of Osbert's that says it.
-4. **Sella is not seen on the last evening,** only spoken of by Wat. Her body exists (`c5_sella`); standing behind his chair would be the best picture in the scene.
+3. **Ruddock, judged by the town,** has no fate anybody names. Proposal: one line of Osbert's that says it. **Built, 1 January.**
+4. **Sella is not seen on the last evening,** only spoken of by Wat. Her body exists (`c5_sella`); standing behind his chair would be the best picture in the scene. **Built, 1 January.**
 5. **Ivo in Threescore** after chapter 5 is still missing (known, CHAPTER-5).
 6. **The three lofts** in chapter 3 are the same thing three times. Proposal: let Orla come along in the second and hang cloths back up.
 7. The cart from the castle to Threescore takes four nights for 30,000 blocks; nobody will count.
