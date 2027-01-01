@@ -11,7 +11,7 @@ camp    | | c2.camp+-1,1,-8 | c2.camp+0,1,4 | 20 |
 campn   | time set 18000 | c2.camp+-2,0.6,-3 | c2.camp+1,0.2,4 | 30 |
 fire    | | c2.camp.5+-1,0.3,-1 | c2.camp.3 | 20 |
 night   | | c2.seat.42+2.5,0.6,-1 | c2.seat.18+0,0,1 | 20 |
-supper  | time set 13300; campaign chapter2 show supper | c2.seat.3+3.5,0.9,-4 | c2.seat.3+0,-0.2,0 | 30 |
+supper  | time set 13100; campaign chapter2 show supper | c2.seat.3+-2.4,1.2,3.6 | c2.seat.3+0.6,-0.1,0 | 30 |
 last    | | c2.seat.42+-1.5,0.9,-4 | c2.seat.42 | 20 |
 stroke  | time set 11500; campaign chapter2 show stroke | c2.green+6,0.2,4.5 | c2.green+6,0.6,0 | 2 |
 street  | time set 12300 | c2.gate+4,1,2 | c2.table+0,2,-5 | 20 |

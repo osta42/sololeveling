@@ -516,6 +516,9 @@ final class Chapter2Emptyfold {
       t.spot("c2.ladder", -4, 1, 3, 90);
       t.spot("c2.loft", -8, 7, 2, 90);
       t.spot("c2.wat", -10, 7, 0, -90);
+      for (int[] l : new int[][]{{-10, 10, 2}, {-7, 10, -2}}) { // daylight through the boards
+         t.set(l[0], l[1], l[2], Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 10));
+      }
       t.spot("c2.wat.down", -3, 1, 1, -45);
       t.spot("c2.wake", 1, 1, 0, 0);
    }

@@ -120,7 +120,7 @@ public final class Chapter2Sides {
          if (near(hunter, "c2.shut", 4.5) && story.get("c2.shut.seen").isEmpty()) {
             story.set("c2.shut.seen", "yes");
             Talk.passing(hunter, "Tess", "c2_shut", "door");
-         } else if (near(hunter, "c2.shut.in", 2.6) && !Steps.now(hunter).equals("c2_cross") && !Steps.now(hunter).equals("c2_lodger")) {
+         } else if (near(hunter, "c2.shut.in", 2.6) && level.getEntities(Chapter2.LODGER.get(), one -> true).isEmpty()) {
             Talk.open(hunter, null, "c2_shut");
          }
       }
