@@ -1,0 +1,4 @@
+{"who": "Hesper", "start": "who", "nodes": {"who": {
+  "say": ["One phial. Who gets it?"],
+  "answers": [{"say": "Greer. He can't wait. Madder can.", "set": {"c3.phial": "greer"}}, {"say": "Madder. Into the ground with it.", "set": {"c3.phial": "town"}}, {"say": "What happens to the one who doesn't?", "to": "other"}]},
+ "other": {"say": ["Without it Madder mends slowly. Years, perhaps. But it mends; the drain is shut.", "The man at Greer's home: I don't know. I haven't seen his tongue."], "answers": [{"say": "...", "to": "who"}]}}}

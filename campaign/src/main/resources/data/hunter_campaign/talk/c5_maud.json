@@ -1,0 +1,15 @@
+{"who": "Maud", "start": "hello", "nodes": {
+  "hello": {"say": ["It opens tomorrow. What can I do for you until then?"], "answers": [
+    {"if": "!c5.tents", "say": "I've counted the tents.", "to": "count"},
+    {"if": "!c5.seven", "say": "Two people say they're number seven.", "to": "seven"},
+    {"if": "c5.seven=ask", "say": "Who is number one?", "to": "one"},
+    {"say": "How long have you kept the list?", "to": "long"}, {"say": "Nothing. Good day, Maud."}]},
+  "long": {"say": ["Two years. One stroke for every day, there on the doors. People like to see that it adds up."], "answers": [{"say": "Does it?", "to": "adds"}, {"say": "I see."}]},
+  "adds": {"say": ["...It adds, dear. I never said up."], "answers": [{"say": "(Leave it there.)"}]},
+  "count": {"say": ["Thank you, my knees won't. How many are we?"], "answers": [{"say": "Seventeen.", "to": "again"}, {"say": "Nineteen.", "to": "right"}, {"say": "Twenty.", "to": "again"}]},
+  "again": {"say": ["No, dear. Count the ones behind as well. Nobody is left out here."], "answers": [{"say": "I'll look again."}]},
+  "right": {"say": ["Nineteen. And one always stands empty and is always made up: for whoever comes next.", "Nobody's turned away here. We were, once. By that."], "answers": [{"say": "(Look at the wall.)", "set": {"c5.tents": "yes"}}]},
+  "seven": {"say": ["Fenn and Oda, yes. I wrote them down in the same minute. They haven't spoken for a year. Settle it for me before tomorrow?"], "answers": [{"say": "Who is number one?", "to": "one"}, {"say": "I'll talk to them.", "set": {"c5.seven": "ask"}}, {"say": "Not my queue."}]},
+  "one": {"say": ["Mina. She had goats. She put her name down first of all of us, sat here one evening, and in the morning she went home.", "Said they'd need milking. I've kept her place."], "answers": [{"say": "Tell Fenn and Oda that.", "to": "told"}]},
+  "told": {"say": ["...Do you know, I don't think anybody ever asked me. You tell them."], "answers": [{"say": "I will.", "set": {"c5.seven": "ask", "c5.one": "yes"}}]}
+}}

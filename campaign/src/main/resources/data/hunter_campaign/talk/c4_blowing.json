@@ -1,0 +1,5 @@
+{"who": "The bellows boy", "start": "start", "nodes": {
+  "start": {"say": ["This is Patience. She's called Patience because you've got to have it.", "I call, you lean on the pole there. Not before! Four good ones and she's happy."],
+    "answers": [{"say": "On your call."}, {"say": "What if I'm early?", "to": "early"}]},
+  "early": {"say": ["She coughs. Then everybody looks round."], "answers": [{"say": "On your call."}]}
+}}

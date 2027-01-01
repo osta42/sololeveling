@@ -31,7 +31,7 @@ public final class Thing extends Entity {
    }
 
    /** what: the name a scene asks for ({@link Play#used}); label: what the hunter reads when looking at it. */
-   static Thing of(Level level, String what, ItemStack item, String label, int how) {
+   public static Thing of(Level level, String what, ItemStack item, String label, int how) {
       Thing one = new Thing(Props.THING.get(), level);
       one.what = what;
       one.entityData.set(ITEM, item);

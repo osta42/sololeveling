@@ -284,7 +284,7 @@ public final class Scene {
    }
 
    /** All scenes, each under its step. */
-   static final Map<String, Scene> ALL = new HashMap<>();
+   public static final Map<String, Scene> ALL = new HashMap<>();
 
    /** From now on this scene plays at its step. */
    public void add() {

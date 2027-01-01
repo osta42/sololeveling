@@ -1,0 +1,28 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["You can see all of it from here. The tents, the town, the roads. And every one of them looking up there.", "They came to bury somebody. And he hasn't died."],
+      "answers": [{"say": "Two hundred years ago.", "to": "years"}, {"say": "He's still up there?", "to": "years"}]
+    },
+    "years": {
+      "say": ["Somebody said \"not today\". And the next day they said it again.", "That's who all this was for. Somebody who's still alive up there, and it's his bell."],
+      "answers": [
+        {"say": "Then somebody should go in to him.", "to": "door", "set": {"c6.said": "door"}},
+        {"say": "That's the saddest thing I ever heard.", "to": "sad", "set": {"c6.said": "sad"}},
+        {"say": "We did that too. With Ivo.", "to": "ivo", "set": {"c6.said": "ivo"}}
+      ]
+    },
+    "door": {"say": ["That's what Ivo wrote. \"Somebody is ringing and nobody goes to the door.\"", "I was so angry with that bell. ...I'm only a bit angry now."], "answers": [{"say": "Me too."}]},
+    "sad": {"say": ["Give it time. I'll say something funny tomorrow."], "answers": [{"say": "Tomorrow, then."}]},
+    "ivo": {
+      "say": [
+        {"if": "e.ivo=asked", "say": "We asked him, in the end. Took me two years to think of it."},
+        {"if": "e.ivo=home", "say": "I know. I carried him home like a parcel. I think about that."},
+        {"if": "e.ivo=stays", "say": "And then we let him be. I hate that it was right. If it was right."}
+      ],
+      "answers": [{"say": "(Sit with her for a while.)"}]
+    }
+  }
+}

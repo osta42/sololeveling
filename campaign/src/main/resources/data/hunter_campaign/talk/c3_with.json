@@ -1,0 +1,4 @@
+{"who": "Hesper", "start": "bag", "nodes": {"bag": {
+  "say": ["My bag is packed. It was packed before you asked. You were going to ask."],
+  "answers": [{"say": "Come with us.", "set": {"hesper.with": "yes"}}, {"say": "Was I?", "to": "was"}]},
+ "was": {"say": ["You have a way of standing in a door. Orla has the key and the lamps. I've nothing left here to write down."], "answers": [{"say": "Then come with us.", "set": {"hesper.with": "yes"}}]}}}

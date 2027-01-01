@@ -49,6 +49,8 @@ s.add();
 - `/campaign field`: a bare field with every spot of chapter 1, here. `/campaign start`: the story from its beginning.
 - `/campaign play STEP [MARK]`: to that step, at that mark, standing where it begins. `/campaign skip`.
 - Test: `bash hollowcrown/tools/test-game.sh :campaign:runFieldServer -Pfield=scenes`: the whole chapter three times, once for each answer of scene 10, each with other ways, falls, skipping, leaving and side stories.
+- The same three times in the real town, road and Pit: `-Pfield=scenesreal` on flat ground; on the real land of seed 3220 `:campaign:runViewsClient -Pviews=scenesland -Pdir=land` (about 12 minutes; `campaign/run/land` needs the land mods and their config), with a picture at every beat in `campaign/run/land/screenshots/land-*.png`. There the hunter looks for a way on foot block by block (`ScenesFeet`); a place without one is a fault, and so is anybody who has to be set down because they found none.
+- The guards of the Pit: `-Pfield=sceneswatch` measures how long they walk from post to post (`PitWatch`). Its first part also runs in `scenesreal`.
 - Pictures: `:campaign:runViewsClient -Pviews=scenes`, in `campaign/run/views/screenshots/scene-*.png`.
 
 A new hunter in a world where `road.cart` is built starts at scene 1 by themselves.
@@ -62,6 +64,12 @@ A new hunter in a world where `road.cart` is built starts at scene 1 by themselv
 - **Nobody else in the same test game:** run `-Pfield=scenes` alone; the people test takes the same named people.
 - **The System keeps still until scene 2.** Its greeting, the daily quest box and the bars are off the screen during the ride, and come when the hunter gets up in the ditch.
 - **Five weapons:** sword, axe, bow with 48 arrows, staff, shield with a short blade. Taking one takes the others away. The staff is the pack's novice wand if the spell mod is there.
+- **The real places.** The cart and the wreck are the road's own blocks: the cart of blocks goes when the hunter sits down in the one that moves, and the wreck comes when they wake in the ditch. Where the road runs is read off its trodden blocks (`Others.trace`), so it may be laid anew. Twelve chimneys and the long table stand from scene 11 on (`Others.grown`).
+- **Waking in the ditch,** the hunter looks wherever there is most to see towards Tess and the road, never at the bank in front of them (`Chapter1.wakes`).
+- **Snow or rain:** the land where the story begins is cold, so it snows there. No line of ours says which of the two falls.
+- **Walking in a scene:** people plan farther than in the field. Who gets stuck on a sill steps off it; only after five seconds without getting on are they set down where they were to go (`Cast.SET_DOWN` tells the test).
+- **The bed:** the real post house has only a frame, so Tess also gives a bed there, and the list gets a fifth line. Fire and light count only in the same room, so a neighbour's hearth does not tick a box.
+- **Marrit** comes out of her cage by herself as soon as the last bar is gone, and mends the weapon beside its door. If a fight cuts her talk off, she begins again when the hunter stands by her for seven seconds.
 - **The post house** is ready with a door, a roof over the bed and a block round it, a light, a fire (campfire, furnace, hearth) and a bed. How it looks is the builder's own business. Tess gives a stone axe and a stone pickaxe.
 - **Midnight comes by itself** once the hunter stands at the post (13 seconds of sky). Nobody has to wait or sleep.
 - **Bell post, answers:** what it is like (low, sad, calling) only changes what Osbert says.
@@ -78,4 +86,4 @@ A new hunter in a world where `road.cart` is built starts at scene 1 by themselv
 | A pot worth stealing (the cook) | `side.pot` = asked, badger or tell, then `done.badger`, `done.told`, `done.quiet` | 120 XP, food. Telling or not pays the same |
 | Letters not sent (Ivo's bag) | `side.letters` = open, done; `side.letter.NAME` = given, kept | 20 XP each, given or kept, 50 at the end |
 
-Places for them can be set by the builders: `side.map.1` to `.3`, `side.pot`. Without them they lie beside the hill, the street's end, the bend and behind the inn.
+Places for them can be set by the builders: `side.map.1` to `.3`, `side.pot`. Without them they lie on the nearest open ground to the hill, the street's end, the bend and the back of the inn; where that was is kept (`side.at.1` to `.3`, `side.at.pot`).

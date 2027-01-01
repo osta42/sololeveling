@@ -157,7 +157,7 @@ public final class PeopleTest {
          faults.forEach(f -> Campaign.LOG.info("[field people] talk: {}", f));
          check("the talks are whole", faults.isEmpty());
          List<String> dumb = new ArrayList<>();
-         for (String who : Look.ALL.keySet()) {
+         for (String who : People.residents()) {
             JsonObject lines = talk(who.startsWith("folk") ? "folk_town" : "folk_" + who);
             for (String mood : List.of("ditch", "bell", "people")) {
                String key = who.startsWith("folk") ? who + "." + mood : mood;
@@ -180,10 +180,10 @@ public final class PeopleTest {
       // ---- making
       once(() -> {
          int i = 0;
-         for (String who : Look.ALL.keySet()) {
+         for (String who : People.residents()) {
             People.make(level, who, spot(-28 + i++ * 2, 10, 180.0F));
          }
-         check("everybody can be made (" + People.loaded(level).size() + " of " + Look.ALL.size() + ")", People.loaded(level).size() == Look.ALL.size());
+         check("everybody can be made (" + People.loaded(level).size() + " of " + People.residents().size() + ")", People.loaded(level).size() == People.residents().size());
          Folk first = folk("osbert");
          check("made again it is the same one, moved", People.make(level, "osbert", spot(0, 5, 0.0F)) == first && first.position().distanceTo(spot(0, 5, 0).at()) < 0.01 && count("osbert") == 1);
          check("children are small, and the names are theirs", folk("posy").getBbHeight() < 1.4F && folk("osbert").getBbHeight() > 1.8F && folk("cook").getName().getString().equals("The cook"));
@@ -253,11 +253,11 @@ public final class PeopleTest {
             level.setBlock(new BlockPos(X + x, Y, Z + z), Blocks.OAK_STAIRS.defaultBlockState(), 2);
             set("table." + i, x, z, i % 2 == 0 ? -90.0F : 90.0F);
          }
-         List<String> who = new ArrayList<>(Look.ALL.keySet());
+         List<String> who = new ArrayList<>(People.residents());
          check("fourteen places at the table", People.gather(level, PLACE + "table.", Stance.EAT, who.subList(3, 20)).size() == 14);
       });
-      within(700, "and they all sit down to eat", () -> Look.ALL.keySet().stream().toList().subList(3, 17).stream().allMatch(w -> folk(w).there() && folk(w).stance() == Stance.EAT),
-         () -> Look.ALL.keySet().stream().toList().subList(3, 17).stream().filter(w -> !folk(w).there()).map(w -> w + folk(w).position().subtract(X, Y, Z)).toList().toString());
+      within(700, "and they all sit down to eat", () -> People.residents().stream().toList().subList(3, 17).stream().allMatch(w -> folk(w).there() && folk(w).stance() == Stance.EAT),
+         () -> People.residents().stream().toList().subList(3, 17).stream().filter(w -> !folk(w).there()).map(w -> w + folk(w).position().subtract(X, Y, Z)).toList().toString());
       // ---- a talk
       once(() -> {
          one = folk("osbert").place(spot(0, -27, 180.0F)).stay();
@@ -311,7 +311,7 @@ public final class PeopleTest {
             f.free();
          });
          hour(4000);
-         check("the town is whole already: nobody is made twice", People.town(level, true, PLACE).size() == Look.ALL.size() - 1 && People.loaded(level).size() == Look.ALL.size() - 1);
+         check("the town is whole already: nobody is made twice", People.town(level, true, PLACE).size() == People.residents().size() - 1 && People.loaded(level).size() == People.residents().size() - 1);
       });
       within(900, "by day everybody gets where they belong", () -> People.loaded(level).stream().allMatch(f -> f.day.arrived()), () -> late(f -> f.day.arrived()));
       pause(20);

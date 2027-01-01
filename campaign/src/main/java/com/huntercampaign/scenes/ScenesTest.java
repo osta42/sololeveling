@@ -54,9 +54,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("hunter_scenes")
 public final class ScenesTest {
    /** In the real places: on a flat field (-Pfield=scenesreal), or in the land of seed 3220 (:campaign:runViewsClient -Pviews=scenesland -Pdir=land, which opens the world). */
-   private static final boolean LAND = System.getProperty("huntercampaign.views", "").equals("scenesland"), REAL = LAND || System.getProperty("huntercampaign.field", "").equals("scenesreal");
+   private static final boolean LAND = System.getProperty("huntercampaign.views", "").equals("scenesland"), WATCH = System.getProperty("huntercampaign.field", "").equals("sceneswatch"), REAL = LAND || WATCH || System.getProperty("huntercampaign.field", "").equals("scenesreal");
    private static final boolean ON = REAL || Fields.on("scenes");
-   private static final String NAME = LAND ? "scenes land" : REAL ? "scenes real" : "scenes";
+   private static final String NAME = LAND ? "scenes land" : WATCH ? "scenes watch" : REAL ? "scenes real" : "scenes";
    /** Only these runs, by name; empty: all. */
    private static final String ONLY = System.getProperty("huntercampaign.runs", "");
 
@@ -155,6 +155,10 @@ public final class ScenesTest {
             lay();
             return;
          }
+         if (REAL && !LAND && !watched) { // first the guards alone, who walk their rounds whether anybody looks or not
+            guards();
+            return;
+         }
          if (hunter == null) {
             next();
          } else {
@@ -216,9 +220,34 @@ public final class ScenesTest {
       step = "";
       SEEN.clear();
       KEPT.clear();
+      TEN.clear();
+      GONE.clear();
       TIMES.clear();
       Steps.begin(hunter);
       check("the story begins with the cart", Steps.now(hunter).equals("cart"));
+   }
+
+   private static PitWatch watch;
+   private static boolean watched;
+
+   private static void guards() {
+      if (watch == null) {
+         hunter = new Hunter(level, "Sceneswatch");
+         hunter.setPos(Spots.get(level, "pit.cage").at().add(-30.0, 70.0, -12.0));
+         level.addNewPlayer(hunter);
+         hunter.setGameMode(GameType.SURVIVAL);
+         watch = new PitWatch(level, hunter, WATCH ? 4 : 1);
+      }
+      level.getChunkSource().move(hunter);
+      if (watch.tick()) {
+         check("the guards are at their next posts before the next whistle (" + watch.ended + " of " + watch.ways + ")", watch.ways > 0 && watch.ended == watch.ways);
+         check("and they walk there, nobody jumps (" + watch.jumped + " jumps)", watch.jumped == 0);
+         watched = true;
+         hunter.discard();
+         level.removePlayerImmediately(hunter, Entity.RemovalReason.DISCARDED);
+         hunter = null;
+         finished = WATCH;
+      }
    }
 
    private static boolean ready;
@@ -227,7 +256,7 @@ public final class ScenesTest {
 
    /** The real places, one a tick: town, road, Pit. */
    private static void lay() {
-      BlockPos town = LAND ? com.huntercampaign.places.Town.origin : Fields.origin("scenes"), pit = town.offset(-109, 0, -331);
+      BlockPos town = LAND ? com.huntercampaign.places.Town.origin : Fields.origin("scenes");
       long began = System.nanoTime();
       switch (laid++) {
          case 0 -> {
@@ -253,20 +282,7 @@ public final class ScenesTest {
          }
          case 2 -> com.huntercampaign.places.Places.ALL.get("town").build(level);
          case 3 -> com.huntercampaign.places.Places.ALL.get("road").build(level);
-         case 4 -> {
-            if (LAND) {
-               com.huntercampaign.places.Places.ALL.get("pit").build(level);
-            } else {
-               try { // its own way to be built elsewhere is not for everybody
-                  Class<?> field = Class.forName("com.huntercampaign.places.TollPit$Field");
-                  var build = com.huntercampaign.places.TollPit.class.getDeclaredMethod("build", ServerLevel.class, BlockPos.class, field);
-                  build.setAccessible(true);
-                  build.invoke(null, level, pit.atY(214), field.getEnumConstants()[1]);
-               } catch (ReflectiveOperationException e) {
-                  throw new IllegalStateException(e);
-               }
-            }
-         }
+         case 4 -> pit();
          default -> {
             BlockPos bed = BlockPos.containing(Spots.get(level, "town.posthouse.bed").at());
             for (BlockPos q : BlockPos.betweenClosed(bed.offset(-14, -2, -14), bed.offset(14, 10, 14))) {
@@ -290,10 +306,26 @@ public final class ScenesTest {
       Campaign.LOG.info("[field " + NAME + "] laying {} took {} ms", laid - 1, (System.nanoTime() - began) / 1000000);
    }
 
+   private static void pit() {
+      if (LAND) {
+         com.huntercampaign.places.Places.ALL.get("pit").build(level);
+         return;
+      }
+      try { // its own way to be built elsewhere is not for everybody
+         Class<?> field = Class.forName("com.huntercampaign.places.TollPit$Field");
+         var build = com.huntercampaign.places.TollPit.class.getDeclaredMethod("build", ServerLevel.class, BlockPos.class, field);
+         build.setAccessible(true);
+         build.invoke(null, level, Fields.origin("scenes").offset(-109, 0, -331).atY(214), field.getEnumConstants()[1]);
+      } catch (ReflectiveOperationException e) {
+         throw new IllegalStateException(e);
+      }
+   }
+
    /** As the hunter finds it, for the next run. */
    private static void again() {
       HOUSE.forEach((q, state) -> level.setBlock(q, state, 2 | 16));
       Others.grown(level, false);
+      pit();
       com.huntercampaign.places.Road.wreck(level, true);
       com.huntercampaign.places.Road.cart(level, true);
       level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, all()).forEach(Entity::discard);
@@ -360,7 +392,7 @@ public final class ScenesTest {
          step = now;
          inStep = 0;
          leftAt = 60;
-         if (now.equals("end")) {
+         if (Steps.past(hunter, "home")) {
             check("at the end Tess is there", Company.tess(hunter) != null);
             tessDue = "";
             over();
@@ -409,6 +441,26 @@ public final class ScenesTest {
    /** For whoever goes along with a camera: the hunter, or null. */
    public static Entity hunter() {
       return hunter;
+   }
+
+   /** What a camera beside the hunter had best look at: whoever of the scene is near and in sight; else straight ahead. */
+   public static Vec3 sight() {
+      Play p = Stage.of(hunter);
+      Vec3 eyes = hunter.getEyePosition();
+      if (hunter.getRootVehicle() != hunter) {
+         return eyes.add(Vec3.directionFromRotation(6.0F, hunter.getRootVehicle().getYRot()).scale(8.0));
+      }
+      if (step.equals("tollmen") && inStep < 150) {
+         return eyes.add(hunter.getLookAngle().scale(8.0)); // as they wake, so it is seen
+      }
+      if (p != null) {
+         for (Mob one : p.cast.values().stream().filter(one -> !one.isRemoved() && one.distanceTo(hunter) > 1.5 && one.distanceTo(hunter) < 24.0).sorted(java.util.Comparator.comparingDouble(one -> one.distanceTo(hunter))).toList()) {
+            if (one.hasLineOfSight(hunter)) {
+               return one.getEyePosition().add(0.0, -0.3, 0.0);
+            }
+         }
+      }
+      return eyes.add(Vec3.directionFromRotation(4.0F, hunter.getYRot()).scale(8.0));
    }
 
    /** Run, step and beat, as one word for a picture. */
@@ -780,6 +832,7 @@ public final class ScenesTest {
 
    private static void pit(Play p) {
       Story story = story();
+      shed();
       hunter.setHealth(hunter.getMaxHealth());
       if (run.name.equals("walk") && inStep > 200 && once("fall pit")) {
          fell("the Pit");
@@ -794,8 +847,43 @@ public final class ScenesTest {
       } else if (!story.get("foes.weigher").equals("beaten")) {
          foe("weigher");
       } else {
+         if (REAL && story.get("pit.mended").equals("yes") && GONE.size() + TEN.size() >= 10 && TEN.isEmpty() && once("cage")) {
+            cage();
+         }
          use("ledger");
       }
+   }
+
+   private static final Map<Mob, Vec3> TEN = new HashMap<>();
+   private static final List<String> GONE = new ArrayList<>();
+
+   /** The ten on their way: where each of them was last seen, and after how long. */
+   private static void shed() {
+      TEN.entrySet().removeIf(e -> {
+         int took = e.getKey().getPersistentData().getInt("foes_gone");
+         if (e.getKey().isRemoved() && took > 0) {
+            double far = e.getValue().distanceTo(Spots.get(level, "pit.drain").at());
+            GONE.add((far < 3.0 ? "drain" : "NOT THERE, " + (int)far + " blocks off at " + BlockPos.containing(e.getValue()).toShortString()) + " after " + took);
+         }
+         return e.getKey().isRemoved();
+      });
+      level.getEntitiesOfClass(Mob.class, all(), it -> it.getPersistentData().contains("foes_captive") && it.isAlive()).forEach(one -> TEN.put(one, one.position()));
+   }
+
+   /** The bars are out, and she has come out between them on her own feet. */
+   private static void cage() {
+      BlockPos in = BlockPos.containing(Spots.get(level, "pit.cage").at());
+      int bars = 0;
+      for (int v = 0; v <= 1; v++) {
+         for (int h = 0; h <= 2; h++) {
+            bars += level.getBlockState(in.offset(-2, h, v)).is(Blocks.IRON_BARS) ? 1 : 0;
+         }
+      }
+      Mob marrit = People.get(level, "marrit");
+      Vec3 door = Spots.get(level, "pit.cage.door").at();
+      check("the bars of the cage are out (" + bars + " left), and Marrit stands outside (" + (marrit == null ? "nowhere" : marrit.blockPosition().toShortString()) + ", the door " + BlockPos.containing(door).toShortString() + ")", bars == 0 && marrit != null && marrit.position().distanceTo(door) < 3.5);
+      check("from in there is a way on foot to the ledger", new ScenesFeet(level).way(Spots.get(level, "pit.cage").at(), Spots.get(level, "pit.ledger").at(), 2.0, null, 0.0) != null);
+      check("the ten came to the drain on their feet: " + GONE, GONE.size() == 10 && GONE.stream().allMatch(one -> one.startsWith("drain")));
    }
 
    private static void down(Play p) {
@@ -910,15 +998,25 @@ public final class ScenesTest {
    private static void after(String done) {
       Story story = story();
       switch (done) {
-         case "cart" -> check("the cart is gone, its light too, and the hunter stands in the ditch (" + near() + ")", !hunter.isPassenger() && hunter.position().distanceTo(Spots.get(level, "road.ditch").at()) < 3.0
-            && level.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.Horse.class, all()).isEmpty() && !story.get("past").isEmpty());
+         case "cart" -> {
+            check("the cart is gone, its light too, and the hunter stands in the ditch (" + near() + ")", !hunter.isPassenger() && hunter.position().distanceTo(Spots.get(level, "road.ditch").at()) < 3.0
+            && level.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.Horse.class, new AABB(hunter.blockPosition()).inflate(30.0)).isEmpty() && !story.get("past").isEmpty());
+            Vec3 eyes = hunter.getEyePosition(), to = eyes.add(hunter.getLookAngle().scale(20.0));
+            double free = level.clip(new net.minecraft.world.level.ClipContext(eyes, to, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, hunter)).getLocation().distanceTo(eyes);
+            check("they wake looking out of the ditch, not at its wall (" + (int)free + " blocks free)", free > 6.0);
+         }
          case "tollmen" -> check("armed with the " + run.weapon + ", level " + Sys.data(hunter).level, story.get("weapon").equals(run.weapon) && !hunter.getMainHandItem().isEmpty() && thing("axe") == null);
          case "town" -> check("the whole town is about (" + People.loaded(level).size() + ")", People.loaded(level).size() >= 12);
          case "toll" -> check("one blow, and the hunter lies there", KEPT.containsKey("down"));
          case "roof" -> check("the bag was found", thing("bag") == null);
          case "post" -> check("the bell, and five letters", !story.get("bell.like").isEmpty() && !story.get("ivo.said").isEmpty() && !story.get("side.letters").isEmpty());
          case "way" -> check("in by " + story.get("pit.way") + ", past him as " + story.get("foes.cold"), story.get("foes.cold").equals(run.cold));
-         case "pit" -> check("the Pit is empty: " + story.number("pit.freed") + " freed so far, weapon " + hunter.getMainHandItem().getEnchantments().size(), story.get("pit.ledger").equals("read") && story.get("pit.marrit").equals("free"));
+         case "pit" -> {
+            check("the Pit is empty: " + story.number("pit.freed") + " freed so far, weapon " + hunter.getMainHandItem().getEnchantments().size(), story.get("pit.ledger").equals("read") && story.get("pit.marrit").equals("free"));
+            if (REAL && once("cage")) {
+               cage();
+            }
+         }
          case "ruddock" -> check("Ruddock is on his knees", level.getEntitiesOfClass(Ruddock.class, all(), one -> one.isAlive() && !one.fights()).size() == 1);
          case "scales" -> check("decided: " + story.get("ruddock.end"), story.get("ruddock.end").equals(run.end));
          default -> {

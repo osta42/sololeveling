@@ -1,0 +1,15 @@
+{
+  "who": "Marrit",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["That's the last door. I'd have brought a bigger hammer. But you're not going to need one, are you?"],
+      "answers": [
+        {"say": "I'm going in to sit with him.", "to": "on", "set": {"c8.last": "sit"}},
+        {"say": "I don't know yet.", "to": "on", "set": {"c8.last": "know"}},
+        {"say": "(Say nothing.)", "to": "on", "set": {"c8.last": "quiet"}}
+      ]
+    },
+    "on": {"say": ["No. Well. Knock first."], "answers": [{"say": "(Go.)"}]}
+  }
+}

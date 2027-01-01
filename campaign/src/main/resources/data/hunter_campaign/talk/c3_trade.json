@@ -1,0 +1,5 @@
+{"who": "Hesper", "start": "morning", "nodes": {"morning": {
+  "say": ["The big ones breed in the drying lofts. I need somebody to clear them out.", "And I should like to know what to call that somebody. A soldier? A poacher? Something with candles?"],
+  "answers": [{"say": "I'll choose. (Open your Status page for it.)", "set": {"c3.asked": "yes"}}, {"say": "How do I choose?", "to": "how"}, {"say": "Write it in later. The lofts first.", "set": {"c3.asked": "yes", "c3.trade": "later"}}]},
+ "how": {"say": ["You have that window of yours. Open it, the Status page, and pick a class. Then it will ask you to prove it.", "Twenty-five foes, two of them strong. I counted the lofts. That's what is in there."],
+  "answers": [{"say": "I'll choose.", "set": {"c3.asked": "yes"}}, {"say": "Later. The lofts first.", "set": {"c3.asked": "yes", "c3.trade": "later"}}]}}}

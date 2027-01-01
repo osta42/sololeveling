@@ -1,0 +1,5 @@
+{"who": "Orla", "start": "hung", "nodes": {"hung": {
+  "say": ["Nobody asked you to."],
+  "answers": [{"say": "They were on the floor.", "to": "key"}, {"say": "Somebody has to.", "to": "key"}]},
+ "key": {"say": ["Four years I've said no to the doctor. If anybody opens that door, it might be the last time I see it.", "Here's the key. Come on, before I'm sensible again."],
+  "answers": [{"say": "(Go with her.)", "set": {"c3.key": "yes"}}]}}}

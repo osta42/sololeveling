@@ -165,6 +165,8 @@ public final class TalkScreen extends Screen {
    public boolean mouseClicked(double x, double y, int button) {
       if (this.said() < this.letters) {
          this.all = true;
+      } else if (this.show.answers().isEmpty()) {
+         this.onClose(); // the last line has been read
       } else {
          this.answer(this.answerAt(x, y));
       }
@@ -178,6 +180,10 @@ public final class TalkScreen extends Screen {
          this.onClose();
       } else if (this.said() < this.letters) {
          this.all = key == GLFW.GLFW_KEY_SPACE || key == GLFW.GLFW_KEY_ENTER || key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_6;
+      } else if (n == 0) {
+         if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_SPACE || key == GLFW.GLFW_KEY_E) {
+            this.onClose(); // the last line has been read
+         }
       } else if (key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_6) {
          this.answer(key - GLFW.GLFW_KEY_1);
       } else if (n > 0 && (key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_S)) {

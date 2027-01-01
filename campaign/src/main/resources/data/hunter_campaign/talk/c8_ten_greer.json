@@ -1,0 +1,15 @@
+{
+  "who": "Greer",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["You met the one who does it with knives. I only ever did it with my hands. What is he like?"],
+      "answers": [
+        {"say": "He couldn't stop.", "to": "on", "set": {"c8.ten": "stop"}},
+        {"say": "He thought it was love.", "to": "on", "set": {"c8.ten": "love"}},
+        {"say": "I don't want to talk about it.", "to": "on", "set": {"c8.ten": "quiet"}}
+      ]
+    },
+    "on": {"say": ["He promised somebody something. Didn't he? Yes. That's how it begins. It sounds so much like love that you can't tell."], "answers": [{"say": "(Rest a while.)"}]}
+  }
+}

@@ -11,7 +11,7 @@ Picked by Claude on 2027-01-01 (owner: "just find the best fit and continue the 
 | **Emptyfold** | -25048, 1314, y 67 | A strip of dry grass with bare brown trees, water on both sides |
 | **Madder** | -19275, -1500, y 66 | Thick wood under a cliff, water near; trees have to go for the town |
 | **Casting Yard** | -13310, 850, y 112 | White and grey rock round orange and teal mineral pools, like a cold foundry; conifers about |
-| **Camp at the wall** | -3360, -420, y 66 | Dry, level bushland before the fog. Seen in numbers only |
+| **Camp at the wall** | -3108, -52, y 66 | Dry, level bushland where the King's Road meets the fog. Moved there from -3360, -420 and looked at by the builder of chapter 5 |
 
 **The road** is about 35,000 blocks with every bend; the longest water on it is 96 blocks (near -26978, 576), the steepest bit is near -27746, -128, and it passes more than 60 kinds of land.
 

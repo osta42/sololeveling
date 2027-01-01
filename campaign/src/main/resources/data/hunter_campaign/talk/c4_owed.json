@@ -1,0 +1,4 @@
+{"who": "Greer", "start": "start", "nodes": {
+  "start": {"say": ["Well. That's one I owe you."], "answers": [{"say": "You don't owe me anything.", "to": "book"}, {"say": "I'll remember it.", "to": "book"}]},
+  "book": {"say": ["I keep a book too. It's a very short one. You're in it."], "answers": [{"say": "Let's get the tin.", "set": {"c4.owed": "yes"}}]}
+}}

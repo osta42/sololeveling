@@ -1,0 +1,5 @@
+{"who": "Greer", "start": "ask", "nodes": {"ask": {
+  "say": ["I'd tell you a better story if I had one. I'm good at them."],
+  "answers": [{"say": "Who is he?", "to": "mine"}, {"say": "Why should you have it?", "to": "why"}]},
+ "mine": {"say": ["Mine. That's all you get."], "answers": [{"say": "(Look at the phial.)"}]},
+ "why": {"say": ["Because I'm asking. I don't ask, as a rule. I'm finding it very unpleasant."], "answers": [{"say": "Who is it for?", "to": "mine"}, {"say": "(Look at the phial.)"}]}}}

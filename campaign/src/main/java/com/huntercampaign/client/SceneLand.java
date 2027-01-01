@@ -75,13 +75,14 @@ final class SceneLand {
             return;
          }
          eyes.setGameMode(GameType.SPECTATOR);
-         eyes.teleportTo(server.overworld(), hunter.getX(), hunter.getEyeY() - eyes.getEyeHeight() + 0.15, hunter.getZ(), java.util.Set.of(), hunter.getYRot(), Math.clamp(hunter.getXRot(), -25.0F, 25.0F));
+         net.minecraft.world.phys.Vec3 from = hunter.getEyePosition().add(0.0, 0.15, 0.0), to = ScenesTest.sight().subtract(from);
+         eyes.teleportTo(server.overworld(), from.x, from.y - eyes.getEyeHeight(), from.z, java.util.Set.of(), (float)Math.toDegrees(Math.atan2(to.z, to.x)) - 90.0F, (float)-Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
       });
       String now = ScenesTest.where();
       if (!now.equals(this.last)) {
          this.last = now;
          this.since = 0;
-      } else if (++this.since == 50 && !now.isEmpty()) {
+      } else if (++this.since == 14 && !now.isEmpty()) {
          String name = "land-" + now.replaceAll("[^a-zA-Z0-9]+", "-") + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[scene land] {}", name));
       }

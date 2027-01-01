@@ -1,0 +1,15 @@
+{
+  "who": "Ruddock",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["I won't ask. I'll just sit here and not ask."],
+      "answers": [
+        {"say": "He couldn't stop.", "to": "on", "set": {"c8.ten": "stop"}},
+        {"say": "He thought it was love.", "to": "on", "set": {"c8.ten": "love"}},
+        {"say": "I don't want to talk about it.", "to": "on", "set": {"c8.ten": "quiet"}}
+      ]
+    },
+    "on": {"say": ["I had a whole town that I couldn't stop taking from. It took somebody knocking me down. Maybe he was glad of it, too."], "answers": [{"say": "(Rest a while.)"}]}
+  }
+}

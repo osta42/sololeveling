@@ -1,0 +1,3 @@
+{"who": "", "start": "hm", "nodes": {
+  "hm": {"say": [{"if": "!ivo.end", "say": "Room by the fire, if you're cold. ...Is it today, do you know?"}, {"if": "ivo.end", "say": "You're the one who went out there. Sit. You don't have to talk."}], "answers": [{"say": "(Nod.)"}]}
+}}

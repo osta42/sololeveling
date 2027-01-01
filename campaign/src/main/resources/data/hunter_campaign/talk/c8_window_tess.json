@@ -1,0 +1,15 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["You're smiling. You've been down there all day, and you come up smiling. What was it?"],
+      "answers": [
+        {"say": "I saw a town. It isn't there any more.", "to": "on", "set": {"c8.window": "town"}},
+        {"say": "Somebody took a lot of trouble for him.", "to": "on", "set": {"c8.window": "trouble"}},
+        {"say": "It made me want to go home.", "to": "on", "set": {"c8.window": "home"}}
+      ]
+    },
+    "on": {"say": ["When we're home I'm going to look out of the window for a whole morning. I've never done that."], "answers": [{"say": "(Get up.)"}]}
+  }
+}

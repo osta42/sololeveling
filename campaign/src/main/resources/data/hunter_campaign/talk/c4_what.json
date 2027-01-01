@@ -1,0 +1,7 @@
+{"who": "Greer", "start": "start", "nodes": {
+  "start": {"say": ["And here it is. It ticks, do you hear? It only means it's warm."], "answers": [{"say": "What is it?", "to": "ask"}, {"say": "How long have you been at it?", "to": "long"}]},
+  "long": {"say": ["Eight years. Six to learn that we'd done it wrong, and two to do it."], "answers": [{"say": "And what is it?", "to": "ask"}]},
+  "ask": {"say": ["Ask me when it's finished, and I'll show you. I'd sooner show than tell.", "People hear the word and stop listening."], "answers": [{"say": "That's an odd thing to say.", "to": "odd"}, {"say": "Then put us to work.", "to": "hands"}]},
+  "odd": {"say": ["It is, isn't it? But you'll notice I said it."], "answers": [{"say": "Then put us to work.", "to": "hands"}]},
+  "hands": {"say": ["Oh, I do like you. We're short in three places. They'll tell you what to do.", "They tell me."], "answers": [{"say": "We'll find them."}]}
+}}

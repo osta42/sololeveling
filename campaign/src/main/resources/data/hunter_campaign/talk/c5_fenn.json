@@ -1,0 +1,9 @@
+{"who": "Fenn", "start": "seven", "nodes": {
+  "seven": {"say": [{"if": "!c5.paid.seven", "say": "I'm seven. Tell HER that when it opens I go in seventh."}, {"if": "c5.paid.seven", "say": "We're having supper, she and I. Sixth or eighth, who's counting."}], "answers": [
+    {"if": "c5.seven=ask", "say": "You are seven. She'll have to be eight.", "to": "him"},
+    {"if": "c5.seven=ask", "say": "Stand there together.", "to": "both"},
+    {"if": "c5.one,!c5.paid.seven", "say": "Number one went home to her goats.", "to": "goats"}, {"say": "I'll leave you to it."}]},
+  "him": {"say": ["Ha! ...Eight. She'll be right behind me, then. All the way in. Hm. I hadn't thought of that."], "answers": [{"say": "Good luck.", "set": {"c5.seven": "him"}, "do": "c5.pay.seven"}]},
+  "both": {"say": ["Side by side? It's a wide causeway, I suppose. ...Did she say anything? About the hat?"], "answers": [{"say": "Ask her yourself.", "set": {"c5.seven": "both"}, "do": "c5.pay.seven"}]},
+  "goats": {"say": ["Home? She could just... go home?", "...A year, I haven't talked to Oda. Over a seven."], "answers": [{"say": "She's standing right there.", "set": {"c5.seven": "both"}, "do": "c5.pay.seven"}]}
+}}
