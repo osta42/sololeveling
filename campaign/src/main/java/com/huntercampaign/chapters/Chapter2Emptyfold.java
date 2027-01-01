@@ -63,35 +63,139 @@ final class Chapter2Emptyfold {
    private static final int DECK = -1;
    private static final double[] ON = {24, 2, 52, 2, 74, -4, 96, 0};
    private final Chapter2Kit k;
+   /** The trodden blocks of the roads. */
+   private final it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet path = new it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet();
 
    private Chapter2Emptyfold(Chapter2Kit k) {
       this.k = k;
    }
 
    static void build(ServerLevel level, BlockPos middle) {
-      Chapter2Kit kit = new Chapter2Kit(level, "emptyfold", middle, (x, z, natural) -> {
-         double r = Math.hypot(x / WIDE, z / DEEP);
-         double by = far(x, z, BRIDGE);
-         if (by < 9.0) { // the banks rise to the bridge
-            natural = Math.max(natural, (int)Math.round(DECK - Math.max(0.0, by - 3.0) * 0.7));
+      Chapter2Ahead.chunks(middle).forEach(chunk -> level.getChunk(chunk.x, chunk.z));
+      java.util.Deque<Runnable> work = work(level, middle);
+      while (!work.isEmpty()) {
+         work.poll().run();
+      }
+   }
+
+   /** All of the building in small pieces, one after the other; the pieces that put it into the land are added once it is drawn. */
+   static java.util.Deque<Runnable> work(ServerLevel level, BlockPos middle) {
+      java.util.Deque<Runnable> work = new java.util.ArrayDeque<>();
+      Chapter2Emptyfold[] e = new Chapter2Emptyfold[1];
+      Slope[] slopes = new Slope[2];
+      work.add(() -> e[0] = new Chapter2Emptyfold(new Chapter2Kit(level, "emptyfold", middle, (x, z, natural) -> shape(slopes, x, z, natural))));
+      work.add(() -> slopes[0] = new Slope(e[0].k, ROAD));
+      work.add(() -> slopes[1] = new Slope(e[0].k, ON));
+      for (int x = -66; x <= 66; x += 6) {
+         int from = x;
+         work.add(() -> e[0].ground(from, Math.min(from + 5, 66)));
+      }
+      work.add(() -> e[0].road(ROAD));
+      work.add(() -> e[0].road(ON));
+      work.add(() -> e[0].bridge());
+      work.add(() -> e[0].table());
+      work.add(() -> e[0].houses());
+      work.add(() -> e[0].barn());
+      work.add(() -> e[0].well());
+      work.add(() -> e[0].camp());
+      work.add(() -> e[0].fields());
+      work.add(() -> e[0].stops());
+      work.add(() -> e[0].steps());
+      work.add(() -> e[0].dress());
+      work.add(() -> work.addAll(e[0].k.jobs()));
+      work.add(() -> work.add(() -> e[0].people()));
+      return work;
+   }
+
+   private static int shape(Slope[] slopes, int x, int z, int natural) {
+      double r = Math.hypot(x / WIDE, z / DEEP);
+      for (Slope slope : slopes) {
+         if (slope != null) {
+            natural = slope.at(x, z, natural);
          }
-         return (int)Math.round(Math.max(natural, r < 1.2 ? -2 : -99) * ramp(1.0, 1.35, r));
-      });
-      Chapter2Emptyfold e = new Chapter2Emptyfold(kit);
-      e.ground();
-      e.road(ROAD);
-      e.road(ON);
-      e.bridge();
-      e.table();
-      e.houses();
-      e.barn();
-      e.well();
-      e.camp();
-      e.fields();
-      e.stops();
-      e.dress();
-      kit.place();
-      e.people();
+      }
+      double by = far(x, z, BRIDGE);
+      if (by < 9.0) { // the banks rise to the bridge
+         natural = Math.max(natural, (int)Math.round(DECK - Math.max(0.0, by - 3.0) * 0.7));
+      }
+      return (int)Math.round(Math.max(natural, r < 1.2 ? -2 : -99) * ramp(1.0, 1.35, r));
+   }
+
+   /** How high a road lies along its way: the land's own rise and fall, drawn out so that it never climbs more than one block in three. */
+   private static final class Slope {
+      private final double[] line, high;
+
+      Slope(Chapter2Kit k, double[] line) {
+         this.line = line;
+         double all = 0.0;
+         for (int i = 0; i + 3 < line.length; i += 2) {
+            all += Math.hypot(line[i + 2] - line[i], line[i + 3] - line[i + 1]);
+         }
+         int n = (int)all + 1;
+         double[] raw = new double[n];
+         int i = 0;
+         double gone = 0.0;
+         for (int s = 0; s < n; s++) {
+            double by = Math.hypot(line[i + 2] - line[i], line[i + 3] - line[i + 1]);
+            while (s - gone > by && i + 5 < line.length) {
+               gone += by;
+               i += 2;
+               by = Math.hypot(line[i + 2] - line[i], line[i + 3] - line[i + 1]);
+            }
+            double t = Math.min(1.0, (s - gone) / by);
+            int x = (int)Math.floor(line[i] + (line[i + 2] - line[i]) * t), z = (int)Math.floor(line[i + 1] + (line[i + 3] - line[i + 1]) * t);
+            raw[s] = far(x, z, BRIDGE) < 5.0 ? DECK : k.wet(x, z) ? k.water(x, z) + 1 : k.raw(x, z);
+         }
+         double[] soft = new double[n];
+         for (int s = 0; s < n; s++) {
+            double sum = 0.0, many = 0.0;
+            for (int a = Math.max(0, s - 9); a <= Math.min(n - 1, s + 9); a++) {
+               double w = 10.0 - Math.abs(a - s);
+               sum += raw[a] * w;
+               many += w;
+            }
+            soft[s] = sum / many;
+         }
+         for (int s = 1; s < n; s++) {
+            soft[s] = Math.max(soft[s], soft[s - 1] - 0.33);
+         }
+         for (int s = n - 2; s >= 0; s--) {
+            soft[s] = Math.max(soft[s], soft[s + 1] - 0.33);
+         }
+         this.high = soft;
+      }
+
+      int at(int x, int z, int natural) {
+         double best = 1e9, along = 0.0, gone = 0.0;
+         for (int i = 0; i + 3 < this.line.length; i += 2) {
+            double ax = this.line[i], az = this.line[i + 1], bx = this.line[i + 2] - ax, bz = this.line[i + 3] - az, by = Math.hypot(bx, bz);
+            double t = Math.max(0.0, Math.min(1.0, ((x - ax) * bx + (z - az) * bz) / (by * by))), far = Math.hypot(x - ax - t * bx, z - az - t * bz);
+            if (far < best) {
+               best = far;
+               along = gone + t * by;
+            }
+            gone += by;
+         }
+         if (best > 9.0) {
+            return natural;
+         }
+         double road = this.high[(int)Math.min(this.high.length - 1, Math.round(along))];
+         return (int)Math.round(road + (natural - road) * ramp(3.0, 9.0, best));
+      }
+   }
+
+   /** Where the road climbs it goes by steps. */
+   private void steps() {
+      for (long key : this.path) {
+         int x = BlockPos.getX(key), z = BlockPos.getZ(key), g = this.k.g(x, z);
+         for (Direction down : Direction.Plane.HORIZONTAL) {
+            int low = this.k.g(x + down.getStepX(), z + down.getStepZ()), high = this.k.g(x - down.getStepX(), z - down.getStepZ());
+            if (low == g - 1 && high >= g && this.path.contains(Chapter2Kit.key(x + down.getStepX(), 0, z + down.getStepZ())) && this.k.free(x, g + 1, z)) {
+               this.k.set(x, g, z, stair(Blocks.MUD_BRICK_STAIRS, down.getOpposite()));
+               break;
+            }
+         }
+      }
    }
 
    // ---------------------------------------------------------------- the ground
@@ -106,8 +210,8 @@ final class Chapter2Emptyfold {
       return Math.abs(r - 1.0) * 14.0 + (noise(x, 0, z, 4) - 0.5) * 1.6;
    }
 
-   private void ground() {
-      for (int x = -66; x <= 66; x++) {
+   private void ground(int from, int to) {
+      for (int x = from; x <= to; x++) {
          for (int z = -52; z <= 52; z++) {
             double r = reach(x, z);
             if (r > 1.35 || r > 1.03 && this.k.wet(x, z)) {
@@ -151,6 +255,7 @@ final class Chapter2Emptyfold {
             this.k.ground(x, z);
             if (far < 1.7) {
                this.k.set(x, this.k.g(x, z), z, PATH);
+               this.path.add(Chapter2Kit.key(x, 0, z));
             }
             this.k.keep(x, z);
          }
@@ -202,7 +307,7 @@ final class Chapter2Emptyfold {
 
    /** The height of the nearest dry ground. */
    private int bank(int x, int z) {
-      for (int a = 1; a < 40; a++) {
+      for (int a = 1; a < 8; a++) {
          for (Direction way : Direction.Plane.HORIZONTAL) {
             if (!this.k.wet(x + way.getStepX() * a, z + way.getStepZ() * a)) {
                return this.k.g(x + way.getStepX() * a, z + way.getStepZ() * a);
@@ -660,34 +765,6 @@ final class Chapter2Emptyfold {
 
    // ---------------------------------------------------------------- the grey tents
 
-   /** A ridge tent: steep sides with a pale band, its poles standing out at both ends, a lamp and a bed inside. */
-   private void tent(int cx, int cz, Direction front) {
-      Turned t = new Turned(cx, cz, front);
-      for (int v = -2; v <= 2; v++) {
-         for (int u = -3; u <= 3; u++) {
-            int y = 4 - Math.abs(u);
-            boolean band = v == 0;
-            t.set(u, 0, v, Blocks.COARSE_DIRT);
-            t.set(u, y, v, band ? Blocks.WHITE_WOOL : Blocks.LIGHT_GRAY_WOOL);
-            t.set(u, y + 1, v, band ? Blocks.WHITE_CARPET : Math.abs(u) == 3 ? Blocks.GRAY_CARPET : Blocks.LIGHT_GRAY_CARPET);
-            this.k.keep(t.x(u, v), t.z(u, v));
-         }
-      }
-      for (int u = -2; u <= 2; u++) { // the far end is closed
-         for (int y = 1; y < 4 - Math.abs(u); y++) {
-            t.set(u, y, -2, Blocks.GRAY_WOOL);
-         }
-      }
-      for (int v : new int[]{-3, 3}) {
-         t.set(0, 4, v, Blocks.DARK_OAK_FENCE);
-         t.set(0, 5, v, Blocks.DARK_OAK_FENCE);
-         this.k.keep(t.x(0, v), t.z(0, v));
-      }
-      t.set(0, 3, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-      t.set(1, 1, -1, Blocks.BARREL);
-      t.bed(-1, 0, N, Blocks.GRAY_BED);
-   }
-
    /** An old oak: boughs that rise, a loose crown, and lamps under it. */
    private void tree(int x, int z, int high, boolean lamps) {
       int g = this.k.g(x, z), top = g + high;
@@ -751,13 +828,14 @@ final class Chapter2Emptyfold {
       }
       this.k.set(cx, 1, cz + 3, log(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X));
       this.k.set(cx + 1, 1, cz + 3, log(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X));
-      this.tent(cx - 7, cz + 4, E);
-      this.tent(cx, cz + 9, N);
-      this.tent(cx + 8, cz + 4, W);
+      Chapter2Tents.draw(this.k, cx, cz);
       this.tree(cx - 8, cz - 6, 8, true);
       this.tree(cx + 8, cz - 7, 7, true);
-      this.k.set(cx - 3, 1, cz + 6, Blocks.BARREL);
-      this.k.set(cx + 3, 1, cz + 6, Blocks.CRAFTING_TABLE);
+      this.k.set(cx - 5, 1, cz - 1, Blocks.BARREL);
+      this.k.set(cx + 5, 1, cz - 1, Blocks.CRAFTING_TABLE);
+      this.k.spot("emptyfold.home.1", cx - 2, 1, cz - 4, 0); // where whoever lives here goes at night
+      this.k.spot("emptyfold.home.2", cx + 2, 1, cz - 4, 0);
+      this.k.spot("emptyfold.square", cx, 1, cz - 5, 0);
       this.k.spot("c2.camp", cx, 1, cz - 4, 0);
       this.k.spot("c2.camp.1", cx + 2, 1, cz - 2, 45); // Greer
       this.k.spot("c2.camp.2", cx - 2, 1, cz + 1, -90); // the ploughman
@@ -797,7 +875,9 @@ final class Chapter2Emptyfold {
    }
 
    private void straw(int n, int x, int z, float yaw) {
-      this.k.spot("c2.straw." + n, x, this.k.g(x, z) + 1, z, yaw);
+      if (!this.k.wet(x, z)) { // nobody stands in the lake
+         this.k.spot("c2.straw." + n, x, this.k.g(x, z) + 1, z, yaw);
+      }
    }
 
    private void fields() {
@@ -837,7 +917,7 @@ final class Chapter2Emptyfold {
          }
       }
       this.field(-22, -240, 2, -216);
-      this.straw(0, -17, -228, 90);
+      this.straw(0, -19, -228, 90);
       int sx = -35, sz = -228, sg = this.k.g(sx, sz);
       this.k.ground(sx, sz);
       this.k.sign(sx, sg + 1, sz, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 12), "", "EMPTYFOLD", "< - -", "");
@@ -870,6 +950,10 @@ final class Chapter2Emptyfold {
 
    /** The straw men of the fields, wherever one is missing and the land is awake: made in sleeping land they would be lost. */
    static void men(ServerLevel level) {
+      Long middle = Chapter2Ground.of(level).middles.get("emptyfold");
+      if (middle != null) {
+         Chapter2Tents.stand(level, BlockPos.of(middle), -52, 16);
+      }
       List<Chapter2Straw> there = new java.util.ArrayList<>(Chapter2Straw.of(level, "field"));
       there.addAll(Chapter2Straw.of(level, "road"));
       for (int n = 0; n <= 5; n++) {

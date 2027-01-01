@@ -36,6 +36,9 @@ import net.minecraft.world.phys.Vec3;
  * the top block of its ground. Chance hangs on the coordinates alone, so it comes out the same every time.
  */
 final class Chapter2Kit {
+   /** Into so many pieces the felling is cut; what is not needed does nothing. */
+   private static final int SLICES = 120;
+
    interface Stuff {
       BlockState at(int x, int y, int z);
    }
@@ -85,6 +88,11 @@ final class Chapter2Kit {
 
    int raw(int x, int z) {
       return this.land.height(this.level, this.o.getX() + x, this.o.getZ() + z) - this.o.getY();
+   }
+
+   /** The top of the water here; only where it is wet. */
+   int water(int x, int z) {
+      return this.land.water(this.level, this.o.getX() + x, this.o.getZ() + z) - this.o.getY();
    }
 
    boolean wet(int x, int z) {
@@ -257,35 +265,59 @@ final class Chapter2Kit {
    // ---------------------------------------------------------------- into the land
 
    /** Trees whose trunk stands on cleared columns go whole, also where they hang over the edge. */
-   private void fell() {
+   private void fell(List<Runnable> jobs, java.util.TreeMap<Long, List<Long>> opened) {
       List<BlockPos> gone = new ArrayList<>();
-      BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-      for (long key : this.open.keySet()) {
-         int x = this.o.getX() + BlockPos.getX(key), z = this.o.getZ() + BlockPos.getZ(key), from = this.o.getY() + this.open.get(key);
-         for (int y = this.level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y >= from; y--) {
-            BlockState s = this.level.getBlockState(p.set(x, y, z));
-            if (s.is(BlockTags.LOGS)) {
-               gone.add(p.immutable());
-               this.level.setBlock(p, AIR, QUIET);
+      for (List<Long> keys : opened.values()) {
+         jobs.add(() -> {
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            for (long key : keys) {
+               int x = this.o.getX() + BlockPos.getX(key), z = this.o.getZ() + BlockPos.getZ(key), from = this.o.getY() + this.open.get(key);
+               for (int y = this.level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y >= from; y--) {
+                  if (this.level.getBlockState(p.set(x, y, z)).is(BlockTags.LOGS)) {
+                     gone.add(p.immutable());
+                     this.level.setBlock(p, AIR, QUIET);
+                  }
+               }
             }
-         }
-      }
-      // and everything that hangs on them: savanna trees lean far out
-      for (int i = 0; i < gone.size() && gone.size() < 20000; i++) {
-         BlockPos at = gone.get(i);
-         for (BlockPos q : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 1, 1))) {
-            if (this.level.getBlockState(q).is(BlockTags.LOGS)) {
-               gone.add(q.immutable());
-               this.level.setBlock(q, AIR, QUIET);
+            // and everything that hangs on them: savanna trees lean far out
+            for (int i = gone.size() - 1; i < gone.size() && i >= 0; i++) {
+               this.hangs(gone, i);
             }
-         }
+         });
       }
+      // what the first look from each chunk left: every felled log is looked round once more, a few at a time
+      int[] at = {0};
       LongOpenHashSet seen = new LongOpenHashSet();
-      for (BlockPos log : gone) {
-         for (BlockPos q : BlockPos.betweenClosed(log.offset(-5, -3, -5), log.offset(5, 6, 5))) {
-            if (seen.add(q.asLong()) && this.level.getBlockState(q).is(BlockTags.LEAVES) && !this.held(q)) {
-               this.level.setBlock(q, AIR, QUIET);
+      for (int n = 0; n < SLICES; n++) {
+         jobs.add(() -> {
+            int to = Math.min(gone.size(), at[0] + 200);
+            for (; at[0] < to; at[0]++) {
+               this.hangs(gone, at[0]);
             }
+         });
+      }
+      int[] leaf = {0};
+      for (int n = 0; n < SLICES; n++) {
+         jobs.add(() -> {
+            int to = Math.min(gone.size(), leaf[0] + 30);
+            for (; leaf[0] < to; leaf[0]++) {
+               BlockPos log = gone.get(leaf[0]);
+               for (BlockPos q : BlockPos.betweenClosed(log.offset(-5, -3, -5), log.offset(5, 6, 5))) {
+                  if (seen.add(q.asLong()) && this.level.isLoaded(q) && this.level.getBlockState(q).is(BlockTags.LEAVES) && !this.held(q)) {
+                     this.level.setBlock(q, AIR, QUIET);
+                  }
+               }
+            }
+         });
+      }
+   }
+
+   private void hangs(List<BlockPos> gone, int i) {
+      BlockPos at = gone.get(i);
+      for (BlockPos q : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 1, 1))) {
+         if (gone.size() < 20000 && this.level.isLoaded(q) && this.level.getBlockState(q).is(BlockTags.LOGS)) {
+            gone.add(q.immutable());
+            this.level.setBlock(q, AIR, QUIET);
          }
       }
    }
@@ -300,49 +332,96 @@ final class Chapter2Kit {
    }
 
    void place() {
-      if (this.land.cleared.add(this.name)) {
-         this.fell();
-         this.land.setDirty();
-      }
-      BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+      this.jobs().forEach(Runnable::run);
+   }
+
+   /** What there is to do in the land, in small pieces and in this order; none of them takes long once the chunks are there. */
+   List<Runnable> jobs() {
+      List<Runnable> jobs = new ArrayList<>();
+      // by chunk of the world, so that one piece of work stays in one chunk
+      java.util.TreeMap<Long, List<Long>> opened = new java.util.TreeMap<>(), planned = new java.util.TreeMap<>();
       for (long key : this.open.keySet()) {
-         int x = BlockPos.getX(key), z = BlockPos.getZ(key), from = this.open.get(key);
-         for (int y = this.level.getHeight(Heightmap.Types.WORLD_SURFACE, this.o.getX() + x, this.o.getZ() + z) - this.o.getY(); y >= from; y--) {
-            if (!this.plan.containsKey(key(x, y, z))) {
-               p.set(this.o.getX() + x, this.o.getY() + y, this.o.getZ() + z);
-               if (!this.level.getBlockState(p).isAir()) {
-                  this.level.setBlock(p, AIR, QUIET);
-               }
-            }
+         opened.computeIfAbsent(this.home(key), c -> new ArrayList<>()).add(key);
+      }
+      for (long key : this.plan.keySet()) {
+         planned.computeIfAbsent(this.home(key), c -> new ArrayList<>()).add(key);
+      }
+      if (!this.land.cleared.contains(this.name)) {
+         this.fell(jobs, opened);
+         jobs.add(() -> {
+            this.land.cleared.add(this.name);
+            this.land.setDirty();
+         });
+      }
+      for (List<Long> keys : opened.values()) {
+         for (int i = 0; i < keys.size(); i += 64) {
+            List<Long> some = keys.subList(i, Math.min(i + 64, keys.size()));
+            jobs.add(() -> some.forEach(this::empty));
          }
       }
-      List<Long> order = new ArrayList<>(this.plan.keySet());
-      order.sort(java.util.Comparator.<Long>comparingInt(BlockPos::getY).thenComparing(java.util.Comparator.naturalOrder()));
       List<BlockPos> shaped = new ArrayList<>();
-      for (long key : order) {
-         BlockState s = this.plan.get(key);
-         p.set(this.o.getX() + BlockPos.getX(key), this.o.getY() + BlockPos.getY(key), this.o.getZ() + BlockPos.getZ(key));
-         if (this.level.getBlockState(p) != s) {
-            net.minecraft.world.Clearable.tryClear(this.level.getBlockEntity(p));
-            this.level.setBlock(p, s, QUIET);
+      for (List<Long> keys : planned.values()) {
+         keys.sort(java.util.Comparator.<Long>comparingInt(BlockPos::getY).thenComparing(java.util.Comparator.naturalOrder()));
+         for (int i = 0; i < keys.size(); i += 400) {
+            List<Long> some = keys.subList(i, Math.min(i + 400, keys.size()));
+            jobs.add(() -> some.forEach(this::put));
          }
-         if (joins(s)) {
-            shaped.add(p.immutable());
+         for (long key : keys) {
+            if (joins(this.plan.get(key))) {
+               shaped.add(new BlockPos(this.o.getX() + BlockPos.getX(key), this.o.getY() + BlockPos.getY(key), this.o.getZ() + BlockPos.getZ(key)));
+            }
          }
       }
       // stairs turn their corners first, for what fences and panes hold on to depends on that
       for (int pass = 0; pass < 3; pass++) {
-         for (BlockPos at : shaped) {
-            BlockState s = this.level.getBlockState(at);
-            if (s.getBlock() instanceof StairBlock != (pass == 0) || !joins(s)) {
-               continue;
-            }
-            BlockState to = Block.updateFromNeighbourShapes(s, this.level, at);
-            if (to != s && !to.isAir()) {
-               this.level.setBlock(at, to, QUIET);
+         boolean first = pass == 0;
+         for (int i = 0; i < shaped.size(); i += 300) {
+            List<BlockPos> some = shaped.subList(i, Math.min(i + 300, shaped.size()));
+            jobs.add(() -> some.forEach(at -> this.join(at, first)));
+         }
+      }
+      jobs.add(this::names);
+      return jobs;
+   }
+
+   private long home(long key) {
+      return net.minecraft.world.level.ChunkPos.asLong(this.o.getX() + BlockPos.getX(key) >> 4, this.o.getZ() + BlockPos.getZ(key) >> 4);
+   }
+
+   private void empty(long key) {
+      int x = BlockPos.getX(key), z = BlockPos.getZ(key), from = this.open.get(key);
+      BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+      for (int y = this.level.getHeight(Heightmap.Types.WORLD_SURFACE, this.o.getX() + x, this.o.getZ() + z) - this.o.getY(); y >= from; y--) {
+         if (!this.plan.containsKey(key(x, y, z))) {
+            p.set(this.o.getX() + x, this.o.getY() + y, this.o.getZ() + z);
+            if (!this.level.getBlockState(p).isAir()) {
+               this.level.setBlock(p, AIR, QUIET);
             }
          }
       }
+   }
+
+   private void put(long key) {
+      BlockState s = this.plan.get(key);
+      BlockPos p = new BlockPos(this.o.getX() + BlockPos.getX(key), this.o.getY() + BlockPos.getY(key), this.o.getZ() + BlockPos.getZ(key));
+      if (this.level.getBlockState(p) != s) {
+         net.minecraft.world.Clearable.tryClear(this.level.getBlockEntity(p));
+         this.level.setBlock(p, s, QUIET);
+      }
+   }
+
+   private void join(BlockPos at, boolean stairs) {
+      BlockState s = this.level.getBlockState(at);
+      if (s.getBlock() instanceof StairBlock != stairs || !joins(s)) {
+         return;
+      }
+      BlockState to = Block.updateFromNeighbourShapes(s, this.level, at);
+      if (to != s && !to.isAir()) {
+         this.level.setBlock(at, to, QUIET);
+      }
+   }
+
+   private void names() {
       this.words.forEach((at, lines) -> {
          if (this.level.getBlockEntity(at.offset(this.o)) instanceof SignBlockEntity sign) {
             SignText text = new SignText();

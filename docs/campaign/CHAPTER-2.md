@@ -126,7 +126,7 @@ Tess sees nothing of it: *"What? Where? It was there all along, wasn't it?"* **I
 > **Greer:** Good evening. We've nearly met.
 
 ## 6. Grey coats
-*Her camp, outside the ring of houses, by the road: three grey tents, a fire, a pot, lamps in the bare trees.* Two people sit there and make room at once: **the ploughman,** fifty, slow and kind, and **the lace girl,** who laughs at everything. They can hear it too.
+*Her camp, outside the ring of houses, by the road: three pale tents with grey flaps (a ridge, a round one, a wing of cloth), a fire, a pot, lamps in the bare trees.* Two people sit there and make room at once: **the ploughman,** fifty, slow and kind, and **the lace girl,** who laughs at everything. They can hear it too.
 
 > **Greer:** Greer Averill. This is what I do. I go about and look for people who've started listening to nothing.
 - How did you know about me?
@@ -306,12 +306,20 @@ In the square:
 | Straw people, the Lodger, its fight, the thrown plate | Built, with models of their own |
 | Wat, the ploughman, the lace girl, the toll man as doorman | Built: skins; Greer is the one of `people/` |
 | All eleven scenes, both answers of scene 10 | Built (`Chapter2Scenes.java`, `talk/c2_*.json`, `steps/chapter2.json`) |
-| The three side stories | Built (`Chapter2Sides.java`); no marks on the map yet |
-| The land made ahead of time (`Chapter2Ahead.java`), a few chunks at a time from the Ruddock fight on | Built; in one go it stops the game for about three minutes. Even so the first building took 27 s in the dark, and a fresh world stood still for 82 s once (cause not found) |
+| The three side stories | Built (`Chapter2Sides.java`), each with a gold mark and a line once it is taken up |
+| The land made ahead of time (`Chapter2Ahead.java`), a few chunks at a time from the Ruddock fight on; then the village, 25 ms of every tick | Built; see "No standing still" below |
 | The ride of three days | A cut in black, then the last stretch is ridden |
 | New chimneys on Threescore's roofs, a schoolroom | **Only written.** The number is counted (`town.chimneys`), the town does not show it |
 | Ivo's cap on the nail by the post house | **Only written.** The hunter keeps the cap |
 | The dog fetched by Wat | Simplified: he trots to the barn |
 | Voices, music | **Only written** |
 
-To try it: `/campaign chapter2 show camp|loft|supper|stroke|bar`, `guests`, `clear`, `pose 0-12`, `fight`, `forget`. Test: `bash campaign/tools/tests.sh chapter2`. Pictures: `-Pviews=chapter2`.
+## No standing still
+Measured with a watcher that writes down where the server stands whenever a tick takes longer than half a second (`Chapter2Watch.java`, only in picture runs):
+- **The long ones (48 s and 19 s in the measured run, 82 s before) were not ours:** every 90 seconds the pack's Better Snowy Biomes changes biomes up to 256 blocks round every hunter, and waits for land that is only just being made. While a hunter is in this chapter, or its land is being made, that round is left out (`Chapter2Calm.java`); it comes back by itself after. The price: no snow comes or goes by that mod while somebody plays chapter 2.
+- **21 s and more were ours:** building read land that had been put away again. Now every chunk is read as it comes, held until the village stands, and the village goes up in about 900 small pieces.
+- **Skipping during the dark, or waiting longer than five minutes,** went on without the village and built it in one go (60 s). That wait can no longer be skipped and does not give up; the goal line then says that the road is long.
+- New land, the same way each time (a hunter put at the plank in a world just made): longest tick while the land is made 48.4 s before, 0.7 s after; then building 21.4 s before, pieces of at most 0.11 s after. Making it takes 107 to 217 s, as busy as the PC is.
+- What is left: ticks of 1.4 to 1.5 s just after arriving, the game's own (a trial vault near new land asks for the land beside it; 5.8 s at worst in earlier runs, before the hunter's own land went first), and the first round of Better Snowy Biomes when a new world opens (1.6 to 6.4 s), before this chapter has a say.
+
+To try it: `/campaign chapter2 show camp|loft|supper|stroke|bar`, `guests`, `clear`, `pose 0-12`, `fight`, `forget`. Test: `bash campaign/tools/tests.sh chapter2`. Pictures: `-Pviews=chapter2`. Both runs of the test on the real land, with the real Threescore: `-Pviews=chapter2land -Pdir=land`.
