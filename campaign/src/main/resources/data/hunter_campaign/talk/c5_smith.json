@@ -1,0 +1,1 @@
+{"who": "A smith", "start": "a", "nodes": {"a": {"say": ["I make tent pegs. I used to make ploughs.", "You can't plough fog."], "answers": [{"say": "No, you can't."}]}}}

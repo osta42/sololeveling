@@ -1,0 +1,13 @@
+{"who": "Sella", "start": "two", "nodes": {
+  "two": {"say": [{"if": "!c5.sella", "say": "You came up the road? Is it cold, on the road? For somebody small?"}, {"if": "c5.sella", "say": "He eats well? You'd tell me. ...I lay one place now, and the other for the road."}], "answers": [
+    {"if": "!c5.sella", "say": "Why do you lay two places?", "to": "places"},
+    {"if": "!c5.sella,c2.wat=town", "say": "Wat is in Threescore. He's well.", "to": "town"}, {"if": "!c5.sella,c2.wat=greer", "say": "Wat went with Greer. He's well.", "to": "greer"},
+    {"if": "!c5.sella,!c2.wat", "say": "The road is quiet. Nobody small on it.", "to": "none"}, {"say": "Good evening."}]},
+  "places": {"say": ["One's for my boy. He stayed at home in Emptyfold. He said he couldn't hear it. I thought he was being stubborn."], "answers": [{"say": "Why haven't you gone back?", "to": "back"}]},
+  "back": {"say": ["Because every evening I call his name over the water. And it says \"Wat?\" So he must be in there. He must have got here before me."], "answers": [
+    {"if": "c2.wat=town", "say": "He's in Threescore. I've seen him.", "to": "town"}, {"if": "c2.wat=greer", "say": "He's with Greer. I've seen him.", "to": "greer"}, {"say": "Whose voice says it?", "to": "voice"}]},
+  "voice": {"say": ["...A woman's.", "...Mine. It's mine, isn't it?"], "answers": [{"say": "I think so.", "set": {"c5.sella": "later"}, "do": "c5.pay.sella"}]},
+  "town": {"say": ["In Threescore. He's... Did he have his coat?", "Then who have I been talking to?"], "answers": [{"say": "He had his coat.", "set": {"c5.sella": "told"}, "do": "c5.pay.sella"}]},
+  "greer": {"say": ["With strangers? Did he have his coat?", "Then who have I been talking to?"], "answers": [{"say": "He had his coat.", "set": {"c5.sella": "told"}, "do": "c5.pay.sella"}]},
+  "none": {"say": ["No. Well. He was always late for supper."], "answers": [{"say": "Why do you lay two places?", "to": "places"}, {"say": "Good evening."}]}
+}}

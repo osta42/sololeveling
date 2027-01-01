@@ -1,0 +1,4 @@
+{"who": "Tess", "start": "me", "nodes": {
+  "me": {"say": ["...That's me. That's MY VOICE. I haven't said a word."], "answers": [{"say": "Stay here. I'll get him.", "to": "hit"}, {"say": "What is that?", "to": "hit"}]},
+  "hit": {"say": ["I'll shoot at whatever glows, and I won't make a sound. So if you hear me out there, it isn't me.", "Hit it."], "answers": [{"say": "(Go out on the causeway.)", "set": {"c5.voice": "yes"}}]}
+}}

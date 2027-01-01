@@ -1,0 +1,6 @@
+{"who": "The girl who knits", "start": "soup", "nodes": {
+  "soup": {"say": [{"if": "!c5.soup", "say": "Move up, there's soup! Sit, sit. Feet over the edge, everybody does."}, {"if": "c5.soup", "say": "Back again? There's always room over the edge."}, "We sit here so that somebody's there when it opens."], "answers": [{"say": "What's that in the water?", "to": "water"}, {"say": "Don't you get cold?", "to": "cold"}, {"say": "(Hand out the bowls.)", "set": {"c5.soup": "yes"}}]},
+  "water": {"who": "The carpenter", "say": ["A cowbell. A boot. Not ours. We've never kept a cow."], "answers": [{"say": "And nobody wonders?", "to": "wonder"}]},
+  "wonder": {"who": "The old man", "say": ["We all wonder, son. We just do it one at a time."], "answers": [{"say": "(Hand out the bowls.)", "set": {"c5.soup": "yes"}}]},
+  "cold": {"say": ["I knit. This is the eleventh blanket. It was going to be a sock."], "answers": [{"say": "(Hand out the bowls.)", "set": {"c5.soup": "yes"}}]}
+}}

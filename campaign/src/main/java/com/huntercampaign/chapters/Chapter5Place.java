@@ -21,8 +21,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 final class Chapter5Place {
    /** Where the causeway leaves the shore in the land of seed 3220: on the line of the old king's road, which goes on behind the fog. */
    static final BlockPos LAND = new BlockPos(-3108, 0, -52);
-   /** For a field or a picture: another place for it. */
-   static BlockPos origin;
+
+
    /** The causeway: how long, how far to each side; where the water's floor lies at its deepest. */
    static final int LONG = 84, HALF = 3, DEEP = 4, MERE = 34;
    /** The bays: how far along, and to which side. */
@@ -39,7 +39,7 @@ final class Chapter5Place {
 
    /** The ground's top block where the causeway begins. */
    static BlockPos middle(ServerLevel level) {
-      BlockPos at = origin != null ? origin : LAND;
+      BlockPos at = Chapter5Ground.flat(level) ? com.huntercampaign.Fields.origin("chapter5") : LAND;
       Chapter5Ground ground = Chapter5Ground.of(level);
       if (ground.zero == null) {
          List<Integer> all = new ArrayList<>();

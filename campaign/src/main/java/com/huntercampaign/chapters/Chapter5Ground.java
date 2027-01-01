@@ -23,6 +23,9 @@ final class Chapter5Ground extends SavedData {
    }
 
    int height(ServerLevel level, int x, int z) {
+      if (flat(level)) {
+         return com.huntercampaign.Fields.origin("chapter5").getY();
+      }
       return this.heights.computeIfAbsent(Chapter5Kit.column(x, z), key -> {
          this.setDirty();
          level.getChunk(x >> 4, z >> 4);
@@ -32,6 +35,11 @@ final class Chapter5Ground extends SavedData {
          }
          return p.getY();
       });
+   }
+
+   /** A flat test world: the field floats at the height every field has. */
+   static boolean flat(ServerLevel level) {
+      return level.getChunkSource().getGenerator() instanceof net.minecraft.world.level.levelgen.FlatLevelSource;
    }
 
    private static boolean ground(BlockState s) {

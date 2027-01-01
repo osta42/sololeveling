@@ -1,0 +1,9 @@
+{"who": "Maud", "start": "who", "nodes": {
+  "who": {"say": ["So who was that, all this time?"], "answers": [{"say": "(Look at Ivo.)", "to": "ivo"}]},
+  "ivo": {"who": "Ivo", "say": ["Nobody, Maud. It was us. It said us back. And I've known it since the first winter.", "...I don't know what comes now. You're the one who goes through walls. Say something."], "answers": [{"say": "Come home, Ivo.", "to": "home"}, {"say": "It's for you to say. We won't drag you.", "to": "stays"}, {"if": "c5.heard", "say": "What do you want, Ivo?", "to": "want"}]},
+  "home": {"who": "Ivo", "say": ["...All right. Yes. If you ask me to. Maud, the ladle. You stir it to the left."], "answers": [{"say": "We'll see you there.", "set": {"ivo.end": "home"}}, {"say": "Wait. Let me think.", "to": "ivo"}]},
+  "stays": {"who": "Ivo", "say": ["Then I'll make breakfast. They've just lost a good deal. Somebody ought to be here when they wake up properly."], "answers": [{"say": "Then stay, and know why.", "set": {"ivo.end": "stays"}}, {"say": "Wait. Let me think.", "to": "ivo"}]},
+  "want": {"who": "Ivo", "say": ["What do I... Nobody asks that. They ask what there is.", "I want them to have supper at their own tables. I asked them to get up. I want to be the one who asks them to go home."], "answers": [{"say": "Then ask them.", "set": {"ivo.end": "leads"}}, {"say": "Wait. Let me think.", "to": "ivo"}]}
+}, "passing": {
+  "hello": ["Hello?"]
+}}

@@ -32,7 +32,7 @@ final class Chapter5Air {
          hushed = air.hush() ? air.ticks() : 0;
       };
       NeoForge.EVENT_BUS.addListener(Chapter5Air::tick);
-      NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Chapter5Air::fog);
+      NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Chapter5Air::thick);
       NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Chapter5Air::color);
       NeoForge.EVENT_BUS.addListener((PlaySoundEvent event) -> {
          if (hushed > 0 && event.getSound() != null && event.getSound().getSource() != net.minecraft.sounds.SoundSource.MASTER) {
@@ -90,7 +90,7 @@ final class Chapter5Air {
       return Mth.clamp((level.getSkyDarken(partial) - 0.2F) / 0.8F, 0.0F, 1.0F);
    }
 
-   private static void fog(ViewportEvent.RenderFog event) {
+   private static void thick(ViewportEvent.RenderFog event) {
       float f = fog((float)event.getPartialTick());
       if (f < 0.01F || event.getCamera().getFluidInCamera() != FogType.NONE) {
          return;
