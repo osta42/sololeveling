@@ -314,9 +314,7 @@ public final class MapMaker {
                ChunkPos mid = new ChunkPos(BlockPos.containing(by.get(i - 1).lerp(by.get(i), n / (double)Math.max(1, steps))));
                for (int x = -ROUND - 2; x <= ROUND + 2; x++) {
                   for (int z = -ROUND - 2; z <= ROUND + 2; z++) {
-                     if (x * x + z * z <= (ROUND + 2) * (ROUND + 2)) {
-                        way.add(new ChunkPos(mid.x + x, mid.z + z));
-                     }
+                     way.add(new ChunkPos(mid.x + x, mid.z + z)); // square, as the view is
                   }
                }
             }
