@@ -325,7 +325,7 @@ final class Chapter4Later {
                Company.fetch(p.hunter, Company.tess(p.hunter));
             }
          }
-         trophy(p, broken);
+         trophy(p.level(), p.story(), broken);
       });
       s.sky(12300L, 1, 12000L, 13500L).pause(70);
       s.when("c4.end=broken", w -> w.say("tess", "c4_home", "count5"));
@@ -353,12 +353,11 @@ final class Chapter4Later {
    }
 
    /** What was brought home lies by the smithy: shards under a cloth, or a tongue of iron on a rope. */
-   private static void trophy(Play p, boolean broken) {
-      if (!p.has("town.smithy")) {
+   static void trophy(ServerLevel level, com.huntercampaign.Story story, boolean broken) {
+      Spots.Spot at = Spots.get(level, "town.smithy");
+      if (at == null) {
          return;
       }
-      ServerLevel level = p.level();
-      Spots.Spot at = p.spot("town.smithy");
       BlockPos by = null;
       for (int i = 0; i < 24 && by == null; i++) { // the nearest free and level bit of ground that is in nobody's way
          double a = Math.toRadians(at.yaw() + 90.0 + i * 45.0), far = 3.0 + i / 8;
@@ -372,10 +371,10 @@ final class Chapter4Later {
          }
          by = free ? q : null;
       }
-      if (by == null || !p.story().get("c4.trophy").isEmpty()) {
+      if (by == null || !story.get("c4.trophy").isEmpty()) {
          return;
       }
-      p.story().set("c4.trophy", by.toShortString().replace(" ", ""));
+      story.set("c4.trophy", by.toShortString().replace(" ", ""));
       BlockState copper = Blocks.WAXED_COPPER_BLOCK.defaultBlockState(), cut = Blocks.WAXED_CUT_COPPER.defaultBlockState();
       BlockState[] what = broken ? new BlockState[] {copper, cut, Blocks.WAXED_CUT_COPPER_SLAB.defaultBlockState(), Blocks.WAXED_EXPOSED_COPPER.defaultBlockState(), Blocks.WAXED_CUT_COPPER_SLAB.defaultBlockState()}
          : new BlockState[] {Blocks.POLISHED_DEEPSLATE.defaultBlockState(), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), Blocks.POLISHED_BASALT.defaultBlockState()};

@@ -83,7 +83,8 @@ public final class Chapter4Test {
    private static Method wayOf;
    private static List<Vec3> way;
    private static Vec3 wayTo;
-   private static int wayAt, wayAge, duel;
+   private static int wayAt, wayAge, duel, doneFor, guards, turned;
+   private static String did = "";
 
    private Chapter4Test() {
    }
@@ -192,7 +193,7 @@ public final class Chapter4Test {
       List<String> faults = Talk.faults();
       faults.forEach(one -> Campaign.LOG.info("[field chapter4] talk: {}", one));
       check("the talks are whole", faults.stream().noneMatch(one -> one.contains("c4_")));
-      for (String to : List.of("yard.gate", "yard.sorting", "yard.book", "yard.floor", "yard.under", "yard.tap.1", "yard.tap.2", "yard.tap.3", "yard.tap.4", "yard.bellows.2", "yard.bellows.4", "yard.boy.2", "yard.table", "yard.pot", "yard.house.door", "yard.tips", "yard.tips.rest", "yard.cold",
+      for (String to : List.of("yard.look", "yard.gate", "yard.sorting", "yard.book", "yard.floor", "yard.under", "yard.tap.1", "yard.tap.2", "yard.tap.3", "yard.tap.4", "yard.bellows.2", "yard.bellows.4", "yard.boy.2", "yard.table", "yard.pot", "yard.house.door", "yard.tips", "yard.tips.rest", "yard.cold",
          "yard.cold.in", "yard.cold.arch", "yard.cold.middle", "yard.cold.tin", "yard.crane.rope", "yard.pin.tess", "yard.edge", "yard.wake")) {
          check("a way on foot from the road to " + to, way(Spots.get(level, "yard.way.start").at(), Spots.get(level, to).at(), 2.0) != null);
       }
@@ -249,7 +250,7 @@ public final class Chapter4Test {
       @SuppressWarnings("unchecked")
       Set<UUID> tested = (Set<UUID>)peek(null, Stage.class, "TESTED");
       tested.add(hunter.getUUID());
-      tick = inStep = talked = duel = 0;
+      tick = inStep = talked = duel = guards = turned = 0;
       step = "";
       way = null;
       SEEN.clear();
@@ -443,6 +444,10 @@ public final class Chapter4Test {
       }
       Vec3 mid = Spots.get(level, "yard.floor").at();
       look(she);
+      if (at == 1) {
+         parries(she, mid);
+         return;
+      }
       if (story.number("c4.falls") == 0) { // stands and takes it: how long does that last?
          if (she.distanceTo(hunter) > 6.0) {
             go(she.position(), 4.0);
@@ -484,6 +489,40 @@ public final class Chapter4Test {
          Vec3 off = then.subtract(mid).multiply(1.0, 0.0, 1.0);
          then = off.length() > 12.0 ? mid.add(off.normalize().scale(12.0)) : then;
          hunter.setPos(then.x, mid.y, then.z);
+      }
+   }
+
+   /** The other way to fight her: stands close, and turns her blows aside; three of four, as a hand does that is not a machine. */
+   private static void parries(Chapter4Greer she, Vec3 mid) {
+      String doing = she.doing();
+      doneFor = doing.equals(did) ? doneFor + 1 : 0;
+      did = doing;
+      BlockPos foot = BlockPos.containing(hunter.position()).below();
+      Vec3 from = hunter.position().subtract(she.position()).multiply(1.0, 0.0, 1.0);
+      from = from.lengthSqr() < 0.01 ? new Vec3(1.0, 0.0, 0.0) : from.normalize();
+      Vec3 to = null;
+      if (hot(foot)) {
+         to = hunter.position().add(from.yRot(1.57F));
+      } else if (Set.of("REEL", "OPEN", "TIRED").contains(doing)) {
+         to = she.position().add(from.scale(1.7));
+         if (inStep % 12 == 0 && she.distanceTo(hunter) < 2.6) {
+            hit(she, 0.05F);
+         }
+      } else if (she.distanceTo(hunter) > 5.0) {
+         to = she.position().add(from.scale(3.0));
+      }
+      if (doing.equals("LUNGE") && doneFor == 0 || Set.of("CUT", "BACKCUT", "THIRD").contains(doing) && doneFor == 5) {
+         if (++guards % 4 != 0 && com.sololeveling.Combat.parry(hunter)) {
+            turned++;
+         }
+      }
+      if (to != null) {
+         Vec3 by = to.subtract(hunter.position()), then = hunter.position().add(by.length() > 0.28 ? by.normalize().scale(0.28) : by), off = then.subtract(mid).multiply(1.0, 0.0, 1.0);
+         then = off.length() > 12.0 ? mid.add(off.normalize().scale(12.0)) : then;
+         hunter.setPos(then.x, mid.y, then.z);
+      }
+      if (duel % 600 == 0) {
+         Campaign.LOG.info("[field chapter4] parrying, after {} s: part {}, {} of {}, falls {}, {} blows met of {}", duel / 20, Story.of(hunter).get("c4.part"), (int)she.getHealth(), (int)she.getMaxHealth(), Story.of(hunter).number("c4.falls"), turned, guards);
       }
    }
 
@@ -601,6 +640,7 @@ public final class Chapter4Test {
       Story story = Story.of(hunter);
       check("the chapter is played to its end, level " + Sys.data(hunter).level + ", duel " + duel / 20 + " s with " + story.number("c4.falls") + " falls, all in " + tick / 1200 + " min", true);
       check("the road alone leads from level 43 to about 62: " + Sys.data(hunter).level, Sys.data(hunter).level >= 60 && Sys.data(hunter).level <= 66);
+      check(at == 0 ? "she walked everywhere she led to, set down " + Chapter4Body.setDown + " times" : "parried blows: " + turned + " tries of " + guards + ", her lunge turned aside: " + story.get("c4.parried"), at == 0 ? Chapter4Body.setDown == 0 : story.holds("c4.parried=yes"));
       said("c4_bellows", at, 0);
       check("the hat goes to " + story.get("c4.hat"), story.holds("c4.hat,c4.paid.wager"));
       check("its end is " + story.get("c4.end"), story.get("c4.end").equals(ENDS[at]));

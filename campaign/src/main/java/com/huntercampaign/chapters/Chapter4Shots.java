@@ -50,7 +50,8 @@ public final class Chapter4Shots {
    private static final List<View> VIEWS = new ArrayList<>();
    private static int titled, t, stood;
    private static boolean begun, done, land;
-   private static volatile boolean ready;
+   private static volatile boolean ready, up;
+   private static int walkShot;
 
    private Chapter4Shots() {
    }
@@ -86,7 +87,12 @@ public final class Chapter4Shots {
       view("4-above", 0, 72, 1, 180, 88, 6000, null);
       view("5-cradle", -24, 4, 12, -117, -14, 13000, null);
       view("6-fires", 12, 4, -14, 160, -4, 13500, null);
-      view("7-table", -42, 3, 14, -60, 8, 13300, one -> Chapter4Crew.go(one, Chapter4Crew.Do.TABLE));
+      view("-", -42, 4, 14, -60, 8, 13300, one -> Chapter4Crew.go(one, Chapter4Crew.Do.TABLE));
+      for (int i = 0; i < 4; i++) {
+         view("-", -42, 4, 14, -60, 8, 13300, null);
+      }
+      view("7-table", -41.5, 3.4, 13.5, -52, 14, 13300, one -> greer(one, -22.5, 0.5, 20, 90, Stance.STAND, false, false));
+      view("35-supper", -27, 2.9, 24.5, 128, 14, 13600, null);
       view("8-heap", -24, 4, -4, 125, 8, 12000, null);
       view("9-house", -20, 9, -22, 145, 0, 14500, null);
       view("10-cold", 61, -1, -7, -112, 8, 18000, one -> {
@@ -98,6 +104,23 @@ public final class Chapter4Shots {
          beast.setYHeadRot(75.0F);
       });
       view("11-moulds", 52, 2.5, 4, -35, 18, 18000, null);
+      view("23-tents", -33, 4.5, 22, -35, 12, 11500, one -> Chapter4Crew.go(one, Chapter4Crew.Do.WORK));
+      view("24-bell", -36, 3.5, 12, 50, 6, 11500, null);
+      view("25-hut", -38, 3.0, 1, 125, 4, 11500, null);
+      view("26-awning", -24, 3.6, -3, 135, 6, 11500, null);
+      view("27-sail", -18, 3.2, 17, -25, 6, 11500, null);
+      view("28-inside", -20, 1.9, 37, 180, 8, 12500, null);
+      view("29-look", 0, 0, 0, 0, 0, 12600, one -> beside(one, "look", -0.5, 0.05, 0, -82, 14));
+      view("30-stage", 0, 0, 0, 0, 0, 11500, one -> beside(one, "look", -12, 1, 14, -130, 4));
+      if (land) {
+         view("31-bend1", 0, 0, 0, 0, 0, 11000, one -> bend(one, 1, 9));
+         view("32-bend2", 0, 0, 0, 0, 0, 11000, one -> bend(one, 2, 9));
+         view("33-slope", 0, 0, 0, 0, 0, 11000, one -> beside(one, "way.end", -22, 26, 0, -88, 12));
+         view("34-cart", 0, 0, 0, 0, 0, 11000, one -> {
+            Vec3 at = Chapter4Road.up(one.serverLevel()).get(Chapter4Road.up(one.serverLevel()).size() / 2 - 18);
+            one.teleportTo(one.serverLevel(), at.x, at.y + 1.0, at.z, Set.of(), 90, 10);
+         });
+      }
       view("12-road", 0, 0, 0, 0, 0, 11000, one -> beside(one, "way.start", -8, 6, -3, -80, 14));
       view("22-climb", 0, 0, 0, 0, 0, 11000, one -> beside(one, "way.end", -14, 16, -10, -75, 4));
       view("13-clinkers", -18, 1.9, 5, -165, 14, 12800, one -> {
@@ -122,7 +145,23 @@ public final class Chapter4Shots {
          Chapter4Crew.go(one, Chapter4Crew.Do.ROUND);
          greer(one, -14.5, 1, 0, 75, Stance.READY, false, true);
       });
+      view("36-night", -3, 3.4, -11, -12, 10, 18000, one -> {
+         cast(one, Chapter4Works.BARE, 3, 7);
+         Chapter4Slag.clear(one, "");
+         double[][] at = {{-6, -4.5, 150}, {-1, -4, 200}, {1.5, -7, 120}, {-9, -8, -100}};
+         for (int i = 0; i < at.length; i++) {
+            Chapter4Clinker c = Chapter4Slag.make(Chapter4.CLINKER.get(), one, Vec3.atBottomCenterOf(Chapter4Yard.zero(one.serverLevel())).add(at[i][0], 1, at[i][1]), "shot", 54, false);
+            c.setNoAi(true);
+            c.pose(new int[] {Chapter4Slag.GLOW, Chapter4Slag.WALK, Chapter4Slag.SOFT, Chapter4Slag.WALK}[i]);
+            c.setYRot((float)at[i][2]);
+            c.setYBodyRot((float)at[i][2]);
+            c.setYHeadRot((float)at[i][2]);
+         }
+         greer(one, -4, 1, -6.5, -25, Stance.LUNGE, false, true);
+      });
+      view("37-night-high", -22, 9, -14, -65, 22, 18000, null);
       view("17-pour", -24, 6, 16, -125, 4, 18000, one -> {
+         Chapter4Slag.clear(one, "");
          Chapter4Greer.away(one);
          cast(one, Chapter4Works.BARE, 4, 15);
       });
@@ -133,6 +172,102 @@ public final class Chapter4Shots {
          Chapter4Crew.go(one, Chapter4Crew.Do.HUSHED);
       });
       view("21-silent", -24, 6, 12, -115, 0, 2500, one -> cast(one, Chapter4Works.SILENT, 0, 0));
+      if (!land) {
+         home();
+      }
+   }
+
+   private static void bend(ServerPlayer one, int i, double far) {
+      Spots.Spot at = Spots.get(one.serverLevel(), "yard.bend." + i);
+      if (at != null) {
+         double out = at.yaw() == 0.0F ? 1 : -1;
+         one.teleportTo(one.serverLevel(), at.at().x - 2, at.at().y + 2.6, at.at().z - out * 5, Set.of(), (float)(at.yaw() - out * 12), 10);
+      }
+   }
+
+   /** The homecoming: the town stands on a field of its own, as TownShots has it. */
+   private static void home() {
+      view("-", 0, 40, 0, 0, 60, 12300, one -> {
+         Chapter4Greer.away(one);
+         com.huntercampaign.places.Town.origin = new BlockPos(3000, 0, 3000);
+         com.huntercampaign.places.Places.ALL.get("town").build(one.serverLevel());
+         com.huntercampaign.places.Places.ALL.get("road").build(one.serverLevel());
+         com.huntercampaign.Story.of(one).set("c4.trophy", "");
+         com.huntercampaign.Story.of(one).set("c4.end", "broken");
+         com.huntercampaign.Steps.jump(one, "c4_home");
+      });
+      waits("road.hill", 0.1, 4);
+      view("38-hill", 0, 0, 0, 0, 0, 12300, one -> from(one, "road.hill", 0.1));
+      waits("town.smithy", 6.0, 4);
+      view("39-smithy", 0, 0, 0, 0, 0, 12900, one -> from(one, "town.smithy", 5.0));
+      view("40-trophy", 0, 0, 0, 0, 0, 12900, one -> {
+         String[] p = com.huntercampaign.Story.of(one).get("c4.trophy").split(",");
+         if (p.length == 3) {
+            one.teleportTo(one.serverLevel(), Integer.parseInt(p[0]) + 4, Integer.parseInt(p[1]) + 1.4, Integer.parseInt(p[2]) + 4, Set.of(), 135, 24);
+         }
+      });
+      waits("town.smithy", 5.0, 3);
+      waits("town.bellpost", 4.5, 2);
+      view("42-osbert", 0, 0, 0, 0, 0, 13300, one -> from(one, "town.bellpost", 4.5));
+      waits("town.square", 5.0, 3);
+      view("41-square", 0, 0, 0, 0, 0, 14400, one -> from(one, "town.square", 5.0));
+   }
+
+   private static void waits(String spot, double far, int times) {
+      for (int i = 0; i < times; i++) {
+         view("-", 0, 0, 0, 0, 0, 12500, one -> from(one, spot, far));
+      }
+   }
+
+   /** From so far before who stands at this place, looking at them; from nought: as they look themselves. */
+   private static void from(ServerPlayer one, String spot, double far) {
+      Spots.Spot at = Spots.get(one.serverLevel(), spot);
+      Vec3 to = at.at().add(Vec3.directionFromRotation(0.0F, at.yaw()).scale(far));
+      one.teleportTo(one.serverLevel(), to.x, to.y + 0.3, to.z, Set.of(), far < 1.0 ? at.yaw() : at.yaw() + 180.0F, 4.0F);
+   }
+
+   // ---------------------------------------------------------------- the walk up, on the real land
+
+   private static int walked, late;
+   private static double most, mean;
+   private static List<Vec3> road;
+   private static double gone;
+
+   /** The third scene is begun at the cutting, and the hunter runs up the road as fast as legs go: where is she meanwhile? */
+   private static boolean walk(ServerLevel level, ServerPlayer one) {
+      if (walked++ == 0) {
+         one.getAbilities().flying = false;
+         one.onUpdateAbilities();
+         level.setDayTime(11500L);
+         road = Chapter4Road.up(level);
+         Vec3 at = Spots.get(level, "yard.way.end").at();
+         one.teleportTo(level, at.x, at.y, at.z, Set.of(), -90, 0);
+         Chapter4Greer.away(one);
+         Chapter4Body.setDown = 0;
+         com.huntercampaign.Steps.jump(one, "c4_yard");
+         return false;
+      }
+      Chapter4Greer she = Chapter4Greer.of(one);
+      if (walked < 60 || she == null) {
+         return walked > 400;
+      }
+      gone += walked < 260 || walked > 520 ? 0.28 : 0.215; // runs, walks for a while, runs again
+      int i = Math.min((int)gone, road.size() - 1);
+      Vec3 p = road.get(i), q = road.get(Math.min(i + 1, road.size() - 1)), here = p.add(q.subtract(p).scale(gone - (int)gone > 1 ? 1 : gone % 1.0));
+      Vec3 to = she.position().subtract(here);
+      one.connection.teleport(here.x, here.y + 0.02, here.z, (float)Math.toDegrees(Math.atan2(to.z, to.x)) - 90.0F, 6.0F);
+      double far = she.distanceTo(one);
+      most = Math.max(most, far);
+      mean += far;
+      late += i < road.size() - 1 && she.position().distanceTo(road.getLast()) > here.distanceTo(road.getLast()) + 1.5 ? 1 : 0;
+      if (walked % 40 == 0) {
+         Campaign.LOG.info("[chapter4 shots] walk {}: hunter at step {} of {}, greer {} away, {} to go, set down {}", walked, i, road.size(), (int)far, (int)she.position().distanceTo(road.getLast()), Chapter4Body.setDown);
+      }
+      if (gone > road.size() + 12 && she.there() || walked > 2400) {
+         Campaign.LOG.info("[chapter4 shots] the walk is over after {} ticks: {} away at most, {} on the middle, behind the hunter for {} ticks, set down {} times, she stands {} from the stage", walked, (int)most, Math.round(mean / walked * 10) / 10.0, late, Chapter4Body.setDown, Math.round(she.position().distanceTo(road.getLast()) * 10) / 10.0);
+         return true;
+      }
+      return false;
    }
 
    @SubscribeEvent
@@ -206,6 +341,16 @@ public final class Chapter4Shots {
       if (t < WAIT) {
          return;
       }
+      if (i >= VIEWS.size() && land && !up) {
+         if (!server.isCurrentlySaving()) {
+            server.execute(() -> up = up || walk(level, server.getPlayerList().getPlayers().getFirst()));
+         }
+         if (t % 100 == 0) {
+            String name = "chapter4-land-walk-" + walkShot++ + ".png";
+            Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[chapter4 shots] {}", name));
+         }
+         return;
+      }
       if (i >= VIEWS.size()) {
          done = true;
          Campaign.LOG.info("[chapter4 shots] done");
@@ -231,7 +376,7 @@ public final class Chapter4Shots {
             }
          });
       }
-      if (phase == 75) {
+      if (phase == 75 && !view.name.equals("-")) {
          String name = "chapter4-" + (land ? "land-" : "flat-") + view.name + ".png";
          Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[chapter4 shots] {}", name));
       }

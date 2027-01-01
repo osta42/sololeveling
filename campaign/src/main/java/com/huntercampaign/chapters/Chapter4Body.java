@@ -3,6 +3,7 @@ package com.huntercampaign.chapters;
 import com.huntercampaign.people.Posed;
 import com.huntercampaign.people.Stance;
 import com.huntercampaign.places.Spots;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -44,6 +45,8 @@ abstract class Chapter4Body extends PathfinderMob implements Posed {
    private Stance then = Stance.STAND;
    private Entity eyesOn;
    private int again, stuck;
+   private List<Vec3> by = List.of();
+   private int step;
 
    Chapter4Body(EntityType<? extends Chapter4Body> type, Level level) {
       super(type, level);
@@ -162,6 +165,7 @@ abstract class Chapter4Body extends PathfinderMob implements Posed {
 
    final void walk(Vec3 at, float yaw, double pace, Stance then) {
       this.rise();
+      this.by = List.of();
       this.to = at;
       this.facing = yaw;
       this.pace = pace;
@@ -173,6 +177,22 @@ abstract class Chapter4Body extends PathfinderMob implements Posed {
       if (this.stance() != Stance.CARRY || then != Stance.CARRY) {
          this.quietly(then == Stance.CARRY ? Stance.CARRY : Stance.STAND);
       }
+   }
+
+   /** Along a way that is known step by step, from wherever on it is nearest. */
+   final void walk(List<Vec3> way, Spots.Spot end, double pace) {
+      this.walk(end, pace);
+      this.by = way;
+      this.step = 0;
+      for (int i = 1; i < way.size(); i++) {
+         if (way.get(i).distanceToSqr(this.position()) <= way.get(this.step).distanceToSqr(this.position())) {
+            this.step = i;
+         }
+      }
+   }
+
+   final void pace(double pace) {
+      this.pace = pace;
    }
 
    final void walk(Spots.Spot spot, double pace) {
@@ -218,6 +238,9 @@ abstract class Chapter4Body extends PathfinderMob implements Posed {
       }
    }
 
+   /** How often one of them had to be set down where they should have walked to. */
+   static int setDown;
+
    final boolean there() {
       return this.to == null;
    }
@@ -232,13 +255,14 @@ abstract class Chapter4Body extends PathfinderMob implements Posed {
       BlockPos p = this.blockPosition();
       for (BlockPos q : new BlockPos[] {p, p.below()}) {
          BlockState state = this.level().getBlockState(q);
-         if (state.getBlock() instanceof StairBlock) {
+         if (state.getBlock() instanceof StairBlock || state.is(net.minecraft.tags.BlockTags.SLABS) && state.getValue(net.minecraft.world.level.block.SlabBlock.TYPE) == net.minecraft.world.level.block.state.properties.SlabType.BOTTOM) {
             if (this.stood == null) {
                this.stood = this.position();
             }
             this.setNoGravity(true);
             this.setDeltaMovement(Vec3.ZERO);
             this.setPos(q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5);
+            this.turned(this.facing); // to the table, not the way one came
             return;
          }
       }
@@ -278,7 +302,14 @@ abstract class Chapter4Body extends PathfinderMob implements Posed {
             this.hold(this.then);
             return;
          }
-         if (flat < 1.5 && dy < 1.4) {
+         while (this.step < this.by.size() && this.by.get(this.step).subtract(this.position()).horizontalDistance() < 0.75 && Math.abs(this.by.get(this.step).y - this.getY()) < 1.6) {
+            this.step++;
+         }
+         Vec3 next = this.step < this.by.size() ? this.by.get(this.step) : null;
+         if (next != null) {
+            this.getNavigation().stop();
+            this.getMoveControl().setWantedPosition(next.x, next.y, next.z, speed);
+         } else if (flat < 1.5 && dy < 1.4) {
             this.getNavigation().stop();
             this.getMoveControl().setWantedPosition(this.to.x, this.to.y, this.to.z, speed);
          } else if (--this.again <= 0) {
@@ -289,7 +320,12 @@ abstract class Chapter4Body extends PathfinderMob implements Posed {
             this.stuck = this.was != null && this.was.distanceToSqr(this.position()) < 0.16 ? this.stuck + 1 : Math.max(0, this.stuck - 1);
             this.was = this.position();
             if (this.stuck >= 4) {
-               this.teleportTo(this.to.x, this.to.y, this.to.z);
+               Vec3 there = next == null ? this.to : next;
+               this.teleportTo(there.x, there.y, there.z);
+               this.stuck = 0;
+               if (next == null) {
+                  setDown++;
+               }
             }
          }
          return;

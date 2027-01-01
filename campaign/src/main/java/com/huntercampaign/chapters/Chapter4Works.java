@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.phys.Vec3;
 
 /** What stands in the Casting Yard: the cradle and what hangs in it, four furnaces and their runs, the round floor, the camp, the heap, the house on the ledge, and the old foundry in the hill. */
 final class Chapter4Works extends Chapter4Shape {
@@ -20,6 +21,7 @@ final class Chapter4Works extends Chapter4Shape {
    private static final double[] PROFILE = {9.3, 9.0, 8.4, 7.8, 7.3, 6.9, 6.6, 6.35, 6.15, 6.0, 5.85, 5.7, 5.5, 5.1, 4.3, 3.0};
    static final int FOOT = 5, BEAM = 31;
    final int stage, glow;
+   final Chapter4Cloth cloth = new Chapter4Cloth();
    /** Which furnaces have run: bits 0 to 3. */
    final int runs;
 
@@ -44,6 +46,7 @@ final class Chapter4Works extends Chapter4Shape {
       this.house();
       this.timber();
       this.gate();
+      this.lookout();
       this.foundry();
       this.lamps();
       this.glows();
@@ -500,24 +503,36 @@ final class Chapter4Works extends Chapter4Shape {
       this.box(-32, 1, -11, -28, 1, -11, top(Blocks.SPRUCE_SLAB));
       this.set(-32, 2, -11, Blocks.CAULDRON);
       this.set(-30, 2, -11, Blocks.LANTERN);
-      this.awning(-33, -14, -27, -9, 4, Blocks.RED_WOOL, Blocks.WHITE_WOOL);
+      this.awning(-33.0, -14.0, -26.0, -8.2, S, 4.7, 3.9, Blocks.RED_WOOL, Blocks.WHITE_WOOL);
       // the book, by the foot of the road, under a small roof of its own
       this.set(-42, 1, 7, facing(Blocks.LECTERN, N));
-      this.awning(-44, 5, -40, 9, 4, Blocks.BLUE_WOOL, Blocks.LIGHT_GRAY_WOOL);
+      this.awning(-44.0, 4.6, -39.0, 9.6, N, 4.6, 3.8, Blocks.BLUE_WOOL, Blocks.WHITE_WOOL);
    }
 
-   private void awning(int u0, int v0, int u1, int v1, int h, Block one, Block two) {
-      for (int u : new int[] {u0, u1}) {
-         for (int v : new int[] {v0, v1}) {
-            for (int at = 1; at < h; at++) {
-               this.set(u, at, v, Blocks.SPRUCE_FENCE);
-            }
-         }
+   /** A striped cloth on four poles, higher at the back, with a scalloped edge in front. */
+   private void awning(double u0, double v0, double u1, double v1, Direction front, double high, double low, Block one, Block two) {
+      boolean north = front.getAxis() == Direction.Axis.Z;
+      boolean plus = front.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+      double long_ = north ? v1 - v0 : u1 - u0, wide = north ? u1 - u0 : v1 - v0;
+      int n = (int)Math.round(long_ / 1.15), stripes = (int)Math.round(wide);
+      Vec3 along = north ? new Vec3(wide, 0, 0) : new Vec3(0, 0, wide), out = new Vec3(front.getStepX(), 0, front.getStepZ());
+      Vec3 back = north ? new Vec3(u0, high, plus ? v0 : v1) : new Vec3(plus ? u0 : u1, high, v0);
+      Vec3[] line = new Vec3[n + 1];
+      for (int i = 0; i <= n; i++) {
+         double t = i / (double)n;
+         line[i] = back.add(out.scale(long_ * t)).add(0.0, (low - high) * t - 0.28 * Math.sin(Math.PI * t), 0.0);
       }
-      for (int u = u0; u <= u1; u++) {
-         for (int v = v0; v <= v1; v++) {
-            this.set(u, h, v, Math.floorMod(u, 2) == 0 ? one : two);
-         }
+      this.cloth.cloth(line, along, stripes, 0.0, one, two);
+      Vec3 half = along.scale(0.5 / stripes);
+      for (int i = 0; i < stripes * 2; i++) { // the edge
+         this.cloth.sheet(line[n].add(half.scale(i + 0.06)), half.scale(0.88), new Vec3(0, i % 2 == 0 ? -0.42 : -0.3, 0).add(out.scale(0.05)), i / 2 % 2 == 0 ? one : two);
+      }
+      for (double side : new double[] {0.02, 0.98}) {
+         Vec3 b = line[0].add(along.scale(side)), f = line[n].add(along.scale(side));
+         this.cloth.pole(new Vec3(b.x, 1.0, b.z), b.add(0, 0.35, 0), 0.17, Blocks.STRIPPED_SPRUCE_LOG);
+         this.cloth.pole(new Vec3(f.x, 1.0, f.z), f.add(0, 0.35, 0), 0.17, Blocks.STRIPPED_SPRUCE_LOG);
+         Vec3 off = along.normalize().scale(side < 0.5 ? -0.9 : 0.9);
+         this.cloth.stay(f, new Vec3(f.x, 1.0, f.z).add(off).add(out.scale(0.7)));
       }
    }
 
@@ -527,8 +542,8 @@ final class Chapter4Works extends Chapter4Shape {
       // the long table: u -38 to -24, at v 20
       for (int u = -38; u <= -24; u++) {
          this.set(u, 1, 20, top(Blocks.SPRUCE_SLAB));
-         this.set(u, 1, 18, stair(Blocks.SPRUCE_STAIRS, N));
-         this.set(u, 1, 22, stair(Blocks.SPRUCE_STAIRS, S));
+         this.set(u, 1, 18, Blocks.SPRUCE_SLAB);
+         this.set(u, 1, 22, Blocks.SPRUCE_SLAB);
          if (u % 5 == 0) {
             this.set(u, 2, 20, Blocks.LANTERN);
          } else if (chance(u, 2, 20, 111) > 0.55) {
@@ -552,37 +567,26 @@ final class Chapter4Works extends Chapter4Shape {
       }
       this.set(-43, 1, 25, Blocks.BARREL);
       this.set(-42, 1, 25, Blocks.CRAFTING_TABLE);
-      // huts along the southern and western foot of the cliffs
-      int[][] huts = {{-20, 34, 0}, {-29, 33, 1}, {-45, 17, 2}, {-47, -6, 3}, {-15, 24, 4}};
-      Block[] cloth = {Blocks.ORANGE_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.YELLOW_WOOL, Blocks.GREEN_WOOL, Blocks.PINK_WOOL};
-      for (int[] hut : huts) {
-         this.tent(hut[0], hut[1], cloth[hut[2]]);
-      }
+      // five places to sleep, along the southern and western foot of the cliffs
+      new Chapter4Tents(this, -20, 34, N, Blocks.ORANGE_WOOL, Blocks.WHITE_WOOL).ridge(Blocks.ORANGE_BED, Blocks.RED_CARPET).theirs(4, 2, stair(Blocks.SPRUCE_STAIRS, S));
+      new Chapter4Tents(this, -29, 33, N, Blocks.LIGHT_BLUE_WOOL, Blocks.WHITE_WOOL).hoops(Blocks.LIGHT_BLUE_BED, Blocks.CYAN_CARPET).theirs(4, -2, of(Blocks.POTTED_DANDELION));
+      new Chapter4Tents(this, -45, 17, E, Blocks.YELLOW_WOOL, Blocks.WHITE_WOOL).bell(Blocks.YELLOW_BED, Blocks.BROWN_CARPET);
+      new Chapter4Tents(this, -47, -6, E, Blocks.GREEN_WOOL, Blocks.WHITE_WOOL).hut(Blocks.GREEN_BED);
+      new Chapter4Tents(this, -15, 24, N, Blocks.PINK_WOOL, Blocks.WHITE_WOOL).sail(Blocks.PINK_CARPET);
       // washing between two of them
-      for (int u = -25; u <= -23; u++) {
-         this.set(u, 3, 31, pick(chance(u, 3, 31, 113), Blocks.WHITE_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.RED_WOOL));
+      for (double u : new double[] {-25.9, -23.0}) {
+         this.cloth.pole(new Vec3(u, 1, 30.5), new Vec3(u, 3.4, 30.5));
       }
-      this.box(-26, 1, 31, -26, 3, 31, Blocks.SPRUCE_FENCE);
-      this.box(-22, 1, 31, -22, 3, 31, Blocks.SPRUCE_FENCE);
-   }
-
-   /** Two sheets over a pole, open to both ends. */
-   private void tent(int u, int v, Block cloth) {
-      for (int b = -3; b <= 3; b++) {
-         for (int a = 0; a <= 3; a++) {
-            for (int side : new int[] {-1, 1}) {
-               int h = 4 - a;
-               if (h < 1) {
-                  continue;
-               }
-               this.set(u + side * a, h, v + b, b % 3 == 0 && a > 0 ? of(Blocks.WHITE_WOOL) : of(cloth));
-            }
-         }
+      this.cloth.washing(new Vec3(-25.9, 3.2, 30.5), new Vec3(-23.0, 3.2, 30.5), Blocks.WHITE_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.RED_WOOL, Blocks.WHITE_WOOL);
+      // little cloths over the table
+      Block[] gay = {Blocks.RED_WOOL, Blocks.YELLOW_WOOL, Blocks.WHITE_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.ORANGE_WOOL};
+      Vec3[] mast = {new Vec3(-39.5, 5.2, 16.5), new Vec3(-31, 5.2, 24.5), new Vec3(-22.5, 5.2, 16.5)};
+      for (Vec3 p : mast) {
+         this.cloth.pole(new Vec3(p.x, 1, p.z), p.add(0, 0.3, 0), 0.17, Blocks.STRIPPED_SPRUCE_LOG);
       }
-      this.set(u, 3, v, hanging(Blocks.LANTERN));
-      this.set(u - 2, 1, v + 2, facing(Blocks.WHITE_BED, N).setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT));
-      this.set(u - 2, 1, v + 1, facing(Blocks.WHITE_BED, N).setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
-      this.set(u + 2, 1, v + 2, of(Blocks.BARREL).setValue(BarrelBlock.FACING, Direction.UP));
+      this.cloth.bunting(mast[0], mast[1], 0.5, gay);
+      this.cloth.bunting(mast[1], mast[2], 0.5, gay);
+      this.cloth.bunting(mast[0], mast[2], 0.9, gay);
    }
 
    /** The house on the ledge: small, well kept, one window that is always lit. */
@@ -704,6 +708,60 @@ final class Chapter4Works extends Chapter4Shape {
          }
       }
    }
+
+
+   static final int LOOK_U = -71, LOOK_H = 12;
+
+   static int lookV() {
+      return road(-69) - 12;
+   }
+
+   /** Before the gate: steps of planks up to a stage over the rim, from where the whole yard lies under one. */
+   private void lookout() {
+      int v1 = lookV() + 4, foot = road(-69), low = this.high(-69, foot - 2);
+      BlockState post = along(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y);
+      for (int u = LOOK_U; u <= LOOK_U + 5; u++) {
+         for (int v = v1 - 4; v <= v1; v++) {
+            for (int h = LOOK_H + 1; h <= LOOK_H + 7; h++) {
+               this.set(u, h, v, AIR);
+            }
+            boolean edge = u == LOOK_U || u == LOOK_U + 5 || v == v1 - 4 || v == v1, corner = (u == LOOK_U || u == LOOK_U + 5) && (v == v1 - 4 || v == v1);
+            this.set(u, LOOK_H, v, chance(u, 1, v, 131) > 0.85 ? Blocks.STRIPPED_OAK_WOOD : Blocks.SPRUCE_PLANKS);
+            for (int h = this.high(u, v) + 1; h < LOOK_H; h++) {
+               this.set(u, h, v, corner ? post : AIR);
+            }
+            if (edge && !(v == v1 && (u == -69 || u == -68))) {
+               this.set(u, LOOK_H + 1, v, corner ? of(Blocks.STRIPPED_SPRUCE_WOOD) : of(Blocks.SPRUCE_FENCE));
+            }
+         }
+      }
+      this.set(LOOK_U, LOOK_H + 2, v1, Blocks.LANTERN);
+      this.set(LOOK_U + 5, LOOK_H + 2, v1 - 4, Blocks.LANTERN);
+      this.set(LOOK_U + 1, LOOK_H + 1, v1 - 3, stair(Blocks.SPRUCE_STAIRS, O));
+      this.set(LOOK_U + 1, LOOK_H + 1, v1 - 2, stair(Blocks.SPRUCE_STAIRS, O));
+      for (int h = low + 1, v = v1 + LOOK_H - low; h <= LOOK_H; h++, v--) { // one tread a block
+         for (int u : new int[] {-69, -68}) {
+            this.set(u, h, v, stair(Blocks.SPRUCE_STAIRS, N));
+            for (int d = Math.min(this.high(u, v), h - 1); d < h; d++) {
+               this.set(u, d, v, rock(u, d, v));
+            }
+            for (int up = h + 1; up <= h + 5; up++) {
+               this.set(u, up, v, AIR);
+            }
+         }
+         this.steps++;
+      }
+      // a small cloth against the sun, and the cloths of everybody who came up here before
+      Vec3 a = new Vec3(LOOK_U + 0.5, LOOK_H + 4.6, v1 + 0.5), b = new Vec3(LOOK_U + 0.5, LOOK_H + 4.6, v1 - 3.5), c = new Vec3(LOOK_U + 5.5, LOOK_H + 5.0, v1 - 3.5), d = new Vec3(LOOK_U + 5.5, LOOK_H + 5.0, v1 + 0.5);
+      for (Vec3 p : new Vec3[] {a, b, c, d}) {
+         this.cloth.pole(new Vec3(p.x, LOOK_H + 1, p.z), p, 0.15, Blocks.STRIPPED_SPRUCE_LOG);
+      }
+      this.cloth.cloth(new Vec3[] {a, a.add(0.85, -0.25, 0), a.add(1.7, -0.3, 0), a.add(2.5, -0.1, 0)}, new Vec3(0, 0, -4), 4, 0.15, Blocks.ORANGE_WOOL, Blocks.WHITE_WOOL);
+      this.cloth.bunting(b, c, 0.5, Blocks.RED_WOOL, Blocks.WHITE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIGHT_BLUE_WOOL);
+   }
+
+   /** How many steps lead up to it. */
+   int steps;
 
    /** Light without a lamp: what the fires throw on the yard. */
    private void glow(int u, int h, int v, int level) {

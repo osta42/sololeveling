@@ -128,10 +128,20 @@ final class Chapter4Scenes {
       });
    }
 
+   /** The road up is long and winds: there she goes step by step as it was laid. */
+   private static void send(Play p, String spot, double pace) {
+      Chapter4Greer she = greer(p);
+      if (spot.equals("yard.look") && she.distanceToSqr(p.spot(spot).at()) > 64.0) {
+         she.walk(Chapter4Road.up(p.level()), p.spot(spot), pace);
+      } else {
+         she.walk(p.spot(spot), pace);
+      }
+   }
+
    /** She walks ahead and waits for whoever falls behind; over when both are there. */
    static void leads(Scene s, String spot, double near) {
       s.way(spot);
-      s.until("lead greer " + spot, p -> greer(p).walk(p.spot(spot), 1.5), p -> {
+      s.until("lead greer " + spot, p -> send(p, spot, 1.5), p -> {
          Chapter4Greer she = greer(p);
          Vec3 to = p.spot(spot).at();
          double behind = she.distanceTo(p.hunter), hers = she.position().distanceTo(to), yours = p.hunter.position().distanceTo(to);
@@ -139,6 +149,7 @@ final class Chapter4Scenes {
          if (here && (she.there() && hers < 3.0 || (int)p.notes.merge("c4.stood", 1, (a, b) -> (int)a + 1) > 120)) {
             p.notes.remove("c4.stood");
             if (hers > 3.0) {
+               Chapter4Body.setDown++;
                she.place(p.spot(spot));
             }
             return true;
@@ -148,7 +159,9 @@ final class Chapter4Scenes {
                she.halt();
                she.look(p.hunter);
             } else if (she.there() && hers > 2.0) {
-               she.walk(p.spot(spot), behind < 5.0 ? 2.0 : 1.5);
+               send(p, spot, 1.5);
+            } else if (!she.there()) { // she keeps ahead, however fast one comes
+               she.pace(yours < hers ? 3.6 : behind < 4.0 ? 3.0 : behind < 8.0 ? 2.1 : 1.4);
             }
          }
          return false;
@@ -277,7 +290,7 @@ final class Chapter4Scenes {
    // ---------------------------------------------------------------- 3. four fires
 
    private static void yard() {
-      Scene s = Scene.of("c4_yard").needs("yard.rim", "yard.gate");
+      Scene s = Scene.of("c4_yard").needs("yard.rim", "yard.look");
       s.stand(p -> {
          Chapter4Greer greer = greer(p);
          greer.told();
@@ -286,11 +299,11 @@ final class Chapter4Scenes {
          }
       });
       s.sky(12200L, 200, 11500L, 13200L);
-      leads(s, "yard.gate", 9.0);
-      leads(s, "yard.rim", 6.0);
+      leads(s, "yard.look", 4.5);
       s.pause(50);
       says(s, "greer", "c4_yard", "rim");
       s.say("tess", "c4_yard", "tess.rim");
+      leads(s, "yard.rim", 7.0);
       s.mark("heap");
       leads(s, "yard.sorting", 8.0);
       says(s, "greer", "c4_yard", "heap");
