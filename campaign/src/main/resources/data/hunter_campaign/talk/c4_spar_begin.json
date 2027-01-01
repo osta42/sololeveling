@@ -1,0 +1,4 @@
+{"who": "Greer", "start": "start", "nodes": {
+  "start": {"say": ["Three things, and then to bed. I've never shown anybody all three.", "Use your own blade. Nothing will hurt here; I only tap."], "answers": [{"say": "Why show me?", "to": "why"}, {"say": "I'm ready.", "set": {"c4.spar": "yes"}}]},
+  "why": {"say": ["One day there'll be something in front of us that neither of us can do alone.", "I'd like the other one to be good."], "answers": [{"say": "I'm ready.", "set": {"c4.spar": "yes"}}]}
+}}

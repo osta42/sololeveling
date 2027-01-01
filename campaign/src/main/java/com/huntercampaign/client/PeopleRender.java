@@ -16,7 +16,7 @@ import net.minecraft.world.entity.Mob;
 /** Draws everybody of {@link Look#ALL}, each with their own body and picture. A fighter with one of these bodies registers it too. */
 public final class PeopleRender<T extends Mob & Posed> extends MobRenderer<T, PeopleModel<T>> {
    private final Map<String, PeopleModel<T>> bodies = new HashMap<>();
-   private final Map<String, ResourceLocation> skins = new HashMap<>();
+   final Map<String, ResourceLocation> skins = new HashMap<>();
 
    public PeopleRender(EntityRendererProvider.Context context) {
       super(context, new PeopleModel<>(Look.of("folk1"), context.bakeLayer(PeopleModel.layer("folk1"))), 0.45F);

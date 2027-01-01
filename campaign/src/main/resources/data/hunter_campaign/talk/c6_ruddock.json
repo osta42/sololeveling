@@ -1,0 +1,21 @@
+{
+  "who": "Ruddock",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["You took your time. I've burnt it twice."],
+      "answers": [{"say": "Ruddock. You're cooking.", "to": "cook"}, {"say": "I thought you had walked in.", "to": "walked"}]
+    },
+    "cook": {"say": ["Somebody has to. I had a hundred men who could cook, and never once asked how."], "answers": [{"say": "Why did you stop here?", "to": "walked"}]},
+    "walked": {
+      "say": ["I got this far. Then I saw them kneel, and I thought: that's me, in a year.", "So I made soup. They eat it, if you turn your back."],
+      "answers": [
+        {"say": "It took courage to stop.", "to": "sit", "set": {"c6.host": "kind"}},
+        {"say": "You owe a town more than soup.", "to": "owe", "set": {"c6.host": "owe"}},
+        {"say": "(Take a bowl.)", "to": "sit", "set": {"c6.host": "bowl"}}
+      ]
+    },
+    "owe": {"say": ["I know what I owe. I kept the book."], "answers": [{"say": "Then come and pay it.", "to": "sit"}]},
+    "sit": {"say": ["It's too salty. Don't say anything."], "answers": [{"say": "(Don't say anything.)"}]}
+  }
+}

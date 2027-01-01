@@ -392,7 +392,7 @@ public final class ScenesTest {
          step = now;
          inStep = 0;
          leftAt = 60;
-         if (now.equals("end")) {
+         if (Steps.past(hunter, "home")) {
             check("at the end Tess is there", Company.tess(hunter) != null);
             tessDue = "";
             over();

@@ -1,0 +1,27 @@
+{
+  "who": "Marrit",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Osbert wrote to everybody. He can't hear the word no. It's his great gift."],
+      "answers": [
+        {"say": "Look at my blade, would you?", "to": "mend", "do": "ending.mend"},
+        {"say": "You brought a smithy. On wheels.", "to": "wheels"},
+        {"say": "You needn't have come.", "to": "need"},
+        {"say": "Let's storm a castle.", "to": "storm"}
+      ]
+    },
+    "mend": {"say": ["Who sharpened that? ...I did. Hm. It'll do. Hold still, your buckle's hanging."], "answers": [{"say": "Something else.", "to": "start"}]},
+    "wheels": {"say": ["The anvil's the easy part. Try finding an ox who believes in you."], "answers": [{"say": "Something else.", "to": "start"}]},
+    "need": {"say": ["Somebody came down into a hole for me once. I'd nearly sawn through. I still think about it."], "answers": [{"say": "Something else.", "to": "start"}]},
+    "storm": {
+      "say": ["That's what it's for. We come behind you. You break it, we hold it."],
+      "answers": [{"say": "Ready.", "set": {"c7.go": "yes"}}, {"say": "Not yet.", "to": "start"}]
+    }
+  },
+  "passing": {
+    "late": ["You're late. I've been rescuing you since Tuesday."],
+    "go": ["Right! Shoes on, bags up! It won't storm itself!"],
+    "door": ["It's a bad door. I'd be ashamed of that door. Go on up!"]
+  }
+}

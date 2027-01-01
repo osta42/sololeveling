@@ -1,0 +1,14 @@
+{"passing": {
+  "moves": ["That heap just moved. Tell me that heap didn't move."],
+  "cold": ["It's like hitting an anvil! Let it jump first!"],
+  "hot": ["There! When it's landed it's soft!"],
+  "wait": ["Wait for it to glow. ...There."],
+  "there": ["I open them, you strike. Shall we?"],
+  "again": ["Up you get. It's only slag.", "You're whole. So are they, a little less than before.", "Breathe. They don't know how."],
+  "shift": ["Night shift. Only two people here can do anything about it, and the other one is you."],
+  "wave1": ["From the front. How polite."],
+  "wave2": ["Above! They've learned to roll."],
+  "wave3": ["Oh, that one's a mother. Mind what she drops."],
+  "count": ["Nine. Ten. That was mine. Oh, have it."],
+  "roof": ["The roof! Get back!"]
+}}

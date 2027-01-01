@@ -1,0 +1,11 @@
+{
+  "who": "The slate splitter",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["See the stones in that wall? No two cut by the same hand. That's not a castle. That was something else first."],
+      "answers": [{"say": "What was it?", "to": "what"}, {"say": "Keep your head down."}]
+    },
+    "what": {"say": ["Houses. That's a doorstep up there, in the tower. Somebody wore a hollow in it."], "answers": [{"say": "...I see it."}]}
+  }
+}

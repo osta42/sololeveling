@@ -1,0 +1,5 @@
+{"who": "Hesper", "start": "now", "nodes": {"now": {
+  "say": ["Now you. Name I have. Age I can see. Trade?"],
+  "answers": [{"say": "(Say nothing. You don't know.)", "to": "line"}, {"say": "Hunter, I suppose.", "to": "hunter"}]},
+ "hunter": {"say": ["That's what you do. I asked what you ARE."], "answers": [{"say": "...", "to": "line"}]},
+ "line": {"say": ["I'll leave the line empty. It annoys me, so see to it."], "answers": [{"say": "I will.", "set": {"c3.line": "empty"}}]}}}

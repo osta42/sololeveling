@@ -1,0 +1,15 @@
+{
+  "who": "Ruddock",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["You look as if somebody had given you something."],
+      "answers": [
+        {"say": "I saw a town. It isn't there any more.", "to": "on", "set": {"c8.window": "town"}},
+        {"say": "Somebody took a lot of trouble for him.", "to": "on", "set": {"c8.window": "trouble"}},
+        {"say": "It made me want to go home.", "to": "on", "set": {"c8.window": "home"}}
+      ]
+    },
+    "on": {"say": ["Nobody ever did that for me. And I never did it for anybody. I've been thinking. That's how the second half of a life starts, isn't it?"], "answers": [{"say": "(Get up.)"}]}
+  }
+}

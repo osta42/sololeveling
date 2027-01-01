@@ -1,0 +1,3 @@
+{"who": "Greer", "start": "start", "nodes": {
+  "start": {"say": ["Might I ask you for something? I can't leave the fires tonight.", "There's a covered bowl. It goes up to the house on the ledge. Knock, put it down, and go."], "answers": [{"say": "I'll take it.", "set": {"c4.supperdoor": "on"}}, {"say": "Not tonight.", "set": {"c4.supperdoor": "no"}}]}
+}}

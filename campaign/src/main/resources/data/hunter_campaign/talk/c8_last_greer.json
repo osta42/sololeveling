@@ -1,0 +1,15 @@
+{
+  "who": "Greer",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Somebody is holding him, too. All this time. I used to envy him that. What will you do?"],
+      "answers": [
+        {"say": "I'm going in to sit with him.", "to": "on", "set": {"c8.last": "sit"}},
+        {"say": "I don't know yet.", "to": "on", "set": {"c8.last": "know"}},
+        {"say": "(Say nothing.)", "to": "on", "set": {"c8.last": "quiet"}}
+      ]
+    },
+    "on": {"say": ["Then do what I can't. And leave the door open behind you. I'll hear it from here."], "answers": [{"say": "(Go.)"}]}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "who": "Ivo",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["You've stopped somebody. I felt it in my feet. Was he angry?"],
+      "answers": [
+        {"say": "He couldn't stop.", "to": "on", "set": {"c8.ten": "stop"}},
+        {"say": "He thought it was love.", "to": "on", "set": {"c8.ten": "love"}},
+        {"say": "I don't want to talk about it.", "to": "on", "set": {"c8.ten": "quiet"}}
+      ]
+    },
+    "on": {"say": ["I sat in the fog for two years because I didn't want to let anybody down. It looks very like being good. It isn't, quite."], "answers": [{"say": "(Rest a while.)"}]}
+  }
+}

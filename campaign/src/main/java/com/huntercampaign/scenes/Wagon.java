@@ -34,7 +34,7 @@ public final class Wagon extends Entity {
       this.setNoGravity(true);
    }
 
-   static Wagon of(Level level, int kind, int load) {
+   public static Wagon of(Level level, int kind, int load) {
       Wagon one = new Wagon(Props.WAGON.get(), level);
       one.entityData.set(KIND, kind);
       one.entityData.set(LOAD, load);

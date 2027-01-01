@@ -1,0 +1,5 @@
+{"who": "The rigger", "start": "start", "nodes": {
+  "start": {"say": [{"if": "!c4.rope", "say": "A rope's caught, right at the top, and I've a knee like a rusty hinge. The ladder's on that mast. Forty rungs."}, {"if": "c4.rope", "say": "Runs sweet as butter now."}],
+    "answers": [{"say": "I'll go up.", "if": "!c4.rope"}, {"say": "What do you think the Work is?", "if": "c4.wager=on,!c4.end", "to": "guess"}, {"say": "Mind the knee."}]},
+  "guess": {"say": ["A door. Nothing that hangs that heavy is anything but a door. Somebody'll come through it, you'll see."], "answers": [{"say": "A penny on a door.", "set": {"c4.guess2": "yes"}}]}
+}}

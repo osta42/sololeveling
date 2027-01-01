@@ -1,0 +1,7 @@
+{"who": "Greer", "start": "start", "nodes": {
+  "start": {"say": ["May I ask you something one never gets to ask?", "What does yours say? The window. When you've done well."], "answers": [{"say": "It says well done.", "to": "mine"}, {"say": "It counts.", "to": "mine"}, {"say": "It's never said it.", "to": "mine"}]},
+  "mine": {"say": ["Mine says well done. The first year I'd have walked into a furnace for it. Nobody'd said it since my mother.", "And then one evening one notices one has been good all day to please a window."], "answers": [{"say": "And what did you do?", "to": "did"}, {"say": "I know that evening.", "to": "heard"}]},
+  "did": {"say": ["I went and peeled potatoes. Nobody gives you a number for potatoes."], "answers": [{"say": "(Laugh.)", "to": "heard"}]},
+  "heard": {"say": ["What did you hear in it, the first time? The stroke, I mean."], "answers": [{"say": "Somebody calling.", "to": "step"}, {"say": "Something very far off.", "to": "step"}, {"say": "I was frightened.", "to": "step"}]},
+  "step": {"say": ["I heard somebody who'd been left on a doorstep. Ridiculous. It's only a bell."], "answers": [{"say": "It isn't ridiculous.", "set": {"c4.supper": "yes"}}, {"say": "(Look at Tess.)", "set": {"c4.supper": "yes"}}]}
+}}

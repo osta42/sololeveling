@@ -1,0 +1,13 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["It let go of something. Look. Cloth. Black, and yards of it.", "That's not a blanket. Feel that. You'd put that over somebody who mattered."],
+      "answers": [{"say": "It was guarding it.", "to": "guard"}, {"say": "It was holding on to it.", "to": "hold"}]
+    },
+    "guard": {"say": ["No. I've seen dogs guard. That was holding on."], "answers": [{"say": "To a cloth?", "to": "fold"}]},
+    "hold": {"say": ["Yes. I know that grip."], "answers": [{"say": "(Help her fold it.)", "to": "fold"}]},
+    "fold": {"say": ["Corner to corner. Not like that. Like that.", "Somebody will want it. One day."], "answers": [{"say": "Let's go up."}]}
+  }
+}

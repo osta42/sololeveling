@@ -1,0 +1,3 @@
+{"who": "Pia", "start": "red", "nodes": {"red": {
+  "say": ["Everybody says it's the best one. And then nobody says what it's like."],
+  "answers": [{"say": "Red is hot. Like when you've run.", "set": {"c3.red": "hot"}}, {"say": "Red is loud.", "set": {"c3.red": "loud"}}, {"say": "It's when you're very cross, or very happy.", "set": {"c3.red": "cross"}}, {"say": "I'll show you, one day.", "set": {"c3.red": "show"}}]}}}

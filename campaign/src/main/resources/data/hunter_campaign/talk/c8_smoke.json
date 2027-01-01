@@ -1,0 +1,11 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["There it is. Don't picture a town, I said. I was wrong about that.", "Count the smoke."],
+      "answers": [{"say": "(Count.)", "to": "lost", "set": {"c8.smoke": "count"}}, {"say": "You count.", "to": "lost", "set": {"c8.smoke": "you"}}]
+    },
+    "lost": {"say": ["I lost count. Isn't that good?"], "answers": [{"say": "Let's go down."}]}
+  }
+}

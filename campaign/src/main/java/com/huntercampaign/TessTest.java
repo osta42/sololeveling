@@ -337,7 +337,8 @@ public final class TessTest {
             check("her blow is a sixteenth of it (" + blow + ")", Math.abs(blow - Company.SHARE) < 0.011F);
             foe.setHealth(foe.getMaxHealth() * 0.1F + 1.0F);
          });
-         pause(300);
+         within(600, "she wears it down", () -> foe.getHealth() <= 2.0F);
+         pause(200); // and now she holds back
          once(() -> {
             check("she leaves the last blow to her hunter (" + foe.getHealth() + " left)", foe.isAlive() && foe.getHealth() >= 1.0F && foe.getHealth() <= 2.0F);
             foe.discard();

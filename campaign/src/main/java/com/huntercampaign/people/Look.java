@@ -35,7 +35,7 @@ public final class Look {
    public Over worn = Over.NONE;
    public Thing thing = Thing.NONE;
 
-   private Look(String who, String title) {
+   public Look(String who, String title) {
       this.who = who;
       this.title = title;
       ALL.put(who, this);

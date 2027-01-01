@@ -1,0 +1,6 @@
+{"who": "Orla", "start": "start", "nodes": {"start": {
+  "say": [{"if": "!c3.motley=dead", "say": "Stand on that side. This one's yellow."}, {"if": "c3.motley=dead,!c3.phial=town", "say": "The drain's shut. I put a cloth in this morning and it came out cream. Cream! I sat down."}, {"if": "c3.phial=town", "say": "Mind the red. I mean it this time."}],
+  "answers": [{"say": "What was Madder like, before?", "to": "before"}, {"say": "How is Pia?", "to": "pia"}, {"say": "I'll leave you to it."}]},
+ "before": {"say": ["The river ran three colours and the fish had opinions. You could hear us arguing about green from the hill."], "answers": [{"say": "Something else.", "to": "start"}, {"say": "I'd have liked that."}]},
+ "pia": {"say": ["Asks me what red is every morning. I'm more afraid of the morning she doesn't."], "answers": [{"say": "Something else.", "to": "start"}, {"say": "(Nod.)"}]}},
+ "passing": {"people": ["Four hours, low heat. Don't let me catch you boiling it.", "If I stop, then it has stopped.", "Is that mud on your boots? Brown. Well, well."]}}

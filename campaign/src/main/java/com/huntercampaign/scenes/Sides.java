@@ -39,7 +39,7 @@ import org.joml.Vector3f;
  * sent. They run beside the road and never hold it up; a small gold mark stands over whoever has something, and using them takes it up.
  * All they remember stands in the story's words: side.map, side.pot, side.letters, side.letter.NAME.
  */
-final class Sides {
+public final class Sides {
    /** What lies about in the land for one hunter's side stories, and when a letter was last put off. */
    private static final class Mine {
       final Map<String, Entity> things = new HashMap<>();
@@ -49,6 +49,9 @@ final class Sides {
    private static final Set<String> BEFORE = Set.of("", "cart", "tollmen", "town", "toll");
    static final List<String> LETTERS = List.of("osbert", "cook", "folk6", "ansel", "posy");
    private static final Map<UUID, Mine> MINE = new HashMap<>();
+   /** What later chapters add: marks over whoever has something (Scenes.Mark, kind SIDE), and dim lines under the goal. Asked every tick: be quick, and return nothing outside your chapter. */
+   public static final List<java.util.function.Function<ServerPlayer, List<Scenes.Mark>>> MARKS = new ArrayList<>();
+   public static final List<java.util.function.Function<ServerPlayer, List<String>>> LINES = new ArrayList<>();
 
    private Sides() {
    }
@@ -260,7 +263,7 @@ final class Sides {
          }
       }
       // one is for somebody whose widow has gone away: nobody is left to give it to
-      if (letter(story, "ansel") && story.get("ruddock.end").equals("work") && Steps.now(hunter).equals("end")) {
+      if (letter(story, "ansel") && story.get("ruddock.end").equals("work") && Steps.past(hunter, "home")) {
          story.set("side.letter.ansel", "kept");
          letters(hunter, story);
       }

@@ -1,0 +1,11 @@
+{
+  "who": "The widow Ansel",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Bread. Don't look at it, eat it.", "You stood up in front of all of them and said that it mattered. I walk well on that. I've walked all this way on it."],
+      "answers": [{"say": "How's the garden?", "to": "garden"}, {"say": "(Eat the bread.)"}]
+    },
+    "garden": {"say": ["Posy's watering it. She draws the beans first, then she waters what she drew."], "answers": [{"say": "That'll do."}]}
+  }
+}

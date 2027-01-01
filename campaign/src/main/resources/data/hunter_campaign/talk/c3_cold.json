@@ -1,0 +1,5 @@
+{"who": "Hesper", "start": "cold", "nodes": {"cold": {
+  "say": ["Smile at the child, please. She's watching your face."],
+  "answers": [{"say": "What can you do for her?", "to": "do"}, {"say": "How long has she got?", "to": "long"}, {"say": "(Say nothing. Nod.)"}]},
+ "do": {"say": ["Keep her cross. The cross ones last longest."], "answers": [{"say": "(Smile at Pia.)"}]},
+ "long": {"say": ["She won't die. One morning she'll stop asking what red is. That's all. That's the whole of it."], "answers": [{"say": "(Smile at Pia.)"}]}}}
