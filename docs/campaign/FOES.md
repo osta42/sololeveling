@@ -23,7 +23,7 @@ Built 2027-01-01 in `campaign/`: package `foes/`, `client/Foe*`, `client/FoesCli
 What they take of a whole health bar: cleaver 26%, door 12%, club 16%, thrust 24%, the Weigher's blow 34%, his ring 20%, his sweep 24%.
 
 ## The Weigher
-Level 9, about 260 health, a bar on the screen. He heaves the beam over his head (1.5 s) and brings it down: a ring of dust and brass runs 11 blocks along the ground at about 8 blocks a second. One jumps it; it cannot be parried, as it is nobody's blade. Close by he also sweeps (can be parried). **After every third blow he leans on the beam for three seconds** and takes 1.6 times the damage. Below half he strikes twice running, and two rings are on their way at once. No blow takes more than 12% of him.
+Level 9, about 260 health, a bar on the screen. He heaves the beam over his head (1.5 s) and brings it down: a ring of sparks and thrown earth runs 11 blocks along the ground at about 8 blocks a second. One jumps it; it cannot be parried, as it is nobody's blade. Close by he also sweeps (can be parried). **After every third blow he leans on the beam for three seconds** and takes 1.6 times the damage. Below half he strikes twice running, and two rings are on their way at once. No blow takes more than 12% of him.
 
 ## The man with the cold
 He sneezes every 20 seconds, a second's "ah... ah..." before it, and then sees nothing for two and a half.

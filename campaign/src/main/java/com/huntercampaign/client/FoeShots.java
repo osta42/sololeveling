@@ -67,7 +67,7 @@ final class FoeShots {
       new View("18-weigher-b", 35, 7.0, 0.5, 4.4, List.of(f("weigher", Foe.SWING, 15), f("weigher", Foe.SWEEP, 5), f("weigher", Foe.LEAN, 25))),
       new View("19-weigher-c", 35, 6.0, 0.5, 4.0, List.of(f("weigher", Foe.REEL, 12), f("weigher", Foe.DOWN, 20))),
       new View("20-people", 15, 4.0, 0.1, 1.3, List.of(new Figure("captive", 0, 0, 0), new Figure("captive", 1, 0, 0), new Figure("captive", 2, 0, 0), new Figure("captive", 3, 0, 0))),
-      new View("21-ring", 0, 9.0, 3.0, 0, List.of()));
+      new View("21-ring", 0, 10.0, 6.0, 0, List.of()));
    private int titled, in, t;
    private boolean begun, done;
    private double x, y, z;
@@ -107,7 +107,7 @@ final class FoeShots {
       var server = mc.getSingleplayerServer();
       mc.mouseHandler.releaseMouse();
       int now = phase;
-      float pitch = view.name.contains("out") ? 28.0F : ring ? 14.0F : 6.0F;
+      float pitch = view.name.contains("out") ? 28.0F : ring ? 35.0F : 6.0F;
       if (phase == 0) {
          mc.setScreen(null);
          mc.options.hideGui = true;

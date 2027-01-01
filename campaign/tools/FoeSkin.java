@@ -131,7 +131,7 @@ public final class FoeSkin {
       if (Math.abs(ex) < 0.92 && ey >= f.eyes && ey < f.eyes + 0.45) {
          return mix(c, f.shadow, 0.5 * f.heavy); // tired under the eyes
       }
-      double by = ey + 0.9 + f.eyes - 0.3 - (m - 1.9) * f.brow * 1.8; // below nought: the outer end hangs, above: the inner
+      double by = ey + 0.9 + f.eyes - 0.3 + (m - 1.9) * f.brow * 1.8; // below nought: the outer end hangs, above: the inner
       if (m > 0.8 && m < 3.0 && Math.abs(by) < 0.24) {
          return shade(f.hair, 0.6 + 0.3 * noise(px, py, 2));
       }

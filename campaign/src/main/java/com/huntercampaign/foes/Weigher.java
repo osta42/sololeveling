@@ -271,15 +271,19 @@ public final class Weigher extends Foe {
          return true;
       }
       BlockParticleOption dirt = new BlockParticleOption(ParticleTypes.BLOCK, ring.ground);
-      DustParticleOptions brass = new DustParticleOptions(new Vector3f(0.95F, 0.68F, 0.25F), 1.5F);
-      int dots = (int)(r * 6.0) + 6;
+      DustParticleOptions brass = new DustParticleOptions(new Vector3f(0.95F, 0.68F, 0.25F), 0.8F);
+      int dots = (int)(r * 9.0) + 9;
       for (int i = 0; i < dots; i++) {
          double a = Math.PI * 2.0 * i / dots, x = ring.at.x + Math.cos(a) * r, z = ring.at.z + Math.sin(a) * r, y = this.floor(x, ring.at.y, z);
          if (Double.isNaN(y)) {
             continue;
          }
-         this.world().sendParticles(brass, x, y + 0.12, z, 1, 0.03, 0.02, 0.03, 0.0);
-         if (i % 2 == ring.age % 2) {
+         // the edge is sparks that are gone at once, so that one sees where it is, not where it was
+         this.world().sendParticles(ParticleTypes.CRIT, x, y + 0.15, z, 1, 0.0, 0.05, 0.0, 0.0);
+         if (i % 4 == ring.age % 4) {
+            this.world().sendParticles(brass, x, y + 0.1, z, 1, 0.02, 0.02, 0.02, 0.0);
+         }
+         if (i % 3 == ring.age % 3) {
             this.world().sendParticles(dirt, x, y + 0.15, z, 1, 0.05, 0.1, 0.05, 0.05);
          }
       }
