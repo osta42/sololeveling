@@ -5,9 +5,9 @@
     "where": {
       "say": [
         {"if": "where=c6", "say": "Grey, grey, castle. We're walking at the castle. There's a roof halfway, with soup in it."},
-        {"if": "where=c6.town", "say": "A whole town that booked one night. And something that swims in dust, north of here. One thing at a time."},
+        {"if": "where=c6.town", "say": "A whole town that booked one night, for a funeral. Their black cloth never came. Something swims in the dust where it should be."},
         {"if": "where=c6.ray", "say": "We have a very large cloth and a very bad feeling. Uphill."},
-        {"if": "where=c7", "say": "Everybody's here. I think we're the army. Don't tell them."},
+        {"if": "where=c7", "say": "Everybody's here. I think we're the army. Don't tell them. Down to the castle, and ask who's ringing."},
         {"if": "where=c7.keep", "say": "Six big ones in the castle, and we're counting down. The door's shut, and our people are leaning on it."},
         {"if": "where=c7.below", "say": "Nobody lives here. Somebody rings here. It's under the floor. I hate it."},
         {"if": "where=c8", "say": "You go down, somebody sits at the top. Then you come up. I like the second part."},

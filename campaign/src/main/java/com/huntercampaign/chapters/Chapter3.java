@@ -126,7 +126,8 @@ public final class Chapter3 {
       } else if (event.getEntity() instanceof Chapter3Moth moth && hunter) {
          // as many good blows at level 30 as at level 45: about three, and fifteen for a big one
          float whole = moth.getMaxHealth();
-         event.setNewDamage(Math.clamp(event.getNewDamage(), whole * (moth.big() ? 0.06F : 0.3F), whole * (moth.big() ? 0.2F : 1.0F)));
+         // and one with its tongue in a lamp is done for at once
+         event.setNewDamage(moth.sipping() ? whole : moth.spares(Math.clamp(event.getNewDamage(), whole * (moth.big() ? 0.06F : 0.3F), whole * (moth.big() ? 0.2F : 1.0F))));
       }
    }
 
@@ -172,7 +173,7 @@ public final class Chapter3 {
       }
       jar.spend(260);
       Snowball ball = new Snowball(hunter.level(), hunter);
-      ball.setItem(new ItemStack(jar.color() == Chapter3Thing.RED ? Items.RED_DYE : jar.color() == Chapter3Thing.BLUE ? Items.BLUE_DYE : Items.YELLOW_DYE));
+      ball.setItem(new ItemStack(jar.color() == Chapter3Thing.RED ? Items.RED_DYE : jar.color() == Chapter3Thing.BLUE ? Items.BLUE_DYE : jar.color() == Chapter3Thing.ASH ? Items.GRAY_DYE : Items.YELLOW_DYE));
       ball.getPersistentData().putInt("c3.jar", jar.color());
       ball.shootFromRotation(hunter, hunter.getXRot(), hunter.getYRot(), 0.0F, 1.35F, 0.3F);
       hunter.level().addFreshEntity(ball);
@@ -187,7 +188,10 @@ public final class Chapter3 {
       Vec3 at = event.getRayTraceResult().getLocation();
       Chapter3Colour.burst(level, at, color, 90, 1.6);
       level.playSound(null, at.x, at.y, at.z, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.2F, 0.8F);
-      for (Chapter3Motley motley : level.getEntitiesOfClass(Chapter3Motley.class, new net.minecraft.world.phys.AABB(at, at).inflate(4.0))) {
+      if (color == Chapter3Thing.ASH) {
+         level.getEntitiesOfClass(Chapter3Moth.class, new net.minecraft.world.phys.AABB(at, at).inflate(4.0), one -> one.isAlive()).forEach(Chapter3Moth::ashes);
+      }
+      for (Chapter3Motley motley : color == Chapter3Thing.ASH ? java.util.List.<Chapter3Motley>of() : level.getEntitiesOfClass(Chapter3Motley.class, new net.minecraft.world.phys.AABB(at, at).inflate(4.0))) {
          motley.splash(color == Chapter3Thing.RED ? Chapter3Motley.RED : color == Chapter3Thing.BLUE ? Chapter3Motley.BLUE : Chapter3Motley.YELLOW);
       }
       event.getProjectile().discard();

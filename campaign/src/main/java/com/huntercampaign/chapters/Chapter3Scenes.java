@@ -415,6 +415,46 @@ final class Chapter3Scenes {
       }
    }
 
+   /** The three bolts of the third loft that still have a pattern, in the order they are eaten. */
+   private static List<Chapter3Cloth> patterned(Play p) {
+      List<Chapter3Cloth> all = p.level().getEntitiesOfClass(Chapter3Cloth.class, new net.minecraft.world.phys.AABB(p.spot("madder.loft.3.up").at(), p.spot("madder.loft.3.up").at()).inflate(12.0, 5.0, 12.0), one -> one.patterned() > 0);
+      all.sort(java.util.Comparator.comparingInt(Chapter3Cloth::patterned));
+      return all;
+   }
+
+   /** The first loft: as soon as somebody comes, one after another puts its tongue into a lamp. */
+   private static void sips(Play p, List<Chapter3Moth> all) {
+      if (p.age % 20 != 0 || !p.at("madder.loft.1", 17.0) || all.stream().filter(one -> one.mode() == Chapter3Moth.SIP).count() >= (all.size() > 3 ? 2 : 1)) {
+         return;
+      }
+      for (Chapter3Moth one : all) {
+         if (one.mode() == Chapter3Moth.SIP || one.hue() == Chapter3Moth.FED || one.act() == com.huntercampaign.client.Chapter3Parts.SWOOP || one.act() == com.huntercampaign.client.Chapter3Parts.FALLEN) {
+            continue;
+         }
+         Vec3 best = null;
+         for (int i = 1; p.has("madder.loft.1.lamp." + i); i++) {
+            Vec3 lamp = p.spot("madder.loft.1.lamp." + i).at().add(0.0, 0.4, 0.0);
+            if (p.level().getBlockState(BlockPos.containing(lamp)).is(Blocks.LANTERN) && Math.abs(lamp.y - one.getY()) < 3.0 && all.stream().noneMatch(other -> other.mode() == Chapter3Moth.SIP && other.at(lamp)) && (best == null || lamp.distanceToSqr(one.position()) < best.distanceToSqr(one.position()))) {
+               best = lamp;
+            }
+         }
+         if (best != null) {
+            Vec3 lamp = best;
+            one.sip(lamp, () -> {
+               BlockPos at = BlockPos.containing(lamp);
+               if (p.level().getBlockState(at).is(Blocks.LANTERN)) {
+                  p.level().setBlock(at, Blocks.CHAIN.defaultBlockState(), 2 | 16);
+                  p.level().playSound(null, at, SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.8F);
+               }
+            });
+            if (p.notes.putIfAbsent("told", true) == null) {
+               p.say("tess", SAID, "sips");
+            }
+            return;
+         }
+      }
+   }
+
    private static void loft(Play p, int n) {
       List<Chapter3Moth> all = living(p);
       int many = n == 1 ? 7 : 8;
@@ -426,11 +466,39 @@ final class Chapter3Scenes {
       if (n > 1) {
          all.add(Chapter3Moth.make(p.level(), true, p.spot("madder.loft." + n + ".big").at(), Chapter3Moth.SIT));
       }
+      switch (n) {
+         case 1 -> {
+            for (int i = 1; p.has("madder.loft.1.lamp." + i); i++) {
+               p.level().setBlock(BlockPos.containing(p.spot("madder.loft.1.lamp." + i).at()), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), 2 | 16);
+            }
+         }
+         case 2 -> {
+            all.forEach(Chapter3Moth::sheet);
+            for (int i = 1; p.has("madder.loft.2.ash." + i); i++) {
+               thing(p, Chapter3Thing.JAR, Chapter3Thing.ASH, "jar.ash" + i, "Throw the ashes", "madder.loft.2.ash." + i);
+            }
+         }
+         default -> {
+            List<Chapter3Cloth> bolts = patterned(p);
+            bolts.forEach(one -> one.eaten(false));
+            all.stream().filter(Chapter3Moth::big).forEach(one -> one.eats(bolts, p.spot("madder.loft.3.up").at().y));
+         }
+      }
    }
 
    private static boolean cleared(Play p, int n) {
       List<Chapter3Moth> all = living(p);
-      p.list("Loft " + n + " of 3", "Moths still in it: " + all.size());
+      p.list("Loft " + n + " of 3: " + (n == 1 ? "the lamps" : n == 2 ? "the sheets" : "the bolts"), "Moths still in it: " + all.size());
+      if (n == 1) {
+         sips(p, all);
+      } else if (n == 2 && p.at("madder.loft.2", 13.0) && all.stream().anyMatch(one -> one.mode() == Chapter3Moth.HUNT)) {
+         int seen = (int)p.notes.merge("seen", 1, (a, b) -> (int)a + (int)b);
+         if (seen == 1) {
+            p.say("tess", SAID, "sheets");
+         } else if (seen == 130) {
+            p.say("tess", SAID, "ashes");
+         }
+      }
       if (p.age > 20 * 60 && p.age % 200 == 0 || all.size() <= 2 && p.at("madder.loft." + n, 24.0) && p.age % 60 == 0) {
          all.stream().filter(one -> one.mode() == Chapter3Moth.SIT).forEach(Chapter3Moth::rouse);
       }

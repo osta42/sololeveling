@@ -34,6 +34,7 @@ final class Ending8 {
       up();
       home();
       ring();
+      later();
    }
 
    static String step(int floor) {
@@ -262,12 +263,19 @@ final class Ending8 {
       {"e.ruddock=walk", "ruddock", "soup"},
       {"e.wat=town", "wat", "wat.town"},
       {"e.wat=greer,e.trust=yes", "wat", "wat.greer"},
+      {"e.wat=town", "wat", "wat.mum"},
+      {"e.wat=greer,e.trust=yes", "wat", "wat.mum"},
       {"e.ivo=home", "ivo", "ivo.home"},
       {"e.ivo=stays", "ivo", "ivo.stays"},
       {"e.ivo=asked", "ivo", "ivo.asked"},
       {"e.medicine=town", "folk2", "cloth.colour"},
       {"e.medicine=greer", "folk2", "cloth.pale"},
       {"c6.bill=invited", "cook", "bill"},
+      {"e.work=used", "folk4", "nan.boy"},
+      {"e.work=used", "plough", "plough"},
+      {"e.work=used", "lace", "lace"},
+      {"e.work=broken", "The sorter", "sorter"},
+      {"e.work=broken", "The bellows boy", "bellows"},
       {"", "posy", "posy"}};
 
    private static void tune(Scene s, String who, String says) {
@@ -314,7 +322,9 @@ final class Ending8 {
       if (story.holds("e.wat=town") || story.holds("e.trust=yes")) {
          who.add("wat");
       }
-      who.addAll(List.of("ivo", "ansel", "folk2", "folk4", "folk7", "folk10"));
+      // whoever set out after Greer's bell has come home; was it broken, some of her yard have
+      boolean rung = story.holds("e.work=used");
+      who.addAll(List.of("ivo", "ansel", "folk2", "folk4", rung ? "plough" : "sorter", rung ? "lace" : "bellows"));
       int spot = 2;
       for (String one : who) {
          while (spot <= 14 && !p.has("town.table." + spot)) {
@@ -324,6 +334,10 @@ final class Ending8 {
             break;
          }
          String name = "town.table." + spot++;
+         if (Chapter4Hand.BODIES.containsKey(one)) {
+            hand(p, one, p.spot(name));
+            continue;
+         }
          Folk body = People.get(p.level(), EndingFolk.of(one));
          if (body != null && body.distanceTo(p.hunter) < 40.0F) {
             Spots.Spot at = p.spot(name);
@@ -371,5 +385,21 @@ final class Ending8 {
       }
       hunter.level().playSound(null, at, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.7F, 1.1F);
       return true;
+   }
+
+   /** One of the yard of chapter 4, for this evening. */
+   private static void hand(Play p, String who, Spots.Spot at) {
+      Chapter4Hand one = Chapter4.HAND.get().create(p.level());
+      one.who(who);
+      p.prop(one, at.at(), at.yaw());
+      one.place(at, Stance.EAT);
+   }
+
+   /** Spoken to after this evening, the two from Greer's fire no longer talk as they did there. */
+   private static void later() {
+      for (String who : List.of("plough", "lace")) {
+         var before = People.TALKS.get(who);
+         People.TALKS.put(who, hunter -> Story.of(hunter).holds("c8.rung=yes") || before == null ? "c8_" + who : before.apply(hunter));
+      }
    }
 }

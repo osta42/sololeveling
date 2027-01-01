@@ -114,7 +114,7 @@ Draft 1, 2027-01-01. **Gives away chapter 3 only**; what belongs to later chapte
 > **Hesper:** I write down everybody who passes. It's all I learned at that school that was worth the money.
 > **Tess:** Everybody?
 *The goal line:* **Look in Hesper's book for Ivo.** *You turn the pages yourself.*
-> *Three winters back, a Thursday. I. Marlow, 24. Trade: post rider. Pulse: too quick, too even. Says he is well. Says he hears something. Mended the pump without being asked. Would not lie down. I let him go.*
+> *Two winters back, a Thursday. A whole village on foot, singing. With them I. Marlow, 22. Trade: post rider. Pulse: too quick, too even. Says he is well. Says he hears something. Mended the pump without being asked. Would not lie down. I let him go.*
 
 > **Tess:** You let him go.
 > **Hesper:** Yes.
@@ -156,7 +156,14 @@ Draft 1, 2027-01-01. **Gives away chapter 3 only**; what belongs to later chapte
 
 *The goal line:* **Choose your trade on your Status page.** *Below level 40, Hesper's round is counted to you first: the work of the night brings you up to it, so nobody stands before a shut door. You open the Status page and choose; the System asks for twenty-five foes, two of them strong. The lofts have exactly that.*
 
-*The goal line:* **Clear the moths out of the drying lofts.** *Three lofts, one after another, the moths hanging from the beams among the cloths, white on white, till one of the cloths unfolds. In the second and the third loft sits a Bolt-Eater. Whoever already has a trade, or wants to choose later, clears the lofts all the same and is not held up.*
+*The goal line:* **Clear the moths out of the drying lofts.** *Three lofts, one after another, each with work of its own:*
+| | Look | The fight | What it prepares | What lies there |
+|---|---|---|---|---|
+| **The one with the lamps** | Night work: 21 lamps at every height between short cloths | The moths fly to the lamps and put their tongues in. Struck while it drinks, a moth dies at one blow and brings down those around it. Left alone it empties the lamp (it goes out), gets yellow wings, and swoops twice running | Motley drinks; that is the time to hit it | A tin box: *"Nell. Home by the tenth lamp." / "I counted eleven."* |
+| **The one with the sheets** | Long white sheets row behind row, and down both long sides; no lamp | The moths are nearly invisible. Dust falls from them and there is a shadow on the boards. Pots of ashes stand about: thrown, they stick, and the moth falls for a moment. A Bolt-Eater, as white | Motley without colour, and the jars | Nine pegs with faces; the crossest is called ORLA |
+| **The one with the bolts** | Racks of rolled cloth, a cutting table, a hoist at the front; upstairs three bolts with a pattern | The Bolt-Eater eats a bolt, and its wings show what comes next. Stripes: it comes in a line, and back again. Rings: a ring fills round your feet; get out. Waves: one runs along the floor; jump. It eats again with a third and two thirds of its health gone; no bolt is skipped | Look at the wings | An ell with PIA 1, PIA 2, PIA 3 notched in it, and then no more |
+
+*Whoever already has a trade, or wants to choose later, clears the lofts all the same and is not held up.*
 
 *Afterwards, at the table, she writes it in. What she says depends on the trade:*
 - Blade Dancer → *"Dancer. I had an aunt like that."*
@@ -266,7 +273,7 @@ Tess shoots at whatever has a colour; while it has none, she says so (*"Where? W
 
 *The long table. A place more. Somebody pours.*
 > **Osbert:** What did she say?
-> **Hesper:** I said, you are not deaf from age, you are deaf from WAX.
+> **Hesper:** I said, you are as deaf as that post. And there is WAX in it.
 > **Osbert:** Thursday, I think.
 > **Tess:** *(to you, quietly)* He wrote "post rider". In her book. He still wrote it. *(A breath.)* He could have written anything.
 
@@ -325,10 +332,24 @@ One line when you come back to the game, from Tess or Hesper, by step:
 - The way to Madder is a cut: Tess knows the post's short way, and two days go by in the dark. The land between the chapters is five thousand blocks wide and has no road yet.
 - Motley chokes when it loses about a twentieth of its health while it drinks.
 
+- The lofts have no colours in them, only lamplight, ashes and patterns in grey: the cellar stays the first colour one sees.
+- The ashes are for lye: that is how linen was washed. The jars of dye stay Orla's, and the cellar's.
+- Grey town: no birch and no bone any more, both have yellow in them. Timber is quartz pillar, floors are smooth stone, steps and slabs quartz, rails, posts and twigs iron bars, shutters iron. Doors and signs are still birch: there is no paler door a hand can open. Ladles are pale until the dye has its colour.
+
 ## Built, and only written
 **Built** (branch `claude/campaign-chapter3`): all eleven scenes from Threescore to the red light, every talk, both choices with what they change, and the three side stories, with a small gold mark over whoever has one for you and over each jar not yet smelt, and a dim line for each under way; Madder with its line, the twelve vats, the sick house, the dye house and the stair, three lofts, seven houses, cloth that hangs in folds, stirs, gives way, drips and takes its dye up from the hem (`Chapter3Cloth`, one entity for each cloth, line, vat and spill, about 300; they are saved with the land and go away by themselves when Madder is built anew), the brook, and the cellar with three vats and the drain; nine people with a day of their own; the vat moth, the Bolt-Eater and Motley with its four hues and the clear one; jars one can throw; rooms and a town that lose and regain their colours before one's eyes; Hesper as a companion who throws powder and heals. When the town has its colours back, its people wear theirs too (in a world of one's own; on a server far away they stay pale).
 
-**Tested** (`tests.sh chapter3`, 2027-01-01): 109 checks, all passed. A robot plays all eleven scenes twice, once for each answer, falls once at the lamps and once to Motley, wins the class trial in the lofts, and does the three side stories. It walks through walls and does not get tired: nobody has played the chapter by hand yet, and the numbers of the fights are guesses. On the real land (seed 3220, middle at -19275, 65, -1500) it was built and looked at, not played; `/campaign build madder` takes about one second itself (drawing 0.1 s, building 1 s); making the land there for the first time takes between two and five and a half minutes, depending on what else the PC does. Land that exists already costs nothing.
+**What the cloths cost** (flat pictures client, 2027-01-01, milliseconds a frame on average, other games running on the PC beside it; measured anew by every picture run, look for `madder frames`):
+
+| | No cloths | All in full, as before | As played now |
+|---|---|---|---|
+| Grey square | 2.5 | 14.8 | 6.0 |
+| Coloured square | 2.3 | 16.0 | 5.7 |
+| Cellar | 1.4 | 8.3 | 4.2 |
+
+The cellar's cloths are not drawn from the town nor the town's from the cellar; further off a cloth has fewer folds and is worked out anew 20 or 10 times a second, close by for every frame. Not measured with shaders or on the real land.
+
+**Tested** (`tests.sh chapter3`, 2027-01-01): 117 checks, all passed. A robot plays all eleven scenes twice, once for each answer, falls once at the lamps and once to Motley, wins the class trial in the lofts, and does the three side stories. It walks through walls and does not get tired: nobody has played the chapter by hand yet, and the numbers of the fights are guesses. On the real land (seed 3220, middle at -19275, 65, -1500) it was built and looked at, not played; `/campaign build madder` takes about one second itself (drawing 0.1 s, building 1 s); making the land there for the first time takes between two and five and a half minutes, depending on what else the PC does. Land that exists already costs nothing.
 
 **Only written, not built:**
 - Ruddock on the milestone, if he was let go (scene 1).

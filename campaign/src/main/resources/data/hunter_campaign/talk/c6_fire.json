@@ -20,7 +20,7 @@
         {"if": "past=farm", "say": "You keep looking at the ground out there. Nothing's ever going to grow in it. I know. I'm sorry."},
         {"if": "past=mender", "say": "You've been looking at that wobbly table for an hour. Go on. Mend it."},
         {"if": "past=quiet", "say": "You still haven't told me what you were. It's all right. I like a long book."},
-        "It's good, this. I'd forgotten that one can just sit."
+        "It's good, this. I'd forgotten you can just sit."
       ],
       "answers": [{"say": "(Put a log on.)", "to": "start"}]
     },
@@ -36,8 +36,8 @@
     "who": {"say": ["I do. You're the one who fixed the roof before the bed.", "I'll remind you."], "answers": [{"say": "...Thanks."}]}
   },
   "passing": {
-    "cup.yes": ["There's a scrap under it. \"I'm a day ahead. I'm not racing you any more. G.\""],
-    "cup.no": ["Hers. Still warm. And not a word with it. She used to leave a word."],
+    "cup.yes": ["There's a scrap under it. \"It let me through at last. I'm a day ahead. I'm not racing you any more. G.\""],
+    "cup.no": ["Greer's. Still warm. So the wall let her through, too. And not a word with it. She used to leave a word."],
     "scarf": ["\"For the enormous one.\" He's been here? With that cold? ...He knitted you a scarf."]
   }
 }

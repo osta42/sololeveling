@@ -7,12 +7,11 @@ import com.huntercampaign.people.Look.Hat;
 import com.huntercampaign.people.Look.Over;
 import com.huntercampaign.people.Look.Thing;
 import com.huntercampaign.people.Look.Weave;
-import java.lang.reflect.Constructor;
 import java.util.function.Consumer;
 
 /**
  * The people of chapter 2 in words and colours, beside those of people/Look. Nothing of the game in here: tools/Chapter2Folk.java
- * paints them. A look can only be made in its own file, so the door is opened from here; a public Look.add would do instead.
+ * paints them.
  */
 public final class Chapter2Looks {
    private Chapter2Looks() {
@@ -22,13 +21,7 @@ public final class Chapter2Looks {
       if (Look.ALL.containsKey(who)) {
          return;
       }
-      try {
-         Constructor<Look> made = Look.class.getDeclaredConstructor(String.class, String.class);
-         made.setAccessible(true);
-         how.accept(made.newInstance(who, title)); // puts itself into Look.ALL
-      } catch (ReflectiveOperationException e) {
-         throw new IllegalStateException("no look for " + who, e);
-      }
+      how.accept(new Look(who, title)); // puts itself into Look.ALL
    }
 
    public static void init() {

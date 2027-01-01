@@ -203,7 +203,7 @@ public final class Chapter3Test {
       List<String> bad = new ArrayList<>();
       Map<String, Spots.Spot> all = Spots.under(level, "madder.");
       all.forEach((name, spot) -> {
-         if (name.contains(".moth.") || name.contains(".big") || name.contains(".sky.") || name.contains("lamp.") || name.contains("jar.") || name.contains("vat.") || name.contains(".hang") || name.contains("sick.book") || name.contains(".bed.") || name.contains("corwen")) {
+         if (name.contains(".moth.") || name.contains(".big") || name.contains(".sky.") || name.contains("lamp.") || name.contains("jar.") || name.contains(".ash.") || name.contains(".find") || name.contains("vat.") || name.contains(".hang") || name.contains("sick.book") || name.contains(".bed.") || name.contains("corwen")) {
             return;
          }
          AABB box = new AABB(spot.at().x - 0.3, spot.at().y + 0.02, spot.at().z - 0.3, spot.at().x + 0.3, spot.at().y + 1.8, spot.at().z + 0.3);
@@ -373,7 +373,16 @@ public final class Chapter3Test {
       hunter.setOnGround(true);
    }
 
+   private static int found;
+
    private static void act(Play p) {
+      for (Chapter3Thing find : level.getEntitiesOfClass(Chapter3Thing.class, hunter.getBoundingBox().inflate(30.0), one -> one.getPersistentData().getString("campaign.who").startsWith("find.") && Story.of(hunter).get("c3." + one.getPersistentData().getString("campaign.who")).isEmpty())) {
+         Vec3 was = hunter.position();
+         hunter.setPos(find.position());
+         hunter.interactOn(find, InteractionHand.MAIN_HAND);
+         hunter.setPos(was);
+         found += Story.of(hunter).get("c3." + find.getPersistentData().getString("campaign.who")).equals("yes") ? 1 : 0;
+      }
       Chapter3Motley motley = Chapter3Motley.FIGHTS.get(hunter.getUUID());
       if (motley != null) {
          fight(motley);
@@ -389,6 +398,12 @@ public final class Chapter3Test {
             return;
          }
          Chapter3Moth next = moths.stream().min(java.util.Comparator.comparingDouble(one -> one.distanceTo(hunter))).orElseThrow();
+         if (beat.contains("loft 2") && next.hue() == Chapter3Moth.SHEET && next.mode() == Chapter3Moth.HUNT && inStep % 30 == 0) {
+            Vec3 by = next.position().add(0.0, 0.4, 0.0).subtract(hunter.getEyePosition());
+            hunter.setYRot((float)Math.toDegrees(Math.atan2(-by.x, by.z)));
+            hunter.setXRot((float)-Math.toDegrees(Math.atan2(by.y, by.horizontalDistance())));
+            level.getEntitiesOfClass(Chapter3Thing.class, hunter.getBoundingBox().inflate(40.0), one -> one.color() == Chapter3Thing.ASH && !one.spent()).stream().findFirst().ifPresent(one -> hunter.interactOn(one, InteractionHand.MAIN_HAND));
+         }
          if (next.distanceTo(hunter) > 2.0F) {
             glide(next.position(), 0.35);
          } else if (inStep % 12 == 0) {
@@ -466,6 +481,12 @@ public final class Chapter3Test {
          case "line" -> check("Madder's line is behind the hunter, and the bell sounded like something", !story.get("c3.bell").isEmpty());
          case "washing" -> check("everybody of Madder is there", List.of("orla", "bastian", "corwen", "madder1", "madder2", "madder3", "pia", "hesper").stream().allMatch(one -> People.get(level, one) != null));
          case "trade" -> {
+            check("the first loft: " + Chapter3Moth.sips + " lamps were drunk, " + Chapter3Moth.chokes + " moths choked on one", Chapter3Moth.sips + Chapter3Moth.chokes > 0);
+            check("the second loft: ashes stuck to " + Chapter3Moth.ashes, Chapter3Moth.ashes > 0);
+            check("the third loft: the Bolt-Eater had " + Chapter3Moth.bolts + " bolts of 3", Chapter3Moth.bolts == 3);
+            Chapter3Moth.sips = Chapter3Moth.chokes = Chapter3Moth.ashes = Chapter3Moth.bolts = 0;
+            check("something of whoever worked there lies in the lofts", found == 3);
+            found = 0;
             if (run == 0) {
                check("the trial is won (" + Jobs.trialKills(Sys.data(hunter)) + " foes, " + Jobs.trialElites(Sys.data(hunter)) + " strong): " + Jobs.of(Sys.data(hunter)), Jobs.of(Sys.data(hunter)) == Jobs.Job.BERSERKER);
             } else {

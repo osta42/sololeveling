@@ -7,7 +7,7 @@
       "say": [
         {"if": "e.corin=better", "say": "He slept. I sat there and gave him nothing, and I've never been so frightened. And in the morning he wanted an egg."},
         {"if": "e.corin=better", "say": "He's complained about the egg. I cried into it."},
-        {"if": "e.corin=gone", "say": "He died on the night it stopped. Not because it stopped. He waited for me to sit down, I think."},
+        {"if": "e.corin=gone", "say": "He died. Not because it stopped. He waited for me to come home and sit down, I think."},
         {"if": "e.corin=gone", "say": "I had his hand. He asked what colour the walls were. I told him. It was a good night."}
       ],
       "answers": [

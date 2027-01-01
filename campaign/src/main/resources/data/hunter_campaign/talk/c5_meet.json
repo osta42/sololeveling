@@ -3,7 +3,7 @@
 }, "passing": {
   "taller": ["...You got taller."],
   "age": ["I'm twenty-six, Ivo."],
-  "fingers": ["I know. I did it on my fingers every year."],
+  "fingers": ["I know. I did it on my fingers, both years."],
   "fetch": ["I came to fetch you."],
   "eat": ["...Eat something first. It's a long way."],
   "noyes": ["He didn't say yes. Did you hear it too?"]

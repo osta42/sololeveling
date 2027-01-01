@@ -8,7 +8,7 @@
     },
     "cook": {"say": ["Somebody has to. I had a hundred men who could cook, and never once asked how."], "answers": [{"say": "Why did you stop here?", "to": "walked"}]},
     "walked": {
-      "say": ["I got this far. Then I saw them kneel, and I thought: that's me, in a year.", "So I made soup. They eat it, if you turn your back."],
+      "say": ["The fog opened for you, and I slipped in behind. Then I saw them kneel, and I thought: that's me, in a year.", "So I made soup. They eat it, if you turn your back."],
       "answers": [
         {"say": "It took courage to stop.", "to": "sit", "set": {"c6.host": "kind"}},
         {"say": "You owe a town more than soup.", "to": "owe", "set": {"c6.host": "owe"}},
