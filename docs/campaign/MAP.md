@@ -67,7 +67,7 @@ Every spot was looked at. What the check calls a fault is a seat, a lamp, a bed,
 - The fog is lifted by the test, because the main mod's own tick for it leaves test hunters out. The level it asks for was reached by playing.
 - The test hunter has no gear and no points in any stat. Nothing here says how hard a fight is.
 
-**The last whole run (2027-01-01, 13:40 to 14:30, one hunter from the first step to the last):** every step of chapters 1 to 8 was reached in its order and no part had to begin anew. No place was built again. 315 checks were green; four were red:
+**The last whole run (2027-01-01, 13:32:58 to 14:01:44, one hunter from the first step to the last):** every step of chapters 1 to 8 was reached in its order and no part had to begin anew. No place was built again. 315 checks were green; four were red, in three places:
 - Chapter 1: one of the ten in the Pit vanishes six blocks before the drain, every time the same one. Probably the rule that sets down whoever is stuck while nobody looks.
 - Chapter 7: the letter of a side story was not yet given when the test asked for it; the hunter had it later. Beginning with chapter 7 alone this check is green.
 - Chapter 8: whoever was chosen was not seen by the lift. In the whole run before that they were there. Cause not found.
