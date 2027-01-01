@@ -22,7 +22,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class TownTest {
    private static int step, wait, passed, failed;
    private static boolean finished;
-   private static long before;
 
    private TownTest() {
    }
@@ -46,6 +45,13 @@ public final class TownTest {
       Campaign.LOG.info("[field town] {} {}", good ? "ok  " : "FAIL", what);
    }
 
+   /** Everything as it was at the first look, or else a line for each block that is not. */
+   private static void same(ServerLevel level, String what) {
+      List<String> out = TownCheck.differ(level);
+      out.stream().limit(25).forEach(line -> Campaign.LOG.info("[field town]      {}", line));
+      check(what + " (" + out.size() + " blocks differ)", out.isEmpty());
+   }
+
    private static void spots(ServerLevel level, String when) {
       List<String> faults = TownCheck.run(level);
       faults.forEach(fault -> Campaign.LOG.info("[field town]      {}", fault));
@@ -66,7 +72,7 @@ public final class TownTest {
                Town.origin = o;
                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
                for (int x = -122; x <= 194; x++) {
-                  for (int z = -270; z <= 180; z++) {
+                  for (int z = -270; z <= 194; z++) {
                      if (Town.edge(x, z) < 1.25 || Road.far(x, z) < 22 || TownKit.lift(x, z) > 0) {
                         for (int y = 246; y <= 249; y++) {
                            level.setBlock(p.set(o.getX() + x, y, o.getZ() + z), (y == 249 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -80,14 +86,21 @@ public final class TownTest {
             case 3 -> {
                spots(level, "as it is found");
                int smoke = TownCheck.smoke(level), roofs = Town.draw(level, java.util.Set.of()).roofs;
+               TownGround land = TownGround.of(level);
+               for (long at : land.smoke) {
+                  BlockPos fire = BlockPos.of(at);
+                  if (!level.getBlockState(fire).is(Blocks.CAMPFIRE) || !level.canSeeSky(fire.above())) {
+                     Campaign.LOG.info("[field town]      no smoke from {}: {} under {}", fire.subtract(Town.middle(level)), level.getBlockState(fire), level.getBlockState(fire.above()));
+                  }
+               }
                check("nine chimneys smoke (" + smoke + ")", smoke == 9 && Town.chimneys(level) == 9);
                check("some forty roofs (" + roofs + ")", roofs >= 37 && roofs <= 46);
-               before = TownCheck.sum(level);
+               TownCheck.sum(level);
             }
             case 4 -> {
                Places.ALL.get("town").build(level);
                Places.ALL.get("road").build(level);
-               check("built again it is the same", TownCheck.sum(level) == before);
+               same(level, "built again it is the same");
             }
             case 5 -> {
                // what the player does to the house stays
@@ -102,15 +115,15 @@ public final class TownTest {
                check("what is built in the post house stays", level.getBlockState(mine).is(Blocks.OAK_PLANKS));
                level.setBlock(mine, Blocks.AIR.defaultBlockState(), 2);
                Town.stage(level, 0);
-               check("and back again it is as before", TownCheck.sum(level) == before);
+               same(level, "and back again it is as before");
             }
             case 6 -> {
                Road.cart(level, false);
                Road.wreck(level, false);
-               check("the carts can be taken away", TownCheck.sum(level) != before);
+               check("the carts can be taken away", !TownCheck.differ(level).isEmpty());
                Road.cart(level, true);
                Road.wreck(level, true);
-               check("and come back the same", TownCheck.sum(level) == before);
+               same(level, "and come back the same");
             }
             default -> {
                finished = true;

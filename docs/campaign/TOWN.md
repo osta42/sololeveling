@@ -1,0 +1,54 @@
+# Threescore and the hedge road
+
+Built from code by `places/Town*.java` and `places/Road.java`. In the game: `/campaign build town`, `/campaign build road`. Every choice here is Claude's until the owner changes it.
+
+## The idea
+A town for sixty families in which nine are left. It slopes up from the lake to the east, so that from the hill south of it every roof can be seen, and the nine that smoke can be counted. Nothing burned and nobody fought here: people left one house after the other, so the houses near the square are only shut, those further out have holes in the roof, and the last ones have fallen in.
+
+## The plan
+Middle of the square: -30141, -3165 (`SEED.md`). Coordinates below count from there: first east, then south.
+
+| | Where |
+|---|---|
+| **Square** | 0, 0. Founders' post (fifteen strokes on each side, sixty in all), well, bell post with an empty hook, two market stalls, room for the long table |
+| **South street** | To the south gate at 28, 62, past the town's sign, up the hill at 58, 112 (24 blocks high, made for the view) |
+| **North street** | Towards the Toll Pit; the toll comes in this way |
+| **East street** | Inwards; the last lamp, and the place where somebody may stand |
+| **West street** | Down to the lake and a landing stage |
+| **Four lanes** | Trodden earth behind the streets |
+| **The Patient Kettle** | The inn, north-west of the square: taproom, kitchen with a bare hook over the fire, beds upstairs |
+| **The smithy** | North-east of the square: M. Cobb, Iron and edges. Cold |
+| **The post house** | East of the square, boarded up |
+| **The hedge road** | From 170, 151 between hedges and a wet ditch, over the hill |
+| **The Pit's road** | From the north street's end through the wood to -82, -251, where the Pit's own road begins. Its last bend, with a brazier and a stool, is at -92, -225 |
+
+## The houses
+About forty. Streets are drawn first; then houses are set along them from fifteen shapes, each where it fits, with its door to the street. Shapes differ in size, one to three storeys, ridge along or towards the street, an upper floor that leans out, a wing, a lean-to with firewood, dormers, a porch, stone or timber; then six colours, three slates, and the state: **lived in, shut, let go, fallen in**. Lived-in houses have a hearth, a table, beds and the tools of a trade (widow, weaver, map maker, baker, ringer, farmer, fisher, carpenter); the others what was left behind, and what has grown through it.
+
+Nine chimneys smoke: eight homes and the inn. All is chance by coordinates, so it is the same every time.
+
+## How it grows
+`Town.stage(level, n)` or `Town.grow(level, part...)`: only the blocks that differ are changed, so what the player has built elsewhere stays.
+
+| Stage | Parts | What one sees |
+|---|---|---|
+| 0 | none | As it is found, nine chimneys |
+| 1 | `homes`, `table` | The evening of scene 11: three more homes (twelve chimneys), the long table with fourteen seats |
+| 2 | `homes`, `smithy` | Afterwards: the table is put away, the forge burns (a thirteenth chimney) |
+
+Later chapters add a name to `Town.PARTS` and draw it where `this.parts.contains(...)` says so.
+
+**The post house is built once.** After that neither building the town again nor a stage touches it or its yard (`TownWorks.posthouse`).
+
+## For the scenes
+- **The bed:** `town.posthouse.bed` stands in the gap where a bed belongs, head to the back wall; the sky is open above it.
+- **The loose board** is a spruce hatch in the back wall over the bed's head, one block over the feet of `town.posthouse.board`, where the spot looks. Opened by hand, it shows a barrel behind it, empty for now: the post bag goes in there.
+- **The doorway** has two hatches for boards; they swing or break.
+- **The cart that drives** stands at `road.cart` (feet on the bench, heading west). `Road.cart(level, false)` takes it away, `Road.wreck(level, false)` the one in the ditch.
+- **The toll men** come from the hill's side, twenty steps from the ditch.
+
+## Choices
+- The land is raised a little: the town's slope (5 blocks), the hill (24). The meadow is flat as a table there, and there was no hill to see it from.
+- Cracks and holes in the ground under the town are filled; the gorge east of it stays.
+- The inn counts as one of the nine.
+- No story twist stands in the scenery.

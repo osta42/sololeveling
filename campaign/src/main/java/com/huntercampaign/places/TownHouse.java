@@ -572,23 +572,20 @@ final class TownHouse {
          Integer r = roof.top(this.along ? 0 : a, this.along ? a : 0);
          top = Math.max(top, r == null ? 0 : r);
       }
-      top += 2;
+      top += this.empty ? 1 - this.p.n % 2 : 1;
       if (this.ruin) {
          top = shoulder + 2 + this.p.n % 3;
       }
       for (int y = shoulder; y <= top; y++) {
          this.t.set(at[0], y, at[1], brick);
       }
-      if (!this.ruin) {
-         // the head: a collar, and above it the smoke
+      if (!this.empty) {
+         smoke(this.t, at[0], top + 1, at[1]);
+      } else if (!this.ruin && this.p.n % 3 != 0) {
+         // a collar of slabs, or the stump of one
          for (int[] q : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-            this.t.set(at[0] + q[0], top, at[1] + q[1], TownKit.under(cap, this.t.to(-q[0], -q[1])));
-         }
-         if (!this.empty) {
-            this.t.set(at[0], top, at[1], Blocks.HAY_BLOCK);
-            this.t.set(at[0], top + 1, at[1], Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true).setValue(CampfireBlock.SIGNAL_FIRE, true));
-            for (int[] q : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-               this.t.set(at[0] + q[0], top + 1, at[1] + q[1], TownKit.flap(Blocks.SPRUCE_TRAPDOOR, this.t.to(q[0], q[1])));
+            if (this.t.chance(q[0], 61, q[1]) < 0.7) {
+               this.t.soft(at[0] + q[0], top, at[1] + q[1], TownKit.slab(this.p.look % 2 == 0 ? Blocks.COBBLESTONE_SLAB : Blocks.BRICK_SLAB, true));
             }
          }
       }
@@ -603,6 +600,17 @@ final class TownHouse {
       this.t.set(hu, this.f, hv, Blocks.BRICKS);
       this.t.set(hu, this.f + 1, hv, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, !this.empty).setValue(CampfireBlock.FACING, this.t.to(this.along ? -du : 0, this.along ? 0 : 1)));
       this.t.set(hu, this.f + 2, hv, TownKit.AIR);
+   }
+
+   /** A clay pot two high with a fire in it: the smoke that is counted from the hill. */
+   static void smoke(TownTurn t, int u, int y, int v) {
+      t.set(u, y, v, Blocks.HAY_BLOCK);
+      t.set(u, y + 1, v, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true).setValue(CampfireBlock.SIGNAL_FIRE, true));
+      for (int[] q : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+         t.set(u + q[0], y, v + q[1], TownKit.flap(Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR, t.to(q[0], q[1])));
+         t.set(u + q[0], y + 1, v + q[1], TownKit.flap(Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR, t.to(q[0], q[1])));
+      }
+      t.k().smoke.add(new net.minecraft.core.BlockPos(t.x(u, v), y + 1, t.z(u, v)));
    }
 
    // ---------------------------------------------------------------- what the years did

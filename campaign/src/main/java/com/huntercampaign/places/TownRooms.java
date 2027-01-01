@@ -89,6 +89,11 @@ final class TownRooms {
          if (this.p.floors() == 1) {
             this.beds(base, 0);
          }
+         double eye = s == 0 ? this.doorAt : 0, back = s == 0 ? this.d - 1.0 : this.d - 1.4;
+         int aim = s == 0 && along ? (this.p.has(TownHouse.Extra.WING) ? -1 : this.p.has(TownHouse.Extra.LEAN) ? 1 : this.p.n() % 2 == 0 ? 1 : -1) * (this.w - 2) : this.p.n() % 2 == 0 ? -this.w + 2 : this.w - 2;
+         int ex = this.t.side().getStepX(), ez = this.t.side().getStepZ(), fx = this.t.front().getStepX(), fz = this.t.front().getStepZ();
+         this.t.k().rooms.add(new double[]{this.t.cx() + 0.5 + ex * eye + fx * back, base + 2.7, this.t.cz() + 0.5 + ez * eye + fz * back,
+            this.t.cx() + 0.5 + ex * aim - fx * (this.d - 2), base + 1.7, this.t.cz() + 0.5 + ez * aim - fz * (this.d - 2)});
          // light from the beam
          this.lamp(0, base + TownHouse.STOREY - 1, 0);
       }
