@@ -124,15 +124,15 @@ State of 1 January 2027.
 | All talks (`c6_*`, `c7_*`, `c8_*`) | yes | yes | no faults found; every scene goes to its end |
 | The scenes, people brought to the real places | yes | yes | on the field; real places: see "At the real places" |
 | The game left in the middle of a scene | | yes | in one of the three runs, once or more in a step |
-| Listening for the mist, Vael, the six bosses, the floors, the ending | yes | yes | **not against the real bosses and floors:** the test only says that they are won |
+| Listening for the mist, Vael, the six bosses, the floors, the ending | yes | yes | yes: a win written down by the two mods themselves is noticed (six bosses, Vael, eight floors). **Nobody has fought them in a test** |
 | Opening the next floor of the road | yes | yes | yes, and that the last one is never given away |
 | The bell on Osbert's hook, rung by hand | yes | yes | on the field |
-| The long evening | yes | yes | on the field; **not in the real Threescore** |
+| The long evening | yes | yes | on the field, and looked at in the plain town of the scene field; **not in the real Threescore** |
 | Waking at the last fire after a fall | yes | yes | no |
 | Lines on the way at the side places | yes | yes | no |
 | Greer in the throne room, the harder telling | yes | as a duel of three blows that one can read and step out of; not a whole fight like chapter 4's | on the field |
 | The ride home on the cart | yes | shorter: see "Home" | |
-| The long table set for this evening | yes | uses the town's own, with a stand-in way of changing it | no |
+| The long table set for this evening, with the cloth | yes | yes, with a stand-in way of changing it | looked at |
 | Somebody's post; the numbers on the houses (chapter 6) | yes | **no** | |
 | The floors between: a line for each | yes | **no** | |
 

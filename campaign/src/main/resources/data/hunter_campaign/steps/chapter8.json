@@ -10,7 +10,7 @@
     {"id": "c8_18", "goal": "Win floor 18", "where": "c8", "xp": 2000, "journal": "A street with snow on it, and a window somebody looked out of."},
     {"id": "c8_19", "goal": "Win floor 19", "where": "c8", "xp": 2000, "journal": "One door is left."},
     {"id": "c8_20", "goal": "Open the last door", "where": "c8", "xp": 5000, "journal": "It was quiet afterwards. It had not been quiet since that night on the cart."},
-    {"id": "c8_up", "goal": "Go up into the daylight", "where": "c8.up", "xp": 2000, "long": "Go home", "journal": "They were all still there, on the grass."},
+    {"id": "c8_up", "goal": "Go up into the daylight", "where": "c8.up", "xp": 2000, "long": "Be home for supper", "journal": "They were all still there, on the grass."},
     {"id": "c8_home", "goal": "Go home to Threescore", "where": "c8.up", "xp": 10000, "journal": "Tess says I snored the whole way. From the hill we counted the smoke, and lost count."},
     {"id": "c8_ring", "goal": "Ring Osbert's bell", "where": "c8.home", "xp": 10000, "journal": "It is a small bell. It reaches as far as the fields, and it says one thing: come in now."}
   ]

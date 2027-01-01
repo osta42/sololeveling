@@ -68,7 +68,7 @@ final class EndingShots {
       new Shot("30-hill", "road.hill", 0, 0, 0, "town.square", 0, 0, "c8_home", "the hill", "", 60),
       new Shot("31-bell", "town.bellpost", 4, 0, 0, "town.bellpost", 0, 0, "c8_ring", "", "", 90),
       new Shot("32-table", "town.table.1", -5, -2, 1, "town.table.4", 0, 0, "c8_ring", "supper", "", 260),
-      new Shot("33-seats", "town.table.1", -1, 0, 0, "town.table.9", 0, 0, "", "", "", 260),
+      new Shot("33-seats", "town.table.1", -1, 3, 2, "town.table.4", 1, 0, "", "", "", 260),
       new Shot("34-late", "town.table.1", -2, 3, 0, "town.table.4", 0, 0, "", "", "", 900));
    private int titled, stood, at, t, answered, in, waited;
    private static volatile int asked, answeredBy;

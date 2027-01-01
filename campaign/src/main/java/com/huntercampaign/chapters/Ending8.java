@@ -296,7 +296,8 @@ final class Ending8 {
          }
          Spots.Spot seat = p.spot("town.table." + i);
          BlockPos board = BlockPos.containing(seat.at().add(Vec3.directionFromRotation(0.0F, seat.yaw()).scale(1.0)).add(0.0, 0.1, 0.0));
-         if (p.level().getBlockState(board).isCollisionShapeFullBlock(p.level(), board) && p.level().isEmptyBlock(board.above())) {
+         BlockState on = p.level().getBlockState(board.above());
+         if (p.level().getBlockState(board).isFaceSturdy(p.level(), board, net.minecraft.core.Direction.UP) && (on.isAir() || on.is(net.minecraft.tags.BlockTags.WOOL_CARPETS))) {
             p.level().setBlock(board.above(), (colour || i == 7 ? Blocks.RED_CARPET : Blocks.WHITE_CARPET).defaultBlockState(), 3);
          }
       }
