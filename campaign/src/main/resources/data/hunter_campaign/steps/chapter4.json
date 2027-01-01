@@ -1,0 +1,19 @@
+{
+  "chapter": "Chapter Four",
+  "name": "The Casting Yard",
+  "steps": [
+    {"id": "c4_road", "goal": "Follow the carts to the Casting Yard", "where": "c4road", "xp": 5000, "journal": "People are giving away their pots and pans. Carts full of them roll to a place called the Casting Yard, and Ivo has mended one of the carts."},
+    {"id": "c4_clinkers", "goal": "Keep the carts safe", "where": "c4road", "xp": 5000, "journal": "Old slag got up and walked: clinkers. Cold they are like anvils, but when they have jumped they are soft. Greer Averill fought beside me. She is very good."},
+    {"id": "c4_yard", "goal": "Walk through the yard with Greer", "where": "c4yard", "xp": 6000, "journal": "Four hundred people work here day and night on one huge thing under sailcloth. Greer will show it to me when it is finished. Ivo was here for two weeks and has gone on to the wall."},
+    {"id": "c4_work", "goal": "Help where hands are missing", "where": "c4yard", "xp": 10000, "journal": "I sorted metal by ear, blew the fire of a furnace called Patience and freed a rope on the great crane."},
+    {"id": "c4_supper", "goal": "Eat with the yard", "where": "c4yard", "xp": 6000, "journal": "I ate at the long table. Greer hears the bell as I do. Every night she carries a covered bowl up to a house where a light is always burning."},
+    {"id": "c4_spar", "goal": "Learn what Greer can teach you", "where": "c4yard", "xp": 10000, "journal": "Greer taught me her three things. The back foot: step past it. The late one: she counts to three. The door: wait until it opens."},
+    {"id": "c4_tips", "goal": "Keep the slag tips quiet with Greer", "where": "c4yard", "xp": 14000, "journal": "We kept the slag tips quiet, she and I. She opens them, I strike; I turn them aside, she finishes. She has been to the wall twice. It will not have her."},
+    {"id": "c4_cold", "goal": "Fetch the last metal with Greer", "where": "c4yard", "xp": 20000, "journal": "In the old foundry we beat the Slagback. The roof came down on Greer and I pulled her out. She says she owes me one."},
+    {"id": "c4_pour", "goal": "Open each furnace when Greer calls it", "where": "c4yard", "xp": 16000, "journal": "The pour. Mother, Patience, the Glutton, and Thursday at last. The mould is full, and I helped to fill it."},
+    {"id": "c4_truth", "goal": "Find out what you have made", "where": "c4yard", "xp": 6000, "journal": "Greer kept her word and showed me what it is, and why. Tess put her hand on the pin that holds it. Greer drew her blade, and I was standing between them."},
+    {"id": "c4_greer", "goal": "Stand against Greer", "where": "c4yard", "xp": 24000, "journal": "I beat Greer with what she taught me. I did not enjoy it."},
+    {"id": "c4_choice", "goal": "Decide what becomes of it", "where": "c4after", "xp": 8000, "journal": "They all looked at me, and I decided what becomes of the Work. Ivo is alive. He is at the camp by the wall, mending things."},
+    {"id": "c4_home", "goal": "Go home to Threescore", "where": "c4after", "xp": 6000, "journal": "There is more smoke over Threescore. Posy has drawn a wall, a long fence, and a man mending it. Tess knows how he stands. It is Ivo."}
+  ]
+}

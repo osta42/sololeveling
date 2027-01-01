@@ -1,0 +1,5 @@
+{"who": "Greer", "start": "start", "nodes": {
+  "start": {"say": ["There. Now somebody knows where I'm weak."], "answers": [{"say": "Doesn't that worry you?", "to": "tired"}, {"say": "Thank you.", "to": "bed"}]},
+  "tired": {"say": ["I get tired. It would be pleasant to have somebody know it who isn't an enemy."], "answers": [{"say": "I'm not an enemy.", "to": "bed"}]},
+  "bed": {"say": ["Good night. If somebody strikes an iron bar in the dark, that's for the two of us."], "answers": [{"say": "Good night, Greer."}]}
+}}

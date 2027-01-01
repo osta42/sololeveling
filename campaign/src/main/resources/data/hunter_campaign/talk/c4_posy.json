@@ -1,0 +1,4 @@
+{"who": "Posy", "start": "start", "nodes": {
+  "start": {"say": ["I made a new map. There's a wall that goes up off the paper, and tents, and a long fence.", "And a man mending it."], "answers": [{"say": "Where is it?", "to": "where"}, {"say": "Who is he?", "to": "where"}]},
+  "where": {"say": ["I don't know. He looked up, when I drew him. He waved."], "answers": [{"say": "(Give it to Tess.)"}]}
+}}

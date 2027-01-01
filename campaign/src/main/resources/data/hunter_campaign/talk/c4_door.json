@@ -1,0 +1,5 @@
+{"who": "Somebody behind the door", "start": "start", "nodes": {
+  "start": {"say": ["That's not her step. ...You'll be the one she talks about.", "Is she eating?"], "answers": [{"say": "Not much.", "to": "no"}, {"say": "She gives hers away.", "to": "no"}]},
+  "no": {"say": ["No. She sits with a bowl and doesn't touch it, and thinks nobody sees.", "Tell her I had a good day, would you? Tell her I was up and about."], "answers": [{"say": "Were you?", "to": "were"}, {"say": "I'll tell her.", "set": {"c4.supperdoor": "heard"}}]},
+  "were": {"say": ["I've seen the ceiling. It's a good ceiling.", "Go on. It's pepper, isn't it? I can smell it. Good night."], "answers": [{"say": "Good night.", "set": {"c4.supperdoor": "heard"}}]}
+}}

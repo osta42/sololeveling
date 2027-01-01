@@ -1,0 +1,8 @@
+{"who": "Greer", "start": "start", "nodes": {
+  "start": {"say": ["My brother. Corin. He's asleep; he mostly is.", "He's been dying for nine years. Every night I give him what the window gives me, and every morning he's still here."],
+    "answers": [{"say": "And if the bell stops?", "to": "stops"}, {"say": "The covered bowl.", "to": "bowl"}]},
+  "bowl": {"say": ["He likes it with too much pepper. ...If that bell stops, the strength stops. And then so does he."], "answers": [{"say": "You don't know that.", "to": "know"}, {"say": "I'm sorry.", "to": "know"}]},
+  "stops": {"say": ["Then the strength stops. And then so does he."], "answers": [{"say": "You don't know that.", "to": "know"}, {"say": "I'm sorry.", "to": "know"}]},
+  "know": {"say": ["No. Would you wait and see, if he were yours?"], "answers": [{"say": "And everybody who walks off after it?", "to": "others"}, {"say": "(Say nothing.)", "to": "others"}]},
+  "others": {"say": ["I've written them all down. It's a very short book, and I read it every night.", "I mean to ring it this evening. ...Where's Tess?"], "answers": [{"say": "(Run.)", "set": {"c4.why": "yes"}}]}
+}}
