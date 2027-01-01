@@ -538,8 +538,27 @@ public final class Chapter4Test {
       }
    }
 
+   /** A talk answered straight through. */
+   private static void said(String talk, int... picks) {
+      Talk.open(hunter, null, talk);
+      for (int pick : picks) {
+         Talk.pick(hunter, Talk.serial(hunter), pick);
+      }
+      check(talk + " ends", !Talk.talking(hunter));
+   }
+
    private static void hands(Play p) {
       Story story = Story.of(hunter);
+      if (SEEN.add("sides")) {
+         said("c4_bellows", 0, 0);
+         said("c4_sorter", 0, 0, 0);
+         said("c4_rigger", 1, 0);
+         said("c4_yardcook", 0, 0);
+         said("c4_bellows", 0, 0);
+         check("the wager: three asked, the hat is told", story.holds("c4.wager=on,c4.guess1,c4.guess2,c4.guess3,c4.guessed"));
+         said("c4_spoonman", 0, at, 0);
+         check("the spoon: " + story.get("c4.spoon") + ", paid once", story.holds(at == 0 ? "c4.spoon=told,c4.paid.spoon" : "c4.spoon=sung,c4.paid.spoon"));
+      }
       if (!story.holds("c4.sorted=yes")) {
          if (go("yard.sorting", 2.0) && inStep % 20 == 0) {
             Chapter4Use.used(hunter, "sorter");
@@ -582,6 +601,8 @@ public final class Chapter4Test {
       Story story = Story.of(hunter);
       check("the chapter is played to its end, level " + Sys.data(hunter).level + ", duel " + duel / 20 + " s with " + story.number("c4.falls") + " falls, all in " + tick / 1200 + " min", true);
       check("the road alone leads from level 43 to about 62: " + Sys.data(hunter).level, Sys.data(hunter).level >= 60 && Sys.data(hunter).level <= 66);
+      said("c4_bellows", at, 0);
+      check("the hat goes to " + story.get("c4.hat"), story.holds("c4.hat,c4.paid.wager"));
       check("its end is " + story.get("c4.end"), story.get("c4.end").equals(ENDS[at]));
       check("the yard shows it", Chapter4Yard.stage(level) == (at == 0 ? Chapter4Works.BROKEN : Chapter4Works.SILENT));
       check("there is more smoke over the town: " + story.get("town.chimneys"), story.number("town.chimneys") == (at == 0 ? 17 : 14));

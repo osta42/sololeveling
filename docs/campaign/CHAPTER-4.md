@@ -312,7 +312,7 @@ Tess takes the paper to the lamp. She looks at how the man is standing.
 | 11 Who taught you | yes | yes | yes: the first fall is none, later ones wake at the edge, a clumsy hunter wins in 3 to 7 minutes | Greer's stances |
 | 12 One stroke | yes | yes, both ends | yes, both | both |
 | 13 Counting smoke | yes | yes | yes, on a stand-in town | no |
-| The wager, A spoon that doesn't sing | yes | yes, as talks | **no**, only that the talks are whole | no |
+| The wager, A spoon that doesn't sing | yes | yes, as talks | yes, answered straight through | no |
 | Supper for the door | yes | yes | yes, taken once and refused once | no |
 
 **Not there:** voices, a song that is sung (notes only), faces that change, a scene of its own for the spoon (it is a talk at the heap). **Not tried by a person:** everything; whether the duel feels fair can only be said with a hand on the mouse.
