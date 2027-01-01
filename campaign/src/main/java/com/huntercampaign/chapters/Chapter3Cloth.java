@@ -21,8 +21,8 @@ import org.joml.Vector3f;
  * knows its own dye and whose colour it goes with; it is white while that is gone. One walks through it and it gives way.
  */
 public final class Chapter3Cloth extends Entity {
-   /** HANG: a cloth over a line or a beam. SWAG: one slung from beam to beam. VAT: dye, hoops, ladle. ROPE, SPILL. */
-   public static final int HANG = 0, SWAG = 1, VAT = 2, ROPE = 3, SPILL = 4;
+   /** HANG: a cloth over a line or a beam. SWAG: one slung from beam to beam. BOLT: one rolled up; drop says its pattern (0 none, 1 stripes, 2 rings, 3 waves). VAT: dye, hoops, ladle. ROPE, SPILL. */
+   public static final int HANG = 0, SWAG = 1, VAT = 2, ROPE = 3, SPILL = 4, BOLT = 5;
    /** Zones 0 to 2 are the cellar's vats. TOWN has its colour when the town has; FIXED always. AWAY does not belong to Madder's plan. */
    static final int TOWN = 3, FIXED = 4, AWAY = 5;
    static final int RED = 0xC41F2E, ORANGE = 0xEB7426, PINK = 0xE8799E, MAGENTA = 0xBE2C82, BLUE = 0x2156C4, SKY = 0x4FA9E6, TEAL = 0x149AA0, PURPLE = 0x7433B4, YELLOW = 0xF6C01E, LIME = 0x93C62C, GREEN = 0x2A9146, CRIMSON = 0x8E1230;
@@ -40,9 +40,12 @@ public final class Chapter3Cloth extends Entity {
    }
 
    private int dye = PALE, zone = FIXED, stamp;
+   private float pattern;
 
    // what only the client keeps: the colour soaking in from the hem, and who pushes
    public int was, now = -1;
+   /** What the renderer keeps of it between two frames. */
+   public Object drawn;
    public float soak = 1.0F, push, pushAt, pushWas, wind = 1.0F;
 
    public Chapter3Cloth(EntityType<? extends Chapter3Cloth> type, Level level) {
@@ -72,6 +75,19 @@ public final class Chapter3Cloth extends Entity {
    /** Madder's own; the ones in Threescore are not. */
    boolean mine() {
       return this.zone != AWAY;
+   }
+
+   /** A Bolt-Eater has had its pattern, or (false) it is whole again. */
+   void eaten(boolean eaten) {
+      if (this.pattern == 0.0F) {
+         this.pattern = this.drop();
+      }
+      this.entityData.set(DROP, eaten ? 0.0F : this.pattern);
+   }
+
+   /** The pattern of a bolt, eaten or not; 0: none, or no bolt. */
+   int patterned() {
+      return this.style() == BOLT ? Math.round(this.pattern > 0.0F ? this.pattern : this.drop()) : 0;
    }
 
    private int dyed(ServerLevel level) {
@@ -228,7 +244,7 @@ public final class Chapter3Cloth extends Entity {
       tag.putInt("glow", this.glow());
       tag.putFloat("wide", this.wide());
       tag.putFloat("long", this.long_());
-      tag.putFloat("drop", this.drop());
+      tag.putFloat("drop", this.pattern > 0.0F ? this.pattern : this.drop());
       tag.putFloat("thick", this.thick());
    }
 }

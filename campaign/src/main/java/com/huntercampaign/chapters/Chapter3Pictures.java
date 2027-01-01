@@ -27,6 +27,16 @@ public final class Chapter3Pictures {
    private Chapter3Pictures() {
    }
 
+   /** Seen from close by, wherever that is. */
+   private static final java.util.Map<String, String> FINDS = new java.util.HashMap<>();
+
+   private static void finds(ServerLevel level) {
+      int[] kinds = {Chapter3Thing.TIN, Chapter3Thing.PEGS, Chapter3Thing.ELL};
+      for (int n = 1; n <= 3; n++) {
+         Chapter3Thing.make(level, kinds[n - 1], 0, "", "", spot(level, "loft." + n + ".find").at(), spot(level, "loft." + n + ".find").yaw());
+      }
+   }
+
    private static void view(String name, double x, double y, double z, double tx, double ty, double tz, long time, int still, Consumer<ServerLevel> set) {
       VIEWS.add(new View(name, x, y, z, tx, ty, tz, time, still, set));
    }
@@ -156,12 +166,56 @@ public final class Chapter3Pictures {
       });
       view("loft", -12, 8, -11, -20, 7.5, -29, 9000, 50, level -> {
          clear(level);
+         finds(level);
          for (int i = 1; i <= 7; i++) {
             Chapter3Moth.make(level, false, spot(level, "loft.1.moth." + i).at(), Chapter3Moth.SIT).setNoAi(true);
          }
       });
-      view("loft-in", -14.5, 12.8, -26.4, -26, 11.6, -31, 9000, 40, level -> {
+      view("loft-lamps", -24.5, 8.3, -26.6, -16, 7.2, -29.5, 13500, 50, level -> {
+         Chapter3Moth one = Chapter3Moth.make(level, false, spot(level, "loft.1.lamp.5").at().add(0.0, 0.75, 0.0), Chapter3Moth.SIT);
+         one.pose(Chapter3Parts.DRINK, 0);
+         turn(one, 70);
+         Chapter3Moth two = Chapter3Moth.make(level, false, spot(level, "loft.1.lamp.7").at().add(-1.4, 0.2, 1.0), Chapter3Moth.SIT);
+         two.pose(Chapter3Parts.FLY, Chapter3Moth.FED);
+         turn(two, 100);
       });
+      view("loft-two", -5, 8, 13, -13, 7.5, 29, 9000, 50, level -> {
+         clear(level);
+         finds(level);
+         for (int i = 1; i <= 6; i++) {
+            Chapter3Thing.make(level, Chapter3Thing.JAR, Chapter3Thing.ASH, "", "", spot(level, "loft.2.ash." + i).at(), 20.0F * i);
+         }
+      });
+      view("loft-sheets", -7.2, 8, 31.8, -17, 7.2, 27.6, 9000, 50, level -> {
+         Chapter3Moth one = Chapter3Moth.make(level, false, spot(level, "loft.2.up").at().add(-1.0, -4.2, 0.0), Chapter3Moth.SIT);
+         one.pose(Chapter3Parts.FLY, Chapter3Moth.SHEET);
+         turn(one, -70);
+         Chapter3Moth two = Chapter3Moth.make(level, false, spot(level, "loft.2.up").at().add(2.6, -3.9, 1.0), Chapter3Moth.SIT);
+         two.pose(Chapter3Parts.FLY, Chapter3Moth.ASHEN);
+         turn(two, -50);
+      });
+      view("loft-three", 27, 7, 13, 18, 7, 30, 9000, 50, level -> {
+         clear(level);
+         finds(level);
+      });
+      for (int n = 1; n <= 3; n++) {
+         int hue = n;
+         view("loft-bolts" + n, 23.3, 13.4, 28.4, 15, 12.1, 31.6, 9000, 40, level -> {
+            clear(level);
+            finds(level);
+            Chapter3Moth one = Chapter3Moth.make(level, true, spot(level, "loft.3.up").at().add(0.2, 1.3, 0.0), Chapter3Moth.SIT);
+            one.pose(hue == 3 ? Chapter3Parts.SHAKE : Chapter3Parts.FLY, hue);
+            turn(one, -115);
+         });
+      }
+      for (int n = 1; n <= 3; n++) {
+         int which = n;
+         view("find" + n, 0, 0, 0, 0, 0, 0, 9000, 40, level -> {
+            clear(level);
+            finds(level);
+         });
+         FINDS.put("find" + which, "loft." + which + ".find");
+      }
       view("stair", 19, -8, 4.5, 30, -18, 4.5, 9000, 40, level -> {
       });
       view("cellar", 34.2, f + 3.4, 1.5, 66, f + 4.2, 0, 9000, 60, level -> {
@@ -222,18 +276,37 @@ public final class Chapter3Pictures {
          only = "";
       }
       String these = only;
+      ALL.addAll(VIEWS);
       if (!these.isEmpty()) {
          VIEWS.removeIf(v -> !v.name.matches(these));
       }
    }
 
+   private static final List<View> ALL = new ArrayList<>();
+
+   /** The number of a view by its name, for {@link #stand}; also of one that is not photographed this time. */
+   public static int find(String name) {
+      for (int i = 0; i < ALL.size(); i++) {
+         if (ALL.get(i).name.equals(name)) {
+            return 1000 + i;
+         }
+      }
+      return 1000;
+   }
+
    public static void stand(ServerPlayer one, int n) {
-      View v = VIEWS.get(n);
+      View v = n >= 1000 ? ALL.get(n - 1000) : VIEWS.get(n);
       ServerLevel level = one.serverLevel();
       BlockPos o = Chapter3Place.middle(level);
       v.set.accept(level);
       level.setDayTime(v.time);
-      Vec3 eye = new Vec3(o.getX() + v.x, o.getY() + v.y, o.getZ() + v.z), to = new Vec3(o.getX() + v.tx, o.getY() + v.ty, o.getZ() + v.tz).subtract(eye);
+      Vec3 eye = new Vec3(o.getX() + v.x, o.getY() + v.y, o.getZ() + v.z), at = new Vec3(o.getX() + v.tx, o.getY() + v.ty, o.getZ() + v.tz);
+      if (FINDS.containsKey(v.name)) {
+         Spots.Spot find = spot(level, FINDS.get(v.name));
+         at = find.at().add(0.0, v.name.equals("find1") ? 0.15 : 0.8, 0.0);
+         eye = find.at().add(Vec3.directionFromRotation(0.0F, find.yaw()).scale(1.7)).add(0.3, 1.2, 0.0);
+      }
+      Vec3 to = at.subtract(eye);
       float yaw = (float)Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float)-Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
       one.teleportTo(level, eye.x, eye.y - one.getEyeHeight(), eye.z, yaw, pitch);
    }

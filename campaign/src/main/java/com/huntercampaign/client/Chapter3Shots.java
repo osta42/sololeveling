@@ -28,6 +28,71 @@ final class Chapter3Shots {
    private int titled, stood, t, i, drawn;
    private boolean begun, done, started;
 
+   // ---------------------------------------------------------------- what the cloths cost
+
+   private static final String[] MEASURED = {"square", "coloured-square", "cellar"};
+   private static final String[] HOW = {"no cloths", "all in full", "as played"};
+   private final double[][] best = new double[3][3], sum = new double[3][3];
+   private final int[][] cloths = new int[3][3];
+   private final java.util.List<Long> frames = new java.util.ArrayList<>();
+   private int place, round, wait;
+   private boolean there;
+
+   @SubscribeEvent
+   public void onFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+      if (this.there) {
+         this.frames.add(System.nanoTime());
+      }
+   }
+
+   /** Three places, three ways to draw, five turns of two seconds each, one after another so that whatever else the PC does hits all alike. */
+   private boolean measure(Minecraft mc, net.minecraft.server.MinecraftServer server) {
+      if (this.place >= MEASURED.length) {
+         Chapter3ClothRender.mode = 2;
+         return false;
+      }
+      if (!this.there) {
+         if (this.wait++ == 0) {
+            mc.options.enableVsync().set(false);
+            mc.options.framerateLimit().set(260);
+            mc.getWindow().setFramerateLimit(260);
+            String name = MEASURED[this.place];
+            server.execute(() -> Chapter3Pictures.stand(server.getPlayerList().getPlayers().getFirst(), Chapter3Pictures.find(name)));
+         }
+         if (this.wait > 160) {
+            this.there = true;
+            this.wait = this.round = 0;
+            this.frames.clear();
+         }
+         return true;
+      }
+      if (this.wait == 0) {
+         Chapter3ClothRender.mode = this.round % 3;
+      }
+      if (this.wait == 8) {
+         this.frames.clear();
+         Chapter3ClothRender.shown = 0;
+      }
+      if (++this.wait < 48) {
+         return true;
+      }
+      int how = this.round % 3, n = this.frames.size() - 1;
+      double ms = n < 1 ? 999 : (this.frames.get(n) - this.frames.get(0)) / 1.0E6 / n;
+      this.sum[this.place][how] += ms;
+      this.best[this.place][how] = this.best[this.place][how] == 0 ? ms : Math.min(ms, this.best[this.place][how]);
+      this.cloths[this.place][how] = Chapter3ClothRender.shown / Math.max(1, n);
+      this.wait = 0;
+      if (++this.round >= 15) {
+         for (int i = 0; i < 3; i++) {
+            Campaign.LOG.info("[madder frames] {}, {}: {} ms a frame on average, {} at best, {} cloths drawn", MEASURED[this.place], HOW[i], String.format("%.2f", this.sum[this.place][i] / 5), String.format("%.2f", this.best[this.place][i]), this.cloths[this.place][i]);
+         }
+         this.there = false;
+         this.wait = this.round = 0;
+         this.place++;
+      }
+      return true;
+   }
+
    @SubscribeEvent
    public void onTick(ClientTickEvent.Post event) {
       if (this.done) {
@@ -75,6 +140,9 @@ final class Chapter3Shots {
          return;
       }
       if (!Chapter3Pictures.ready) {
+         return;
+      }
+      if (this.i >= Chapter3Pictures.VIEWS.size() && this.measure(mc, server)) {
          return;
       }
       if (this.i >= Chapter3Pictures.VIEWS.size()) {

@@ -7,7 +7,7 @@
       "answers": [{"say": "Ansel. You're here?", "to": "here"}, {"say": "(Wipe your feet.)", "to": "here"}]
     },
     "here": {
-      "say": ["I couldn't look at him over the fence, morning after morning. So I came where there's nobody to look at.", "They eat, you know. If you put the bowl down and turn your back."],
+      "say": ["I couldn't look at him over the fence, morning after morning. So I came where there's nobody to look at.", "The fog let me by. I was in black. I think it took me for one of theirs.", "They eat, you know. If you put the bowl down and turn your back."],
       "answers": [
         {"say": "I'm sorry about Ruddock.", "to": "sorry", "set": {"c6.host": "sorry"}},
         {"say": "Your door is still there.", "to": "door", "set": {"c6.host": "door"}},
@@ -15,7 +15,7 @@
       ]
     },
     "sorry": {"say": ["Don't be. You had to say something, and you said it. He mended my gate, I hear. I wasn't there to shout at him."], "answers": [{"say": "Would you have?", "to": "soup"}]},
-    "door": {"say": ["Is it? ...Did anybody water the beans?"], "answers": [{"say": "Posy does.", "to": "soup"}]},
+    "door": {"say": ["Is it? ...Did anybody water the thyme?"], "answers": [{"say": "Posy does.", "to": "soup"}]},
     "soup": {"say": ["Sit. It's leek. One grows here, in the corner, where the wall keeps the ash off. I talk to it."], "answers": [{"say": "Thank you."}]}
   }
 }

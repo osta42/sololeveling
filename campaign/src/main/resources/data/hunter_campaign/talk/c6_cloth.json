@@ -3,7 +3,7 @@
   "start": "start",
   "nodes": {
     "start": {
-      "say": ["It let go of something. Look. Cloth. Black, and yards of it.", "That's not a blanket. Feel that. You'd put that over somebody who mattered."],
+      "say": ["It let go of something. Look. Black cloth, yards of it. That's what they kept asking for.", "That's not a blanket. Feel that. You'd put that over somebody who mattered."],
       "answers": [{"say": "It was guarding it.", "to": "guard"}, {"say": "It was holding on to it.", "to": "hold"}]
     },
     "guard": {"say": ["No. I've seen dogs guard. That was holding on."], "answers": [{"say": "To a cloth?", "to": "fold"}]},

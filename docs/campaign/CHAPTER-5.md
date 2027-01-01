@@ -217,7 +217,7 @@ Each with its own picture, and short.
 ## The people
 | Who | Look | One line |
 |---|---|---|
-| **Ivo Marlow,** 28 | Body of his own: Tess's face, thinner, stubble; hair tied; post coat bleached to straw, a brass horn on the collar, sleeves rolled up; her scarf washed out to pink; apron | *"It isn't soup, it's an agreement between vegetables."* |
+| **Ivo Marlow,** 24 | Body of his own: Tess's face, thinner, stubble; hair tied; post coat bleached to straw, a brass horn on the collar, sleeves rolled up; her scarf washed out to pink; apron | *"It isn't soup, it's an agreement between vegetables."* |
 | **Maud** | sixty, upright, glasses, a ledger on a string | *"It opens tomorrow."* |
 | **Hob** | old, large, hat, travelling cloak | *"I'll be quick, you'll see."* |
 | **Sella** | thirty-five, blue dress, sleeves | *"Is it cold, on the road?"* |

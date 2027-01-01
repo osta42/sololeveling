@@ -13,8 +13,8 @@ final class Chapter3Client {
    static void init(IEventBus bus) {
       bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(Chapter3MothModel.LAYER, Chapter3MothModel::build));
       bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
-         event.registerEntityRenderer(Chapter3.VAT_MOTH.get(), context -> new Chapter3MothRender<>(context, 0.5F, "vat_moth"));
-         event.registerEntityRenderer(Chapter3.BOLT_EATER.get(), context -> new Chapter3MothRender<>(context, 0.9F, "bolt_eater"));
+         event.registerEntityRenderer(Chapter3.VAT_MOTH.get(), context -> new Chapter3MothRender<>(context, 0.5F, "vat_moth", "vat_moth_fed", "vat_moth", "vat_moth", "vat_moth", "vat_moth_ash"));
+         event.registerEntityRenderer(Chapter3.BOLT_EATER.get(), context -> new Chapter3MothRender<>(context, 0.9F, "bolt_eater", "bolt_eater_stripes", "bolt_eater_rings", "bolt_eater_waves", "vat_moth", "vat_moth_ash"));
          event.registerEntityRenderer(Chapter3.MOTLEY.get(), context -> new Chapter3MothRender<>(context, 1.6F, "motley", "motley_red", "motley_yellow", "motley_blue", "motley_clear"));
          event.registerEntityRenderer(Chapter3.HESPER.get(), PeopleRender::new);
          event.registerEntityRenderer(Chapter3.CLOTH.get(), Chapter3ClothRender::new);

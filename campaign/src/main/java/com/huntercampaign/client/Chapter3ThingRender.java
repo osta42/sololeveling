@@ -65,7 +65,7 @@ final class Chapter3ThingRender extends EntityRenderer<Chapter3Thing> {
       pose.mulPose(Axis.YP.rotationDegrees(-thing.getYRot()));
       switch (thing.kind()) {
          case Chapter3Thing.JAR -> {
-            Block dye = thing.color() == Chapter3Thing.RED ? Blocks.RED_CONCRETE : thing.color() == Chapter3Thing.BLUE ? Blocks.BLUE_CONCRETE : thing.color() == Chapter3Thing.GREEN ? Blocks.GREEN_CONCRETE : thing.color() == Chapter3Thing.YELLOW ? Blocks.YELLOW_CONCRETE : Blocks.LIGHT_GRAY_CONCRETE;
+            Block dye = thing.color() == Chapter3Thing.RED ? Blocks.RED_CONCRETE : thing.color() == Chapter3Thing.BLUE ? Blocks.BLUE_CONCRETE : thing.color() == Chapter3Thing.GREEN ? Blocks.GREEN_CONCRETE : thing.color() == Chapter3Thing.ASH ? Blocks.GRAY_CONCRETE_POWDER : thing.color() == Chapter3Thing.YELLOW ? Blocks.YELLOW_CONCRETE : Blocks.LIGHT_GRAY_CONCRETE;
             block(pose, buffers, lit, dye.defaultBlockState(), 0, 0.03, 0, 0.3, 0.3, 0.3);
             block(pose, buffers, lit, Blocks.TERRACOTTA.defaultBlockState(), 0, 0, 0, 0.34, 0.1, 0.34);
             block(pose, buffers, lit, Blocks.TERRACOTTA.defaultBlockState(), 0, 0.3, 0, 0.34, 0.05, 0.34);
@@ -87,6 +87,47 @@ final class Chapter3ThingRender extends EntityRenderer<Chapter3Thing> {
             block(pose, buffers, lit, Blocks.IRON_BLOCK.defaultBlockState(), 0, 0.16, 0, 0.88, 0.07, 0.88);
             block(pose, buffers, lit, Blocks.IRON_BLOCK.defaultBlockState(), 0, 0.58, 0, 0.88, 0.07, 0.88);
             block(pose, buffers, lit, Blocks.CHAIN.defaultBlockState(), 0, 0.8, 0, 0.8, 0.5, 0.8);
+         }
+         case Chapter3Thing.TIN -> {
+            BlockState tin = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), dark = Blocks.GRAY_CONCRETE.defaultBlockState();
+            block(pose, buffers, lit, tin, 0, 0, 0, 0.46, 0.16, 0.3);
+            block(pose, buffers, lit, dark, 0, 0.155, 0, 0.4, 0.01, 0.24);
+            block(pose, buffers, lit, Blocks.BONE_BLOCK.defaultBlockState(), -0.08, 0.16, 0.02, 0.14, 0.05, 0.12); // a heel of bread, four years old
+            pose.pushPose(); // the lid, and what is scratched into it
+            pose.translate(0.0F, 0.16F, -0.15F);
+            pose.mulPose(Axis.XP.rotationDegrees(-18.0F));
+            block(pose, buffers, lit, tin, 0, 0, 0, 0.46, 0.28, 0.03);
+            for (int i = 0; i < 4; i++) {
+               block(pose, buffers, lit, dark, -0.02 + 0.03 * (i % 2), 0.21 - i * 0.05, 0.016, 0.3 - 0.05 * (i % 3), 0.014, 0.004);
+            }
+            pose.popPose();
+         }
+         case Chapter3Thing.PEGS -> {
+            BlockState wood = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), ink = Blocks.BLACK_CONCRETE.defaultBlockState();
+            for (int s = -1; s <= 1; s += 2) {
+               block(pose, buffers, lit, Blocks.BONE_BLOCK.defaultBlockState(), s * 0.62, 0, 0, 0.07, 1.05, 0.07);
+            }
+            for (int i = -4; i <= 4; i++) {
+               double x = i * 0.135, y = 0.84 + 0.008 * i * i, swing = 0.02 * Math.sin(age * 0.06 + i);
+               block(pose, buffers, lit, Blocks.WHITE_WOOL.defaultBlockState(), x, y + 0.11, 0, 0.14, 0.018, 0.018);
+               block(pose, buffers, lit, wood, x, y - 0.1, swing, 0.065, 0.24, 0.05);
+               block(pose, buffers, lit, ink, x - 0.016, y + 0.06, swing + 0.026, 0.011, 0.014, 0.004);
+               block(pose, buffers, lit, ink, x + 0.016, y + 0.06, swing + 0.026, 0.011, 0.014, 0.004);
+               if (i == 1) { // the crossest of them: two brows and a flat mouth
+                  block(pose, buffers, lit, ink, x, y + 0.083, swing + 0.026, 0.05, 0.01, 0.004);
+               }
+               block(pose, buffers, lit, ink, x, y + 0.03, swing + 0.026, i == 1 ? 0.045 : 0.026, 0.009, 0.004);
+            }
+         }
+         case Chapter3Thing.ELL -> {
+            pose.mulPose(Axis.ZP.rotationDegrees(7.0F));
+            block(pose, buffers, lit, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 0, 0, 0, 0.11, 1.75, 0.06);
+            for (int i = 1; i < 14; i++) {
+               block(pose, buffers, lit, Blocks.BLACK_CONCRETE.defaultBlockState(), i % 4 == 0 ? 0.02 : 0.035, i * 0.12, 0.03, i % 4 == 0 ? 0.07 : 0.04, 0.012, 0.004);
+            }
+            for (double y : new double[] {0.74, 0.9, 1.03}) { // one, two, three years old
+               block(pose, buffers, lit, Blocks.WHITE_CONCRETE.defaultBlockState(), 0, y, 0, 0.116, 0.022, 0.066);
+            }
          }
          default -> {
             // somebody small under a blanket, breathing

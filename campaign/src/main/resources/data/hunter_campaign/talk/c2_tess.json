@@ -3,9 +3,9 @@
   "start": "road",
   "nodes": {
     "road": {
-      "say": [{"if": "where=emptyfold", "say": "Emptyfold. Ivo ate there. You have a horse called Receipt. That's the whole of it."},
-        {"if": "where=lodger", "say": "Something lives in that village, and it isn't the village. A woman in grey hit it. We like her so far."},
-        {"if": "where=madder", "say": "They walked inwards, all of them, and Ivo with them. Next is Madder. And there's a boy."}],
+      "say": [{"if": "where=emptyfold", "say": "Emptyfold. It stood in Ruddock's book, behind Ivo's name. He used to eat there. So that's where we ask."},
+        {"if": "where=lodger", "say": "Something lives in that village, and it isn't the village. A woman in grey hit it. We like her so far. The boy in the barn knows the rest."},
+        {"if": "where=madder", "say": "They all heard the bell, the whole village, and walked in after it. Ivo too. His cap says Madder next. And there's a boy."}],
       "answers": [{"say": "Right. Let's go."}]
     }
   },
