@@ -394,6 +394,25 @@ public final class Chapter5Test {
       takes("silence", "stamp", Chapter5Bird.STAMP_SHARE);
       later(Chapter5Acts.ABOVE, 2, 28, 0);
       avoids("silence", Chapter5Acts.ABOVE, Chapter5Bird.FOLLOWS + 2, new Vec3(4.0, 0.0, 0.0), Chapter5Acts.STAND);
+      // it does not heal, whatever Solo Leveling would give a creature by chance
+      later(Chapter5Acts.SPEAK, 2, 28, 0);
+      STEPS.add(age -> {
+         if (age == 0) {
+            com.sololeveling.Affixes.apply(he, com.sololeveling.Affixes.Affix.REGENERATING.bit());
+            before = he.getHealth();
+         }
+         hunter.setPos(on(-12.0, 0.0));
+         hunter.setDeltaMovement(Vec3.ZERO);
+         if (age == 60) {
+            check("it does not heal in a fight, even when it is told to", he.getHealth() <= before && he.mode() == Chapter5Bird.FIGHT);
+         }
+         if (age < 200) {
+            return false;
+         }
+         check("whoever goes ashore is let go, and it waits", he.mode() == Chapter5Bird.WAITING);
+         com.sololeveling.Affixes.apply(he, 0);
+         return true;
+      });
       // a fall
       later(Chapter5Acts.SPEAK, 2, 28, 0);
       STEPS.add(age -> {
@@ -475,6 +494,9 @@ public final class Chapter5Test {
          if (age < 60) {
             return false;
          }
+         if (name.equals("home")) {
+            check("home: the side stories had their marks", marked);
+         }
          long here = Chapter5Looks.EVERY.stream().map(who -> People.get(level, who)).filter(one -> one != null && one.position().distanceTo(spot("c5.kitchen")) < 160.0).count();
          int want = name.equals("home") ? 24 : name.equals("stays") ? 25 : 0;
          check(name + ": " + here + " are at the camp afterwards, " + want + " wanted", here == want);
@@ -494,6 +516,8 @@ public final class Chapter5Test {
       }
    }
 
+   private static boolean marked;
+
    private static void play(Map<String, Integer> answers, boolean skips) {
       Play p = Stage.of(hunter);
       if (p == null) {
@@ -509,6 +533,14 @@ public final class Chapter5Test {
             }
          }
          return;
+      }
+      if (step.equals("c5_day") && !marked && Chapter5Camp.marks(hunter).size() == 3) {
+         marked = true;
+         Story story = Story.of(hunter);
+         check("side stories: three marks by day, and no line yet", Chapter5Camp.lines(hunter).isEmpty());
+         story.set("c5.seven", "ask");
+         check("side stories: then Fenn and Oda have one each, and there is a line", Chapter5Camp.marks(hunter).size() == 4 && Chapter5Camp.lines(hunter).size() == 1);
+         story.set("c5.seven", "");
       }
       if (skips && whole % 20 == 0) {
          Stage.skip(hunter);

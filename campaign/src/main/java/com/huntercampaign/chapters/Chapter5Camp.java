@@ -8,8 +8,11 @@ import com.huntercampaign.people.People;
 import com.huntercampaign.people.Stance;
 import com.huntercampaign.places.Spots;
 import com.huntercampaign.scenes.Play;
+import com.huntercampaign.scenes.Scenes;
+import com.huntercampaign.scenes.Sides;
 import com.huntercampaign.scenes.Stage;
 import com.sololeveling.Sys;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,6 +78,8 @@ final class Chapter5Camp {
          });
       }
       Talk.ACTS.put("c5.", Chapter5Camp::act);
+      Sides.MARKS.add(Chapter5Camp::marks);
+      Sides.LINES.add(Chapter5Camp::lines);
    }
 
    /** A scene leads them now, until it is over or gives them back. */
@@ -227,6 +232,52 @@ final class Chapter5Camp {
    static void forget() {
       TAKEN.clear();
       GIVEN.clear();
+   }
+
+   // ---------------------------------------------------------------- the three side stories: the bag, two places, number seven
+
+   /** By day in the camp, as long as the camp is there; not while the road wants the hunter at the fire or in the fog. */
+   private static boolean open(ServerPlayer hunter) {
+      return switch (Steps.now(hunter)) {
+         case "c5_day", "c5_after", "c5_wall" -> !Story.of(hunter).holds("ivo.end=leads");
+         default -> false;
+      };
+   }
+
+   /** Who has something for the hunter now. */
+   private static List<String> waiting(Story story) {
+      List<String> who = new ArrayList<>();
+      if (story.get("c5.bag").isEmpty()) {
+         who.add("c5_hob");
+      }
+      if (story.get("c5.sella").isEmpty()) {
+         who.add("c5_sella");
+      }
+      if (story.get("c5.seven").isEmpty()) {
+         who.add("c5_maud");
+      } else if (story.holds("c5.seven=ask")) {
+         who.add("c5_fenn");
+         who.add("c5_oda");
+      }
+      return who;
+   }
+
+   static List<Scenes.Mark> marks(ServerPlayer hunter) {
+      if (!open(hunter)) {
+         return List.of();
+      }
+      List<Scenes.Mark> marks = new ArrayList<>();
+      for (String who : waiting(Story.of(hunter))) {
+         Folk one = People.get(hunter.serverLevel(), who);
+         if (one != null && !one.gone() && !TAKEN.containsKey(who) && one.distanceToSqr(hunter) < 48.0 * 48.0) {
+            marks.add(new Scenes.Mark(one.getX(), one.getY() + one.getBbHeight() + 0.6, one.getZ(), one.getId(), Scenes.Mark.SIDE));
+         }
+      }
+      return marks;
+   }
+
+   static List<String> lines(ServerPlayer hunter) {
+      return open(hunter) && Story.of(hunter).holds("c5.seven=ask") ? List.of("Ask Fenn or Oda who is number seven") : List.of();
    }
 
    // ---------------------------------------------------------------- what an answer does

@@ -75,7 +75,7 @@ public final class Chapter5Bird extends Monster {
    private static final int[][] TURNS = {{CIRCLE, SPEAK, CIRCLE, SPEAK}, {CALL, SPEAK, ABOVE, CIRCLE, SPEAK, CALL}, {ABOVE, SPEAK, CALL, SPEAK, ABOVE, CALL}};
 
    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("What Answers"), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_6);
-   private int mode, actStart, part = 1, turn, gap, alone, way = 1, ironAt, litAt = -1000, voice;
+   private int mode, actStart, part = 1, turn, gap, alone, ashore, way = 1, ironAt, litAt = -1000, voice;
    private boolean hit, spoke, missed;
    private float taken;
    private UUID hunter;
@@ -221,6 +221,11 @@ public final class Chapter5Bird extends Monster {
    protected void registerGoals() {
    }
 
+   /** Nothing makes it whole but the fog ({@link #again}). */
+   @Override
+   public void heal(float much) {
+   }
+
    @Override
    public boolean isPushable() {
       return false;
@@ -276,6 +281,7 @@ public final class Chapter5Bird extends Monster {
       one.hunter = hunter.getUUID();
       Vec3 at = one.head.add(50.0, -2.6, 12.0);
       one.moveTo(at.x, at.y, at.z, 90.0F, 0.0F);
+      com.sololeveling.Affixes.apply(one, 0); // none by chance: one that regenerates could not be beaten
       level.addFreshEntity(one);
       Mobs.setLevel(one, LEVEL);
       one.setHealth(one.getMaxHealth());
@@ -416,7 +422,9 @@ public final class Chapter5Bird extends Monster {
       this.bar.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
       if (this.tickCount % 20 == 0) {
          Chapter5Net.air(one, 1.0, 60, act == ABOVE || act == STAMP && t < 3);
-         if (this.along(him) < -4.0 && ++this.alone > 6) { // gone ashore
+         this.ashore = this.along(him) < -4.0 ? this.ashore + 1 : 0;
+         if (this.ashore > 6) { // for as many seconds
+            this.ashore = 0;
             Chapter5Net.air(one, 0.0, 1, false);
             this.again();
             return;
