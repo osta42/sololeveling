@@ -43,6 +43,23 @@ final class Chapter2Commands {
             Chapter2Straw.make(hunter.serverLevel(), new Spots.Spot(before(hunter, 3.5), hunter.getYRot() + 180.0F), IntegerArgumentType.getInteger(c, "wear"), IntegerArgumentType.getInteger(c, "how"), "pose");
             return 1;
          }))))
+         .then(Commands.literal("map").then(Commands.argument("step", IntegerArgumentType.integer(4, 64)).executes(c -> {
+            map(c.getSource().getLevel(), IntegerArgumentType.getInteger(c, "step"));
+            return 1;
+         })))
+         .then(Commands.literal("check").executes(c -> {
+            ServerLevel level = c.getSource().getLevel();
+            Spots.under(level, "c2.").forEach((name, spot) -> {
+               var p = net.minecraft.core.BlockPos.containing(spot.at());
+               boolean free = level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty() && level.getFluidState(p).isEmpty() && level.getFluidState(p.above()).isEmpty();
+               boolean floor = !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty() || !level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+               if (!floor || !free && !name.contains("seat")) {
+                  com.huntercampaign.Campaign.LOG.info("[chapter2 check] BAD {} at {}: {} on {}", name, p.toShortString(), level.getBlockState(p), level.getBlockState(p.below()));
+               }
+            });
+            com.huntercampaign.Campaign.LOG.info("[chapter2 check] done");
+            return 1;
+         }))
          .then(Commands.literal("show").then(Commands.argument("what", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
             show(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "what"));
             return 1;
@@ -52,6 +69,21 @@ final class Chapter2Commands {
             Chapter2Lodger.make(hunter, before(hunter, 8.0), Chapter2Lodger.WAITING).begin(hunter);
             return 1;
          }))));
+   }
+
+   /** The land round Emptyfold as the generator has it, for the log: ~ water, else the height over 62 in letters (a is 63). */
+   private static void map(ServerLevel level, int step) {
+      var generator = level.getChunkSource().getGenerator();
+      var random = level.getChunkSource().randomState();
+      var mid = Chapter2Emptyfold.MIDDLE;
+      for (int z = -420; z <= 420; z += step) {
+         StringBuilder line = new StringBuilder();
+         for (int x = -520; x <= 420; x += step) {
+            int floor = generator.getBaseHeight(mid.getX() + x, mid.getZ() + z, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, random) - 1;
+            line.append(floor < 62 ? '~' : floor > 87 ? 'Z' : (char)('a' + floor - 62));
+         }
+         com.huntercampaign.Campaign.LOG.info("[chapter2 map] {} {}", String.format("%5d", z), line);
+      }
    }
 
    /** People put where a scene has them, for a picture. */

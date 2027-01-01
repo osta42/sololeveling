@@ -40,6 +40,13 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 final class Chapter2Emptyfold {
    /** The middle of the green, in the land of seed 3220. */
    static final BlockPos MIDDLE = new BlockPos(-25085, 67, 1314);
+   /** What the drawing reaches, from the middle. */
+   static final int FROM_X = -80, TO_X = 110, FROM_Z = -360, TO_Z = 60;
+
+   /** Whether the drawing comes near this place. */
+   static boolean touches(double x, double z, double by) {
+      return Math.abs(x) < 66 + by && Math.abs(z) < 52 + by || far(x, z, ROAD) < 6 + by || far(x, z, ON) < 6 + by || x > -26 - by && x < 6 + by && z > -244 - by && z < -212 + by;
+   }
    private static final Direction N = Direction.NORTH, S = Direction.SOUTH, E = Direction.EAST, W = Direction.WEST;
    /** How far the village ground reaches, as half lengths. */
    private static final double WIDE = 47.0, DEEP = 37.0;
@@ -49,7 +56,10 @@ final class Chapter2Emptyfold {
    private static final Stuff HAY = (x, y, z) -> Blocks.HAY_BLOCK.defaultBlockState();
    private static final Stuff BRICK = mix(Blocks.BRICKS, Blocks.BRICKS, Blocks.GRANITE);
    /** The road from the plank to the village and out of it again, inwards. */
-   private static final double[] ROAD = {-244, 6, -222, 4, -190, -5, -160, -2, -128, 7, -100, 9, -78, 3, -52, 2, -24, 2};
+   private static final double[] ROAD = {-42, -345, -40, -330, -34, -296, -24, -262, -30, -228, -40, -196, -34, -164, -22, -142, -16, -128, -16, -58, -28, -50, -42, -42, -53, -28, -56, -10, -46, 2, -24, 2};
+   /** Over the lake: all of the north of the village is water. */
+   private static final double[] BRIDGE = {-16, -132, -16, -54};
+   private static final int DECK = -1;
    private static final double[] ON = {24, 2, 52, 2, 74, -4, 96, 0};
    private final Chapter2Kit k;
 
@@ -60,12 +70,17 @@ final class Chapter2Emptyfold {
    static void build(ServerLevel level, BlockPos middle) {
       Chapter2Kit kit = new Chapter2Kit(level, "emptyfold", middle, (x, z, natural) -> {
          double r = Math.hypot(x / WIDE, z / DEEP);
+         double by = far(x, z, BRIDGE);
+         if (by < 9.0) { // the banks rise to the bridge
+            natural = Math.max(natural, (int)Math.round(DECK - Math.max(0.0, by - 3.0) * 0.7));
+         }
          return (int)Math.round(Math.max(natural, r < 1.2 ? -2 : -99) * ramp(1.0, 1.35, r));
       });
       Chapter2Emptyfold e = new Chapter2Emptyfold(kit);
       e.ground();
-      e.road(ROAD, -244, -46);
-      e.road(ON, 46, 96);
+      e.road(ROAD);
+      e.road(ON);
+      e.bridge();
       e.table();
       e.houses();
       e.barn();
@@ -109,15 +124,22 @@ final class Chapter2Emptyfold {
       }
    }
 
-   private void road(double[] line, int from, int to) {
-      for (int x = from; x <= to; x++) {
-         for (int z = -24; z <= 26; z++) {
+   private void road(double[] line) {
+      double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+      for (int i = 0; i < line.length; i += 2) {
+         x0 = Math.min(x0, line[i]);
+         x1 = Math.max(x1, line[i]);
+         z0 = Math.min(z0, line[i + 1]);
+         z1 = Math.max(z1, line[i + 1]);
+      }
+      for (int x = (int)x0 - 4; x <= x1 + 4; x++) {
+         for (int z = (int)z0 - 4; z <= z1 + 4; z++) {
             double far = far(x, z, line) + (noise(x, 9, z, 4) - 0.5) * 1.2;
             if (far > 3.2 || reach(x, z) < 1.0) {
                continue;
             }
             if (this.k.wet(x, z)) {
-               if (far < 2.0) { // where a stream crosses: planks on posts
+               if (far < 2.0 && far(x, z, BRIDGE) > 6.0) { // where a stream crosses: planks
                   int g = Math.max(this.k.g(x, z), this.bank(x, z));
                   this.k.set(x, g, z, slab(Blocks.SPRUCE_SLAB, true));
                   this.k.clear(x, z, g + 1);
@@ -134,12 +156,48 @@ final class Chapter2Emptyfold {
       }
    }
 
-   /** The height of the nearest dry ground along the road. */
+   /** The long bridge over the lake, on posts that stand on its ground. "The bridge is sound." */
+   private void bridge() {
+      int cx = (int)BRIDGE[0], from = 999, to = -999;
+      for (int z = (int)BRIDGE[1]; z <= BRIDGE[3]; z++) {
+         for (int x = cx - 2; x <= cx + 2; x++) {
+            if (this.k.wet(x, z)) {
+               from = Math.min(from, z);
+               to = Math.max(to, z);
+            }
+         }
+      }
+      for (int z = from - 1; z <= to + 1; z++) {
+         for (int x = cx - 3; x <= cx + 3; x++) {
+            boolean side = Math.abs(x - cx) == 3, post = Math.floorMod(z - from, 6) == 0;
+            this.k.clear(x, z, DECK + 1);
+            this.k.keep(x, z);
+            if (side) {
+               this.k.set(x, DECK, z, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z));
+               if (post) {
+                  for (int y = Math.min(this.k.raw(x, z), DECK); y <= DECK + 1; y++) {
+                     this.k.set(x, y, z, Blocks.SPRUCE_LOG);
+                  }
+                  this.k.set(x, DECK + 2, z, slab(Blocks.SPRUCE_SLAB, false));
+               } else {
+                  this.k.set(x, DECK + 1, z, Blocks.SPRUCE_FENCE);
+               }
+            } else {
+               this.k.set(x, DECK, z, chance(x, 2, z) < 0.12 ? slab(Blocks.DARK_OAK_SLAB, true) : slab(Blocks.SPRUCE_SLAB, true));
+               if (post) {
+                  this.k.set(x, DECK - 1, z, log(Blocks.SPRUCE_LOG, Direction.Axis.X));
+               }
+            }
+         }
+      }
+   }
+
+   /** The height of the nearest dry ground. */
    private int bank(int x, int z) {
       for (int a = 1; a < 40; a++) {
-         for (int s = -1; s <= 1; s += 2) {
-            if (!this.k.wet(x + a * s, z)) {
-               return this.k.g(x + a * s, z);
+         for (Direction way : Direction.Plane.HORIZONTAL) {
+            if (!this.k.wet(x + way.getStepX() * a, z + way.getStepZ() * a)) {
+               return this.k.g(x + way.getStepX() * a, z + way.getStepZ() * a);
             }
          }
       }
@@ -735,45 +793,54 @@ final class Chapter2Emptyfold {
    }
 
    private void fields() {
-      this.field(-52, -30, -42, -8);
+      this.field(8, -62, 28, -51);
       this.field(43, -28, 55, -8);
       this.field(42, 22, 54, 30);
-      this.straw(1, -47, -24, 160);
-      this.straw(2, -45, -14, 200);
+      this.straw(1, 14, -57, 160);
+      this.straw(2, 23, -55, 200);
       this.straw(3, 48, -22, 190);
       this.straw(4, 52, -12, -120);
       this.straw(5, 48, 26, -60);
    }
 
    private void stops() {
-      // the plank on two barrels
-      int x = -222, z = 4, g = this.k.g(x, z);
-      this.k.set(x, g + 1, z - 2, Blocks.BARREL);
-      this.k.set(x, g + 1, z + 2, Blocks.BARREL);
+      // the plank on two barrels, across the road that comes down from the north
+      int x = -38, z = -316, g = this.k.g(x, z);
+      this.k.set(x - 2, g + 1, z, Blocks.BARREL);
+      this.k.set(x + 2, g + 1, z, Blocks.BARREL);
       for (int b = -2; b <= 2; b++) {
-         this.k.set(x, g + 2, z + b, slab(Blocks.SPRUCE_SLAB, false));
+         this.k.set(x + b, g + 2, z, slab(Blocks.SPRUCE_SLAB, false));
       }
-      this.k.spot("c2.bar", x - 4, this.k.g(x - 4, z) + 1, z, -90);
-      this.k.spot("c2.bar.man", x + 2, this.k.g(x + 2, z) + 1, z, 90);
-      this.k.spot("c2.bar.horse", x + 5, this.k.g(x + 5, z - 4) + 1, z - 4, 60);
-      this.k.spot("c2.bar.from", -240, this.k.g(-240, 6) + 1, 6, -90);
+      this.k.spot("c2.bar", x, this.k.g(x, z - 4) + 1, z - 4, 0);
+      this.k.spot("c2.bar.man", x, this.k.g(x, z + 2) + 1, z + 2, 180);
+      this.k.ground(x + 5, z + 5);
+      this.k.ground(x + 4, z + 5);
+      this.k.spot("c2.bar.horse", x + 4, this.k.g(x + 4, z + 5) + 1, z + 5, 150);
+      this.k.spot("c2.bar.from", -40, this.k.g(-40, -336) + 1, -336, 0);
       // one field, one man
-      this.field(-172, -24, -148, -7);
-      this.straw(0, -160, -15, 0);
-      int sx = -160, sz = 2, sg = this.k.g(sx, sz);
-      this.k.sign(sx, sg + 1, sz, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 8), "", "EMPTYFOLD", "- - >", "");
-      this.k.spot("c2.field", sx, this.k.g(sx, -1) + 1, -1, 0);
+      this.field(-22, -240, 2, -216);
+      this.straw(0, -11, -228, 90);
+      int sx = -35, sz = -228, sg = this.k.g(sx, sz);
+      this.k.ground(sx, sz);
+      this.k.sign(sx, sg + 1, sz, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 12), "", "EMPTYFOLD", "< - -", "");
+      this.k.spot("c2.field", -30, this.k.g(-30, -228) + 1, -228, 90);
       // the milestone with the niche
-      int mx = -100, mz = 6, mg = this.k.g(mx, mz);
-      this.k.ground(mx, mz);
+      int mx = -42, mz = -172, mg = this.k.g(mx, mz);
+      for (int a = -2; a <= 2; a++) {
+         for (int b = -1; b <= 3; b++) {
+            this.k.ground(mx + a, mz + b);
+            this.k.keep(mx + a, mz + b);
+         }
+      }
       this.k.set(mx, mg + 1, mz, Blocks.STONE_BRICKS);
       this.k.set(mx, mg + 2, mz, Blocks.CHISELED_STONE_BRICKS);
       this.k.set(mx, mg + 3, mz, slab(Blocks.STONE_BRICK_SLAB, false));
       this.k.set(mx + 1, mg + 1, mz, stair(Blocks.STONE_BRICK_STAIRS, W));
       this.k.set(mx - 1, mg + 1, mz, stair(Blocks.MOSSY_STONE_BRICK_STAIRS, E));
-      this.tree(mx + 5, mz + 6, 7, false);
+      this.tree(mx - 6, mz - 6, 7, false);
       this.k.spot("c2.stone", mx, this.k.g(mx, mz + 2) + 1, mz + 2, 180);
-      this.k.spot("c2.hill", -74, this.k.g(-74, 3) + 1, 3, -90);
+      // the head of the bridge: the village lies there over the water
+      this.k.spot("c2.hill", -16, this.k.g(-16, -131) + 1, -131, 0);
    }
 
    /** The straw men of the fields: made anew each time. */

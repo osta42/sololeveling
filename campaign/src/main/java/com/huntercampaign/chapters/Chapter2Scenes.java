@@ -262,6 +262,13 @@ final class Chapter2Scenes {
    private static void bar() {
       Scene s = Scene.of("c2_bar");
       s.act(p -> dark(p.hunter, 8, 70, 24)).pause(10);
+      s.run("the long way", 6000, p -> {
+      }, p -> {
+         if (!Chapter2Ahead.ready(p.level()) && p.age % 50 == 0) {
+            dark(p.hunter, 0, 70, 24); // still on the road: the land there is not made yet
+         }
+         return Chapter2Ahead.ready(p.level());
+      }, p -> dark(p.hunter, 0, 70, 24));
       s.act(Chapter2Scenes::built);
       s.act(p -> arrive(p, "c2.bar.from"));
       s.sky(4000L, 20, 2500L, 9500L).pause(50);
@@ -295,10 +302,10 @@ final class Chapter2Scenes {
 
    /** The plank lies beside the road. */
    private static void plank(Play p) {
-      BlockPos at = BlockPos.containing(p.spot("c2.bar.man").at()).offset(-2, 1, 0);
-      for (int z = -2; z <= 2; z++) {
-         if (p.level().getBlockState(at.offset(0, 0, z)).is(Blocks.SPRUCE_SLAB)) {
-            p.level().setBlock(at.offset(0, 0, z), Blocks.AIR.defaultBlockState(), 3);
+      BlockPos at = BlockPos.containing(p.spot("c2.bar.man").at()).offset(0, 1, -2);
+      for (int x = -2; x <= 2; x++) {
+         if (p.level().getBlockState(at.offset(x, 0, 0)).is(Blocks.SPRUCE_SLAB)) {
+            p.level().setBlock(at.offset(x, 0, 0), Blocks.AIR.defaultBlockState(), 3);
          }
       }
       p.level().playSound(null, at, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 0.7F);
@@ -328,7 +335,7 @@ final class Chapter2Scenes {
                return true;
             }
          }
-         return p.hunter.getX() > p.spot("c2.field").at().x + 24.0; // ridden past without a look
+         return p.hunter.getZ() > p.spot("c2.field").at().z + 24.0; // ridden past without a look
       });
       s.act(p -> p.notes.put("turned", p.notes.containsKey("moved")));
       s.run("what", 0, p -> {

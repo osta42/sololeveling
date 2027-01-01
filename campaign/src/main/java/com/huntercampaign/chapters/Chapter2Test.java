@@ -155,8 +155,11 @@ public final class Chapter2Test {
 
    private static void place() throws ReflectiveOperationException {
       BlockPos zero = Chapter2.middle(level);
-      for (int x = -288; x <= 128; x += 16) {
-         for (int z = -128; z <= 80; z += 16) {
+      for (net.minecraft.world.level.ChunkPos chunk : Chapter2Ahead.chunks(zero)) {
+         level.setChunkForced(chunk.x, chunk.z, true);
+      }
+      for (int x = 48; x <= 160; x += 16) { // for the small Threescore
+         for (int z = -240; z <= -160; z += 16) {
             level.setChunkForced(zero.getX() + x >> 4, zero.getZ() + z >> 4, true);
          }
       }
@@ -196,7 +199,7 @@ public final class Chapter2Test {
       }
       // a small Threescore beside it: only its spots
       int y = zero.getY();
-      Vec3 town = new Vec3(zero.getX() - 200.5, Chapter2Scenes.ground(level, new Vec3(zero.getX() - 200.5, top(zero.getX() - 201, zero.getZ() - 90), zero.getZ() - 89.5)).y, zero.getZ() - 89.5);
+      Vec3 town = new Vec3(zero.getX() + 110.5, Chapter2Scenes.ground(level, new Vec3(zero.getX() + 110.5, top(zero.getX() + 110, zero.getZ() - 200), zero.getZ() - 199.5)).y, zero.getZ() - 199.5);
       String[] names = {"town.square", "town.streetend", "town.bellpost", "town.founders", "town.inn", "road.hill"};
       for (int i = 0; i < names.length; i++) {
          Spots.set(level, names[i], town.add(i == 5 ? -30.0 : i * 6.0, 0.0, i % 2 * 5.0), 90.0F);
@@ -293,7 +296,7 @@ public final class Chapter2Test {
             tess.discard();
          }
          BlockPos zero = Chapter2.middle(level);
-         level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(zero).inflate(400.0, 400.0, 400.0), one -> !(one instanceof Chapter2Straw straw && (straw.group().equals("field") || straw.group().equals("road")))).forEach(Entity::discard);
+         level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(zero).inflate(420.0, 400.0, 420.0), one -> !(one instanceof Chapter2Straw straw && (straw.group().equals("field") || straw.group().equals("road")))).forEach(Entity::discard);
          hunter.discard();
          level.removePlayerImmediately(hunter, Entity.RemovalReason.DISCARDED);
       }

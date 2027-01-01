@@ -43,6 +43,7 @@ final class Chapter2Shots {
    private final List<Shot> shots = new ArrayList<>();
    private int titled, in, at, t, answered, stood;
    private boolean begun, done, land;
+   private volatile boolean stands;
 
    @SubscribeEvent
    public void onTick(ClientTickEvent.Post event) {
@@ -82,10 +83,13 @@ final class Chapter2Shots {
             hunter.onUpdateAbilities();
             run(hunter, "time set 3000");
             run(hunter, "gamerule doDaylightCycle false");
-            run(hunter, "campaign build emptyfold");
+            long began = System.nanoTime();
+            run(hunter, this.shots.getFirst().name.equals("map") ? "campaign chapter2 map 8" : "campaign build emptyfold");
+            Campaign.LOG.info("[chapter2 shots] built in {} ms", (System.nanoTime() - began) / 1000000);
+            this.stands = true;
          });
       }
-      if (this.in < 130) {
+      if (this.in < 130 || !this.stands) {
          return;
       }
       if (this.at >= this.shots.size()) {
@@ -115,7 +119,7 @@ final class Chapter2Shots {
          });
       }
       if (!shot.to.isEmpty() && this.t > 2) {
-         boolean put = this.t == 4 || this.t == shot.ticks;
+         boolean put = this.t == 4 || this.t == shot.ticks + (this.land ? this.at == 0 ? 490 : 50 : 0);
          server.execute(() -> {
             ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
             Vec3 to = spot(hunter, shot.to), from = shot.from.isEmpty() ? null : spot(hunter, shot.from);
@@ -135,7 +139,7 @@ final class Chapter2Shots {
             Talk.pick(hunter, Talk.serial(hunter), 0);
          });
       }
-      if (this.t < shot.ticks + 8 || talk && !(mc.screen instanceof TalkScreen) && this.t < 1200) {
+      if (this.t < shot.ticks + 8 + (this.land ? this.at == 0 ? 500 : 60 : 0) || talk && !(mc.screen instanceof TalkScreen) && this.t < 1200) {
          return;
       }
       if (mc.screen instanceof TalkScreen screen) {
