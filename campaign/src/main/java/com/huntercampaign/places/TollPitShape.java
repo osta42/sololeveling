@@ -215,6 +215,14 @@ final class TollPitShape extends TollPitKit {
       this.level(4, 47, 24, 57, 35); // the open place on the rim, above everything
       this.road();
       this.climb();
+      // where the water falls, from the edge of the bench straight into the pool
+      this.level(-31, -18, -26, -13, 21);
+      for (int u = -25; u <= -16; u++) {
+         for (int v = -17; v <= -14; v++) {
+            this.level(u, v, u, v, 0);
+            this.wet[u + R][v + R] = true;
+         }
+      }
       this.level(-38, 7, -36, 11, 28);
       this.ramp(-38, 6, N, 3, E, 28, 21);
       this.level(-13, -34, -9, -31, 21);

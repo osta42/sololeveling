@@ -80,6 +80,8 @@ public final class TollPitTest {
             force(two);
          } else if (age == 20) {
             build(one, TollPit.Field.FLAT, "flat");
+         } else if (age == 140 && dark(one) || age == 260 && dark(two)) {
+            return; // this server does not wait between ticks, the light is made beside it in its own time
          } else if (age == 140) {
             settled(one, "flat");
             build(two, TollPit.Field.HILL, "hill");
@@ -95,6 +97,17 @@ public final class TollPitTest {
          Campaign.LOG.info("[field pit] FAILED: {} passed, {} failed", passed, failed);
       }
       age++;
+   }
+
+   private static long since;
+
+   private static boolean dark(BlockPos middle) {
+      if (level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, middle.offset(6, 5, -16)) >= 11) {
+         since = 0;
+         return false;
+      }
+      since = since == 0 ? System.currentTimeMillis() : since;
+      return System.currentTimeMillis() - since < 40000;
    }
 
    private static void force(BlockPos middle) {
@@ -191,6 +204,7 @@ public final class TollPitTest {
       }
       check(name + ": nobody can get stuck (" + all.size() + " places, " + stuck + " without a way out)", stuck == 0 && all.size() > 8000);
 
+      check(name + ": the hollow behind the falling water can be reached and left", all.contains(middle.offset(-28, 2, -15)) && out.contains(middle.offset(-28, 2, -15)));
       cover(middle, name, spots);
       TollPit.openCage(level);
       check(name + ": Marrit's cage opens", reach(List.of(feet(spots, "pit.cage")), middle, 3).contains(feet(spots, "pit.cage.door")));

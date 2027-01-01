@@ -135,8 +135,8 @@ public final class TollPitShots {
          return;
       }
       t++;
-      int i = (t - WAIT) / 50, phase = (t - WAIT) % 50;
-      if (t < WAIT) {
+      int i = Math.max(0, t - WAIT) / 50, phase = (t - WAIT) % 50;
+      if (t < WAIT && t != WAIT - 200) {
          return;
       }
       if (i >= VIEWS.size()) {
@@ -146,7 +146,7 @@ public final class TollPitShots {
          return;
       }
       View view = VIEWS.get(i);
-      if (phase == 0) {
+      if (phase == 0 || t == WAIT - 200) {
          server.execute(() -> {
             int floor = fresh ? 50 : TollPit.floor(level);
             level.setDayTime(view.time);

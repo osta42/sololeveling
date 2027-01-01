@@ -34,7 +34,7 @@ final class TollPitWorks {
       this.stacks();
       this.tools();
       this.lamps();
-      for (int[] f : new int[][] {{-11, 49}, {3, 49}, {22, 49}, {-14, -5}, {14, 17}, {-13, 28}, {-37, -19}, {22, 31}}) {
+      for (int[] f : new int[][] {{-11, 49}, {3, 49}, {22, 49}, {-17, -5}, {14, 17}, {-13, 28}, {-37, -19}, {22, 31}}) {
          this.fire(f[0], f[1]);
       }
    }
@@ -563,6 +563,10 @@ final class TollPitWorks {
             this.s.set(u, 15, v, along(BEAM, E));
          }
       }
+      for (int u = -7; u <= 7; u += 14) {
+         this.s.set(u, 14, -4, hanging());
+         this.s.set(u, 14, 14, hanging());
+      }
       for (int u : new int[] {-6, 0, 6}) {
          for (int v = -6; v <= 16; v++) {
             this.s.set(u, 16, v, along(LOG, S));
@@ -868,7 +872,7 @@ final class TollPitWorks {
       this.cart(30, 12, S, true);
       this.cart(18, 19, O, true);
       this.cart(-16, 5, N, false);
-      this.cart(17, 58, N, false);
+      this.cart(19, 55, N, false);
    }
 
    private void tools() {
