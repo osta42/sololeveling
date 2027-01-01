@@ -394,6 +394,25 @@ public final class Chapter5Test {
       takes("silence", "stamp", Chapter5Bird.STAMP_SHARE);
       later(Chapter5Acts.ABOVE, 2, 28, 0);
       avoids("silence", Chapter5Acts.ABOVE, Chapter5Bird.FOLLOWS + 2, new Vec3(4.0, 0.0, 0.0), Chapter5Acts.STAND);
+      // it does not heal, whatever Solo Leveling would give a creature by chance
+      later(Chapter5Acts.SPEAK, 2, 28, 0);
+      STEPS.add(age -> {
+         if (age == 0) {
+            com.sololeveling.Affixes.apply(he, com.sololeveling.Affixes.Affix.REGENERATING.bit());
+            before = he.getHealth();
+         }
+         hunter.setPos(on(-12.0, 0.0));
+         hunter.setDeltaMovement(Vec3.ZERO);
+         if (age == 60) {
+            check("it does not heal in a fight, even when it is told to", he.getHealth() <= before && he.mode() == Chapter5Bird.FIGHT);
+         }
+         if (age < 200) {
+            return false;
+         }
+         check("whoever goes ashore is let go, and it waits", he.mode() == Chapter5Bird.WAITING);
+         com.sololeveling.Affixes.apply(he, 0);
+         return true;
+      });
       // a fall
       later(Chapter5Acts.SPEAK, 2, 28, 0);
       STEPS.add(age -> {
