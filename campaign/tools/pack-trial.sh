@@ -14,7 +14,7 @@
 #   wall, home  only the wall of fog; only the last floor and the ending
 #   map         the finished map (a copy; MAP=<its folder>, made by make-map.sh): longest tick at every place, land newly made, seams
 #   road        ash, castle and bell in one game (an hour and a half)
-#   all         everything above
+#   all         everything above but wall, home, map and road
 # OPT=...  more for client/PackTrial and chapters/PackRoad: calm (no monsters by themselves), rd=12, words=town|walk, from=STEP, to=STEP
 # SHADERS=1  a part with shaders from the beginning. LIMIT=90m  how long a part may take. Exit 1 if a part failed.
 cd "$(git rev-parse --show-toplevel)" || exit 1
