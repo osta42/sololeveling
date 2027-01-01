@@ -299,10 +299,38 @@ final class Chapter1 {
          p.level().playSound(null, p.hunter.blockPosition(), SoundEvents.HORSE_ANGRY, SoundSource.NEUTRAL, 1.0F, 1.1F);
          unsaddle(p);
          Others.road(p.level(), true);
-         stand(p, "road.ditch");
+         wakes(p);
       });
       s.pause(18).card("CHAPTER ONE", "THREESCORE").done();
       s.add();
+   }
+
+   /** Wakes in the ditch, and looks out of it: not at its wall, but wherever there is most to see towards Tess and the road. */
+   private static void wakes(Play p) {
+      Spots.Spot at = p.spot("road.ditch");
+      stand(p, "road.ditch");
+      Vec3 eyes = at.at().add(0.0, 1.62, 0.0), tess = p.spot("road.tess").at().subtract(at.at());
+      float toTess = (float)Math.toDegrees(Math.atan2(tess.z, tess.x)) - 90.0F, best = at.yaw(), up = 0.0F;
+      double most = -1.0;
+      for (int turn = -90; turn <= 90; turn += 10) {
+         for (float tilt : new float[]{-4.0F, -12.0F, -20.0F}) {
+            double free = 0.0;
+            for (int by = -20; by <= 20; by += 20) { // not through a gap of one block
+               Vec3 to = eyes.add(Vec3.directionFromRotation(tilt, toTess + turn + by).scale(14.0));
+               free += p.level().clip(new net.minecraft.world.level.ClipContext(eyes, to, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, p.hunter)).getLocation().distanceTo(eyes) * (by == 0 ? 2.0 : 1.0);
+            }
+            double worth = free - Math.abs(turn) * 0.12 + tilt * 0.35;
+            if (worth > most) {
+               most = worth;
+               best = toTess + turn;
+               up = tilt;
+            }
+         }
+      }
+      p.hunter.connection.teleport(at.at().x, at.at().y, at.at().z, best, up);
+      p.hunter.setYRot(best);
+      p.hunter.setXRot(up);
+      p.hunter.setYHeadRot(best);
    }
 
    /** The hunter stands here now. */
@@ -411,8 +439,8 @@ final class Chapter1 {
       Spots.Spot load = p.spot("road.load");
       Vec3 at = low(p.level(), load.at().add(Vec3.directionFromRotation(0.0F, load.yaw()).scale(1.9)));
       p.notes.put("lamp", p.prop(Thing.of(p.level(), "lamp", new ItemStack(Items.LANTERN), "", Thing.BLOCK), at, load.yaw()));
-      for (Vec3 by : List.of(at, p.spot("road.ditch").at(), p.spot("road.tess").at())) {
-         glow(p, by, 12);
+      for (Vec3 by : List.of(at, p.spot("road.ditch").at(), p.spot("road.tess").at(), p.spot("road.tollmen.2").at())) {
+         glow(p, by, 13);
       }
    }
 
@@ -447,7 +475,7 @@ final class Chapter1 {
          p.bare(true);
          Scenes.dark(p.hunter, 0, 20, 20);
          if (!p.at("road.ditch", 12.0)) {
-            stand(p, "road.ditch");
+            wakes(p);
          }
       });
       s.sky(18900L, 1, 18300L, 21500L);
