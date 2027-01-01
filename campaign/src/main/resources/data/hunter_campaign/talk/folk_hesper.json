@@ -1,0 +1,7 @@
+{"who": "Hesper", "start": "start", "nodes": {"start": {
+  "say": [{"if": "!hesper.with=yes", "say": "If you're bleeding, sit. If you're not, carry something."}, {"if": "hesper.with=yes", "say": "I'm keeping an eye on you. Professionally. Don't read anything into it."}],
+  "answers": [{"say": "What is it, this sickness?", "if": "!c3.book=burnt,!c3.book=kept", "to": "sick"}, {"say": "Do you miss Madder?", "if": "hesper.with=yes", "to": "miss"}, {"say": "How do I look?", "to": "look"}, {"say": "Later."}]},
+ "sick": {"say": ["I've eleven names for it, all of them long. It means I don't know."], "answers": [{"say": "Something else.", "to": "start"}, {"say": "Thank you for saying so."}]},
+ "miss": {"say": ["I miss being the only one who was cross there. Here there's competition."], "answers": [{"say": "Something else.", "to": "start"}, {"say": "(Smile.)"}]},
+ "look": {"say": ["Upright. At your age that's nearly a diagnosis."], "answers": [{"say": "Something else.", "to": "start"}, {"say": "Good."}]}},
+ "passing": {"people": ["Don't lean on that bed.", "Tongue. ...Habit.", "I saw that limp."], "mend": ["Hold still. That's the good bottle.", "You're leaking. There.", "I did say duck."]}}

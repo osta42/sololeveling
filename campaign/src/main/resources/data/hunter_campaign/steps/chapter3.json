@@ -1,0 +1,17 @@
+{
+  "chapter": "Chapter Three",
+  "name": "Madder",
+  "steps": [
+    {"id": "line", "goal": "Go to Madder with Tess", "where": "people", "xp": 3500, "journal": "There is a line across the road to Madder. On this side the grass is green. On the other it is grey. Ivo tied a red cloth to a post on the green side, so he could find the way back."},
+    {"id": "washing", "goal": "Ask in Madder what happened here", "where": "people", "xp": 3000, "journal": "Four years ago the colour went out of Madder: first the cloth, then the grass, then the people. They don't die of it. They stop minding. Pia is seven and has never seen red. I told her what it is like."},
+    {"id": "round", "goal": "Go with Hesper from door to door", "where": "people", "xp": 8000, "journal": "Hesper is the doctor here. She asks the sick what colour a thread is. Pia has it too and doesn't know. One medicine could help, and it is in a cellar that Orla won't open. Four people got up one night and walked inwards."},
+    {"id": "book", "goal": "Look in Hesper's book for Ivo", "where": "people", "xp": 5000, "journal": "Ivo was here three winters ago. He heard something, he mended the pump, and he went on. Hesper wrote it down and let him go. In my own line, behind the word Trade, she has written nothing yet."},
+    {"id": "lamps", "goal": "Keep the moths off the sick house", "where": "people", "xp": 12000, "journal": "Moths as big as dogs came for the lamps. They eat colour: where they sit, it goes white. When they have eaten they fly inwards, the way the leaves lean."},
+    {"id": "trade", "goal": "Choose your trade on your Status page", "where": "people", "xp": 9000, "journal": "I cleared the three drying lofts, and Hesper filled in my line. Orla saw that we hung the cloths back up. She is going to open the cellar."},
+    {"id": "cellar", "goal": "Go down into the last cellar", "where": "people", "xp": 3000, "journal": "Under the dye house everything still has its colour. There is one phial of medicine; it took four years. And at the far end hangs a cloth that is not a cloth."},
+    {"id": "motley", "goal": "Bring down Motley", "where": "people", "xp": 6000, "journal": "Motley, the great moth, lived on the last colour in Madder. We beat it with jars of dye, and the cellar took its colours back."},
+    {"id": "drain", "goal": "See what Motley was sitting on", "where": "people", "xp": 3000, "journal": "This is no sickness. There is a drain under Madder, cut in stone. Somebody takes the life out of the land on purpose, and it all runs to the middle. The doctors' orders were written a year before it began. We shut the drain."},
+    {"id": "phial", "goal": "Decide who gets the phial", "where": "people", "xp": 3000, "journal": "Greer asked for the phial, for somebody at home who doesn't get up any more. Madder needed it too. They let me decide. And Pia has seen red."},
+    {"id": "red", "goal": "Go home to Threescore", "where": "people", "xp": 4000, "journal": "Hesper has come with us. Madder's cloths hang in our street. At midnight there was red light in the sky, inwards, and something out there answered the bell. Tess heard that one."}
+  ]
+}

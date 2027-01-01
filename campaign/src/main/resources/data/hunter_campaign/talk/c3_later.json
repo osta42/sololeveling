@@ -1,0 +1,3 @@
+{"who": "Hesper", "start": "well", "nodes": {"well": {
+  "say": ["Well? The line is still empty. Status page, and choose."],
+  "answers": [{"say": "I'm still thinking."}, {"say": "I'll choose another day. The lofts now.", "set": {"c3.trade": "later"}}]}}}

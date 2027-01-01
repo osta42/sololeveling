@@ -1,0 +1,5 @@
+{"who": "Tess", "start": "line", "nodes": {"line": {
+  "say": ["Somebody has drawn a line across the world, and on that side they forgot the paint."],
+  "answers": [{"say": "It looks sick.", "to": "sick"}, {"say": "It looks clean.", "to": "clean"}, {"say": "(Step over the line.)"}]},
+ "sick": {"say": ["Sick things smell. Smell it. ...Nothing. That's worse."], "answers": [{"say": "(Go on.)"}]},
+ "clean": {"say": ["Like a plate. Yes. Like a plate somebody has licked."], "answers": [{"say": "(Go on.)"}]}}}

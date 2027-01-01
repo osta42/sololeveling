@@ -1,0 +1,8 @@
+{"who": "Hesper", "start": "tongue", "nodes": {"tongue": {
+  "say": ["Tongue."],
+  "answers": [{"say": "(Put out your tongue.)", "to": "out"}, {"say": "I'm not ill.", "to": "ill"}]},
+ "out": {"say": ["Pink. How vulgar. I'd forgotten."], "answers": [{"say": "Who are you?", "to": "who"}]},
+ "ill": {"say": ["Everybody says so. It's the first thing that goes wrong with them."], "answers": [{"say": "Who are you?", "to": "who"}]},
+ "who": {"say": ["Hesper. I'm the physician here, which means I write down who gets worse.", "You've got two good arms. Carry this."],
+  "answers": [{"say": "(Take her bag. It is heavy.)", "set": {"c3.bag": "yes"}}, {"say": "What's in it?", "to": "bag"}]},
+ "bag": {"say": ["Four years of being no use. It weighs more than you'd think."], "answers": [{"say": "(Take it.)", "set": {"c3.bag": "yes"}}]}}}

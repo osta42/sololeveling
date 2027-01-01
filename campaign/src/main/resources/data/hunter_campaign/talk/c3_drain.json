@@ -1,0 +1,7 @@
+{"who": "Hesper", "start": "date", "nodes": {"date": {
+  "say": ["A year before. They had the orders printed a year before."],
+  "answers": [{"say": "Somebody did this.", "to": "tap"}, {"say": "They lied to you.", "to": "tap"}, {"say": "Where does it all go?", "to": "tap"}]},
+ "tap": {"say": ["It isn't a sickness. It's a tap. Somebody is drawing the land off like a vat, and it all runs to the middle.", "And my profession told everyone to stay in bed."],
+  "answers": [{"say": "...", "to": "book"}]},
+ "book": {"say": ["What does one do with such a book?"],
+  "answers": [{"say": "Burn it.", "set": {"c3.book": "burnt"}}, {"say": "Keep it. Somebody has to see that date.", "set": {"c3.book": "kept"}}]}}}

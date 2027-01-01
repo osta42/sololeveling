@@ -1,0 +1,3 @@
+{"who": "Tess", "start": "sun", "nodes": {"sun": {
+  "say": ["(Red light lies low along the sky, inwards, and it flickers.)"],
+  "answers": [{"say": "That's not the sun."}, {"say": "It's the middle of the night."}]}}}
