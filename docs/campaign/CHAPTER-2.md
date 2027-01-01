@@ -68,7 +68,7 @@ Who stands there and what he says hangs on chapter 1:
 ## 3. The man in the field
 **The land says it first.** Every field on this stretch has furrows and nothing in them.
 
-*A stop at half way: one field, and in the middle of it one straw man, with a sign at the roadside: EMPTYFOLD, and a hand that points.* He stands with his left arm up. You read the sign, you turn round: **it is the right arm.**
+*A stop at half way: one field, and in the middle of it one straw man; on the other side of the road a sign: EMPTYFOLD, and an arrow.* He stands with his left arm up. You read the sign, you turn round: **it is the right arm.**
 
 > **Tess:** What?
 - He moved.
@@ -84,7 +84,7 @@ Who stands there and what he says hangs on chapter 1:
 > **Tess:** He dotted his i's with little circles until he was twenty. I told him I'd tell everybody.
 > **Tess:** …I never told anybody.
 
-*Then the last rise, and the village.* A ring of white houses under roofs of straw, a green in the middle, and behind them all the **long barn,** as high as a church. Dry grass to the water on both sides. **One chimney smokes.**
+*Then the land stops, and there is a long bridge. At its head one sees the village over the water.* A ring of white houses under roofs of straw, a green in the middle, and behind them all the **long barn,** as high as a church. Dry grass to the water on both sides. **One chimney smokes.**
 
 > **Tess:** One. Out of eleven. Well, somebody's in.
 
@@ -274,7 +274,7 @@ In the square:
 - D rank's trial waits since level 10; Tess mentions it in scene 1 and it never holds the story up.
 
 ## The place
-**Where:** -25085, 1314, on a strip of dry grass a hundred blocks wide between two lakes (`SEED.md` names the middle 37 blocks further east; there runs the stream).
+**Where:** -25085, 1314, on a strip of dry grass between two lakes (`SEED.md` names the middle 37 blocks further east; there runs the stream). West and north of it is water. **The road** comes from the mainland in the north-west: plank, field, milestone, then a bridge some 65 blocks long straight towards the barn, and round the west side to the gate.
 
 **What happened here.** Forty-one people ate at one table, and got up. Then something that had always stood outside in the field came in and went on as they had.
 
@@ -307,6 +307,7 @@ In the square:
 | Wat, the ploughman, the lace girl, the toll man as doorman | Built: skins; Greer is the one of `people/` |
 | All eleven scenes, both answers of scene 10 | Built (`Chapter2Scenes.java`, `talk/c2_*.json`, `steps/chapter2.json`) |
 | The three side stories | Built (`Chapter2Sides.java`); no marks on the map yet |
+| The land made ahead of time (`Chapter2Ahead.java`), a few chunks at a time from the Ruddock fight on | Built; in one go it stops the game for about three minutes |
 | The ride of three days | A cut in black, then the last stretch is ridden |
 | New chimneys on Threescore's roofs, a schoolroom | **Only written.** The number is counted (`town.chimneys`), the town does not show it |
 | Ivo's cap on the nail by the post house | **Only written.** The hunter keeps the cap |

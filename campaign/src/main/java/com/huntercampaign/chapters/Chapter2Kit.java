@@ -105,6 +105,13 @@ final class Chapter2Kit {
             }
          }
          known = this.shape.at(x, z, (int)Math.round(sum / 25.0));
+         for (int a = -2; a <= 2; a++) { // never lower than the water beside it, or that runs out over it
+            for (int b = -2; b <= 2; b++) {
+               if (this.wet(x + a, z + b)) {
+                  known = Math.max(known, this.land.water(this.level, this.o.getX() + x + a, this.o.getZ() + z + b) - this.o.getY());
+               }
+            }
+         }
          this.graded.put(key, known);
       }
       return known;
@@ -260,6 +267,16 @@ final class Chapter2Kit {
             if (s.is(BlockTags.LOGS)) {
                gone.add(p.immutable());
                this.level.setBlock(p, AIR, QUIET);
+            }
+         }
+      }
+      // and everything that hangs on them: savanna trees lean far out
+      for (int i = 0; i < gone.size() && gone.size() < 20000; i++) {
+         BlockPos at = gone.get(i);
+         for (BlockPos q : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 1, 1))) {
+            if (this.level.getBlockState(q).is(BlockTags.LOGS)) {
+               gone.add(q.immutable());
+               this.level.setBlock(q, AIR, QUIET);
             }
          }
       }

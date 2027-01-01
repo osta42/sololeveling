@@ -71,6 +71,9 @@ public final class Chapter2Sides {
 
    @SubscribeEvent
    public static void onTick(PlayerTickEvent.Post event) {
+      if (event.getEntity() instanceof ServerPlayer near && near.tickCount % 40 == 7 && (near(near, "c2.field", 120.0) || near(near, "c2.table", 120.0))) {
+         Chapter2Emptyfold.men(near.serverLevel());
+      }
       if (!(event.getEntity() instanceof ServerPlayer hunter) || hunter.tickCount % 10 != 0 || !near(hunter, "c2.table", 90.0) || !on(hunter)) {
          return;
       }

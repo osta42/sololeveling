@@ -41,7 +41,7 @@ final class Chapter2Shots {
    }
 
    private final List<Shot> shots = new ArrayList<>();
-   private int titled, in, at, t, answered, stood;
+   private int waited, titled, in, at, t, answered, stood;
    private boolean begun, done, land;
    private volatile boolean stands;
 
@@ -83,10 +83,21 @@ final class Chapter2Shots {
             hunter.onUpdateAbilities();
             run(hunter, "time set 3000");
             run(hunter, "gamerule doDaylightCycle false");
+            if (this.shots.getFirst().name.equals("ahead")) { // as the story does it: through the dark to the plank
+               com.huntercampaign.Steps.jump(hunter, "c2_bar");
+               return;
+            }
             long began = System.nanoTime();
             run(hunter, this.shots.getFirst().name.equals("map") ? "campaign chapter2 map 8" : "campaign build emptyfold");
             Campaign.LOG.info("[chapter2 shots] built in {} ms", (System.nanoTime() - began) / 1000000);
             this.stands = true;
+         });
+      }
+      if (!this.stands && this.in > 130 && this.in % 20 == 0 && this.shots.getFirst().name.equals("ahead")) {
+         server.execute(() -> {
+            ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
+            Spots.Spot at = Spots.get(hunter.serverLevel(), "c2.bar.from");
+            this.stands |= at != null && hunter.position().distanceTo(at.at()) < 20.0;
          });
       }
       if (this.in < 130 || !this.stands) {
@@ -139,6 +150,11 @@ final class Chapter2Shots {
             Talk.pick(hunter, Talk.serial(hunter), 0);
          });
       }
+      if (this.land && this.t > 6 && this.waited < 2400 && !this.drawn(mc)) {
+         this.waited++;
+         this.t--; // the land is still coming
+         return;
+      }
       if (this.t < shot.ticks + 8 + (this.land ? this.at == 0 ? 500 : 60 : 0) || talk && !(mc.screen instanceof TalkScreen) && this.t < 1200) {
          return;
       }
@@ -151,7 +167,7 @@ final class Chapter2Shots {
       String name = (this.land ? "c2-land-" : "c2-") + shot.name + ".png";
       Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[chapter2 shots] {}", name));
       this.at++;
-      this.t = 0;
+      this.t = this.waited = 0;
    }
 
    private void read(Minecraft mc) {
@@ -168,6 +184,18 @@ final class Chapter2Shots {
       } catch (IOException | RuntimeException e) {
          Campaign.LOG.warn("[chapter2 shots] cannot read {}", list, e);
       }
+   }
+
+   private boolean drawn(Minecraft mc) {
+      var at = mc.player.chunkPosition();
+      for (int x = -9; x <= 9; x++) {
+         for (int z = -9; z <= 9; z++) {
+            if (!mc.level.getChunkSource().hasChunk(at.x + x, at.z + z)) {
+               return false;
+            }
+         }
+      }
+      return mc.levelRenderer.hasRenderedAllSections();
    }
 
    private static void run(ServerPlayer hunter, String what) {
@@ -198,6 +226,10 @@ final class Chapter2Shots {
    private void world(Minecraft mc) {
       String name = "chapter2-shots";
       Path saves = mc.gameDirectory.toPath().resolve("saves").resolve(name);
+      if (Files.exists(saves) && Files.exists(mc.gameDirectory.toPath().resolve("keep-world"))) { // made once, used again
+         mc.createWorldOpenFlows().openWorld(name, () -> mc.setScreen(new TitleScreen()));
+         return;
+      }
       if (Files.exists(saves)) {
          try (Stream<Path> walk = Files.walk(saves)) {
             walk.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());

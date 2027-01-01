@@ -850,7 +850,6 @@ final class Chapter2Scenes {
          }
          int chimneys = 13 + (p.story().get("c2.wat").equals("town") ? 1 : 0) + (p.story().get("c2.bar").equals("town") ? 1 : 0);
          p.story().set("town.chimneys", String.valueOf(chimneys));
-         grown(p.hunter);
       });
       s.sky(12700L, 10, 12300L, 13300L).pause(80);
       s.free("tess");
@@ -858,6 +857,7 @@ final class Chapter2Scenes {
       s.mark("square");
       s.act(p -> grown(p.hunter));
       s.near("town.square", 12.0);
+      s.act(p -> grown(p.hunter));
       s.when("c2.bar=town", in -> says(in, "The door man", "c2_doorman", "come", 50));
       s.act(p -> {
          p.bring("osbert", "town.bellpost");

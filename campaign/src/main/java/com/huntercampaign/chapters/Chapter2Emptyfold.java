@@ -13,6 +13,7 @@ import static com.huntercampaign.chapters.Chapter2Kit.stair;
 import static com.huntercampaign.chapters.Chapter2Kit.under;
 
 import com.huntercampaign.chapters.Chapter2Kit.Stuff;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -164,6 +165,13 @@ final class Chapter2Emptyfold {
             if (this.k.wet(x, z)) {
                from = Math.min(from, z);
                to = Math.max(to, z);
+            }
+         }
+      }
+      for (int x = cx - 7; x <= cx + 7; x++) { // no tree before the end of it
+         for (int z = to; z <= to + 8; z++) {
+            if (!this.k.wet(x, z) && !this.k.kept(x, z)) {
+               this.k.ground(x, z);
             }
          }
       }
@@ -805,7 +813,7 @@ final class Chapter2Emptyfold {
 
    private void stops() {
       // the plank on two barrels, across the road that comes down from the north
-      int x = -38, z = -316, g = this.k.g(x, z);
+      int x = -35, z = -303, g = this.k.g(x, z);
       this.k.set(x - 2, g + 1, z, Blocks.BARREL);
       this.k.set(x + 2, g + 1, z, Blocks.BARREL);
       for (int b = -2; b <= 2; b++) {
@@ -818,6 +826,16 @@ final class Chapter2Emptyfold {
       this.k.spot("c2.bar.horse", x + 4, this.k.g(x + 4, z + 5) + 1, z + 5, 150);
       this.k.spot("c2.bar.from", -40, this.k.g(-40, -336) + 1, -336, 0);
       // one field, one man
+      for (int a = -28; a <= -23; a++) { // nothing in the way of the eye
+         for (int b = -240; b <= -216; b++) {
+            if (!this.k.wet(a, b)) {
+               this.k.ground(a, b);
+               if (chance(a, 7, b) < 0.2) {
+                  this.k.set(a, this.k.g(a, b) + 1, b, Blocks.SHORT_GRASS);
+               }
+            }
+         }
+      }
       this.field(-22, -240, 2, -216);
       this.straw(0, -11, -228, 90);
       int sx = -35, sz = -228, sg = this.k.g(sx, sz);
@@ -847,9 +865,18 @@ final class Chapter2Emptyfold {
    private void people() {
       Chapter2Straw.clear(this.k.level, "field");
       Chapter2Straw.clear(this.k.level, "road");
+      men(this.k.level);
+   }
+
+   /** The straw men of the fields, wherever one is missing and the land is awake: made in sleeping land they would be lost. */
+   static void men(ServerLevel level) {
+      List<Chapter2Straw> there = new java.util.ArrayList<>(Chapter2Straw.of(level, "field"));
+      there.addAll(Chapter2Straw.of(level, "road"));
       for (int n = 0; n <= 5; n++) {
-         com.huntercampaign.places.Spots.Spot at = com.huntercampaign.places.Spots.get(this.k.level, "c2.straw." + n);
-         Chapter2Straw.make(this.k.level, at, 5, n % 2 == 0 ? Chapter2Straw.FIELD : Chapter2Straw.FIELD_OTHER, n == 0 ? "road" : "field");
+         com.huntercampaign.places.Spots.Spot at = com.huntercampaign.places.Spots.get(level, "c2.straw." + n);
+         if (at != null && level.isPositionEntityTicking(BlockPos.containing(at.at())) && there.stream().noneMatch(one -> one.distanceToSqr(at.at()) < 9.0)) {
+            Chapter2Straw.make(level, at, 5, n % 2 == 0 ? Chapter2Straw.FIELD : Chapter2Straw.FIELD_OTHER, n == 0 ? "road" : "field");
+         }
       }
    }
 

@@ -71,6 +71,10 @@ final class Chapter2Ground extends SavedData {
       return (int)(this.look(level, x, z) >> 32);
    }
 
+   int water(ServerLevel level, int x, int z) {
+      return (int)this.look(level, x, z);
+   }
+
    boolean wet(ServerLevel level, int x, int z) {
       return (int)this.look(level, x, z) != DRY;
    }
