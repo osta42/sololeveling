@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -31,6 +32,9 @@ public final class Chapter2 {
          event.put(LODGER.get(), Chapter2Lodger.attributes().build());
       });
       Places.ALL.put("emptyfold", level -> Chapter2Emptyfold.build(level, middle(level)));
+      Chapter2Scenes.init();
+      Chapter2Sides.init();
+      NeoForge.EVENT_BUS.addListener(Chapter2Commands::register);
    }
 
    /** The middle of the green: in the land of the story, or on the flat field of the tests. */

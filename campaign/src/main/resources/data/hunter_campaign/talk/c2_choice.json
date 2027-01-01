@@ -7,12 +7,14 @@
       "answers": [{"say": "Tess?", "to": "tess"}, {"say": "Wat?", "to": "stay"}]
     },
     "tess": {
-      "say": ["Your friend thinks he should be somewhere with a school, and a bell that isn't there. He's ten. She has a point."],
+      "who": "Tess",
+      "say": ["He should be somewhere with a school, and a bell that ISN'T THERE. He's ten."],
       "answers": [{"say": "Wat?", "to": "stay"}]
     },
     "stay": {
-      "say": ["He's asking you whether he can't stay here. You had better answer that. He won't believe it from me."],
-      "answers": [{"say": "No, Wat. Nobody can live in a place like this.", "to": "where"}]
+      "who": "Wat",
+      "say": ["Can't I stay? I know where everything is. I can cook. I watched it."],
+      "answers": [{"say": "No, Wat. You can't. I'm sorry.", "to": "where"}]
     },
     "where": {
       "say": ["Well. That's said. You did it better than I would have. So: with whom?"],
