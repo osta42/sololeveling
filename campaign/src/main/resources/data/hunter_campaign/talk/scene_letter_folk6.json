@@ -1,0 +1,16 @@
+{
+  "who": "The schoolmistress", "start": "stands",
+  "nodes": {
+    "stands": {
+      "who": "A letter",
+      "say": ["(For the schoolmistress. Inside: If you say yes I will come in the autumn. If I hear nothing, I will know. The stamp says Emptyfold. It is two years old.)"],
+      "answers": [
+        {"say": "(Give it to them.)", "to": "given", "set": {"side.letter.folk6": "given"}, "do": "scenes.letter.folk6"},
+        {"say": "(Not yet.)"},
+        {"say": "(It is too late for this one. Keep it.)", "set": {"side.letter.folk6": "kept"}, "do": "scenes.letter.folk6"}
+      ]
+    },
+    "given": {"say": ["Two years. Then he has had his answer for two years, and it was the wrong one."], "answers": [{"say": "What would you have said?", "to": "more"}]},
+    "more": {"say": ["Something foolish, in very good handwriting. You are going that way, are you not? If you should see a man with bees... no. Just look if there are bees."], "answers": [{"say": "I'll look."}]}
+  }
+}

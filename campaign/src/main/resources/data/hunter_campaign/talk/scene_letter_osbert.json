@@ -1,0 +1,16 @@
+{
+  "who": "Osbert", "start": "stands",
+  "nodes": {
+    "stands": {
+      "who": "A letter",
+      "say": ["(For Osbert Tull. Inside: It was I who lit the powder by the mill, when we were six. I have not slept well for sixty years.)"],
+      "answers": [
+        {"say": "(Give it to them.)", "to": "given", "set": {"side.letter.osbert": "given"}, "do": "scenes.letter.osbert"},
+        {"say": "(Not yet.)"},
+        {"say": "(It is too late for this one. Keep it.)", "set": {"side.letter.osbert": "kept"}, "do": "scenes.letter.osbert"}
+      ]
+    },
+    "given": {"say": ["(He reads it twice, and folds it along its own folds.)", "I knew. I saw him run."], "answers": [{"say": "You never said?", "to": "more"}]},
+    "more": {"say": ["He came back. He was six, and he carried me home. I thought somebody had told him I remembered that part."], "answers": [{"say": "You could write to him."}]}
+  }
+}

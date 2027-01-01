@@ -1,0 +1,25 @@
+{
+  "who": "Osbert",
+  "start": "there",
+  "nodes": {
+    "there": {
+      "say": [
+        "There. Last night was the first time in my life. I have had no ears since I was six.",
+        "So tell me, please. You jumped."
+      ],
+      "answers": [
+        {"say": "I heard it. A bell.", "to": "like"},
+        {"say": "You felt that?", "to": "felt"}
+      ]
+    },
+    "felt": {"say": ["In the wood. Here, and up to the elbow. You heard it. I saw you hear it."], "answers": [{"say": "I did. It's a bell.", "to": "like"}]},
+    "like": {
+      "say": ["What is it like?"],
+      "answers": [
+        {"say": "Low. Far away.", "set": {"bell.like": "low"}},
+        {"say": "Sad.", "set": {"bell.like": "sad"}},
+        {"say": "Like somebody calling.", "set": {"bell.like": "calling"}}
+      ]
+    }
+  }
+}

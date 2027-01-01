@@ -1,0 +1,45 @@
+{
+  "who": "Marrit",
+  "start": "marrit",
+  "nodes": {
+    "marrit": {
+      "say": ["He knows the work, and he's strong as six. Let him put back what he took.", "I'll watch him."],
+      "answers": [{"say": "(Listen to the widow Ansel.)", "to": "ansel"}]
+    },
+    "ansel": {
+      "who": "The widow Ansel",
+      "say": ["My man went under the slate in spring.", "I'd like to hear somebody say that it matters."],
+      "answers": [{"say": "(Listen to Tess.)", "to": "tess"}]
+    },
+    "tess": {
+      "who": "Tess",
+      "say": ["Or he walks. In, like the rest. He's the only one who knows the way.", "...I don't like that I said that."],
+      "answers": [{"say": "(They all look at you.)", "to": "you"}]
+    },
+    "you": {
+      "who": "Ruddock",
+      "say": ["Go on, then. You're the one it talks to."],
+      "answers": [
+        {"say": "He works it off. Here.", "set": {"ruddock.end": "work"}},
+        {"say": "The town judges him.", "set": {"ruddock.end": "town"}},
+        {"say": "Let him walk.", "set": {"ruddock.end": "walk"}},
+        {"say": "(Hear them again.)", "to": "marrit"}
+      ]
+    }
+  },
+  "passing": {
+    "up": ["Up, all of you. Up where there's air. Him too."],
+    "gather": ["They're all up on the rim. Nobody has gone home. They're waiting for you."],
+    "work.marrit": ["Right. You. That anvil was mine, and you're going to carry it home."],
+    "work.ruddock": ["...Yes."],
+    "work.ansel": ["Then I'll not stay to watch him eat. I'll leave the key with Osbert."],
+    "town.ansel": ["Thank you. Somebody said it."],
+    "town.ruddock": ["That's fair. I don't like it. That's how I know."],
+    "town.tess": ["Tonight, then, and by everybody. Not by you. You've done your part."],
+    "walk.ruddock": ["Emptyfold first. Then the red country. Keep the hills on your left. Here, I won't need it drawn."],
+    "walk.ruddock2": ["One thing. If a lady in grey is nice to you... she'll be nice to you. That's all."],
+    "walk.marrit": ["Well. That's that, then."],
+    "walk.tess": ["He didn't look back. I wanted him to."],
+    "later": ["It's getting dark. Come home."]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "who": "The widow Ansel", "start": "stands",
+  "nodes": {
+    "stands": {
+      "who": "A letter",
+      "say": ["(For her man, who went under the slate in spring. Inside, from his brother: I have work for two and a dry house. Come away from there.)"],
+      "answers": [
+        {"say": "(Give it to them.)", "to": "given", "set": {"side.letter.ansel": "given"}, "do": "scenes.letter.ansel"},
+        {"say": "(Not yet.)"},
+        {"say": "(It is too late for this one. Keep it.)", "set": {"side.letter.ansel": "kept"}, "do": "scenes.letter.ansel"}
+      ]
+    },
+    "given": {"say": ["Two years ago. We could have been dry for two years."], "answers": [{"say": "I'm sorry. I shouldn't have...", "to": "more"}]},
+    "more": {"say": ["Yes, you should. He would have stayed and complained about the letter. I can hear him do it. Thank you for that."], "answers": [{"say": "(Stay a while.)"}]}
+  }
+}

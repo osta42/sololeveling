@@ -78,7 +78,7 @@ public final class Ruddock extends Monster {
    private final ServerBossEvent bar = new ServerBossEvent(this.getDisplayName(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
    private final List<Slate> slates = new ArrayList<>();
    private int mode, actStart, part, dashes, sinceRope, alone;
-   private boolean struck, talked;
+   private boolean struck, talked, opened;
    private UUID hunter;
    private Vec3 aim = Vec3.ZERO, home, back;
    private String lastBlow = "";
@@ -312,6 +312,7 @@ public final class Ruddock extends Monster {
       this.part = 1;
       this.dashes = 0;
       this.sinceRope = 0;
+      this.opened = false;
       FIGHTS.put(one.getUUID(), this);
       this.bar.addPlayer(one);
       if (Story.of(one).get("ruddock.met").isEmpty()) {
@@ -367,13 +368,18 @@ public final class Ruddock extends Monster {
       switch (act) {
          case STAND -> {
             this.turn(one.position());
-            if (since > 2 && far < 2.9) {
+            if (!this.opened && far < 10.5 && since > 6) {
+               this.opened = true; // the step from the square comes first: it must be seen before anything else
+               this.wind();
+            } else if (since > 2 && far < 2.9 && this.opened) {
                this.getNavigation().stop();
                this.act(CUT);
-            } else if (far > 5.0 && far < 10.5 && since > (wild ? 2 : 16) && this.getSensing().hasLineOfSight(one)) {
+            } else if (far > 4.5 && far < 10.5 && since > (wild ? 2 : 16) && this.getSensing().hasLineOfSight(one)) {
                this.wind();
             } else if (this.part == 2 && this.sinceRope > 130) {
                this.act(ROPE);
+            } else if (far > 4.5 && far < 10.5 && since <= 50) {
+               this.getNavigation().stop(); // stands and measures
             } else if (since > 50 && far < 10.5) {
                this.wind();
             } else {

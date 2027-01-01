@@ -8,7 +8,7 @@ Built 2027-01-01 in `campaign/` (`Ruddock.java`, `client/RuddockModel.java`, `to
 
 | Part | Health | What he does |
 |---|---|---|
-| The collector | to 66% | The dash from the square, now with a sign: he sinks, draws the blade back, and it glints 0.3 s before he comes. His line is fixed 0.2 s before. Near him, two cuts |
+| The collector | to 66% | Always opens with it, and stands his ground at dash range. The dash from the square, now with a sign: he sinks, draws the blade back, and it glints 0.3 s before he comes. His line is fixed 0.2 s before. Near him, two cuts |
 | The pit | to 33% | Also cuts ropes: a ring shows where the slate lands, 1.9 s later. On him it takes a tenth of his health and stops him |
 | The empty window | the rest | Three quick dashes, then his guard is open for 2.8 s: blows count 1.4 times |
 

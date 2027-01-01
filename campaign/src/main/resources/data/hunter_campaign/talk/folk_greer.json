@@ -1,0 +1,27 @@
+{
+  "who": "Greer Averill",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Good evening. Don't get up on my account.", "You've the look of somebody who hasn't slept since it began. It gets easier. Then it doesn't, and then it does."],
+      "answers": [
+        {"say": "Who are you?", "to": "who"},
+        {"say": "Since what began?", "to": "what"},
+        {"say": "(Say nothing.)"}
+      ]
+    },
+    "who": {
+      "say": ["Somebody on the same road, a little further along. I'd tell you to mind the holes, but one never believes it."],
+      "answers": [{"say": "And where does it go?", "to": "what"}, {"say": "Good evening, then."}]
+    },
+    "what": {
+      "say": ["You know. That's what's so pleasant about you: I needn't explain.", "Sleep well. Do eat something first."],
+      "answers": [{"say": "Wait."}, {"say": "Good night."}]
+    }
+  },
+  "passing": {
+    "ditch": ["Good evening."],
+    "bell": ["A fine night for it."],
+    "people": ["You set a good table here. I only looked.", "Mind how you go."]
+  }
+}

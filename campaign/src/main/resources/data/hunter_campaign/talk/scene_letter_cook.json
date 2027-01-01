@@ -1,0 +1,16 @@
+{
+  "who": "The cook", "start": "stands",
+  "nodes": {
+    "stands": {
+      "who": "A letter",
+      "say": ["(For the cook at Threescore. Inside: I owe you for eleven breakfasts. There is a coin stuck to the paper with honey.)"],
+      "answers": [
+        {"say": "(Give it to them.)", "to": "given", "set": {"side.letter.cook": "given"}, "do": "scenes.letter.cook"},
+        {"say": "(Not yet.)"},
+        {"say": "(It is too late for this one. Keep it.)", "set": {"side.letter.cook": "kept"}, "do": "scenes.letter.cook"}
+      ]
+    },
+    "given": {"say": ["Eleven! It was fourteen. I let him off three because he sang."], "answers": [{"say": "Was he any good?", "to": "more"}]},
+    "more": {"say": ["Terrible. Here, sit. You carried it, you eat it."], "answers": [{"say": "I could eat."}]}
+  }
+}

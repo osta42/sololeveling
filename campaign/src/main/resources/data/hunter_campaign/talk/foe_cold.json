@@ -1,0 +1,46 @@
+{
+  "who": "Toll man",
+  "start": "halt",
+  "nodes": {
+    "halt": {
+      "say": ["Halt, who goes... hah... HAH-tchoo! ...who goes there.", "Oh, don't. Please. It's been a week."],
+      "answers": [
+        {"say": "I have soup.", "if": "foes.soup", "to": "soup", "do": "foes.cold.soup"},
+        {"say": "You sound dreadful.", "to": "week"},
+        {"say": "Out of my way. (Fight.)", "do": "foes.cold.fight"},
+        {"say": "Wrong road. Sorry."}
+      ]
+    },
+    "soup": {
+      "say": ["For me? Hot? Nobody has... give me a moment. It's the cold. It's only the cold."],
+      "answers": [{"say": "How do I get in?", "to": "drain"}]
+    },
+    "week": {
+      "say": ["Every twenty seconds. I count. What else is there to do out here?", "I told the overseer. He said, sneeze quieter."],
+      "answers": [
+        {"say": "Why do you stay?", "to": "stay"},
+        {"say": "I'll let you get on."}
+      ]
+    },
+    "stay": {
+      "say": ["I owe him nine sacks. It was two, in spring. I never ate the other seven."],
+      "answers": [{"say": "I'm here about that.", "to": "friend", "do": "foes.cold.friend"}]
+    },
+    "friend": {
+      "say": ["Are you. Well. I've got something in both eyes, and I can't see a thing."],
+      "answers": [{"say": "How do I get in?", "to": "drain"}]
+    },
+    "drain": {
+      "say": ["There's a drain under the east wall. Wet, dark, and nobody guards it. Would you?", "And when the whistle goes, they all change places. All of them. Go then."],
+      "answers": [{"say": "Thank you.", "to": "enormous"}]
+    },
+    "enormous": {
+      "say": ["If anybody asks, you were enormous."]
+    }
+  },
+  "passing": {
+    "must": ["Oh, now you've walked right past me. Now I have to."],
+    "sneaked": ["(His keys and his coat hung on the post behind him. Now they don't.)"],
+    "beaten": ["Take the keys. Take them. Have you got a handkerchief?"]
+  }
+}

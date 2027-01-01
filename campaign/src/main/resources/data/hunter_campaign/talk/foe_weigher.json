@@ -1,0 +1,10 @@
+{
+  "who": "The Weigher",
+  "nodes": {"start": {"say": ["Put me down for one sack. Of me."]}},
+  "passing": {
+    "met": ["You look light."],
+    "twice": ["Everything gets weighed twice."],
+    "lean": ["Hff. Wait. It's... hff. It's a heavy thing."],
+    "down": ["Too light... I had you down as too light."]
+  }
+}

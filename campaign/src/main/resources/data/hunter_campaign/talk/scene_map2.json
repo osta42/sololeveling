@@ -1,0 +1,19 @@
+{
+  "who": "Posy", "start": "been",
+  "nodes": {
+    "been": {
+      "say": ["Well? Was I right?"],
+      "answers": [
+        {"say": "The tooth was a milestone.", "to": "tooth"},
+        {"say": "You got the door exactly right.", "to": "door"}
+      ]
+    },
+    "tooth": {"say": ["A giant's milestone, though. And the sea?"], "answers": [{"say": "A puddle. It had a boat.", "to": "sea"}]},
+    "sea": {"say": ["Then it's the sea. It only hasn't finished."], "answers": [{"say": "But the door was right. Exactly.", "to": "door"}]},
+    "door": {"say": ["I know. That one I didn't make up."], "answers": [{"say": "Who told you about it?", "to": "dream"}]},
+    "dream": {
+      "say": ["Nobody. I dreamed it. It was open, in the dream.", "You can keep the map. I've got it in my head, it won't go away."],
+      "answers": [{"say": "Thank you, Posy.", "set": {"side.map": "done"}, "do": "scenes.map"}]
+    }
+  }
+}

@@ -168,6 +168,9 @@ public final class Talk {
    public static List<String> faults() {
       List<String> wrong = new ArrayList<>();
       scripts.forEach((id, script) -> {
+         if (script.nodes.isEmpty() && !script.passing.isEmpty()) {
+            return; // only lines in passing, no talk
+         }
          Set<String> reached = new HashSet<>();
          List<String> next = new ArrayList<>(List.of(script.start));
          while (!next.isEmpty()) {

@@ -1,0 +1,29 @@
+{
+  "who": "Marrit",
+  "start": "late",
+  "nodes": {
+    "late": {
+      "say": ["You're late. I've been rescuing myself since Tuesday."],
+      "answers": [
+        {"say": "You missed a bar.", "to": "sharp"},
+        {"say": "Tess sent me.", "to": "sharp"}
+      ]
+    },
+    "sharp": {
+      "say": ["Who sharpened that? No. Give it to me. Hold still."],
+      "answers": [{"say": "(Give her your weapon.)", "set": {"pit.marrit": "free"}}]
+    }
+  },
+  "passing": {
+    "way.friend": ["A drain, under the east wall. You made a friend, and he gave you a sewer."],
+    "way.keys": ["His keys, and his coat. I've known you two days and you're already a bad influence."],
+    "way.any": ["There's the front road, there's a drain in the east wall, and there's the crane. Pick one."],
+    "rim": ["Twenty-two of ours down there. Look for the lamps. Keep off the whistle."],
+    "saw": ["Stand back. This is the last one."],
+    "mend": ["There. Now it's a weapon. Before, it was a complaint."],
+    "weigher": ["That big one with the scales is called the Weigher. When he hits the ground, jump."],
+    "house": ["The counting house is on the legs, down there. He keeps everybody's name in it."],
+    "others": ["He's down! He's down, leave it, leave the slate! Go!"],
+    "bottom": ["He's at the bottom, by the water. He hasn't run. He never does."]
+  }
+}

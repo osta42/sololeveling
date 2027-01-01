@@ -1,0 +1,24 @@
+{
+  "who": "Tess",
+  "start": "ivo",
+  "nodes": {
+    "ivo": {
+      "say": [
+        "My brother carried the post, out in the Fallows. He came home one night and asked me if I could hear a bell.",
+        "I said no. I said, go to bed, Ivo."
+      ],
+      "answers": [{"say": "(Wait.)", "to": "walked"}]
+    },
+    "walked": {
+      "say": ["He got strong, like you. Quick, like you. He started looking at the air.", "And then he walked. Two years ago. That way."],
+      "answers": [
+        {"say": "I won't walk off.", "to": "all", "set": {"ivo.said": "stay"}},
+        {"say": "I'll help you find him.", "to": "promise", "set": {"ivo.said": "help"}},
+        {"say": "Why didn't you tell me?", "to": "day", "set": {"ivo.said": "why"}}
+      ]
+    },
+    "all": {"say": ["They all say that."], "answers": [{"say": "(Say nothing.)"}]},
+    "promise": {"say": ["Don't promise. Just don't do it alone."], "answers": [{"say": "I won't."}]},
+    "day": {"say": ["Because I liked you, and I wanted one day of it."], "answers": [{"say": "It was a good day."}]}
+  }
+}
