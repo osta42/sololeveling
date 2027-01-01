@@ -18,6 +18,10 @@ public final class Chapter5Looks {
    /** Ivo first, then the camp. */
    public static final List<String> ALL = List.of("ivo", "c5_maud", "c5_hob", "c5_sella", "c5_jory", "c5_fenn", "c5_oda", "c5_carpenter", "c5_knitter", "c5_oldman", "c5_girl", "c5_smith", "c5_mother");
 
+   /** Those nobody names: they sit at the fires and stand at the back. */
+   public static final List<String> QUIET = java.util.stream.IntStream.rangeClosed(1, 12).mapToObj(i -> "c5_quiet" + i).toList();
+   public static final List<String> EVERY = java.util.stream.Stream.concat(ALL.stream(), QUIET.stream()).toList();
+
    private Chapter5Looks() {
    }
 
@@ -148,5 +152,60 @@ public final class Chapter5Looks {
       l.on = Hat.HEADSCARF;
       l.hat = 0xa58b5a;
       l.shawl = 0x8c6f5a;
+      quiet();
+   }
+
+   private static void quiet() {
+      Look l = person("c5_quiet1", "The cooper", 1.04, 9, 4, 2, 0xd9a684, 0x5b6b72, 2, Hair.SHORT, 0x7a6a55, Beard.FULL);
+      wears(l, 0xa89b80, Weave.PLAIN, Over.VEST, 0x5a4c3a, Weave.PLAIN, 0, 0x4e4a44, 0x38291d, true);
+
+      l = person("c5_quiet2", "The dyer", 0.97, 8, 3, 1, 0x7d5238, 0x2b1b11, 1, Hair.BUN, 0x1d1511, Beard.NONE);
+      wears(l, 0xb5a78e, Weave.PLAIN, Over.NONE, 0, Weave.PLAIN, 0, 0x6c6254, 0x3b2b1e, false);
+      skirt(l, 0x66735f, Weave.PLAIN);
+      l.shawl = 0x9a6f4a;
+
+      l = person("c5_quiet3", "The shepherd", 1.07, 8, 3, 3, 0xe0b598, 0x7a8b93, 2, Hair.LONG, 0xc4beb0, Beard.LONG);
+      wears(l, 0x94907f, Weave.KNIT, Over.FUR, 0xb0a68e, Weave.PLAIN, 0, 0x5a5448, 0x3a2b1f, true);
+
+      l = person("c5_quiet4", "The milkmaid", 0.96, 8, 3, 0, 0xecc4a8, 0x54789a, 0, Hair.BRAIDS, 0xc09a5c, Beard.NONE);
+      wears(l, 0xcdc3ab, Weave.PLAIN, Over.VEST, 0x7b5a4c, Weave.PLAIN, 0, 0x8a7f6c, 0x3f2f21, false);
+      skirt(l, 0x7c7462, Weave.STRIPE);
+
+      l = person("c5_quiet5", "The drover", 1.0, 10, 4, 1, 0xb5794f, 0x3c2918, 2, Hair.CURLS, 0x2a1c14, Beard.STUBBLE);
+      wears(l, 0x8a6f52, Weave.CHECK, Over.NONE, 0, Weave.PLAIN, 0, 0x53504a, 0x33251b, true);
+      l.on = Hat.BRIM;
+      l.hat = 0x6b5740;
+
+      l = person("c5_quiet6", "The seamstress", 1.02, 7, 3, 2, 0xe2b596, 0x5f6b4c, 1, Hair.KNOT, 0x6a4430, Beard.NONE);
+      wears(l, 0xa3958a, Weave.PLAIN, Over.NONE, 0, Weave.PLAIN, 0, 0x6d665c, 0x372a20, false);
+      skirt(l, 0x6b5560, Weave.PLAIN);
+      l.shawl = 0xbcae94;
+
+      l = person("c5_quiet7", "The tiler", 1.05, 8, 4, 0, 0xcf9a72, 0x4a5a3c, 1, Hair.MESSY, 0x8a5a34, Beard.NONE);
+      wears(l, 0xb09f7e, Weave.STRIPE, Over.NONE, 0, Weave.PLAIN, 0, 0x5f5a4e, 0x3d2d20, true);
+      l.belt = l.bareArms = true;
+
+      l = person("c5_quiet8", "The boatwoman", 1.06, 9, 4, 2, 0x94623f, 0x3a2415, 2, Hair.CROPPED, 0x50483f, Beard.NONE);
+      wears(l, 0x7f8c8a, Weave.KNIT, Over.NONE, 0, Weave.PLAIN, 0, 0x4c5357, 0x30251d, true);
+      l.woman = true;
+
+      l = person("c5_quiet9", "The clerk", 0.99, 7, 3, 1, 0xe5bfa4, 0x6a7a86, 1, Hair.SHORT, 0x3a2c22, Beard.MOUSTACHE);
+      wears(l, 0xc9c2b0, Weave.PLAIN, Over.JACKET, 0x59584f, Weave.TWEED, 7, 0x4a4742, 0x2f241c, false);
+      l.glasses = true;
+
+      l = person("c5_quiet10", "The grandmother", 0.9, 8, 3, 3, 0xdcae90, 0x6f7f86, 2, Hair.BUN, 0xd8d3c6, Beard.NONE);
+      wears(l, 0x8d8894, Weave.PLAIN, Over.NONE, 0, Weave.PLAIN, 0, 0x5c564e, 0x33271e, false);
+      skirt(l, 0x55505c, Weave.PLAIN);
+      l.shawl = 0x8e5a4a;
+      l.hunch = 0.15;
+
+      l = person("c5_quiet11", "The mason", 1.03, 10, 4, 1, 0x6a4530, 0x23160e, 2, Hair.BALD, 0x1a130f, Beard.FULL);
+      wears(l, 0xa2a096, Weave.PLAIN, Over.VEST, 0x6a6150, Weave.PLAIN, 0, 0x56524a, 0x35281f, true);
+      l.belly = 1;
+
+      l = person("c5_quiet12", "The fiddler", 1.01, 7, 3, 0, 0xdba47e, 0x54683e, 1, Hair.TAIL, 0xa4622f, Beard.NONE);
+      wears(l, 0x9b7a5c, Weave.PLAIN, Over.JACKET, 0x4f5b4a, Weave.PLAIN, 6, 0x5b5348, 0x3a2b1f, true);
+      l.on = Hat.FLATCAP;
+      l.hat = 0x6e6350;
    }
 }

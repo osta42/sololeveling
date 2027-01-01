@@ -21,7 +21,7 @@ public final class Chapter5Skin {
       Chapter5Looks.init();
       File to = new File(a[0]);
       to.mkdirs();
-      for (String who : Chapter5Looks.ALL) {
+      for (String who : Chapter5Looks.EVERY) {
          ImageIO.write(who.equals("ivo") ? ivo() : FolkSkin.paint(Look.of(who)), "png", new File(to, who.replace("c5_", "") + ".png"));
       }
       ImageIO.write(bird(), "png", new File(to, "answers.png"));

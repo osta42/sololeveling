@@ -13,11 +13,16 @@ import com.sololeveling.Sys;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -45,9 +50,9 @@ final class Chapter5Camp {
             tick(event.getServer().overworld());
          }
       });
-      // no monster comes up by itself in the camp or on the causeway: the night there belongs to one thing
+      // no monster and no beast comes up by itself in the camp or on the causeway: the night there belongs to one thing
       NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) -> {
-         if (event.getSpawnType() == net.minecraft.world.entity.MobSpawnType.NATURAL && event.getEntity() instanceof net.minecraft.world.entity.monster.Enemy && event.getLevel() instanceof ServerLevel level) {
+         if ((event.getSpawnType() == net.minecraft.world.entity.MobSpawnType.NATURAL || event.getSpawnType() == net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION) && (event.getEntity() instanceof net.minecraft.world.entity.monster.Enemy || event.getEntity() instanceof Animal) && event.getLevel() instanceof ServerLevel level) {
             Spots.Spot middle = Spots.get(level, "c5.cause.in");
             if (middle != null && middle.at().distanceToSqr(event.getX(), middle.at().y, event.getZ()) < 110.0 * 110.0) {
                event.setSpawnCancelled(true);
@@ -55,7 +60,7 @@ final class Chapter5Camp {
          }
       });
       // who says what when they are spoken to
-      for (String who : Chapter5Looks.ALL) {
+      for (String who : Chapter5Looks.EVERY) {
          People.TALKS.put(who, hunter -> switch (who) {
             case "ivo" -> "c5_ivo";
             case "c5_maud" -> "c5_maud";
@@ -65,7 +70,7 @@ final class Chapter5Camp {
             case "c5_fenn" -> "c5_fenn";
             case "c5_oda" -> "c5_oda";
             case "c5_carpenter", "c5_knitter", "c5_oldman" -> "c5_three";
-            default -> who;
+            default -> who.startsWith("c5_quiet") ? "c5_quiet" : who;
          });
       }
       Talk.ACTS.put("c5.", Chapter5Camp::act);
@@ -110,7 +115,23 @@ final class Chapter5Camp {
       };
    }
 
+   private static final Stance[] WORK = {Stance.SWEEP, Stance.HAMMER, Stance.READ, Stance.GARDEN, Stance.HANDS_BACK, Stance.ARMS_FOLDED};
+
+   /** Those without names: six live by the two small fires, six by tents of their own. */
+   private static Task quiet(int i, Hour hour) {
+      return switch (hour) {
+         case DUSK -> new Task("quiet." + i, i % 3 == 0 ? Stance.ARMS_FOLDED : Stance.LISTEN);
+         case IRON -> new Task("quiet." + i, i % 2 == 0 ? Stance.HAMMER : Stance.LISTEN);
+         default -> i <= 6 ? new Task("hearth." + i, i % 3 == 2 && hour == Hour.DAY ? Stance.CHAT : Stance.GROUND)
+            : hour == Hour.DAY ? new Task("tent." + (i + 6), WORK[i - 7]) : hour == Hour.EVENING ? new Task("tent." + (i + 6), i % 2 == 0 ? Stance.GROUND : Stance.CHAT) : new Task("in." + (i + 6), Stance.GROUND);
+      };
+   }
+
    private static Task task(String who, Hour hour) {
+      int q = Chapter5Looks.QUIET.indexOf(who);
+      if (q >= 0) {
+         return quiet(q + 1, hour);
+      }
       int i = Chapter5Looks.ALL.indexOf(who); // Ivo is 0, the camp 1 to 12
       if (i == 0) {
          return switch (hour) {
@@ -148,7 +169,10 @@ final class Chapter5Camp {
       String end = story.get("ivo.end");
       boolean over = !end.isEmpty() && !Steps.now(hunter).equals("c5_dawn") && !Steps.now(hunter).equals("c5_after");
       Hour hour = hour(hunter);
-      for (String who : Chapter5Looks.ALL) {
+      if (level.getServer().getTickCount() % 40 == 0 && Steps.now(hunter).startsWith("c5_")) {
+         wild(level);
+      }
+      for (String who : Chapter5Looks.EVERY) {
          if (TAKEN.containsKey(who)) {
             continue;
          }
@@ -182,7 +206,23 @@ final class Chapter5Camp {
       }
    }
 
-   static void forget() {
+/** Cowbells mean one thing here. Beasts that came with the land go while the chapter runs; whoever belongs to somebody stays. */
+static int wild(ServerLevel level) {
+   BlockPos o = Chapter5Place.middle(level);
+   int gone = 0;
+   for (Animal one : level.getEntitiesOfClass(Animal.class, new AABB(o.getX() - 62, o.getY() - 12, o.getZ() - 52, o.getX() + 98, o.getY() + 30, o.getZ() + 52), Chapter5Camp::nobodys)) {
+      one.discard();
+      gone++;
+   }
+   return gone;
+}
+
+private static boolean nobodys(Animal one) {
+   return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(one.getType()).getNamespace().equals("minecraft") && !one.hasCustomName() && !one.isLeashed() && !one.isPassenger() && !one.isVehicle() && one.getTags().isEmpty()
+      && !(one instanceof TamableAnimal pet && pet.isTame()) && !(one instanceof AbstractHorse horse && (horse.isTamed() || horse.isSaddled()));
+}
+
+static void forget() {
       TAKEN.clear();
       GIVEN.clear();
    }

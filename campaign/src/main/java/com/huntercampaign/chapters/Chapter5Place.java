@@ -669,107 +669,53 @@ final class Chapter5Place {
 
    // ---------------------------------------------------------------- tents
 
-   private static final Block[] CLOTH = {Blocks.WHITE_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.WHITE_TERRACOTTA, Blocks.WHITE_WOOL, Blocks.BROWN_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.GREEN_TERRACOTTA, Blocks.CYAN_TERRACOTTA};
-   private static final Block[] PATCH = {Blocks.PINK_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.GRAY_WOOL, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.BROWN_WOOL, Blocks.WHITE_WOOL, Blocks.RED_TERRACOTTA};
+   private static final Chapter5Tents.Kind[] KINDS = {Chapter5Tents.Kind.RIDGE, Chapter5Tents.Kind.BELL, Chapter5Tents.Kind.WING, Chapter5Tents.Kind.RIDGE, Chapter5Tents.Kind.LEAN, Chapter5Tents.Kind.SMALL, Chapter5Tents.Kind.BELL,
+      Chapter5Tents.Kind.RIDGE, Chapter5Tents.Kind.SMALL, Chapter5Tents.Kind.WING, Chapter5Tents.Kind.LEAN, Chapter5Tents.Kind.RIDGE, Chapter5Tents.Kind.SMALL, Chapter5Tents.Kind.WING, Chapter5Tents.Kind.RIDGE, Chapter5Tents.Kind.SMALL,
+      Chapter5Tents.Kind.LEAN, Chapter5Tents.Kind.BELL, Chapter5Tents.Kind.RIDGE};
 
-   /** In half circles, every door towards the wall of fog. */
+   /** In half circles, most doors towards the wall of fog; some look to the lane, where the others are. */
    private void tents() {
+      Chapter5Tents.clear();
       int[][] at = {{-20, -28}, {-20, 25}, {-9, -19}, {-9, -29}, {-9, 23}, {-9, 32}, {-31, -19}, {-31, -30}, {-31, 20}, {-31, 30}, {-35, -9}, {-40, 2 + 16}, {-41, -20}, {-44, -8}, {-43, 9}, {-20, 35}, {-20, -37}, {-42, 28}, {-42, -31}};
       for (int i = 0; i < at.length; i++) {
-         this.tent(at[i][0], at[i][1], i);
+         this.tents++;
+         Direction front = i == 10 || i == 12 || i == 7 ? Direction.SOUTH : i == 11 || i == 9 || i == 17 ? Direction.NORTH : Direction.EAST;
+         int mx = at[i][0] - 3, mz = at[i][1], x0 = mx + front.getStepX() * 3, z0 = mz + front.getStepZ() * 3;
+         int y = this.top(mx, mz), half = Chapter5Tents.half(KINDS[i]), deep = Chapter5Tents.deep(KINDS[i]);
+         Direction right = front.getClockWise();
+         for (int d = -2; d <= deep; d++) {
+            for (int s = -half - 1; s <= half + 1; s++) {
+               int x = x0 - front.getStepX() * d + right.getStepX() * s, z = z0 - front.getStepZ() * d + right.getStepZ() * s;
+               for (int u = y + 1; u <= this.top(x, z); u++) {
+                  this.k.set(x, u, z, AIR);
+               }
+               for (int u = this.top(x, z); u < y; u++) {
+                  this.k.set(x, u, z, Blocks.DIRT);
+               }
+               this.k.set(x, y, z, trodden(x, y, z));
+               this.tops.put(column(x, z), y);
+            }
+         }
+         Chapter5Tents.draw(this.k, i, KINDS[i], x0, y, z0, front);
+         float yaw = front.toYRot();
+         this.k.spot("tent." + (i + 1), x0 + 0.5 + front.getStepX() * 1.5, y + 1, z0 + 0.5 + front.getStepZ() * 1.5, yaw);
+         this.k.spot("in." + (i + 1), x0 + 0.5 - front.getStepX(), y + 1, z0 + 0.5 - front.getStepZ(), yaw);
       }
+      this.hearth(-17, -24, 0);
+      this.hearth(-17, 30, 3);
    }
 
-   /** x, z: the middle of its open end. Seven wide, six deep: walls that lean together, a ridge pole, two posts. */
-   private void tent(int x0, int z0, int i) {
-      this.tents++;
-      boolean small = i % 3 == 2;
-      int half = small ? 2 : 3, deep = small ? 5 : 6, y = this.top(x0 - 2, z0);
-      Block cloth = CLOTH[i % CLOTH.length], patch = PATCH[(i * 5 + 2) % PATCH.length];
-      for (int x = x0 - deep; x <= x0 + 1; x++) {
-         for (int z = z0 - half - 1; z <= z0 + half + 1; z++) {
-            for (int d = y + 1; d <= this.top(x, z); d++) {
-               this.k.set(x, d, z, AIR);
-            }
-            for (int d = this.top(x, z); d < y; d++) {
-               this.k.set(x, d, z, Blocks.DIRT);
-            }
-            this.k.set(x, y, z, trodden(x, y, z));
-            this.tops.put(column(x, z), y);
-         }
+   /** A small fire between tents, and three places round it. */
+   private void hearth(int x, int z, int from) {
+      int y = this.feet(x, z);
+      this.k.set(x, y, z, Blocks.CAMPFIRE);
+      this.k.set(x, y - 1, z, Blocks.COARSE_DIRT);
+      double[][] at = {{0.5, -1.2, 0}, {0.5, 2.2, 180}, {-1.2, 0.5, -90}};
+      for (int n = 0; n < 3; n++) {
+         int fx = (int)Math.floor(x + at[n][0]), fz = (int)Math.floor(z + at[n][1]);
+         this.k.set(fx, this.top(fx, fz) + 1, fz, AIR);
+         this.k.spot("hearth." + (from + n + 1), x + at[n][0], this.feet(fx, fz), z + at[n][1], at[n][2]);
       }
-      for (int d = 0; d < deep; d++) {
-         int x = x0 - d;
-         for (int z = -half; z <= half; z++) {
-            int up = half + 1 - Math.abs(z);
-            double c = chance(x0 + d / 2, i, z0 + (z + 9) / 2);
-            Block b = c < 0.13 ? patch : cloth;
-            this.k.set(x, y + up, z0 + z, b);
-            if (d == deep - 1) { // the back wall
-               for (int w = 1; w < up; w++) {
-                  this.k.set(x, y + w, z0 + z, chance(x, w, z0 + z) < 0.15 ? patch : cloth);
-               }
-            }
-         }
-      }
-      // poles that stand out at the front, and a rope's peg to each side
-      for (int d = 1; d <= half; d++) {
-         this.k.set(x0 + 1, y + d, z0 - half - (d == half ? 0 : 0), d == 1 ? Blocks.SPRUCE_FENCE.defaultBlockState() : AIR);
-         this.k.set(x0 + 1, y + d, z0 + half, d == 1 ? Blocks.SPRUCE_FENCE.defaultBlockState() : AIR);
-      }
-      this.k.set(x0 + 1, y + half + 1, z0, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X));
-      this.k.set(x0 - deep, y + half + 1, z0, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X));
-      // inside: somewhere to sleep, light
-      Block bed = new Block[] {Blocks.BROWN_CARPET, Blocks.GRAY_CARPET, Blocks.GREEN_CARPET, Blocks.LIGHT_GRAY_CARPET}[i % 4];
-      int bx = x0 - deep + 2;
-      this.k.set(bx, y + 1, z0 - half + 2 - (small ? 1 : 0) + (small ? 1 : 0), Blocks.HAY_BLOCK);
-      this.k.set(bx, y + 2, z0 - half + 2, AIR);
-      this.k.set(bx + 1, y + 1, z0 - half + 2, bed);
-      if (!small) {
-         this.k.set(bx, y + 1, z0 + 1, i % 2 == 0 ? Blocks.BARREL : Blocks.CRAFTING_TABLE);
-         this.k.set(bx + 1, y + 1, z0 + 1, bed);
-      }
-      this.k.set(x0 - 2, y + half, z0, hanging(i % 5 == 3 ? Blocks.SOUL_LANTERN : Blocks.LANTERN));
-      // something of their own before the door
-      int fx = x0 + 2, fz = z0 + half, fy = this.feet(fx, fz);
-      switch (i % 9) {
-         case 0 -> {
-            this.k.set(fx, fy, fz, stair(Blocks.OAK_STAIRS, Direction.WEST));
-            this.k.set(fx, fy, fz - 1, Blocks.POTTED_DANDELION);
-         }
-         case 1 -> { // a line with washing
-            for (int d = 0; d < 3; d++) {
-               this.k.set(fx, fy + d, fz + 1, Blocks.SPRUCE_FENCE);
-            }
-            this.k.set(fx + 1, fy + 2, fz + 1, Blocks.SPRUCE_FENCE);
-            this.k.set(fx + 2, fy + 2, fz + 1, Blocks.SPRUCE_FENCE);
-            this.k.set(fx + 1, fy + 1, fz + 1, flap(Blocks.BIRCH_TRAPDOOR, Direction.NORTH));
-            this.k.set(fx + 3, fy + 2, fz + 1, Blocks.SPRUCE_FENCE);
-            this.k.set(fx + 3, fy + 1, fz + 1, Blocks.SPRUCE_FENCE);
-            this.k.set(fx + 3, fy, fz + 1, Blocks.SPRUCE_FENCE);
-         }
-         case 2 -> this.k.set(fx, fy, fz, Blocks.LOOM.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-         case 3 -> {
-            this.k.set(fx, fy, fz, Blocks.BARREL);
-            this.k.set(fx, fy + 1, fz, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3).setValue(BlockStateProperties.LIT, true));
-         }
-         case 4 -> {
-            this.k.set(fx, fy, fz, stair(Blocks.BIRCH_STAIRS, Direction.WEST));
-            this.k.set(fx, fy, fz - 1, slab(Blocks.BIRCH_SLAB, false));
-         }
-         case 5 -> this.k.set(fx, fy, fz, Blocks.BEE_NEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-         case 6 -> {
-            this.k.set(fx, fy, fz, Blocks.POTTED_CORNFLOWER);
-            this.k.set(fx, fy, fz - 1, Blocks.POTTED_POPPY);
-         }
-         case 7 -> this.k.set(fx, fy, fz, Blocks.SMITHING_TABLE);
-         default -> {
-            this.k.set(fx, fy, fz, log(Blocks.BIRCH_LOG, Direction.Axis.Z));
-            this.k.set(fx, fy, fz - 1, log(Blocks.BIRCH_LOG, Direction.Axis.Z));
-         }
-      }
-      this.k.spot("tent." + (i + 1), x0 + 1.5, this.feet(x0 + 1, z0), z0 + 0.5, -90);
-      this.k.spot("in." + (i + 1), x0 - 1.5, y + 1, z0 + 0.5, -90);
    }
 
    private void beans() {
@@ -859,6 +805,10 @@ final class Chapter5Place {
       for (int i = 0; i < crowd.length; i++) {
          k.spot("crowd." + (i + 1), crowd[i][0] + 0.5, this.feet(crowd[i][0], crowd[i][1]), crowd[i][1] + 0.5, -90);
       }
+      int[][] quiet = {{-5, -12}, {-6, -15}, {-5, -18}, {-3, -19}, {-5, -21}, {-3, -22}, {-3, 20}, {-5, 19}, {-3, 23}, {-5, 22}, {-3, 26}, {-5, 26}};
+      for (int i = 0; i < quiet.length; i++) {
+         k.spot("quiet." + (i + 1), quiet[i][0] + 0.5, this.feet(quiet[i][0], quiet[i][1]), quiet[i][1] + 0.5, -90);
+      }
       k.spot("bed", -18.5 - 1.0, this.feet(-21, 25), 25.5, -90);
       // the three who sit over the water, and a place for a fourth; the end that the camp goes to, still in clear air
       for (int i = 0; i < 4; i++) {
@@ -892,6 +842,7 @@ final class Chapter5Place {
       BlockPos o = this.k.o;
       var box = new net.minecraft.world.phys.AABB(o.getX() + WEST, o.getY() - 20, o.getZ() - 80, o.getX() + EAST, o.getY() + 60, o.getZ() + 80);
       level.getEntities((net.minecraft.world.entity.Entity)null, box, e -> e.getTags().contains("c5.thing")).forEach(net.minecraft.world.entity.Entity::discard);
+      Chapter5Tents.poles(level, o);
       int x = -111, z = (int)Math.round(roadZ(x)) + 5, y = this.feet(x, z);
       var clock = new net.minecraft.world.entity.decoration.ItemFrame(level, o.offset(x, y + 2, z - 1), Direction.NORTH);
       clock.setItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CLOCK), false);

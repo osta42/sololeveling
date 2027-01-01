@@ -278,7 +278,17 @@ public final class Chapter5Test {
          }
       });
       check("one gets to every spot on foot " + out, out.isEmpty());
-      check("nineteen tents", Spots.under(level, "c5.tent.").size() == 19);
+var cow = net.minecraft.world.entity.EntityType.COW.create(level);
+cow.setPos(spot("c5.cause.mid"));
+level.addFreshEntity(cow);
+var mine = net.minecraft.world.entity.EntityType.COW.create(level);
+mine.setPos(spot("c5.cause.mid"));
+mine.setCustomName(net.minecraft.network.chat.Component.literal("Mine"));
+level.addFreshEntity(mine);
+Chapter5Camp.wild(level);
+check("a wild cow leaves the causeway, one with a name stays", cow.isRemoved() && !mine.isRemoved());
+mine.discard();
+check("nineteen tents", Spots.under(level, "c5.tent.").size() == 19);
       check("the top of the tower is " + (int)(spot("c5.tower.top").y - spot("c5.tower").y) + " up and can be climbed", spot("c5.tower.top").y - spot("c5.tower").y > 15 && been.contains(BlockPos.containing(spot("c5.tower.top"))));
       int trapped = 0;
       for (int x = 4; x < 78; x += 3) {
@@ -450,8 +460,8 @@ public final class Chapter5Test {
          if (age < 60) {
             return false;
          }
-         long here = Chapter5Looks.ALL.stream().map(who -> People.get(level, who)).filter(one -> one != null && one.position().distanceTo(spot("c5.kitchen")) < 160.0).count();
-         int want = name.equals("home") ? 12 : name.equals("stays") ? 13 : 0;
+         long here = Chapter5Looks.EVERY.stream().map(who -> People.get(level, who)).filter(one -> one != null && one.position().distanceTo(spot("c5.kitchen")) < 160.0).count();
+         int want = name.equals("home") ? 24 : name.equals("stays") ? 25 : 0;
          check(name + ": " + here + " are at the camp afterwards, " + want + " wanted", here == want);
          gone();
          return true;

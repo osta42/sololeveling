@@ -71,7 +71,7 @@ final class Chapter5People extends MobRenderer<Folk, Chapter5People.Body> {
 
    Chapter5People(EntityRendererProvider.Context context) {
       super(context, new Body(Look.of("ivo"), context.bakeLayer(Chapter5Body.layer("ivo")), parts("ivo")), 0.45F);
-      for (String who : Chapter5Looks.ALL) {
+      for (String who : Chapter5Looks.EVERY) {
          this.bodies.put(who, new Body(Look.of(who), context.bakeLayer(Chapter5Body.layer(who)), parts(who)));
       }
       this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));

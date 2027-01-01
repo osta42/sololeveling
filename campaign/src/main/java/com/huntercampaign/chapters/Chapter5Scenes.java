@@ -108,6 +108,12 @@ final class Chapter5Scenes {
       for (String who : Chapter5Camp.people()) {
          one(p, who).hold(stance);
       }
+      for (String who : Chapter5Looks.QUIET) {
+         Folk quiet = com.huntercampaign.people.People.get(p.level(), who);
+         if (quiet != null && quiet.there()) {
+            quiet.hold(stance);
+         }
+      }
    }
 
    private static void freeCrowd() {
@@ -476,7 +482,7 @@ final class Chapter5Scenes {
          }).pause(40);
          x.act(p -> {
             go(p, "ivo", "c5.rise", 1.3, Stance.WAVE);
-            for (String who : Chapter5Camp.people()) {
+            for (String who : Chapter5Looks.EVERY.subList(1, Chapter5Looks.EVERY.size())) {
                go(p, who, "c5.leave", 1.0 + p.hunter.getRandom().nextDouble() * 0.5, Stance.STAND);
             }
          });

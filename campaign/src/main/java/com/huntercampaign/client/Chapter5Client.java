@@ -21,7 +21,7 @@ final class Chapter5Client {
 
    static void init(IEventBus bus) {
       bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> {
-         for (String who : Chapter5Looks.ALL) {
+         for (String who : Chapter5Looks.EVERY) {
             event.registerLayerDefinition(Chapter5Body.layer(who), () -> Chapter5Body.build(Chapter5People.parts(who), 128, who.equals("ivo") ? Chapter5Parts.ivo().h() : FolkParts.of(Look.of(who)).h()));
          }
          event.registerLayerDefinition(Chapter5Body.layer("bird"), () -> Chapter5Body.build(Chapter5Parts.bird().parts(), Chapter5Parts.bird().w(), Chapter5Parts.bird().h()));
