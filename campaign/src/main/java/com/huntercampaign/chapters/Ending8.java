@@ -354,22 +354,6 @@ final class Ending8 {
       p.bring("tess", EndingSpots.by(p.level(), first, -1.3, 0.0, 0.0F));
    }
 
-   /** One of the yard of chapter 4, for this evening. */
-   private static void hand(Play p, String who, Spots.Spot at) {
-      Chapter4Hand one = Chapter4.HAND.get().create(p.level());
-      one.who(who);
-      p.prop(one, at.at(), at.yaw());
-      one.place(at, Stance.EAT);
-   }
-
-   /** Spoken to after this evening, the two from Greer's fire no longer talk as they did there. */
-   private static void later() {
-      for (String who : List.of("plough", "lace")) {
-         var before = People.TALKS.get(who);
-         People.TALKS.put(who, hunter -> Story.of(hunter).holds("c8.rung=yes") || before == null ? "c8_" + who : before.apply(hunter));
-      }
-   }
-
    /** Marrit's bell on Osbert's hook: a real one, and it stays. */
    private static void hang(Play p) {
       ServerLevel level = p.level();
@@ -401,5 +385,21 @@ final class Ending8 {
       }
       hunter.level().playSound(null, at, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.7F, 1.1F);
       return true;
+   }
+
+   /** One of the yard of chapter 4, for this evening. */
+   private static void hand(Play p, String who, Spots.Spot at) {
+      Chapter4Hand one = Chapter4.HAND.get().create(p.level());
+      one.who(who);
+      p.prop(one, at.at(), at.yaw());
+      one.place(at, Stance.EAT);
+   }
+
+   /** Spoken to after this evening, the two from Greer's fire no longer talk as they did there. */
+   private static void later() {
+      for (String who : List.of("plough", "lace")) {
+         var before = People.TALKS.get(who);
+         People.TALKS.put(who, hunter -> Story.of(hunter).holds("c8.rung=yes") || before == null ? "c8_" + who : before.apply(hunter));
+      }
    }
 }
