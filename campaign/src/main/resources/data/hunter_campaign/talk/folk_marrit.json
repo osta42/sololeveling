@@ -1,0 +1,53 @@
+{
+  "who": "Marrit Cobb",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        {"if": "!where=people", "say": "Not now. I'm being angry, and I'm getting somewhere with it."},
+        {"if": "where=people,!people.marrit", "say": "Five months, and they've let the fire go out. Not one of them. All of them. Hold this."},
+        {"if": "where=people,people.marrit", "say": "If it's broken, put it there. If it's you that's broken, there's a chair."}
+      ],
+      "answers": [
+        {"say": "How are you, Marrit?", "to": "how", "set": {"people.marrit": "yes"}},
+        {"say": "What are you making?", "if": "where=people", "to": "making", "set": {"people.marrit": "yes"}},
+        {"say": "How did he get you to the Pit?", "to": "debt", "set": {"people.marrit": "yes"}},
+        {"say": "And Ruddock?", "if": "ruddock.end", "to": "ruddock", "set": {"people.marrit": "yes"}},
+        {"say": "I'll leave you to it."}
+      ]
+    },
+    "how": {
+      "say": ["Everybody asks me that, and then they look at my hands.", "The hands are fine. Ask me something with an answer."],
+      "answers": [{"say": "Is the soup any good?", "to": "soup"}, {"say": "Something else.", "to": "start"}]
+    },
+    "soup": {
+      "say": ["No.", "...Thank you. That's the first sensible thing anyone has said to me all day."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "Any time."}]
+    },
+    "making": {
+      "say": ["Hinges. Then locks. Then a door nobody opens from the outside unless I like them.", "After that we'll see about your sword. Who taught you to sharpen? A cow?"],
+      "answers": [{"say": "You could ask somebody to help.", "to": "help"}, {"say": "Something else.", "to": "start"}, {"say": "A cow would be gentler."}]
+    },
+    "help": {
+      "say": ["I could.", "Was there anything else?"],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "No."}]
+    },
+    "debt": {
+      "say": ["I borrowed for coal. I paid it back. Then I had borrowed the time it took me to pay it back.", "He wrote it out very nicely. That was the worst of it. Lovely handwriting."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "It's burnt now."}]
+    },
+    "ruddock": {
+      "say": [
+        {"if": "ruddock.end=work", "say": "He's on time. He's strong. He hums. I told him, if you hum I'll put you back down that hole. He stopped."},
+        {"if": "ruddock.end=town", "say": "They did what they did, and I slept. I'd have liked his back for the heavy work, that's all. Don't quote me."},
+        {"if": "ruddock.end=walk", "say": "You let him walk. I had a chain measured for him and everything. Now it's a very good chain and no use."}
+      ],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "All right, Marrit."}]
+    }
+  },
+  "passing": {
+    "ditch": ["Don't stand in my light. It's the only one I've got."],
+    "bell": ["Are you rescuing me or admiring the bars?"],
+    "people": ["That strap's going. No, the other one.", "You're standing where the sparks go.", "If you see my good tongs, they're in somebody's garden. I know whose.", "Twelve hinges today. Nobody has walked off with the smithy yet."]
+  }
+}

@@ -36,7 +36,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  */
 public final class People {
    /**
-    * work: the spot of their trade, at: what they do there, always: even when others walk about; habits: what they do when they
+    * work: the spot of their trade ("smithy" is town.smithy), at: what they do there, always: even when others walk about; habits: what they do when they
     * wait; home: which door; pace: 1 is a grown person's stroll; minds: goes in from the rain; freed: in the Pit until the town has them back.
     */
    record Life(String work, Stance at, boolean always, int home, double pace, boolean minds, boolean child, boolean freed, Stance... habits) {
@@ -48,13 +48,16 @@ public final class People {
    private static final Map<String, Life> LIVES = new LinkedHashMap<>();
    private static final Map<UUID, Long> HEARD = new HashMap<>();
 
+   /** Another talk than folk_NAME when somebody is spoken to: by name, asked each time; null for the usual one. Side stories put theirs here. */
+   public static final Map<String, java.util.function.Function<ServerPlayer, String>> TALKS = new java.util.concurrent.ConcurrentHashMap<>();
+
    static {
-      LIVES.put("osbert", new Life("town.bellpost", Stance.POLISH, true, 1, 0.85, false, false, false, Stance.HANDS_BACK, Stance.LOOK_UP));
-      LIVES.put("marrit", new Life("town.smithy", Stance.HAMMER, true, 10, 1.1, false, false, true, Stance.ARMS_FOLDED, Stance.STAND));
+      LIVES.put("osbert", new Life("bellpost", Stance.POLISH, true, 1, 0.85, false, false, false, Stance.HANDS_BACK, Stance.LOOK_UP));
+      LIVES.put("marrit", new Life("smithy", Stance.HAMMER, true, 10, 1.1, false, false, true, Stance.ARMS_FOLDED, Stance.STAND));
       LIVES.put("greer", new Life("", Stance.STAND, false, 1, 1.15, false, false, true, Stance.HANDS_BACK, Stance.STAND));
-      LIVES.put("ansel", new Life("town.home.2", Stance.GARDEN, false, 2, 0.85, true, false, false, Stance.STAND, Stance.HEAD_DOWN));
-      LIVES.put("posy", new Life("town.founders", Stance.DRAW, false, 3, 1.35, true, true, false, Stance.COUNT, Stance.LOOK_UP, Stance.DRAW));
-      LIVES.put("cook", new Life("town.inn", Stance.STIR, true, 4, 0.85, true, false, false, Stance.ARMS_FOLDED, Stance.STIR));
+      LIVES.put("ansel", new Life("home.2", Stance.GARDEN, false, 2, 0.85, true, false, false, Stance.STAND, Stance.HEAD_DOWN));
+      LIVES.put("posy", new Life("founders", Stance.DRAW, false, 3, 1.35, true, true, false, Stance.COUNT, Stance.LOOK_UP, Stance.DRAW));
+      LIVES.put("cook", new Life("inn", Stance.STIR, true, 4, 0.85, true, false, false, Stance.ARMS_FOLDED, Stance.STIR));
       folk(1, "", null, 5, 0.9, true, false, false, Stance.ARMS_FOLDED, Stance.LOOK_UP);
       folk(2, "", null, 5, 0.85, true, false, false, Stance.STAND, Stance.COUNT);
       folk(3, "", null, 6, 1.1, false, false, false, Stance.LEAN, Stance.STAND);
@@ -64,7 +67,7 @@ public final class People {
       folk(7, "", null, 3, 1.5, true, true, false, Stance.COUNT, Stance.GROUND, Stance.WAVE);
       folk(8, "", null, 8, 1.15, true, true, false, Stance.GROUND, Stance.STAND);
       folk(9, "", null, 7, 0.95, false, false, false, Stance.LEAN, Stance.LOOK_UP);
-      folk(10, "town.gate", Stance.STAND, true, 9, 1.0, false, false, false, Stance.STAND);
+      folk(10, "gate", Stance.STAND, true, 9, 1.0, false, false, false, Stance.STAND);
       folk(11, "", null, 8, 0.85, true, false, false, Stance.STAND, Stance.HEAD_DOWN);
       folk(12, "", null, 9, 0.8, false, false, false, Stance.LEAN, Stance.HEAD_DOWN);
       folk(13, "", null, 11, 0.9, false, false, true, Stance.ARMS_FOLDED, Stance.SIT);
@@ -140,6 +143,10 @@ public final class People {
     * Pit. Call it as often as you like (after building, after loading, after a chapter): who is there already is left alone.
     */
    public static List<Folk> town(ServerLevel level, boolean freed) {
+      return town(level, freed, "town.");
+   }
+
+   static List<Folk> town(ServerLevel level, boolean freed, String place) {
       List<Folk> all = new ArrayList<>();
       Roll roll = Roll.of(level);
       LIVES.forEach((who, life) -> {
@@ -148,11 +155,12 @@ public final class People {
          }
          Folk one = get(level, who);
          if (one == null) {
-            Spots.Spot door = first(level, "town.home." + life.home, "town.home.1", "town.square");
+            Spots.Spot door = first(level, place + "home." + life.home, place + "home.1", place + "square");
             if (door == null) {
                return;
             }
             one = make(level, who, door);
+            one.day.place = place;
             one.free();
          }
          all.add(one);
@@ -208,7 +216,12 @@ public final class People {
    // ---------------------------------------------------------------- lines
 
    /** Has a talk of their own, folk_NAME. */
-   static boolean talks(String who) {
+   static String talk(ServerPlayer hunter, String who) {
+      String other = TALKS.containsKey(who) ? TALKS.get(who).apply(hunter) : null;
+      return other != null ? other : talks(who) ? "folk_" + who : null;
+   }
+
+   private static boolean talks(String who) {
       return !who.startsWith("folk");
    }
 

@@ -1,0 +1,41 @@
+{
+  "who": "Posy",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        {"if": "!people.posy", "say": "Don't step there! That's the sea."},
+        {"if": "people.posy,!where=people", "say": "I've put you on the map. You're the one with the legs."},
+        {"if": "people.posy,where=people", "say": "I had to draw twenty-two more people. I ran out of brown. Some of them are green now."}
+      ],
+      "answers": [
+        {"say": "What are you drawing?", "to": "map", "set": {"people.posy": "yes"}},
+        {"say": "Have you been to all these places?", "to": "been", "set": {"people.posy": "yes"}},
+        {"say": "Are those boots yours?", "to": "boots", "set": {"people.posy": "yes"}},
+        {"say": "Where is the Toll Pit on it?", "if": "where=bell", "to": "pit", "set": {"people.posy": "yes"}},
+        {"say": "Carry on.", "set": {"people.posy": "yes"}}
+      ]
+    },
+    "map": {
+      "say": ["Everything. I'm nearly done. There's only the edges, the middle, and here.", "Here's hard. People keep moving."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "I'll stand still."}]
+    },
+    "been": {
+      "say": ["No. I've been to the gate.", "If I'd been there I wouldn't need a map, would I?"],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "I can't argue with that."}]
+    },
+    "boots": {
+      "say": ["They were the thatcher's. He says I'll grow into them.", "I think he just doesn't want them back. I've drawn in them."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "They suit you."}]
+    },
+    "pit": {
+      "say": ["There. The black bit. I pressed too hard and the pencil broke.", "I'm not allowed to go and look. You have to tell me if it's round."],
+      "answers": [{"say": "I'll tell you."}, {"say": "Something else.", "to": "start"}]
+    }
+  },
+  "passing": {
+    "ditch": ["You're new. I'll need your name and how tall you are.", "That hill's in the wrong place. I've told everybody.", "Can you draw a horse? I can do everything except the horse."],
+    "bell": ["I did the river twice. One is for when it rains.", "You jump in your sleep. I saw it through the window. You shouldn't have a window."],
+    "people": ["Is it round? You said you'd tell me!", "I drew the long table. Everybody's feet are on it, because I was under it.", "Twelve chimneys is a lot of smoke to colour in."]
+  }
+}

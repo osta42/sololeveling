@@ -123,12 +123,12 @@ public final class Look {
    static {
       // ---- the named
       new Look("osbert", "Osbert Tull").body(1.04, 7, 3, 3).face(0xdcb196, 0x6f8fa8, 3).hair(Hair.TUFTS, 0xece8de, Beard.WHISKERS).shirt(0xd9d2bf, Weave.PLAIN)
-         .over(Over.JACKET, 0x4a3352, Weave.PLAIN, 10).legs(0xb9ab8d, 0x2b2422, false).has(Thing.RAG).also(l -> {
+         .over(Over.JACKET, 0x4a3352, Weave.PLAIN, 7).legs(0xb9ab8d, 0x2b2422, false).has(Thing.RAG).also(l -> {
             l.ears = l.stock = l.keys = true;
          });
       new Look("marrit", "Marrit Cobb").body(1.0, 9, 4, 2).face(0x9c6746, 0x3a2a1c, 1).hair(Hair.KNOT, 0x1f1815, Beard.NONE).hat(Hat.KERCHIEF, 0xa8482c).shirt(0x6f7468, Weave.PLAIN)
-         .legs(0x3f3a3c, 0x33251c, true).apron(0x8a5a34, true).has(Thing.HAMMER).also(l -> l.bareArms = l.belt = l.woman = l.dust = l.gloves = true);
-      new Look("greer", "Greer Averill").body(1.03, 8, 3, 2).face(0xe0b79c, 0x6d8a93, 1).hair(Hair.TAIL, 0x2e2725, Beard.NONE).hat(Hat.RIDING, 0x4b4f55).shirt(0xe6dfcf, Weave.PLAIN)
+         .legs(0x3f3a3c, 0x33251c, true).apron(0x8a5a34, true).has(Thing.HAMMER).also(l -> l.bareArms = l.belt = l.woman = l.dust = true);
+      new Look("greer", "Greer Averill").body(1.03, 8, 3, 1).face(0xe0b79c, 0x6d8a93, 1).hair(Hair.TAIL, 0x2e2725, Beard.NONE).hat(Hat.RIDING, 0x4b4f55).shirt(0xe6dfcf, Weave.PLAIN)
          .over(Over.JACKET, 0x8e949b, Weave.PLAIN, 11).legs(0x3a3a42, 0x2a2220, true).has(Thing.SABRE).also(l -> {
             l.cape = l.belt = l.woman = l.gloves = true;
             l.trim = 0xcfa85a;

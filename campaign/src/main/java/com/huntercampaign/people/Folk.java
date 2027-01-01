@@ -49,8 +49,8 @@ public final class Folk extends PathfinderMob implements Posed {
    private static final EntityDataAccessor<String> WHO = SynchedEntityData.defineId(Folk.class, EntityDataSerializers.STRING);
    private static final EntityDataAccessor<Integer> STANCE = SynchedEntityData.defineId(Folk.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Boolean> GONE = SynchedEntityData.defineId(Folk.class, EntityDataSerializers.BOOLEAN);
-   /** A stroll, as a share of their running speed. */
-   private static final double STROLL = 0.55;
+   /** A stroll of two blocks a second. The game squares the speed of its walkers; {@link #go} takes the root, so pace 2 is twice as fast. */
+   private static final double STROLL = 0.72;
 
    /** Which one of this name this is: an older one goes (see {@link People}). */
    int serial;
@@ -122,7 +122,9 @@ public final class Folk extends PathfinderMob implements Posed {
                super.clientTick();
             } else { // standing: the body stays as it was put, only the head turns
                me.yBodyRot = Mth.approachDegrees(me.yBodyRot, me.getYRot(), 14.0F);
-               me.yHeadRot = Mth.rotateIfNecessary(me.yHeadRot, me.yBodyRot, 70.0F);
+               if (!me.level().isClientSide) { // there the server's word comes only once
+                  me.yHeadRot = Mth.rotateIfNecessary(me.yHeadRot, me.yBodyRot, 70.0F);
+               }
             }
          }
       };
@@ -211,7 +213,7 @@ public final class Folk extends PathfinderMob implements Posed {
       return this.walk(spot.at(), spot.yaw(), 1.0);
    }
 
-   /** pace 1 is a stroll, 1.8 a run. Whoever cannot get there turns up there after a few seconds: no scene ever waits for ever. */
+   /** pace 1 is a stroll, 2.2 as fast as a hunter walks. Whoever cannot get there turns up there after a few seconds: no scene ever waits for ever. */
    public Folk walk(Vec3 at, float yaw, double pace) {
       this.tell();
       this.rise();
@@ -340,7 +342,9 @@ public final class Folk extends PathfinderMob implements Posed {
                this.stood = this.position();
             }
             this.setNoGravity(true);
+            this.setDeltaMovement(Vec3.ZERO);
             this.setPos(p.getX() + 0.5, p.getY() + seat, p.getZ() + 0.5);
+            this.halt();
          } else if (stance == Stance.SIT) {
             stance = Stance.GROUND;
          }
@@ -381,11 +385,12 @@ public final class Folk extends PathfinderMob implements Posed {
       }
       double flat = Math.sqrt(Mth.square(at.x - this.getX()) + Mth.square(at.z - this.getZ())), dy = Math.abs(at.y - this.getY());
       if (flat < 0.3 && dy < 1.3) {
+         this.halt();
          this.getNavigation().stop();
          this.heading = null;
          return true;
       }
-      double speed = STROLL * pace * People.life(this.who()).pace();
+      double speed = STROLL * Math.sqrt(pace * People.life(this.who()).pace());
       if (flat < 1.4 && dy < 1.3) {
          this.getNavigation().stop();
          this.getMoveControl().setWantedPosition(at.x, at.y, at.z, speed);
@@ -403,6 +408,11 @@ public final class Folk extends PathfinderMob implements Posed {
          return true;
       }
       return false;
+   }
+
+   private void halt() {
+      this.getMoveControl().setWantedPosition(this.getX(), this.getY(), this.getZ(), 0.0);
+      this.setDeltaMovement(Vec3.ZERO);
    }
 
    /** Stuck for so long that somewhere else would be better. */
@@ -436,6 +446,7 @@ public final class Folk extends PathfinderMob implements Posed {
          if (this.to != null) {
             if (this.go(this.to, this.pace, true)) {
                this.setPos(this.to);
+               this.halt();
                this.to = null;
                this.take(this.then);
             }
@@ -507,8 +518,9 @@ public final class Folk extends PathfinderMob implements Posed {
          return InteractionResult.PASS;
       }
       if (player instanceof ServerPlayer hunter && !(this.told && this.quiet)) {
-         if (People.talks(this.who())) {
-            if (!Talk.talking(hunter) && Talk.open(hunter, this, "folk_" + this.who())) {
+         String talk = People.talk(hunter, this.who());
+         if (talk != null) {
+            if (!Talk.talking(hunter) && Talk.open(hunter, this, talk)) {
                this.talker = hunter;
             }
          } else {
@@ -637,6 +649,7 @@ public final class Folk extends PathfinderMob implements Posed {
       tag.putBoolean("Gone", this.gone());
       put(tag, "Anchor", this.anchor);
       tag.putFloat("AnchorYaw", this.anchorYaw);
+      tag.putString("Place", this.day.place);
       tag.putBoolean("Told", this.told);
       if (this.told) {
          tag.putBoolean("Quiet", this.quiet);
@@ -658,6 +671,7 @@ public final class Folk extends PathfinderMob implements Posed {
       this.gone(tag.getBoolean("Gone"));
       this.anchor = get(tag, "Anchor") == null ? this.position() : get(tag, "Anchor");
       this.anchorYaw = tag.getFloat("AnchorYaw");
+      this.day.place = tag.contains("Place") ? tag.getString("Place") : "town.";
       this.told = tag.getBoolean("Told");
       if (this.told) {
          this.quiet = tag.getBoolean("Quiet");
