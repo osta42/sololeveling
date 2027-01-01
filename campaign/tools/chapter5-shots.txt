@@ -1,0 +1,38 @@
+# client/Chapter5Shots reads this: name | commands | from | at | ticks [| gui]
+01-above        | time 6000                      | -70,62,62      | -5,0,0          | 90
+02-rise         | time 11800                     | rise+0,0.4,0   | 40,4,0          | 80
+03-camp-east    | time 5000                      | 12,9,-20       | -22,5,0         | 60
+04-tower        | time 4000                      | -6,4,0         | -20,9,-14       | 60
+05-kitchen      | time 4000                      | -4,2.4,5       | -14,2.5,12      | 60
+06-tents        | time 9000                      | -24,6,6        | -38,2,26        | 60
+06b-ridge       | play end; time 9000            | -13,2.4,-25.5  | -21,1.6,-28     | 60
+06c-bell        | time 9000                      | -13.5,2.2,21.5 | -22,2.2,25      | 60
+06d-cart        | time 9000                      | -3.5,2.2,20    | -11,1.5,23      | 60
+06e-wing        | time 9000                      | -3.5,2.2,-16   | -11,1.5,-19     | 60
+06f-night-in    | time 18000                     | -13,2.2,-22    | -21,1.4,-26     | 80
+06g-night-south | time 18000                     | -13,2.4,27     | -19,1.2,31      | 60
+06h-night-rise  | time 18000                     | rise+0,0.6,0   | -20,3,0         | 60
+06i-west        | time 9000                      | -27.5,2.6,25   | -40,1.4,23      | 60
+07-put-down     | time 9000                      | put.1+-5,2.2,-3.5 | put.1+12,0,-2 | 60
+07b-clock       | time 9000                      | put.3+2,0.6,-3 | put.3+0,0.6,2   | 60
+07c-milestone   | time 9000                      | stone+-4,1.5,-2.5 | stone+1,0.6,0  | 60
+land-30-wall    | time 11000                     | rise+0,0.6,0   | 80,24,0         | 160
+land-31-wall    | time 9000                      | cause.mid+0,1,0 | cause.out+20,8,0 | 100
+land-32-far     | time 9000                      | start+0,30,0   | 80,30,0         | 160
+08-causeway     | time 12300                     | cause.in+-4,2.2,0 | cause.out    | 60
+09-mere         | time 23500                     | 30,7,-30       | 40,0,0          | 60
+10-tower-top    | time 4000                      | tower.top+0,0.8,-0.5 | 50,8,4    | 60
+11-ivo          | play c5_ivo; time 1000; talk   | kitchen+1.5,0.1,-1.1 | kitchen+0,0.25,0 | 60
+12-crowd        | play c5_camp shore; time 12700 | -12,4,7        | 6,2,0           | 120
+13-ivo-tess     | play c5_ivo seen; time 1000    | kitchen+0.4,0.3,-5.5 | kitchen+1.5,0,0 | 170
+14-fire         | play c5_fire sit; time 15500; talk | fire+1.6,0.3,-1.4 | fire.1+1,-0.3,0.4 | 60
+15-fire-talk    | talk; time 15500               | fire+0,0,0     | fire.1          | 30 | gui
+16-dawn         | play c5_dawn choice; time 23400; talk | dawn.3+1.2,0.2,1.2 | dawn.1+-0.3,0,0.5 | 60
+17-dawn-talk    | talk; time 23400               | dawn.3+0.6,0,0.4 | dawn.2        | 20 | gui
+20-bird-wade    | play end; alone; time 6000; bird wade 40 12 150 | 33,2,-2        | 40,5,12         | 40
+21-bird-stuck   | time 6000; bird stuck 40 6 180            | 35,2,-1        | 40,3,4          | 40
+22-bird-call    | time 12300; bird call 50 0 90              | 38,1,0         | 50,6,0          | 50
+24-fog-voice    | play end; alone; time 18000; fog 1; bird speak 38 10 180 lit; sign 1 38 10 | 33,1,0 | 38,4,9 | 60 | gui
+25-fog-bells    | fog 1; nobird; bird circle 40 7 180; sign 0 40 7 | 33,1,0 | 40,4,6  | 60 | gui
+26-fog-horn     | fog 1; nobird; sign 2 60 0     | 33,1,0         | 60,4,0          | 60 | gui
+27-fog-day      | time 23500; fog 1; bird speak 40 9 160 lit; sign 1 40 9 | 33,1,0 | 39,4,8 | 60 | gui

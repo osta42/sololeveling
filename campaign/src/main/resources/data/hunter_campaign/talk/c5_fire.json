@@ -1,0 +1,12 @@
+{"who": "Ivo", "start": "one", "nodes": {
+  "one": {"say": ["They ask me every morning if it's today. I say tomorrow. It isn't even a lie."], "answers": [{"say": "(Put a piece of wood on the fire.)", "to": "two"}, {"say": "You have to come home.", "to": "joke"}, {"say": "It isn't your fault.", "to": "joke"}]},
+  "two": {"say": ["There were forty-one of them, and they were having supper. I'd brought the post. I'd heard it for weeks by then, every midnight.", "And I said, out loud, like you'd ask for the salt: does anybody else hear that?"], "answers": [{"say": "(Wait.)", "to": "three"}, {"say": "You couldn't know.", "to": "joke"}, {"say": "And then they went.", "to": "joke"}]},
+  "three": {"say": ["They laughed. They were so glad. Every one had thought they were the only one. And they got up from the table, and nobody put out the lamps.", "A boy said he couldn't hear it. I told him he'd catch up."], "answers": [{"say": "(Say nothing.)", "to": "four"}, {"say": "That was two years ago, Ivo.", "to": "joke"}]},
+  "four": {"say": ["So I can't go home, you see. I'm the one who asked. I can't get up from this table first.", "...Nobody's ever let me get to the end of that."], "answers": [{"say": "(Stay until the fire is low.)", "set": {"c5.heard": "yes"}}]},
+  "joke": {"say": ["You know what the secret of a good soup is? Nobody asks what was in yesterday's.", "Go to bed. You look like a turnip."], "answers": [{"say": "Good night, Ivo."}]}
+}, "passing": {
+  "sit": ["Sit down. She's asleep. She isn't, but it's polite."],
+  "unfinished": ["He wasn't finished, you know."],
+  "late": ["Ivo? It's late. Come on."],
+  "coming": ["In a minute, Tess. You always say that, and I always say that."]
+}}

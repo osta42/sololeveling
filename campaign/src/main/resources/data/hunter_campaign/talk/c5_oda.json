@@ -1,0 +1,7 @@
+{"who": "Oda", "start": "seven", "nodes": {
+  "seven": {"say": [{"if": "!c5.paid.seven", "say": "Tell HIM I was here first by the length of a breath. I am seven."}, {"if": "c5.paid.seven", "say": "He talks with his mouth full. I'd forgotten. It's dreadful. I'm very happy."}], "answers": [
+    {"if": "c5.seven=ask", "say": "You are seven. He'll have to be eight.", "to": "her"},
+    {"if": "c5.one,!c5.paid.seven", "say": "Number one went home to her goats.", "to": "goats"}, {"say": "I'll leave you to it."}]},
+  "her": {"say": ["Naturally. ...Then he's behind me, and I shan't see if he keeps up. He has a bad foot, you know."], "answers": [{"say": "Walk slowly, then.", "set": {"c5.seven": "her"}, "do": "c5.pay.seven"}]},
+  "goats": {"say": ["Mina? And nobody thought less of her?", "...FENN. Your collar's crooked. It has been since spring."], "answers": [{"say": "(Leave them alone.)", "set": {"c5.seven": "both"}, "do": "c5.pay.seven"}]}
+}}

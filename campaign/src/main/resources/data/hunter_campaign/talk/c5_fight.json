@@ -1,0 +1,21 @@
+{"passing": {
+  "voice.tess": ["Over here. Quick.", "I've found him. Come on.", "Wait for me!", "It's all right. It's only me."],
+  "voice.camp": ["Is it today?", "Hello? Hello?", "There's soup, dear.", "Two more storeys."],
+  "two": ["(Tess doesn't call. She holds up three fingers: a voice, a horn, and when it's quiet, RUN.)"],
+  "three": ["It's lost its bells! I'll strike the pot. Look where it stands!"],
+  "fell1": ["I've got you. Breathe out. That's mostly water. It's gone back in, it's waiting."],
+  "fell2": ["Again. You're heavier than you look."],
+  "fell3": ["I can do this all night. I'd rather not."],
+  "fell4": ["You listen well. Now move when you've listened."],
+  "fell": ["Up. It's as tired as you are."],
+  "by.kick": ["Where the bells stop, that's where it kicks from. Step aside then."],
+  "by.beak": ["When the voice stops it stabs where you stood. One step to the side, and its beak's stuck."],
+  "by.run": ["The horn means it runs down the middle. Get into one of the bays at the side."],
+  "by.stamp": ["When everything goes quiet it's over you. Get out of the shadow."],
+  "last.1": ["Hello?"],
+  "last.2": ["Is it today?"],
+  "last.3": ["Wat?"],
+  "last.4": ["Ivo? It's late. Come on."],
+  "after": ["It never meant any harm. It only ever said what we said."],
+  "after2": ["I saw its legs, the first winter. I came back and told them it was people. I hadn't the heart. And then it was spring."]
+}}
