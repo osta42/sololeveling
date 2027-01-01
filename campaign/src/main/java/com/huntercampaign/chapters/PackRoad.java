@@ -121,6 +121,9 @@ public final class PackRoad {
          log("the town and its road were built in {} s", (System.nanoTime() - began) / 1000000000L);
       }
       hunter.setGameMode(GameType.SURVIVAL);
+      if (from.matches("c8_[0-9]+")) { // the floors before it count as won when the road begins here
+         Floors.setCleared(hunter.server, Integer.parseInt(from.substring(3)) - 1);
+      }
       check("the story can begin at " + from, Stage.jump(hunter, from, ""));
       Company.join(hunter);
       on = true;
