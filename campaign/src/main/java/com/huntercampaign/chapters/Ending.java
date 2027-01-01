@@ -15,6 +15,7 @@ public final class Ending {
       Ending6.init();
       Ending7.init();
       Ending8.init();
+      EndingSides.init();
       NeoForge.EVENT_BUS.register(EndingScenes.class);
    }
 }

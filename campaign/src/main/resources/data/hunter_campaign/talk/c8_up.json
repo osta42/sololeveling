@@ -6,7 +6,8 @@
       "say": ["It's stopped, hasn't it?", "I never heard it. And I heard it stop. All of you lifted your heads."],
       "answers": [{"say": "He let go.", "to": "let"}, {"say": "He was tired.", "to": "let"}, {"say": "(Nod.)", "to": "let"}]
     },
-    "let": {"say": ["Was he alone?"], "answers": [{"say": "Not at the end.", "to": "good"}, {"say": "Somebody went to the door.", "to": "good"}]},
+    "let": {"say": ["Was he alone?"], "answers": [{"if": "c7.post=take", "say": "I read him a letter.", "to": "letter"}, {"say": "Not at the end.", "to": "good"}, {"say": "Somebody went to the door.", "to": "good"}]},
+    "letter": {"say": ["...The one from the bottom of the bag? Then it got there."], "answers": [{"say": "It got there.", "to": "good"}]},
     "good": {
       "say": ["Good.", "...And you? That window of yours. The strength. Is it gone?"],
       "answers": [{"say": "It's still here.", "to": "still"}, {"say": "I thought it would be. It isn't.", "to": "still"}]

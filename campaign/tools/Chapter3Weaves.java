@@ -7,7 +7,7 @@ public final class Chapter3Weaves {
    static final int N = 64;
 
    public static void main(String[] a) throws Exception {
-      for (String name : new String[] {"cloth_plain", "cloth_bands", "cloth_rings", "cloth_print", "dye", "spill"}) {
+      for (String name : new String[] {"cloth_plain", "cloth_bands", "cloth_rings", "cloth_print", "bolt_stripes", "bolt_rings", "bolt_waves", "dye", "spill"}) {
          BufferedImage img = new BufferedImage(N, N, BufferedImage.TYPE_INT_ARGB);
          for (int y = 0; y < N; y++) {
             for (int x = 0; x < N; x++) {
@@ -74,6 +74,22 @@ public final class Chapter3Weaves {
             int a = Math.floorMod(x + (y / 16 % 2) * 8, 16) - 8, b = y % 16 - 8;
             int d = Math.abs(a) + Math.abs(b);
             return d == 5 ? 0.78 : d < 2 ? 0.76 : a == 0 && d < 5 || b == 0 && d < 5 ? 1.07 : 1.0;
+         }
+         // the three of the third loft: dark on pale, to be read from a distance and known again on a wing
+         case "bolt_stripes" -> {
+            return x % 32 < 11 ? 0.34 : x % 32 == 14 || x % 32 == 28 ? 0.6 : 1.0;
+         }
+         case "bolt_rings" -> {
+            double best = 99;
+            for (int[] k : new int[][] {{16, 16}, {48, 48}}) {
+               double dx = Math.abs(x - k[0]), dy = Math.abs(y - k[1]);
+               best = Math.min(best, Math.hypot(Math.min(dx, N - dx), Math.min(dy, N - dy)));
+            }
+            return best < 3.5 ? 0.34 : best > 9 && best < 14.5 ? 0.34 : 1.0;
+         }
+         case "bolt_waves" -> {
+            double v = Math.floorMod((int)Math.round(y + 5 * Math.sin(x * Math.PI / 16)), 16);
+            return v < 6 ? 0.34 : 1.0;
          }
          default -> {
             return 1.0;

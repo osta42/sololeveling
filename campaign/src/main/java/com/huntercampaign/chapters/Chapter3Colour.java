@@ -41,9 +41,9 @@ final class Chapter3Colour {
       DRAINED.put(Blocks.BRICKS, Blocks.DIORITE);
       DRAINED.put(Blocks.TERRACOTTA, Blocks.POLISHED_DIORITE);
       DRAINED.put(Blocks.DARK_OAK_PLANKS, Blocks.POLISHED_ANDESITE);
-      DRAINED.put(Blocks.DARK_OAK_LOG, Blocks.BONE_BLOCK);
-      DRAINED.put(Blocks.STRIPPED_DARK_OAK_LOG, Blocks.BONE_BLOCK);
-      DRAINED.put(Blocks.STRIPPED_SPRUCE_LOG, Blocks.STRIPPED_BIRCH_LOG);
+      DRAINED.put(Blocks.DARK_OAK_LOG, Blocks.QUARTZ_PILLAR);
+      DRAINED.put(Blocks.STRIPPED_DARK_OAK_LOG, Blocks.QUARTZ_PILLAR);
+      DRAINED.put(Blocks.STRIPPED_SPRUCE_LOG, Blocks.QUARTZ_PILLAR);
       DRAINED.put(Blocks.DARK_OAK_SLAB, Blocks.POLISHED_DIORITE_SLAB);
       DRAINED.put(Blocks.STONE_BRICKS, Blocks.DIORITE);
       DRAINED.put(Blocks.MUD_BRICKS, Blocks.CALCITE);
@@ -65,12 +65,12 @@ final class Chapter3Colour {
       ALIVE.put(Blocks.POLISHED_ANDESITE, Blocks.MUD_BRICKS);
       ALIVE.put(Blocks.STRIPPED_BIRCH_LOG, Blocks.DARK_OAK_LOG);
       ALIVE.put(Blocks.BIRCH_WOOD, Blocks.STRIPPED_SPRUCE_WOOD);
-      ALIVE.put(Blocks.BIRCH_PLANKS, Blocks.SPRUCE_PLANKS);
-      ALIVE.put(Blocks.BIRCH_STAIRS, Blocks.SPRUCE_STAIRS);
-      ALIVE.put(Blocks.BIRCH_SLAB, Blocks.SPRUCE_SLAB);
-      ALIVE.put(Blocks.BIRCH_FENCE, Blocks.DARK_OAK_FENCE);
-      ALIVE.put(Blocks.BIRCH_TRAPDOOR, Blocks.SPRUCE_TRAPDOOR);
-      ALIVE.put(Blocks.BONE_BLOCK, Blocks.DARK_OAK_LOG);
+      ALIVE.put(Blocks.QUARTZ_PILLAR, Blocks.DARK_OAK_LOG);
+      ALIVE.put(Blocks.SMOOTH_STONE, Blocks.SPRUCE_PLANKS);
+      ALIVE.put(Blocks.QUARTZ_STAIRS, Blocks.SPRUCE_STAIRS);
+      ALIVE.put(Blocks.QUARTZ_SLAB, Blocks.SPRUCE_SLAB);
+      ALIVE.put(Blocks.IRON_BARS, Blocks.DARK_OAK_FENCE);
+      ALIVE.put(Blocks.IRON_TRAPDOOR, Blocks.SPRUCE_TRAPDOOR);
       ALIVE.put(Blocks.COBWEB, Blocks.OAK_LEAVES);
    }
 

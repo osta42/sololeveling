@@ -1,0 +1,8 @@
+{
+  "who": "The lace girl",
+  "start": "start",
+  "nodes": {
+    "start": {"say": ["I've done four yards since it stopped. Look! Straight!"], "answers": [{"say": "And the eleven crooked ones?", "to": "crooked"}, {"say": "Very straight."}]},
+    "crooked": {"say": ["I gave them to Greer. She says she'll wear them to something."], "answers": [{"say": "I'd like to see that."}]}
+  }
+}

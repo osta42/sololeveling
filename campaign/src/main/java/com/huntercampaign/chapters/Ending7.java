@@ -71,6 +71,11 @@ final class Ending7 {
 
    /** Everybody who is there by what was chosen, and the talk each has at this step; who stands where about a spot. */
    static Map<String, String> crowd(Play p, String spot, boolean camp) {
+      return crowd(p, spot, camp, 1.0);
+   }
+
+   /** way: 1 before the spot as it looks, -1 behind it. They stand in a wide half circle, two deep. */
+   static Map<String, String> crowd(Play p, String spot, boolean camp, double way) {
       Map<String, String> here = new LinkedHashMap<>();
       var story = p.story();
       here.put("marrit", "c7_marrit");
@@ -89,7 +94,7 @@ final class Ending7 {
       }
       here.put("folk14", "c7_crane");
       here.put("folk13", "c7_slate");
-      double[][] at = camp ? new double[][] {{5, 0}, {4, 4}, {3, -5}, {0, 6}, {7, 3}, {8, -3}, {1, -7}, {6, -6}, {-2, 8}} : new double[][] {{3, -4}, {3, 4}, {7, -3}, {7, 3}, {1, 6}, {0, -6}, {5, 6}, {5, -6}, {8, 0}};
+      double[][] at = camp ? new double[][] {{5, 0}, {4, 4}, {3, -5}, {0, 6}, {7, 3}, {8, -3}, {1, -7}, {6, -6}, {-2, 8}} : arc(way);
       Stance[] holds = {Stance.ARMS_FOLDED, Stance.STAND, Stance.HANDS_BACK, Stance.STAND, Stance.STAND, Stance.LISTEN, Stance.CHAT, Stance.LEAN, Stance.STAND};
       int i = 0;
       for (String who : here.keySet()) {
@@ -97,6 +102,16 @@ final class Ending7 {
          i++;
       }
       return here;
+   }
+
+   private static double[][] arc(double way) {
+      double[][] at = new double[9][];
+      int[] order = {-20, 20, 50, -50, 0, 75, -75, 36, -36};
+      for (int i = 0; i < 9; i++) {
+         double a = Math.toRadians(order[i]), r = i == 4 || i > 6 ? 7.0 : 5.0;
+         at[i] = new double[] {Math.cos(a) * r * way, Math.sin(a) * r};
+      }
+      return at;
    }
 
    private static void pass() {
@@ -124,6 +139,12 @@ final class Ending7 {
          return false;
       }
       p.notes.put("talk.left", true); // whoever is used here is meant for the scene
+      // the letter at the bottom of the bag comes first
+      String bag = p.story().holds("e.ivo=asked") ? EndingFolk.of("ivo") : "tess", letter = EndingSides.talk(p.hunter, p.actor(bag));
+      if (!letter.isEmpty() && p.used(bag)) {
+         p.open(bag, letter);
+         return false;
+      }
       for (var one : ((Map<String, String>)p.notes.get("crowd")).entrySet()) {
          if (p.used(EndingFolk.of(one.getKey()))) {
             p.open(EndingFolk.of(one.getKey()), one.getValue());
@@ -160,6 +181,7 @@ final class Ending7 {
          if (EndingWatch.won(p.hunter, "boss.0")) {
             p.say("tess", "c7_all", "been");
          } else {
+            EndingProps.tread(p, "keep.front", 7);
             EndingFolk.bring(p, "hesper", "keep.front", 3.0, 4.0, Stance.ARMS_FOLDED);
             p.say(EndingFolk.of("hesper"), "c7_hesper", "wreath");
          }
@@ -235,7 +257,10 @@ final class Ending7 {
       s.until("in the throne room", p -> p.at("keep.throne", 15.0));
       s.way().pause(50);
       s.mark("greer");
-      s.act(p -> EndingFolk.bring(p, "greer", "keep.steps", 0.0, 2.0, 0.0F, Stance.SIT));
+      s.act(p -> {
+         EndingFolk.bring(p, "greer", "keep.steps", 0.0, 2.0, 0.0F, Stance.SIT);
+         EndingProps.lamp(p, p.spot("keep.steps"), 0.6, 0.6);
+      });
       s.pause(10).sound(SoundEvents.PLAYER_ATTACK_WEAK, "@greer", 1.0F, 0.6F).pause(14).sound(SoundEvents.PLAYER_ATTACK_WEAK, "@greer", 1.0F, 0.55F).pause(20);
       s.when("e.trust=yes", w -> EndingFolk.talk(w, "greer", "c7_greer_yes", "c7.greer"));
       s.when("e.trust=no,!c7.greer", w -> {
@@ -316,12 +341,14 @@ final class Ending7 {
       s.way("keep.stone");
       s.until("in the great hall", p -> p.at("keep.stone", 12.0) || p.at("keep.hall", 12.0));
       s.act(p -> {
-         crowd(p, "keep.hall", false);
+         crowd(p, "keep.stone", false, -1.0);
+         EndingProps.lamp(p, p.spot("keep.stone"), -3.6, 2.6);
+         EndingProps.lamp(p, p.spot("keep.stone"), -3.6, -2.6);
          if (p.story().holds("e.trust=yes")) {
-            EndingFolk.bring(p, "greer", "keep.hall", 9.0, 5.0, Stance.HANDS_BACK);
+            EndingFolk.bring(p, "greer", "keep.stone", -7.5, 2.4, Stance.HANDS_BACK);
          }
          if (p.story().holds("e.wat=greer")) {
-            EndingFolk.bring(p, "wat", "keep.hall", 9.0, 7.0, Stance.STAND);
+            EndingFolk.bring(p, "wat", "keep.stone", -7.5, 3.8, Stance.STAND);
          }
       });
       s.act(p -> EndingFolk.look(p));

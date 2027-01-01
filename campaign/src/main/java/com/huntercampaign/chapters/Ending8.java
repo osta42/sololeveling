@@ -34,6 +34,7 @@ final class Ending8 {
       up();
       home();
       ring();
+      later();
    }
 
    static String step(int floor) {
@@ -60,6 +61,7 @@ final class Ending8 {
          tess(p, EndingSpots.by(p.level(), p.spot("keep.stone"), 3.0, 2.0, 180.0F));
          EndingFolk.bring(p, who, "lift.wait", 0.0, 0.0, 0.0F, Stance.STAND);
       }
+      EndingProps.wait(p, p.spot("lift.wait"), -0.2, 1.5);
    }
 
    private static void tess(Play p, Spots.Spot at) {
@@ -135,6 +137,7 @@ final class Ending8 {
       s.mark("outside");
       s.stand(p -> {
          if (!EndingScenes.home(p.hunter)) {
+            EndingProps.tread(p, "keep.front", 11);
             Ending7.crowd(p, "keep.front", false);
             p.bring("tess", EndingSpots.by(p.level(), p.spot("keep.front"), 2.0, 0.0, 180.0F));
             Entity cart = EndingBridge.cart(p.level());
@@ -174,7 +177,8 @@ final class Ending8 {
       });
       s.act(p -> {
          Spots.Spot hill = p.spot("road.hill");
-         p.bring("tess", EndingSpots.by(p.level(), hill, 0.5, 2.0, 0.0F));
+         p.bring("tess", EndingSpots.by(p.level(), hill, 3.0, 2.8, 0.0F));
+         hands(p);
       });
       s.pause(50).say("tess", "c8_all", "snore").pause(20).say("tess", "c8_all", "missed");
       EndingFolk.talk(s, "tess", "c8_smoke", "c8.smoke");
@@ -200,7 +204,7 @@ final class Ending8 {
 
    private static void ring() {
       Scene s = Ending6.scene("c8_ring", "town.bellpost");
-      s.sky(12700L, 200, 12200L, 13600L);
+      s.sky(12900L, 200, 12700L, 13600L);
       s.stand(p -> {
          EndingFolk.home(p);
          if (!p.notes.containsKey("evening")) {
@@ -208,8 +212,9 @@ final class Ending8 {
             EndingBridge.table(p.level());
          }
          hang(p);
-         EndingFolk.bring(p, "osbert", "town.bellpost", 0.0, 0.0, Stance.PALM);
-         EndingFolk.bring(p, "marrit", "town.bellpost", -2.0, 2.0, Stance.ARMS_FOLDED);
+         EndingFolk.bring(p, "osbert", "town.bellpost", 1.0, 1.7, Stance.PALM);
+         EndingFolk.bring(p, "marrit", "town.bellpost", 1.0, -3.0, Stance.ARMS_FOLDED);
+         hands(p);
       });
       s.way("town.bellpost");
       EndingFolk.talk(s, "osbert", "c8_osbert", "c8.osbert");
@@ -226,23 +231,32 @@ final class Ending8 {
       s.mark("supper");
       s.act(Ending8::table);
       s.act(Ending8::cloth);
+      s.act(Ending8::lights);
+      s.act(Ending8::lamps);
       s.sky(13400L, 500, 12600L, 14500L);
       tuned(s, 160);
       s.aim("Sit down and eat");
       s.way("town.table.1");
       s.until("at the table", p -> {
          EndingBridge.tune(p);
-         return p.at("town.table.1", 7.5);
+         return p.at("town.table.1", 3.0);
       });
+      s.act(p -> sit(p, p.hunter, "town.table.1", -0.35));
+      s.act(Ending8::seated);
       s.way();
       for (String[] one : LINES) {
+         if (one[2].equals(ASKS)) { // in the middle the hunter is asked something: nobody listens to a dozen people in a row
+            s.when("e.trust=yes", w -> EndingFolk.talk(w, "greer", "c8_greer", "c8.greer"));
+            s.when("e.trust=no", w -> EndingFolk.talk(w, "hesper", "c8_hesper", "c8.greer"));
+         }
+         if (one[2].equals("wat.mum")) {
+            s.when(one[0], w -> w.act(Ending8::mother));
+         }
          s.when(one[0], w -> tune(w, one[1], one[2]));
       }
-      s.when("e.trust=yes", w -> EndingFolk.talk(w, "greer", "c8_greer", "c8.greer"));
-      s.when("e.trust=no", w -> EndingFolk.talk(w, "hesper", "c8_hesper", "c8.greer"));
       EndingFolk.talk(s, "tess", "c8_tess", "c8.after");
       tuned(s, 60);
-      s.sky(17200L, 200, 16500L, 19000L);
+      s.sky(14200L, 200, 13900L, 19000L);
       tuned(s, 100);
       s.act(p -> p.hunter.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(null, SoundSource.RECORDS)));
       s.sound(SoundEvents.WOODEN_DOOR_OPEN, "town.posthouse.door", 0.01F, 1.0F);
@@ -253,23 +267,33 @@ final class Ending8 {
       s.done().add();
    }
 
+   /** Before this line comes the talk with Greer, or about her. */
+   private static final String ASKS = "cloth.colour";
    /** When, who, which line. In this order. */
    private static final String[][] LINES = {
       {"", "tess", "sit"},
       {"e.ruddock=work", "ruddock", "chair"},
       {"e.ruddock=work", "ansel", "chair.ansel"},
+      {"e.ruddock=town", "osbert", "ruddock.town"},
       {"e.ruddock=town", "ansel", "head"},
       {"e.ruddock=walk", "ruddock", "soup"},
       {"e.wat=town", "wat", "wat.town"},
       {"e.wat=greer,e.trust=yes", "wat", "wat.greer"},
       {"e.wat=town", "wat", "wat.mum"},
       {"e.wat=greer,e.trust=yes", "wat", "wat.mum"},
+      {"e.wat=town", "c5_sella", "sella"},
+      {"e.wat=greer,e.trust=yes", "c5_sella", "sella"},
       {"e.ivo=home", "ivo", "ivo.home"},
       {"e.ivo=stays", "ivo", "ivo.stays"},
       {"e.ivo=asked", "ivo", "ivo.asked"},
       {"e.medicine=town", "folk2", "cloth.colour"},
       {"e.medicine=greer", "folk2", "cloth.pale"},
       {"c6.bill=invited", "cook", "bill"},
+      {"e.work=used", "folk4", "nan.boy"},
+      {"e.work=used", "plough", "plough"},
+      {"e.work=used", "lace", "lace"},
+      {"e.work=broken", "The sorter", "sorter"},
+      {"e.work=broken", "The bellows boy", "bellows"},
       {"", "posy", "posy"}};
 
    private static void tune(Scene s, String who, String says) {
@@ -305,10 +329,36 @@ final class Ending8 {
       }
    }
 
+   /** A chain from lamp to lamp above the boards, and lanterns on it: only where the town has put its two poles. */
+   private static void lights(Play p) {
+      if (!p.has("town.table.1") || !p.has("town.table.7")) {
+         return;
+      }
+      BlockPos one = BlockPos.containing(p.spot("town.table.1").at()).offset(-1, 0, 1), two = BlockPos.containing(p.spot("town.table.7").at()).offset(1, 0, 1);
+      int top = one.getY();
+      while (top < one.getY() + 6 && !p.level().getBlockState(one.atY(top)).is(Blocks.LANTERN)) {
+         top++;
+      }
+      if (!p.level().getBlockState(one.atY(top)).is(Blocks.LANTERN) || !p.level().getBlockState(two.atY(top)).is(Blocks.LANTERN)) {
+         return;
+      }
+      for (int x = one.getX() + 1; x < two.getX(); x++) {
+         BlockPos at = new BlockPos(x, top, one.getZ());
+         p.level().setBlock(at, Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, net.minecraft.core.Direction.Axis.X), 3);
+         if ((x - one.getX()) % 2 == 0) {
+            p.level().setBlock(at.below(), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), 3);
+         }
+      }
+      for (BlockPos pole : List.of(one.atY(top), two.atY(top))) {
+         p.level().setBlock(pole, Blocks.SPRUCE_FENCE.defaultBlockState(), 3);
+         p.level().setBlock(pole.above(), Blocks.LANTERN.defaultBlockState(), 3);
+      }
+   }
+
    /** Everybody who is left to sit there, out of the doors and up the street. */
    private static void table(Play p) {
       Story story = p.story();
-      List<String> who = new ArrayList<>(List.of("osbert", "marrit", "posy", "cook"));
+      List<String> who = new ArrayList<>(List.of("osbert", "marrit", "posy"));
       who.add("hesper");
       if (story.holds("e.trust=yes")) {
          who.add("greer");
@@ -316,20 +366,27 @@ final class Ending8 {
       if (story.holds("e.wat=town") || story.holds("e.trust=yes")) {
          who.add("wat");
       }
-      who.addAll(List.of("ivo", "ansel", "folk2", "folk4", "folk7", "folk10"));
+      // whoever set out after Greer's bell has come home; was it broken, some of her yard have
+      boolean rung = story.holds("e.work=used");
+      who.addAll(List.of("ivo", "ansel", "folk2", "folk4", rung ? "plough" : "sorter", rung ? "lace" : "bellows"));
       int spot = 2;
       for (String one : who) {
-         while (spot <= 14 && !p.has("town.table." + spot)) {
+         while (spot <= 14 && (!p.has("town.table." + spot) || spot == ACROSS)) {
             spot++;
          }
          if (spot > 14) {
             break;
          }
          String name = "town.table." + spot++;
+         if (Chapter4Hand.BODIES.containsKey(one)) {
+            hand(p, one, p.spot(name));
+            continue;
+         }
          Folk body = People.get(p.level(), EndingFolk.of(one));
          if (body != null && body.distanceTo(p.hunter) < 40.0F) {
             Spots.Spot at = p.spot(name);
-            p.notes.put("sits." + one, body);
+            p.actor(EndingFolk.of(one)); // the scene's own now, and given back at its end
+            p.notes.put("sits." + name, body);
             body.walk(at.at(), at.yaw(), 1.3).hold(Stance.EAT);
          } else {
             EndingFolk.bring(p, one, name, 0.0, 0.0, 0.0F, Stance.EAT);
@@ -338,8 +395,81 @@ final class Ending8 {
       if (!story.holds("e.ruddock=town")) {
          EndingFolk.bring(p, "ruddock", "town.table.1", 5.0, 5.0, Stance.STAND);
       }
-      Spots.Spot first = p.spot("town.table.1");
-      p.bring("tess", EndingSpots.by(p.level(), first, -1.3, 0.0, 0.0F));
+      // and when it is over nobody is left standing on the bench
+      EndingBridge.after(p, () -> {
+         List<Vec3> seats = java.util.stream.IntStream.rangeClosed(1, 14).mapToObj(i -> "town.table." + i).filter(p::has).map(at -> p.spot(at).at()).toList();
+         for (Folk one : p.level().getEntitiesOfClass(Folk.class, p.hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> seats.stream().anyMatch(at -> at.distanceTo(one.position()) < 1.2))) {
+            Vec3 down = EndingSpots.free(p.level(), one.position().subtract(Vec3.directionFromRotation(0.0F, one.getYRot()).scale(1.6)).subtract(0.0, 0.5, 0.0), 2);
+            if (down != null) { // made anew there: whoever has no home here keeps to the place they were made at, and that was the bench
+               com.huntercampaign.people.People.make(p.level(), one.who(), new Spots.Spot(down, one.getYRot())).free();
+            }
+         }
+      });
+      EndingFolk.bring(p, "cook", "town.table.7", -1.9, 0.0, 0.0F, Stance.STAND); // on her feet, she always is; and there is one chair too few
+      String across = p.has("town.table." + ACROSS) ? "town.table." + ACROSS : "town.table.1";
+      net.minecraft.world.entity.Mob tess = p.bring("tess", p.spot(across));
+      hands(p);
+      if (!across.endsWith(".1")) {
+         sit(p, tess, across, -0.95);
+      }
+   }
+
+   /** Whoever is still on the way when the hunter sits down (the steps of the square can hold somebody up for ever) is at the table now. */
+   private static void seated(Play p) {
+      hands(p);
+      for (int i = 1; i <= 14; i++) {
+         if (p.notes.get("sits.town.table." + i) instanceof Folk late && !late.there()) {
+            late.place(p.spot("town.table." + i)).hold(Stance.EAT);
+         }
+      }
+   }
+
+   /** Her place: the one across from the hunter's. */
+   private static final int ACROSS = 8;
+
+   /** On the bench, for as long as the scene goes on or one likes to. */
+   private static void sit(Play p, Entity who, String spot, double up) {
+      Entity seat = EndingBridge.thing(p.level(), "seat", net.minecraft.world.item.ItemStack.EMPTY, "", com.huntercampaign.scenes.Thing.HIDDEN);
+      Spots.Spot at = p.spot(spot);
+      p.prop(seat, at.at().add(0.0, up, 0.0), at.yaw());
+      if (who instanceof ServerPlayer hunter) {
+         hunter.connection.teleport(at.at().x, at.at().y, at.at().z, at.yaw(), 8.0F);
+      }
+      who.startRiding(seat, true);
+   }
+
+   /** Nobody brings a crossbow to supper. */
+   private static void hands(Play p) {
+      if (p.actor("tess") instanceof com.huntercampaign.Tess tess) {
+         tess.emptyHanded = true;
+         EndingBridge.after(p, () -> tess.emptyHanded = false);
+      }
+   }
+
+   /** Lamps on the stones round the table, as far as the evening goes. */
+   private static void lamps(Play p) {
+      if (!p.has("town.table.4")) {
+         return;
+      }
+      Spots.Spot mid = p.spot("town.table.4");
+      for (double[] at : new double[][] {{-3.5, -5.5}, {-4.5, 0.5}, {-3.5, 5.5}, {5.5, -5.5}, {6.0, 0.0}, {5.5, 5.5}, {1.0, 7.5}, {1.0, -7.5}}) {
+         EndingProps.lamp(p, mid, at[0], at[1]);
+      }
+   }
+
+   /** Wat's mother comes up the square and stands behind his chair. She has eaten. */
+   private static void mother(Play p) {
+      Folk wat = People.get(p.level(), EndingFolk.of("wat"));
+      if (wat == null || p.notes.containsKey("mother")) {
+         return;
+      }
+      p.notes.put("mother", 1);
+      float yaw = wat.getYRot();
+      Vec3 back = Vec3.directionFromRotation(0.0F, yaw).scale(-1.0), by = wat.position().with(net.minecraft.core.Direction.Axis.Y, p.spot("town.table.1").at().y);
+      Vec3 from = EndingSpots.free(p.level(), by.add(back.scale(6.0)), 3), at = EndingSpots.free(p.level(), by.add(back.scale(1.3)), 1);
+      if (at != null && p.bring("c5_sella", new Spots.Spot(from == null ? at : from, yaw)) instanceof Folk she) {
+         she.walk(at, yaw, 1.0).hold(Stance.HEAD_DOWN);
+      }
    }
 
    /** Marrit's bell on Osbert's hook: a real one, and it stays. */
@@ -373,5 +503,21 @@ final class Ending8 {
       }
       hunter.level().playSound(null, at, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.7F, 1.1F);
       return true;
+   }
+
+   /** One of the yard of chapter 4, for this evening. */
+   private static void hand(Play p, String who, Spots.Spot at) {
+      Chapter4Hand one = Chapter4.HAND.get().create(p.level());
+      one.who(who);
+      p.prop(one, at.at(), at.yaw());
+      one.place(at, Stance.EAT);
+   }
+
+   /** Spoken to after this evening, the two from Greer's fire no longer talk as they did there. */
+   private static void later() {
+      for (String who : List.of("plough", "lace")) {
+         var before = People.TALKS.get(who);
+         People.TALKS.put(who, hunter -> Story.of(hunter).holds("c8.rung=yes") || before == null ? "c8_" + who : before.apply(hunter));
+      }
    }
 }

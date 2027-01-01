@@ -132,6 +132,8 @@ Tess gives the chapter's answer, in three plain lines **(kept back)**. You may s
 **END OF CHAPTER SIX**
 
 ---
+**Built on 1 January:** it is always evening when they sit down at the last camp, whenever the hunter comes: the screen goes dark for a moment and the time between is not seen. Tess has sat down a few steps further on, with a blanket, a kettle and a lamp.
+
 ## Side stories
 | | What it is | What makes it more than an errand |
 |---|---|---|

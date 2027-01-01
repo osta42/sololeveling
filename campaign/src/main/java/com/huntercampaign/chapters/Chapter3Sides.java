@@ -53,6 +53,7 @@ final class Chapter3Sides {
       NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> {
          SAT.clear();
          JARS.clear();
+         FINDS.clear();
       });
    }
 
@@ -72,6 +73,11 @@ final class Chapter3Sides {
       List<Scenes.Mark> marks = new ArrayList<>();
       if (Spots.get(level, "madder.home.3") == null) {
          return marks;
+      }
+      for (Chapter3Thing find : FINDS) {
+         if (find.level() == level && !find.isRemoved() && find.distanceTo(hunter) < 9.0F && story.get("c3." + find.getPersistentData().getString("campaign.who")).isEmpty()) {
+            marks.add(new Scenes.Mark(find.getX(), find.getY() + 1.3, find.getZ(), find.getId(), Scenes.Mark.SIDE));
+         }
       }
       boolean smelt = true;
       for (int n = 1; n <= 4; n++) {
@@ -170,6 +176,17 @@ final class Chapter3Sides {
          return;
       }
       String who = jar.getPersistentData().getString("campaign.who");
+      if (who.startsWith("find.")) {
+         int n = who.charAt(5) - '0';
+         Talk.passing(hunter, CALLED[n - 1], "c3_scenes", who);
+         if (Story.of(hunter).get("c3." + who).isEmpty()) {
+            Story.of(hunter).set("c3." + who, "yes");
+            Ruddock.say(hunter, "Tess", "c3_scenes", who + ".tess", 110);
+         }
+         event.setCanceled(true);
+         event.setCancellationResult(InteractionResult.SUCCESS);
+         return;
+      }
       if (who.startsWith("smell.")) {
          int n = who.charAt(6) - '0';
          Talk.passing(hunter, "Jar " + n, "c3_scenes", "smell." + SMELLS[n - 1]);
@@ -186,10 +203,27 @@ final class Chapter3Sides {
       return door.at().add(out.scale(1.2)).add(side.scale(n < 3 ? n - 3.6 : n - 1.4));
    }
 
+   private static final List<Chapter3Thing> FINDS = new ArrayList<>();
+   private static final int[] FOUND = {Chapter3Thing.TIN, Chapter3Thing.PEGS, Chapter3Thing.ELL};
+   private static final String[] CALLED = {"A tin box", "A string of pegs", "A measuring stick"};
+
+   /** In each loft lies something of whoever worked there. It is there for everybody, always. */
+   private static void finds(ServerLevel level) {
+      FINDS.removeIf(one -> one.isRemoved());
+      for (int n = 1; n <= 3; n++) {
+         String who = "find." + n;
+         Spots.Spot at = Spots.get(level, "madder.loft." + n + ".find");
+         if (at != null && FINDS.stream().noneMatch(one -> one.getPersistentData().getString("campaign.who").equals(who)) && level.players().stream().anyMatch(one -> one.distanceToSqr(at.at()) < 1600.0)) {
+            FINDS.add(Chapter3Thing.make(level, FOUND[n - 1], 0, who, CALLED[n - 1], at.at(), at.yaw()));
+         }
+      }
+   }
+
    static void tick(ServerLevel level) {
       if (level.getGameTime() % 10 != 0) {
          return;
       }
+      finds(level);
       JARS.removeIf(one -> one.isRemoved());
       for (ServerPlayer hunter : level.players()) {
          Story story = Story.of(hunter);

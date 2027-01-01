@@ -19,10 +19,92 @@ import net.minecraft.util.Mth;
 /** Draws cloth as cloth: a sheet in folds that stirs, gives way and drips, its dye soaking in from the hem. And the vats it came out of. */
 final class Chapter3ClothRender extends EntityRenderer<Chapter3Cloth> {
    private static final ResourceLocation[] WEAVES = {skin("cloth_plain"), skin("cloth_bands"), skin("cloth_rings"), skin("cloth_print")};
+   /** What is on a bolt that still has its pattern, large enough to read across a room. */
+   private static final ResourceLocation[] BOLTS = {WEAVES[0], skin("bolt_stripes"), skin("bolt_rings"), skin("bolt_waves")};
    private static final ResourceLocation DYE = skin("dye"), SPILL = skin("spill"), WOOD = ResourceLocation.withDefaultNamespace("textures/block/stripped_oak_log.png"), IRON = ResourceLocation.withDefaultNamespace("textures/block/iron_block.png");
 
    private static ResourceLocation skin(String name) {
       return Campaign.id("textures/entity/c3/" + name + ".png");
+   }
+
+   /** How it is drawn: 0 not at all, 1 everything in full, 2 as much as one can see of it from there. The first two are for measuring. */
+   static int mode = 2;
+   static int shown;
+
+   /** The cellar lies under the square and the square over the cellar: whoever is in one does not pay for the other. */
+   @Override
+   public boolean shouldRender(Chapter3Cloth cloth, net.minecraft.client.renderer.culling.Frustum view, double x, double y, double z) {
+      if (mode == 0 || !super.shouldRender(cloth, view, x, y, z)) {
+         return false;
+      }
+      if (mode == 2) {
+         double up = cloth.getY() - y;
+         if (up < -12.0 && cloth.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, cloth.blockPosition()) == 0 || up > 14.0 && cloth.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, BlockPos.containing(x, y, z)) == 0) {
+            return false;
+         }
+         // small things are too small to see from far
+         double far = cloth.distanceToSqr(x, y, z), most = cloth.style() == Chapter3Cloth.BOLT ? 44.0 : cloth.style() == Chapter3Cloth.SPILL || cloth.style() == Chapter3Cloth.ROPE ? 40.0 : 100.0;
+         if (far > most * most) {
+            return false;
+         }
+      }
+      return true;
+   }
+
+   /**
+    * A cloth's shape as it was a moment ago. It moves slowly: close by it is worked out anew for every frame, further off
+    * twenty or ten times a second, and what does not change is only handed on.
+    */
+   private static final class Shape {
+      float[] at = new float[1600];
+      int[] how = new int[640];
+      int n;
+      float when = -1000.0F;
+      double fine;
+      int[] light;
+      float lit = -1000.0F;
+
+      void add(double x, double y, double z, int color, double shade, double u, double v, int light) {
+         if ((this.n + 1) * 5 > this.at.length) {
+            this.at = java.util.Arrays.copyOf(this.at, this.at.length * 2);
+            this.how = java.util.Arrays.copyOf(this.how, this.how.length * 2);
+         }
+         int i = this.n * 5, r = Math.min(255, (int)((color >> 16 & 255) * shade)), g = Math.min(255, (int)((color >> 8 & 255) * shade)), b = Math.min(255, (int)((color & 255) * shade));
+         this.at[i] = (float)x;
+         this.at[i + 1] = (float)y;
+         this.at[i + 2] = (float)z;
+         this.at[i + 3] = (float)u;
+         this.at[i + 4] = (float)v;
+         this.how[this.n * 2] = 0xFF000000 | r << 16 | g << 8 | b;
+         this.how[this.n * 2 + 1] = light;
+         this.n++;
+      }
+
+      void draw(PoseStack.Pose pose, VertexConsumer to) {
+         org.joml.Matrix4f m = pose.pose();
+         float a = m.m00(), b = m.m10(), c = m.m20(), d = m.m30(), e = m.m01(), f = m.m11(), g = m.m21(), h = m.m31(), i = m.m02(), j = m.m12(), k = m.m22(), l = m.m32();
+         float nx = pose.normal().m10(), ny = pose.normal().m11(), nz = pose.normal().m12();
+         for (int p = 0, q = 0; p < this.n * 5; p += 5, q += 2) {
+            float x = this.at[p], y = this.at[p + 1], z = this.at[p + 2];
+            to.addVertex(a * x + b * y + c * z + d, e * x + f * y + g * z + h, i * x + j * y + k * z + l, this.how[q], this.at[p + 3], this.at[p + 4], OverlayTexture.NO_OVERLAY, this.how[q + 1], nx, ny, nz);
+         }
+      }
+   }
+
+   private Shape into;
+
+   /** The shape kept of this cloth, ready to be filled anew, or as it is if it is fresh enough (then into stays null). */
+   private Shape shape(Chapter3Cloth cloth, float time, double far, double fine) {
+      Shape shape = cloth.drawn instanceof Shape old ? old : new Shape();
+      cloth.drawn = shape;
+      float age = time - shape.when, every = mode == 1 || far < 9 ? 0.0F : far < 20 ? 1.0F : 2.0F;
+      if (age < 0.0F || age >= every || fine != shape.fine || cloth.soak < 1.0F) {
+         shape.when = time;
+         shape.fine = fine;
+         shape.n = 0;
+         this.into = shape;
+      }
+      return shape;
    }
 
    private PoseStack.Pose pose;
@@ -39,6 +121,10 @@ final class Chapter3ClothRender extends EntityRenderer<Chapter3Cloth> {
    }
 
    private void point(double x, double y, double z, int color, double shade, int alpha, double u, double v, int light) {
+      if (this.into != null) {
+         this.into.add(x, y, z, color, shade, u, v, light);
+         return;
+      }
       int r = Mth.clamp((int)((color >> 16 & 255) * shade), 0, 255), g = Mth.clamp((int)((color >> 8 & 255) * shade), 0, 255), b = Mth.clamp((int)((color & 255) * shade), 0, 255);
       this.to.addVertex(this.pose, (float)x, (float)y, (float)z).setColor(r, g, b, alpha).setUv((float)u, (float)v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(this.pose, 0.0F, 1.0F, 0.0F);
    }
@@ -71,6 +157,7 @@ final class Chapter3ClothRender extends EntityRenderer<Chapter3Cloth> {
    @Override
    public void render(Chapter3Cloth cloth, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
       this.light = light;
+      shown++;
       float time = cloth.tickCount + partial + cloth.seed() % 1000;
       stack.pushPose();
       stack.mulPose(Axis.YP.rotationDegrees(-cloth.getYRot()));
@@ -80,6 +167,7 @@ final class Chapter3ClothRender extends EntityRenderer<Chapter3Cloth> {
          case Chapter3Cloth.SWAG -> this.swag(cloth, time, buffers);
          case Chapter3Cloth.VAT -> this.vat(cloth, time, buffers);
          case Chapter3Cloth.ROPE -> this.rope(cloth, buffers);
+         case Chapter3Cloth.BOLT -> this.bolt(cloth, buffers);
          default -> {
             this.to = buffers.getBuffer(RenderType.entityTranslucent(SPILL));
             this.blob(0.0, 0.012 + cloth.seed() % 7 * 0.001, 0.0, cloth.wide(), cloth.long_(), soaked(cloth, 1.0), 215, cloth.seed() * 0.7, light);
@@ -93,42 +181,64 @@ final class Chapter3ClothRender extends EntityRenderer<Chapter3Cloth> {
    private void hang(Chapter3Cloth cloth, float time, float partial, MultiBufferSource buffers) {
       double w = cloth.wide(), h = cloth.long_(), thick = cloth.thick(), yaw = Math.toRadians(cloth.getYRot()), cos = Math.cos(yaw), sin = Math.sin(yaw);
       int least = least(cloth);
-      int[] light = new int[4];
-      for (int i = 0; i < 4; i++) {
-         double x = (i % 2 == 0 ? -0.4 : 0.4) * w, y = i < 2 ? -Math.min(0.7, h * 0.4) : -h * 0.9;
-         light[i] = lit(cloth, cloth.getX() + cos * x - sin * 0.2, cloth.getY() + y, cloth.getZ() + sin * x + cos * 0.2, least);
+      double far = Math.sqrt(this.entityRenderDispatcher.distanceToSqr(cloth));
+      double fine = mode == 1 ? far < 26 ? 1.0 : 0.5 : far < 9 ? 1.0 : far < 16 ? 0.7 : far < 28 ? 0.45 : 0.25;
+      Shape shape = this.shape(cloth, time, far, fine);
+      if (shape.light == null || Math.abs(time - shape.lit) > 8.0F || mode == 1 || cloth.soak < 1.0F) {
+         shape.lit = time;
+         shape.light = new int[4];
+         for (int i = 0; i < 4; i++) {
+            double x = (i % 2 == 0 ? -0.4 : 0.4) * w, y = i < 2 ? -Math.min(0.7, h * 0.4) : -h * 0.9, out = 0.2;
+            BlockPos there = BlockPos.containing(cloth.getX() + cos * x - sin * out, cloth.getY() + y, cloth.getZ() + sin * x + cos * out);
+            if (cloth.level().getBlockState(there).isSolidRender(cloth.level(), there)) {
+               out = 1.0; // not the dark inside a beam
+            }
+            shape.light[i] = lit(cloth, cloth.getX() + cos * x - sin * out, cloth.getY() + y, cloth.getZ() + sin * x + cos * out, least);
+         }
       }
-      boolean near = this.entityRenderDispatcher.distanceToSqr(cloth) < 26 * 26;
-      this.to = buffers.getBuffer(RenderType.entityCutoutNoCull(WEAVES[cloth.seed() % WEAVES.length]));
-      this.sheet(cloth, time, partial, w, h, thick, 1, near, light);
-      if (thick > 0.0) {
-         this.sheet(cloth, time + 31, partial, w * 0.97, h * (0.55 + cloth.seed() % 30 * 0.01), thick, -1, near, light);
+      int[] light = shape.light;
+      boolean anew = this.into != null;
+      if (anew) {
+         this.sheet(cloth, time, partial, w, h, thick, 1, fine, light);
+      }
+      if (thick > 0.0 && anew) {
+         this.sheet(cloth, time + 31, partial, w * 0.97, h * (0.55 + cloth.seed() % 30 * 0.01), thick, -1, fine, light);
          // over the top
          int c = soaked(cloth, 0.0);
          this.point(-w / 2, 0.02, thick, c, 1.0, 255, 0, 0, light[0]);
          this.point(w / 2, 0.02, thick, c, 1.0, 255, w, 0, light[1]);
          this.point(w / 2, 0.02, -thick, c, 0.92, 255, w, thick * 2, light[1]);
          this.point(-w / 2, 0.02, -thick, c, 0.92, 255, 0, thick * 2, light[0]);
-      } else {
+      }
+      this.into = null;
+      this.to = buffers.getBuffer(RenderType.entityCutoutNoCull(WEAVES[cloth.seed() % WEAVES.length]));
+      shape.draw(this.pose, this.to);
+      if (thick <= 0.0) {
          this.to = buffers.getBuffer(RenderType.entityCutoutNoCull(WOOD));
          this.box(-w / 2 - 0.16, -0.05, -0.05, w / 2 + 0.16, 0.05, 0.05, 0x8a6a4a, light[0]);
       }
-      if (cloth.drop() > 0.0F) {
+      if (cloth.drop() > 0.0F && (mode == 1 || far < 30)) {
          this.drip(cloth, time, w, h, buffers, light[2]);
       }
    }
 
-   private void sheet(Chapter3Cloth cloth, float time, float partial, double w, double h, double thick, int side, boolean near, int[] light) {
-      int seed = cloth.seed(), across = Math.max(3, (int)Math.ceil(w * (near ? 7 : 3.5))), down = Math.max(3, (int)Math.ceil(h * (near ? 2.6 : 1.3)));
+   private void sheet(Chapter3Cloth cloth, float time, float partial, double w, double h, double thick, int side, double fine, int[] light) {
+      int seed = cloth.seed(), across = Math.max(3, (int)Math.ceil(w * 7 * fine)), down = Math.max(2, (int)Math.ceil(h * 2.6 * fine));
       double wind = cloth.wind, push = Mth.lerp(partial, cloth.pushWas, cloth.push);
       double[][] x = new double[down + 1][across + 1], y = new double[down + 1][across + 1], z = new double[down + 1][across + 1], shade = new double[down + 1][across + 1];
+      double[] edges = new double[across + 1], pushes = new double[across + 1];
+      for (int i = 0; i <= across; i++) {
+         double s = (i / (double)across - 0.5) * w, e = s / (w / 2);
+         edges[i] = e * e * e * e * e * e;
+         pushes[i] = Math.abs(push) < 0.001 ? 0.0 : push * Math.exp(-(s - cloth.pushAt) * (s - cloth.pushAt) * 1.4);
+      }
       for (int j = 0; j <= down; j++) {
          double t = j / (double)down, deep = 0.025 + 0.1 * Math.pow(t, 0.7);
          double sway = (Math.sin(time * 0.045 + seed) * 0.045 + Math.sin(time * 0.021 + seed * 0.3) * 0.05 * (wind - 0.6)) * t * t * h * 0.55;
          for (int i = 0; i <= across; i++) {
             double s = (i / (double)across - 0.5) * w, a = s * 5.6 + seed * 1.3 + 1.1 * Math.sin(s * 1.6 + seed) + side * 0.8 + Math.sin(time * 0.05 + t * 2.5) * 0.25 * wind * t;
             double fold = Math.sin(a) * 0.75 + 0.25 * Math.sin(a * 2.1 + t * 1.4), ripple = Math.sin(time * 0.09 * wind - t * 4.0 + s * 1.2) * 0.02 * wind * t;
-            double edge = Math.pow(Math.abs(s) / (w / 2), 6);
+            double edge = edges[i];
             x[j][i] = s * (1.0 + 0.03 * t) + Math.cos(a) * deep * 0.35;
             y[j][i] = -t * h * (1.0 + 0.035 * Math.sin(s * 2.1 + seed) + 0.03 * edge) + 0.02 * (1 - t);
             double lean = sway + ripple, out = fold * deep;
@@ -136,7 +246,7 @@ final class Chapter3ClothRender extends EntityRenderer<Chapter3Cloth> {
                out = side * (fold + 1.05) * deep;
                lean = side * Math.abs(lean);
             }
-            z[j][i] = side * thick + out + lean + push * t * Math.exp(-(s - cloth.pushAt) * (s - cloth.pushAt) * 1.4) * (side > 0 == push > 0 || thick < 0.3 ? 1.0 : 0.6);
+            z[j][i] = side * thick + out + lean + t * pushes[i] * (side > 0 == push > 0 || thick < 0.3 ? 1.0 : 0.6);
             // bright where it comes forward, dark where it goes in, and a light from one side
             shade[j][i] = (0.83 + 0.13 * fold * side + 0.07 * Math.cos(a)) * (t < 0.08 ? 0.9 : 1.0) * (1.03 - 0.1 * t * t) * (side < 0 ? 0.88 : 1.0);
          }
@@ -199,8 +309,15 @@ final class Chapter3ClothRender extends EntityRenderer<Chapter3Cloth> {
    /** From beam to beam over one's head, bunched where it is tied. */
    private void swag(Chapter3Cloth cloth, float time, MultiBufferSource buffers) {
       double w = cloth.wide(), l = cloth.long_(), sag = cloth.drop();
-      int seed = cloth.seed(), across = 10, along = 14, least = least(cloth), light = lit(cloth, cloth.getX(), cloth.getY() - sag - 0.6, cloth.getZ(), least);
+      double far = Math.sqrt(this.entityRenderDispatcher.distanceToSqr(cloth)), fine = mode == 1 || far < 9 ? 1.0 : far < 18 ? 0.7 : 0.5;
+      int seed = cloth.seed(), across = (int)(10 * fine), along = (int)(14 * fine);
       this.to = buffers.getBuffer(RenderType.entityCutoutNoCull(WEAVES[seed % WEAVES.length]));
+      Shape shape = this.shape(cloth, time, far, fine);
+      if (this.into == null) {
+         shape.draw(this.pose, this.to);
+         return;
+      }
+      int light = lit(cloth, cloth.getX(), cloth.getY() - sag - 0.6, cloth.getZ(), least(cloth));
       double[][][] p = new double[along + 1][across + 1][];
       for (int j = 0; j <= along; j++) {
          double t = j / (double)along, open = 0.42 + 0.58 * Math.pow(Math.sin(Math.PI * t), 0.55), belly = 4 * t * (1 - t);
@@ -221,7 +338,46 @@ final class Chapter3ClothRender extends EntityRenderer<Chapter3Cloth> {
             this.point(t[0], t[1], t[2], c, t[3], 255, u1, v0, light);
          }
       }
+      this.into = null;
+      shape.draw(this.pose, this.to);
    }
+
+   /** Rolled up: a round bolt with a loose end hanging, and the turns of it at both ends. */
+   private void bolt(Chapter3Cloth cloth, MultiBufferSource buffers) {
+      double w = cloth.wide(), r = cloth.thick();
+      int pattern = Mth.clamp(Math.round(cloth.drop()), 0, 3), light = lit(cloth, cloth.getX(), cloth.getY() + r + 0.1, cloth.getZ(), 0), color = soaked(cloth, 0.5), n = r > 0.25 ? 14 : 8;
+      this.to = buffers.getBuffer(RenderType.entityCutoutNoCull(BOLTS[pattern]));
+      for (int i = 0; i < n; i++) {
+         double a = i * Math.PI * 2 / n, b = (i + 1) * Math.PI * 2 / n, s0 = 0.78 + 0.25 * Math.cos(a), s1 = 0.78 + 0.25 * Math.cos(b), v0 = i * 2.0 / n, v1 = (i + 1) * 2.0 / n;
+         this.point(-w / 2, r * Math.cos(a), r * Math.sin(a), color, s0, 255, 0, v0, light);
+         this.point(-w / 2, r * Math.cos(b), r * Math.sin(b), color, s1, 255, 0, v1, light);
+         this.point(w / 2, r * Math.cos(b), r * Math.sin(b), color, s1, 255, w, v1, light);
+         this.point(w / 2, r * Math.cos(a), r * Math.sin(a), color, s0, 255, w, v0, light);
+         for (int e = -1; e <= 1; e += 2) {
+            for (int k = 0; k < 3; k++) { // the turns: light, dark, light
+               double out = r * (1 - k * 0.3), in = r * (1 - (k + 1) * 0.3), x = e * (w / 2 - k * 0.012), shade = k == 1 ? 0.6 : 0.84;
+               this.point(x, out * Math.cos(a), out * Math.sin(a), color, shade, 255, 0, 0, light);
+               this.point(x, out * Math.cos(b), out * Math.sin(b), color, shade, 255, 0.1, 0, light);
+               this.point(x, in * Math.cos(b), in * Math.sin(b), color, shade * 0.9, 255, 0.1, 0.1, light);
+               this.point(x, in * Math.cos(a), in * Math.sin(a), color, shade * 0.9, 255, 0, 0.1, light);
+            }
+         }
+      }
+      if (r > 0.25) { // its loose end
+         double long_ = r * 1.9;
+         for (int i = 0; i < 4; i++) {
+            double a = i / 4.0, b = (i + 1) / 4.0, za = r + 0.015 + 0.05 * Math.sin(a * 3), zb = r + 0.015 + 0.05 * Math.sin(b * 3);
+            this.point(-w * 0.47, -a * long_, za, color, 0.95 - a * 0.1, 255, 0, a * long_, light);
+            this.point(-w * 0.47, -b * long_, zb, color, 0.95 - b * 0.1, 255, 0, b * long_, light);
+            this.point(w * 0.47, -b * long_, zb, color, 0.95 - b * 0.1, 255, w * 0.94, b * long_, light);
+            this.point(w * 0.47, -a * long_, za, color, 0.95 - a * 0.1, 255, w * 0.94, a * long_, light);
+         }
+      }
+      this.to = buffers.getBuffer(RenderType.entityCutoutNoCull(WOOD));
+      this.box(-w / 2 - 0.12, -r * 0.14, -r * 0.14, w / 2 + 0.12, r * 0.14, r * 0.14, color == PALE ? 0xb8b4ae : 0x8a6a4a, light);
+   }
+
+   private static final int PALE = 0xECE9E2;
 
    private void rope(Chapter3Cloth cloth, MultiBufferSource buffers) {
       this.to = buffers.getBuffer(RenderType.entityCutoutNoCull(WEAVES[0]));
@@ -315,9 +471,14 @@ final class Chapter3ClothRender extends EntityRenderer<Chapter3Cloth> {
          this.pose = stack.last();
          this.to = buffers.getBuffer(RenderType.entityCutoutNoCull(WOOD));
          double long_ = inner > 3 ? 2.3 : 1.7;
-         this.box(-0.045, -0.7, -0.045, 0.045, long_, 0.045, 0xffffff, side);
-         this.box(-0.17, -0.95, -0.17, 0.17, -0.7, 0.17, 0xe0d0c0, side);
-         this.box(-0.07, long_, -0.07, 0.07, long_ + 0.1, 0.07, 0xc0a890, side);
+         // wood has no colour either where the dye has none
+         boolean pale = Math.max(Math.max(color >> 16 & 255, color >> 8 & 255), color & 255) - Math.min(Math.min(color >> 16 & 255, color >> 8 & 255), color & 255) < 24;
+         if (pale) {
+            this.to = buffers.getBuffer(RenderType.entityCutoutNoCull(WEAVES[0]));
+         }
+         this.box(-0.045, -0.7, -0.045, 0.045, long_, 0.045, pale ? 0xc9c6c4 : 0xffffff, side);
+         this.box(-0.17, -0.95, -0.17, 0.17, -0.7, 0.17, pale ? 0xb4b1b0 : 0xe0d0c0, side);
+         this.box(-0.07, long_, -0.07, 0.07, long_ + 0.1, 0.07, pale ? 0xa09d9c : 0xc0a890, side);
          this.pose = old;
       }
    }
