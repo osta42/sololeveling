@@ -285,12 +285,12 @@ final class Chapter3Scenes {
 
    private static void lamp(Play p, int n, boolean lit) {
       BlockPos at = BlockPos.containing(p.spot("madder.lamp." + n).at());
-      BlockPos own = p.level().getBlockState(at).is(Blocks.LANTERN) || p.level().getBlockState(at).is(Blocks.LIGHTNING_ROD) ? at : at.above();
+      BlockPos own = p.level().getBlockState(at).is(Blocks.LANTERN) || p.level().getBlockState(at).is(Blocks.CHAIN) ? at : at.above();
       if (lit) {
          p.level().setBlock(own, Blocks.LANTERN.defaultBlockState(), 2 | 16);
          p.sound(SoundEvents.FLINTANDSTEEL_USE, "madder.lamp." + n, 0.6F, 1.1F);
       } else if (p.level().getBlockState(own).is(Blocks.LANTERN)) {
-         p.level().setBlock(own, Blocks.LIGHTNING_ROD.defaultBlockState(), 2 | 16); // a burnt-out wick
+         p.level().setBlock(own, Blocks.CHAIN.defaultBlockState(), 2 | 16); // a burnt-out wick
          p.sound(SoundEvents.FIRE_EXTINGUISH, "madder.lamp." + n, 0.8F, 0.8F);
          p.level().sendParticles(ParticleTypes.LARGE_SMOKE, own.getX() + 0.5, own.getY() + 0.5, own.getZ() + 0.5, 8, 0.1, 0.2, 0.1, 0.01);
       }
@@ -661,7 +661,7 @@ final class Chapter3Scenes {
       });
       s.sky(12200L, 300, 11600L, 12900L);
       s.send("tess", "madder.phial.tess", 1.1);
-      s.until("the square", p -> p.at("madder.phial", 6.0));
+      s.until("the square", p -> p.at("madder.phial", 10.0));
       s.way().look("greer", "hunter").say("greer", SAID, "bottle").say("greer", SAID, "bread").talk("greer", "c3_greer");
       s.say("greer", SAID, "price");
       s.stand(p -> {

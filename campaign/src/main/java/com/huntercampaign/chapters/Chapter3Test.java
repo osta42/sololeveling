@@ -249,7 +249,7 @@ public final class Chapter3Test {
       hunter.setPos(at.add(6.0, 0.0, 0.0));
       level.addNewPlayer(hunter);
       hunter.setGameMode(GameType.SURVIVAL);
-      Sys.data(hunter).level = run == 0 ? 36 : 30;
+      Sys.data(hunter).level = run == 0 ? 31 : 22;
       Sys.applyAttributes(hunter);
       hunter.setHealth(hunter.getMaxHealth());
       if (ALONE) {
@@ -462,9 +462,9 @@ public final class Chapter3Test {
             check("it drank " + LAST[0] + " times, choked " + LAST[1] + " times, was splashed " + LAST[2] + " times", LAST[0] >= (run == 0 ? 3 : 1) && LAST[2] >= 1 && (run == 0 || LAST[1] >= 1));
             int white = 0;
             BlockPos o = Chapter3Place.middle(level);
-            white += level.getBlockState(o.offset(Chapter3Place.RED[0], Chapter3Place.CF + 1, Chapter3Place.RED[1])).is(Blocks.RED_CONCRETE) ? 0 : 1;
-            white += level.getBlockState(o.offset(Chapter3Place.BLUE[0], Chapter3Place.CF + 1, Chapter3Place.BLUE[1])).is(Blocks.BLUE_CONCRETE) ? 0 : 1;
-            white += level.getBlockState(o.offset(Chapter3Place.YELLOW[0], Chapter3Place.CF + 1, Chapter3Place.YELLOW[1])).is(Blocks.YELLOW_CONCRETE) ? 0 : 1;
+            white += level.getBlockState(o.offset(Chapter3Place.RED[0], Chapter3Place.CF, Chapter3Place.RED[1])).is(Blocks.RED_CONCRETE) ? 0 : 1;
+            white += level.getBlockState(o.offset(Chapter3Place.BLUE[0], Chapter3Place.CF, Chapter3Place.BLUE[1])).is(Blocks.BLUE_CONCRETE) ? 0 : 1;
+            white += level.getBlockState(o.offset(Chapter3Place.YELLOW[0], Chapter3Place.CF, Chapter3Place.YELLOW[1])).is(Blocks.YELLOW_CONCRETE) ? 0 : 1;
             check("the three vats have their colours back (" + white + " white)", white == 0);
          }
          case "drain" -> check("the drain is plugged, the book is " + story.get("c3.book"), Chapter3Ground.of(level).drain == 2 && story.get("c3.book").equals(run == 0 ? "burnt" : "kept"));

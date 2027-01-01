@@ -54,7 +54,8 @@ final class Chapter3Colour {
       ALIVE.put(Blocks.LIGHT_GRAY_CONCRETE_POWDER, Blocks.GRASS_BLOCK);
       ALIVE.put(Blocks.CLAY, Blocks.GRASS_BLOCK);
       ALIVE.put(Blocks.WHITE_TERRACOTTA, Blocks.GRASS_BLOCK);
-      ALIVE.put(Blocks.DEAD_BUSH, Blocks.POPPY);
+      ALIVE.put(Blocks.DEAD_TUBE_CORAL, Blocks.POPPY);
+      ALIVE.put(Blocks.DEAD_FIRE_CORAL, Blocks.POPPY);
       ALIVE.put(Blocks.POLISHED_DIORITE_STAIRS, Blocks.BRICK_STAIRS);
       ALIVE.put(Blocks.DIORITE_STAIRS, Blocks.GRANITE_STAIRS);
       ALIVE.put(Blocks.POLISHED_DIORITE_SLAB, Blocks.BRICK_SLAB);
@@ -68,8 +69,8 @@ final class Chapter3Colour {
       ALIVE.put(Blocks.BIRCH_SLAB, Blocks.SPRUCE_SLAB);
       ALIVE.put(Blocks.BIRCH_FENCE, Blocks.DARK_OAK_FENCE);
       ALIVE.put(Blocks.BIRCH_TRAPDOOR, Blocks.SPRUCE_TRAPDOOR);
-      ALIVE.put(Blocks.BONE_BLOCK, Blocks.OAK_LOG);
-      ALIVE.put(Blocks.DIORITE_WALL, Blocks.OAK_LEAVES);
+      ALIVE.put(Blocks.BONE_BLOCK, Blocks.DARK_OAK_LOG);
+      ALIVE.put(Blocks.COBWEB, Blocks.OAK_LEAVES);
    }
 
    /** One change under way: the blocks by how far they are from where it began. */
@@ -159,6 +160,10 @@ final class Chapter3Colour {
          int cloth = Math.floorDiv(p.getX(), 4) * 31 + Math.floorDiv(p.getZ(), 4) * 17 + Math.floorDiv(p.getY(), 6) * 5;
          Block b = DYED[Math.floorMod((int)(Chapter3Kit.chance(cloth, 3, 9) * 997), DYED.length)];
          return s.is(Blocks.WHITE_WOOL) ? b.defaultBlockState() : Blocks.RED_CARPET.defaultBlockState();
+      }
+      if (s.is(Blocks.WHITE_STAINED_GLASS)) { // the vats in the square: each its own dye
+         int vat = Math.floorMod(Math.floorDiv(p.getX() + 16, 5) + (p.getZ() > 0 ? 1 : 0), 3);
+         return (vat == 0 ? Blocks.RED_STAINED_GLASS : vat == 1 ? Blocks.BLUE_STAINED_GLASS : Blocks.YELLOW_STAINED_GLASS).defaultBlockState();
       }
       Block to = ALIVE.get(s.getBlock());
       if (to == null) {

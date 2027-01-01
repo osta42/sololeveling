@@ -315,6 +315,11 @@ public class Chapter3Moth extends Monster {
    protected void checkFallDamage(double y, boolean ground, BlockState state, BlockPos pos) {
    }
 
+   /** They go through a web as if it were theirs. */
+   @Override
+   public void makeStuckInBlock(BlockState state, Vec3 slow) {
+   }
+
    @Override
    public boolean onClimbable() {
       return false;

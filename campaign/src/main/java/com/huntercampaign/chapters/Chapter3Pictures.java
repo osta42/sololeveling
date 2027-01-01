@@ -125,7 +125,7 @@ public final class Chapter3Pictures {
       view("gate", -60, 7, 2, -20, 5, 0, 7500, 60, level -> people(level));
       view("air", -62, 44, 60, 4, 0, 0, 7500, 100, level -> {
       });
-      view("square", -17, 5.5, 9, 0, 1.5, -2, 7500, 60, level -> {
+      view("square", -15.5, 5, 0.5, 2, 1, 0, 7500, 60, level -> {
       });
       view("people", -12.5, 2.7, 2.5, -6, 1.6, -2.5, 7500, 30, level -> {
       });
@@ -154,13 +154,13 @@ public final class Chapter3Pictures {
          moth(level, true, -2, 5.5, -13.5, Chapter3Parts.FLY, 250);
          moth(level, false, 4.4, 5, -18, Chapter3Parts.FLY, 30);
       });
-      view("loft", 2, 2, -20, -14, 8, -30, 9000, 50, level -> {
+      view("loft", -12, 8, -11, -20, 7.5, -29, 9000, 50, level -> {
          clear(level);
          for (int i = 1; i <= 7; i++) {
             Chapter3Moth.make(level, false, spot(level, "loft.1.moth." + i).at(), Chapter3Moth.SIT).setNoAi(true);
          }
       });
-      view("loft-in", -18, 2.8, -25, -12, 4, -31, 9000, 40, level -> {
+      view("loft-in", -14.5, 12.8, -26.4, -26, 11.6, -31, 9000, 40, level -> {
       });
       view("stair", 19, -8, 4.5, 30, -18, 4.5, 9000, 40, level -> {
       });
@@ -173,12 +173,12 @@ public final class Chapter3Pictures {
       });
       view("motley-drinks", 49, f + 3, 2.5, 42, f + 3, -6, 9000, 40, level -> {
          clear(level);
-         motley(level, 42.5, f + 3, -5.5, Chapter3Parts.DRINK, 0, -60);
+         motley(level, 42.5, f + 1.9, -5.5, Chapter3Parts.DRINK, 0, -60);
       });
-      view("motley-red", 44, f + 1.7, 6, 52, f + 2.6, 0, 9000, 40, level -> {
+      view("motley-red", 47.5, f + 1.8, 2.6, 54, f + 2.6, 0, 9000, 40, level -> {
          clear(level);
          jars(level);
-         motley(level, 52, f + 2, 0, Chapter3Parts.BEAT, 1, 60);
+         motley(level, 54, f + 1.6, 0, Chapter3Parts.BEAT, 1, 70);
          Chapter3Colour.cellar(level, 0, true, Vec3.ZERO, 0.0);
       });
       view("cellar-white", 35, f + 2.4, 2, 66, f + 2.4, -1, 9000, 60, level -> {
@@ -187,12 +187,12 @@ public final class Chapter3Pictures {
          motley(level, 50, f + 2, 2, Chapter3Parts.FLY, 4, 80);
          Chapter3Colour.cellar(level, -1, true, Vec3.ZERO, 0.0);
       });
-      view("motley-splashed", 46, f + 1.7, 7, 53, f + 2.2, 0, 9000, 40, level -> {
+      view("motley-splashed", 47.5, f + 1.8, 3, 54, f + 2.2, 0, 9000, 40, level -> {
          clear(level);
          jars(level);
-         motley(level, 53, f + 1.7, 0, Chapter3Parts.SWOOP, 3, 50);
+         motley(level, 54, f + 1.5, 0, Chapter3Parts.FLY, 3, 65);
       });
-      view("drain", 59, f + 3, -3.4, 68, f - 1.4, 1, 9000, 50, level -> {
+      view("drain", 62.5, f + 3.4, 4.2, 67.5, f - 1.5, -0.6, 9000, 50, level -> {
          clear(level);
          Chapter3Colour.cellar(level, -1, false, Vec3.ZERO, 0.0);
          Chapter3Place.drain(level, 1);
@@ -200,13 +200,13 @@ public final class Chapter3Pictures {
          folk(level, "orla", "cellar.drain.orla", Stance.STAND);
          Chapter3Thing.make(level, Chapter3Thing.PLUG, 0, "", "", spot(level, "cellar.plug").at(), 90.0F);
       });
-      view("one-red-thing", -5.5, 2.8, 8.5, 1, 1.5, 3.6, 12200, 50, level -> {
+      view("one-red-thing", -3.2, 2.5, 1.6, 1.2, 1.5, 4.6, 12200, 50, level -> {
          clear(level);
          folk(level, "hesper", "pump.hesper", Stance.STAND);
          folk(level, "orla", "phial.orla", Stance.STAND);
          folk(level, "pia_red", "phial.pia", Stance.CHEER);
       });
-      view("coloured-square", -17, 5.5, 9, 0, 1.5, -2, 11000, 80, level -> {
+      view("coloured-square", -15.5, 5, 0.5, 2, 1, 0, 11000, 80, level -> {
          clear(level);
          people(level);
          Chapter3Colour.town(level, Vec3.ZERO, 0.0);

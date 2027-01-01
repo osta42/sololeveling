@@ -628,6 +628,28 @@ public final class Chapter3Motley extends Chapter3Moth {
       return most;
    }
 
+   /** Cloths and lanterns hang where it flies: it goes through those, and keeps to the room and over the vats. */
+   @Override
+   public void travel(Vec3 input) {
+      if (this.level().isClientSide || this.back == null) {
+         super.travel(input);
+         return;
+      }
+      Vec3 middle = this.spot("middle"), to = this.position().add(this.getDeltaMovement());
+      double x = Math.clamp(to.x, middle.x - Chapter3Place.CL + 1.6, middle.x + Chapter3Place.CL - (this.act() == Chapter3Parts.CLOTH || this.act() == Chapter3Parts.UNFOLD ? 0.0 : 1.6)), z = Math.clamp(to.z, middle.z - Chapter3Place.CW + 1.4, middle.z + Chapter3Place.CW - 1.4), low = this.floor();
+      for (String vat : List.of("vat.red", "vat.blue", "vat.yellow")) {
+         if (this.spot(vat).subtract(x, 0.0, z).horizontalDistance() < 4.4) {
+            low = this.floor() + 1.2;
+         }
+      }
+      double y = Math.clamp(to.y, low, this.floor() + 6.5);
+      this.horizontalCollision = Math.abs(x - to.x) + Math.abs(z - to.z) > 0.01;
+      this.setOnGround(to.y <= low);
+      this.setPos(x, y, z);
+      this.setDeltaMovement(this.getDeltaMovement().scale(0.92));
+      this.calculateEntityAnimation(false);
+   }
+
    @Override
    public boolean isPushable() {
       return false;

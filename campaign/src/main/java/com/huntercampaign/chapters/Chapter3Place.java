@@ -40,7 +40,7 @@ public final class Chapter3Place {
    /** The cellar: its middle, half its length and width, the floor's top block. */
    static final int CX = 51, CL = 18, CW = 11, CF = -20;
    static final int[] RED = {42, -6}, BLUE = {42, 6}, YELLOW = {60, -6};
-   private static final Block ROOF = Blocks.POLISHED_DIORITE_STAIRS, ROOF2 = Blocks.DIORITE_STAIRS, TIMBER = Blocks.STRIPPED_BIRCH_LOG, PLANK = Blocks.BIRCH_PLANKS;
+   private static final Block ROOF = Blocks.POLISHED_DIORITE_STAIRS, ROOF2 = Blocks.DIORITE_STAIRS, TIMBER = Blocks.BONE_BLOCK, PLANK = Blocks.BIRCH_PLANKS;
    private static final Chapter3Kit.Stuff WALL = mix(Blocks.CALCITE, Blocks.CALCITE, Blocks.SMOOTH_QUARTZ, Blocks.CALCITE, Blocks.WHITE_CONCRETE);
    private static final Chapter3Kit.Stuff FOOT = mix(Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.ANDESITE, Blocks.STONE);
    private static final Chapter3Kit.Stuff PAVING = mix(Blocks.POLISHED_ANDESITE, Blocks.ANDESITE, Blocks.DIORITE, Blocks.DIORITE, Blocks.ANDESITE);
@@ -104,7 +104,7 @@ public final class Chapter3Place {
       this.square();
       this.sickhouse();
       this.dyehouse();
-      this.loft(1, -14, -29, Direction.SOUTH);
+      this.loft(1, -20, -29, Direction.SOUTH);
       this.loft(2, -13, 29, Direction.NORTH);
       this.loft(3, 18, 30, Direction.NORTH);
       this.houses();
@@ -314,7 +314,7 @@ public final class Chapter3Place {
       for (int row = -1; row <= 1; row += 2) {
          for (int i = 0; i < 6; i++) {
             int x = -13 + i * 5 + (i > 2 ? 1 : 0), z = row * 7;
-            this.vat(x, z, 1, n++ % 3 == 2 ? 2 : 1, Blocks.WATER.defaultBlockState());
+            this.vat(x, z, 1, n++ % 3 == 2 ? 2 : 1, Blocks.WHITE_STAINED_GLASS.defaultBlockState());
          }
       }
       // the pump, in the middle
@@ -326,8 +326,8 @@ public final class Chapter3Place {
          }
       }
       this.k.set(0, 1, 0, Blocks.POLISHED_DIORITE);
-      this.k.set(0, 2, 0, Blocks.DIORITE_WALL);
-      this.k.set(0, 3, 0, Blocks.LIGHTNING_ROD);
+      this.k.set(0, 2, 0, Blocks.QUARTZ_PILLAR);
+      this.k.set(0, 3, 0, Blocks.SMOOTH_STONE_SLAB);
       this.k.set(-1, 1, 0, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
       this.k.set(-1, 2, 0, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
       this.k.set(0, 1, 1, stair(Blocks.POLISHED_DIORITE_STAIRS, Direction.NORTH));
@@ -336,14 +336,14 @@ public final class Chapter3Place {
          this.lamp(at[0], at[1]);
       }
       this.k.spot("square", -5.5, 1, 0.5, -90);
-      this.k.spot("vats", -7.5, 1, -4.5, 180);
+      this.k.spot("vats", -7.5, 1, -3.5, 180);
       this.k.spot("vats.by", -10.0, 1, -3.5, -45);
       this.k.spot("bastian.from", 15.5, 1, 2.5, 90);
       this.k.spot("bastian", -5.5, 1, 1.9, 120);
-      this.k.spot("pia", -3.5, 1, -4.0, 110);
+      this.k.spot("pia", -3.5, 1, -3.4, 110);
       this.k.spot("pump", -2.5, 1, 2.5, -135);
       this.k.spot("pump.hesper", 1.5, 1, 2.5, 120);
-      this.k.spot("greer", 3.5, 1, -4.2, 90);
+      this.k.spot("greer", 3.5, 2, -4.5, 40);
       this.k.spot("phial.orla", 2.5, 1, 4.5, 130);
       this.k.spot("phial.pia", 0.5, 1, 4.9, 150);
       this.k.spot("phial.tess", -4.5, 1, 4.0, -110);
@@ -364,22 +364,18 @@ public final class Chapter3Place {
          for (int b = -r - 1; b <= r + 1; b++) {
             double d = Math.hypot(a, b);
             if (d < r + 0.5) {
-               this.k.set(x + a, 0, z + b, Blocks.POLISHED_ANDESITE);
+               this.k.set(x + a, 0, z + b, Blocks.WHITE_CONCRETE);
                for (int y = 1; y < high; y++) {
-                  this.k.set(x + a, y, z + b, PLANK);
+                  this.k.set(x + a, y, z + b, Blocks.WHITE_CONCRETE);
                }
                this.k.set(x + a, high, z + b, in);
             } else if (d < r + 1.45) {
                for (int y = 1; y <= high; y++) {
-                  this.k.set(x + a, y, z + b, y == 1 && high > 1 ? log(TIMBER, Direction.Axis.Y) : Math.abs(a) > Math.abs(b) ? flapless(a > 0 ? Direction.EAST : Direction.WEST) : flapless(b > 0 ? Direction.SOUTH : Direction.NORTH));
+                  this.k.set(x + a, y, z + b, log(Math.floorMod(a + b, 2) == 0 && y == high ? Blocks.BONE_BLOCK : Blocks.STRIPPED_BIRCH_LOG, Direction.Axis.Y));
                }
             }
          }
       }
-   }
-
-   private static BlockState flapless(Direction out) {
-      return Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP);
    }
 
    // ---------------------------------------------------------------- houses
@@ -677,10 +673,15 @@ public final class Chapter3Place {
          }
       }
       for (int u = -w; u <= w; u += w) {
-         for (int v = -d; v <= d; v++) {
-            this.at(t, u, high, v, log(TIMBER, front.getAxis()));
+         int tie = u == 0 ? high + 2 : high; // the middle one high enough to walk under
+         for (int v = tie - high - d; v <= d + high - tie; v++) {
+            this.at(t, u, tie, v, log(TIMBER, front.getAxis()));
          }
-         for (int y = high + 1; y < high + d; y++) {
+         if (u == 0) {
+            this.at(t, 0, high, -d, log(TIMBER, Direction.Axis.Y));
+            this.at(t, 0, high, d, log(TIMBER, Direction.Axis.Y));
+         }
+         for (int y = tie + 1; y < high + d; y++) {
             this.at(t, u, y, 0, log(TIMBER, Direction.Axis.Y));
          }
       }
@@ -725,7 +726,7 @@ public final class Chapter3Place {
          this.k.spot("loft." + n + ".moth." + ++i, t.x(m[0], m[2]) + 0.5, m[1] * step + 2.2, t.z(m[0], m[2]) + 0.5, 0);
       }
       this.k.spot("loft." + n + ".big", t.x(3, 0) + 0.5, 2 * step + 1.6, t.z(3, 0) + 0.5, 0);
-      this.k.spot("loft." + n + ".up", t.x(1, 0) + 0.5, 2 * step + 1, t.z(1, 0) + 0.5, front.toYRot());
+      this.k.spot("loft." + n + ".up", t.x(1, 1) + 0.5, 2 * step + 1, t.z(1, 1) + 0.5, front.toYRot());
    }
 
    private void cloth(Turn t, int u, int y, int v) {
@@ -785,10 +786,10 @@ public final class Chapter3Place {
       for (int x = LINE + 1; x <= 76; x++) {
          for (int z = -64; z <= 64; z++) {
             double c = chance(x, 70, z);
-            if (c < 0.05 && this.bare(x, z, 0) && Math.abs(z) > 3) {
+            if (c < 0.035 && this.bare(x, z, 0) && Math.abs(z) > 3) {
                int g = this.g(x, z);
-               this.k.set(x, g, z, Blocks.WHITE_TERRACOTTA);
-               this.k.set(x, g + 1, z, Blocks.DEAD_BUSH);
+               this.k.set(x, g, z, Blocks.WHITE_CONCRETE);
+               this.k.set(x, g + 1, z, (c < 0.018 ? Blocks.DEAD_TUBE_CORAL : Blocks.DEAD_FIRE_CORAL).defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
             }
          }
       }
@@ -807,17 +808,31 @@ public final class Chapter3Place {
          for (int i = 1; i <= long_; i++) {
             int nx = x + (int)Math.round(Math.cos(a) * i), nz = z + (int)Math.round(Math.sin(a) * i), ny = y + (int)(up + i * 0.55);
             // joined by edges, so that the walls reach each other
-            this.k.soft(nx, py, pz, Blocks.DIORITE_WALL.defaultBlockState());
-            this.k.soft(nx, py, nz, Blocks.DIORITE_WALL.defaultBlockState());
-            this.k.soft(nx, ny, nz, Blocks.DIORITE_WALL.defaultBlockState());
+            this.k.soft(nx, py, pz, Blocks.BIRCH_FENCE.defaultBlockState());
+            this.k.soft(nx, py, nz, Blocks.BIRCH_FENCE.defaultBlockState());
+            this.k.soft(nx, ny, nz, Blocks.BIRCH_FENCE.defaultBlockState());
             px = nx;
             pz = nz;
             py = ny;
          }
-         this.k.soft(px, py + 1, pz, Blocks.DIORITE_WALL.defaultBlockState());
+         this.web(px, py + 1, pz, 1.7);
       }
-      this.k.set(x, y + high, z, Blocks.DIORITE_WALL);
-      this.k.set(x, y + high + 1, z, Blocks.DIORITE_WALL);
+      this.k.set(x, y + high, z, Blocks.BIRCH_FENCE);
+      this.web(x, y + high + 1, z, 2.3);
+   }
+
+   /** What was leaves: a pale tangle as if something had spun there. */
+   private void web(int x, int y, int z, double wide) {
+      int r = (int)Math.ceil(wide);
+      for (int a = -r; a <= r; a++) {
+         for (int b = -r; b <= r; b++) {
+            for (int h = -1; h <= 1; h++) {
+               if (Math.sqrt(a * a + b * b + h * h * 2.2) < wide * (0.75 + 0.4 * chance(x + a, y + h, z + b)) && this.k.free(x + a, y + h, z + b)) {
+                  this.k.soft(x + a, y + h, z + b, Blocks.COBWEB.defaultBlockState());
+               }
+            }
+         }
+      }
    }
 
    private void walksAbout() {
@@ -852,7 +867,7 @@ public final class Chapter3Place {
       this.k.set(24, 4, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
       this.k.set(24, 5, 0, log(TIMBER, Direction.Axis.Z));
       this.k.spot("dye.door", 19.5, 1, 0.5, -90);
-      this.k.spot("dye.in", 24.5, 1, 1.5, -90);
+      this.k.spot("dye.in", 24.5, 1, -2.5, -60);
       this.k.spot("dye.orla", 25.5, 1, -1.5, 45);
       // the first flight goes back west, the second turns east again
       Chapter3Kit.Stuff side = (x, y, z) -> (y > -5 ? FOOT : mix(Blocks.STONE_BRICKS, Blocks.BRICKS, Blocks.STONE_BRICKS, Blocks.MUD_BRICKS)).at(x, y, z);
@@ -905,8 +920,12 @@ public final class Chapter3Place {
          this.k.set(x, y, z, stair(b, up));
       }
       if (n == 0) { // a rail round the hole in the floor
-         for (int i = 0; i < 9; i++) {
+         for (int i = 0; i < 5; i++) {
             this.k.set(x - i, 1, z0 - 1, Blocks.BIRCH_FENCE);
+            this.k.set(x - i, 1, z1 + 1, Blocks.BIRCH_FENCE);
+         }
+         for (int z = z0; z <= z1; z++) {
+            this.k.set(x - 4, 1, z, Blocks.BIRCH_FENCE);
          }
       }
    }
@@ -963,7 +982,7 @@ public final class Chapter3Place {
          for (int z = -CW + 1; z <= CW - 1; z++) { // the beam the cloths hang from
             this.k.set(x, CF + 9, z, this.k.free(x, CF + 9, z) ? log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Z) : this.k.get(x, CF + 9, z));
          }
-         for (int z : new int[] {-3, 3}) {
+         for (int z : new int[] {-8, -3, 3, 8}) {
             this.k.set(x, CF + 8, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
          }
       }
@@ -1024,9 +1043,9 @@ public final class Chapter3Place {
          }
       }
       // light to fight by, from nowhere
-      for (int x = x0 + 2; x <= x1; x += 5) {
-         for (int z = -8; z <= 8; z += 4) {
-            this.k.soft(x, CF + 5, z, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 11));
+      for (int x = x0 + 1; x <= x1; x += 4) {
+         for (int z = -9; z <= 9; z += 3) {
+            this.k.soft(x, CF + 4, z, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15));
          }
       }
       // the way in: the blue door
@@ -1050,9 +1069,9 @@ public final class Chapter3Place {
       this.k.spot("cellar.in", x0 + 2.5, CF + 1, 4.5, -90);
       this.k.spot("cellar.middle", CX + 0.5, CF + 1, 0.5, -90);
       this.k.spot("cellar.hang", x1 + 0.35, CF + 4.2, 0.5, -90);
-      this.k.spot("cellar.vat.red", RED[0] + 0.5, CF + 3, RED[1] + 0.5, 0);
-      this.k.spot("cellar.vat.blue", BLUE[0] + 0.5, CF + 3, BLUE[1] + 0.5, 0);
-      this.k.spot("cellar.vat.yellow", YELLOW[0] + 0.5, CF + 3, YELLOW[1] + 0.5, 0);
+      this.k.spot("cellar.vat.red", RED[0] + 0.5, CF + 2, RED[1] + 0.5, 0);
+      this.k.spot("cellar.vat.blue", BLUE[0] + 0.5, CF + 2, BLUE[1] + 0.5, 0);
+      this.k.spot("cellar.vat.yellow", YELLOW[0] + 0.5, CF + 2, YELLOW[1] + 0.5, 0);
       this.k.spot("cellar.orla", x0 + 4.5, CF + 1, 0.5, -90);
       this.k.spot("cellar.still", RED[0] - 2.5, CF + 1, RED[1] + 5.5, 180);
       this.k.spot("cellar.hesper", x0 + 2.5, CF + 1, 1.5, -90);
@@ -1072,13 +1091,12 @@ public final class Chapter3Place {
                continue;
             }
             if (r < 3.4) {
-               this.k.set(x, CF + 1, z, deep);
-               this.k.set(x, CF + 2, z, top);
+               this.k.set(x, CF, z, deep);
+               this.k.set(x, CF + 1, z, top);
             } else if (r < 4.35) {
                boolean hoop = Math.floorMod((int)Math.round(Math.toDegrees(Math.atan2(b, a)) / 30.0), 3) == 0;
                this.k.set(x, CF + 1, z, hoop ? log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y) : log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
-               this.k.set(x, CF + 2, z, hoop ? log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y) : log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
-               this.k.set(x, CF + 3, z, slab(Blocks.DARK_OAK_SLAB, false));
+               this.k.set(x, CF + 2, z, slab(Blocks.DARK_OAK_SLAB, false));
             }
          }
       }

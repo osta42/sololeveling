@@ -152,7 +152,7 @@ final class Chapter3Kit {
 
    static Stuff mix(Block... blocks) {
       return (x, y, z) -> {
-         double n = noise(x, y, z, 3.4) * 0.65 + chance(x, y, z) * 0.35;
+         double n = noise(x, y, z, 3.4) * 0.5 + chance(x, y, z) * 0.5;
          return blocks[Math.min(blocks.length - 1, (int)(Mth.clamp((n - 0.2) / 0.6, 0.0, 0.999) * blocks.length))].defaultBlockState();
       };
    }

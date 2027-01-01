@@ -31,8 +31,13 @@ final class Chapter3ThingRender extends EntityRenderer<Chapter3Thing> {
       PHIAL.set(DataComponents.POTION_CONTENTS, new PotionContents(java.util.Optional.empty(), java.util.Optional.of(0xD8324A), java.util.List.of()));
    }
 
+   private final net.minecraft.client.model.geom.ModelPart head, hair;
+
    Chapter3ThingRender(EntityRendererProvider.Context context) {
       super(context);
+      net.minecraft.client.model.geom.ModelPart all = context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER);
+      this.head = all.getChild("head");
+      this.hair = all.getChild("hat");
    }
 
    @Override
@@ -86,10 +91,26 @@ final class Chapter3ThingRender extends EntityRenderer<Chapter3Thing> {
          default -> {
             // somebody small under a blanket, breathing
             double breath = 0.012 * Math.sin(age * 0.05 + thing.getId());
-            block(pose, buffers, light, Blocks.WHITE_WOOL.defaultBlockState(), 0, 0, 0.15, 0.5, 0.2 + breath, 1.15);
-            block(pose, buffers, light, Blocks.WHITE_WOOL.defaultBlockState(), 0, 0.14, 0.0, 0.36, 0.13 + breath * 2, 0.7);
-            block(pose, buffers, light, Blocks.WHITE_WOOL.defaultBlockState(), 0, 0.1, 0.62, 0.3, 0.2, 0.16);
-            block(pose, buffers, light, Blocks.BONE_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, net.minecraft.core.Direction.Axis.Y), 0, 0.03, -0.6, 0.34, 0.26, 0.34);
+            BlockState sheet = Blocks.WHITE_WOOL.defaultBlockState();
+            int who = Math.floorMod(thing.blockPosition().hashCode(), 3) + 1;
+            block(pose, buffers, light, sheet, 0, 0, -0.62, 0.62, 0.09, 0.42);
+            pose.pushPose();
+            pose.translate(0.0F, 0.29F, -0.38F);
+            pose.mulPose(Axis.XP.rotationDegrees(84.0F));
+            pose.mulPose(Axis.YP.rotationDegrees((thing.blockPosition().getX() & 1) == 0 ? 18.0F : -14.0F));
+            pose.scale(0.86F, 0.86F, 0.86F);
+            var skin = buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(com.huntercampaign.Campaign.id("textures/entity/folk/madder" + who + ".png")));
+            this.head.render(pose, skin, light, OverlayTexture.NO_OVERLAY);
+            this.hair.render(pose, skin, light, OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+            block(pose, buffers, light, sheet, 0, 0, 0.2, 0.78, 0.05, 1.24);
+            block(pose, buffers, light, sheet, 0, 0, -0.08, 0.6, 0.23 + breath, 0.56);
+            block(pose, buffers, light, sheet, 0, 0.1, -0.06, 0.42, 0.17 + breath * 2, 0.44);
+            block(pose, buffers, light, sheet, 0, 0, 0.36, 0.5, 0.2, 0.5);
+            block(pose, buffers, light, sheet, -0.1, 0.1, 0.34, 0.17, 0.14, 0.5);
+            block(pose, buffers, light, sheet, 0.1, 0.1, 0.38, 0.17, 0.12, 0.5);
+            block(pose, buffers, light, sheet, 0, 0, 0.68, 0.4, 0.26, 0.17);
+            block(pose, buffers, light, Blocks.SNOW_BLOCK.defaultBlockState(), 0, 0.02, -0.34, 0.64, 0.23 + breath, 0.07);
          }
       }
       pose.popPose();
