@@ -30,6 +30,20 @@ neoForge {
             systemProperty 'huntercampaign.ruddock', 'true'
             jvmArgument '-Xmx3G'
         }
+        // any other test on a bare field, by name: :campaign:runFieldServer -Pfield=people  (the test asks System.getProperty("huntercampaign.field"))
+        fieldServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file("run/field-${project.findProperty('field') ?: 'none'}")
+            systemProperty 'huntercampaign.field', project.findProperty('field') ?: ''
+            jvmArgument '-Xmx3G'
+        }
+        // any other pictures, by name: :campaign:runViewsClient -Pviews=people [-Pdir=land: a game folder with the terrain mods, run/land/mods]
+        viewsClient {
+            client()
+            gameDirectory = project.file("run/${project.findProperty('dir') ?: 'views'}")
+            systemProperty 'huntercampaign.views', project.findProperty('views') ?: ''
+            jvmArgument '-Xmx5G'
+        }
         // pictures of Tess and of a talk: run/shots/screenshots/campaign-*.png
         //   bash hollowcrown/tools/test-game.sh :campaign:runTessShotsClient
         tessShotsClient {
@@ -43,10 +57,12 @@ neoForge {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.matching { it.name == 'runTessServer' }.configureEach { doFirst { project.delete('run/tess/world', 'run/tess/gametestworld') } }
 tasks.matching { it.name == 'runRuddockServer' }.configureEach { doFirst { project.delete('run/ruddock/world', 'run/ruddock/gametestworld') } }
+tasks.matching { it.name == 'runFieldServer' }.configureEach { doFirst { project.delete("run/field-${project.findProperty('field')}/world", "run/field-${project.findProperty('field')}/gametestworld") } }
 // test clients play no sound (owner, 2026-12-20)
 tasks.matching { it.name.startsWith('run') && it.name.endsWith('Client') }.configureEach {
     doFirst {
-        def options = project.file('run/shots/options.txt')
+        def folder = it.name == 'runViewsClient' ? (project.findProperty('dir') ?: 'views') : 'shots'
+        def options = project.file("run/${folder}/options.txt")
         def lines = options.exists() ? options.readLines('UTF-8').findAll { !it.startsWith('soundCategory_master:') } : []
         options.parentFile.mkdirs()
         options.write((lines + 'soundCategory_master:0.0').join('\n') + '\n', 'UTF-8')

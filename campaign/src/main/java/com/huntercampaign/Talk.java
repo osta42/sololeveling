@@ -165,7 +165,7 @@ public final class Talk {
    }
 
    /** What is wrong with the talks: roads to nowhere, nodes nobody reaches, too much said at once. The test wants none. */
-   static List<String> faults() {
+   public static List<String> faults() {
       List<String> wrong = new ArrayList<>();
       scripts.forEach((id, script) -> {
          Set<String> reached = new HashSet<>();
@@ -220,7 +220,7 @@ public final class Talk {
       PacketDistributor.sendToPlayer(hunter, new Show(open.serial, speaker, node.who, lines, answers.stream().map(Answer::say).toList()));
    }
 
-   static void pick(ServerPlayer hunter, int serial, int picked) {
+   public static void pick(ServerPlayer hunter, int serial, int picked) {
       Open open = OPEN.get(hunter.getUUID());
       if (open == null || open.serial != serial) {
          return; // an answer to something no longer on the screen
@@ -238,6 +238,9 @@ public final class Talk {
          show(hunter, open.script, answer.to, open.speaker);
       }
    }
+
+   /** What a talk's "do" can ask for beyond the few here: by its beginning ("foes.cold."), given the whole word. */
+   public static final Map<String, java.util.function.BiConsumer<ServerPlayer, String>> ACTS = new java.util.concurrent.ConcurrentHashMap<>();
 
    private static void act(ServerPlayer hunter, String act) {
       if (act.startsWith("done.")) { // "done.post": that step of the story is over
@@ -259,24 +262,31 @@ public final class Talk {
                Company.waits(hunter, tess, false);
             }
          }
-         default -> Campaign.LOG.warn("[campaign] a talk wants {}, which nobody knows", act);
+         default -> {
+            var more = ACTS.entrySet().stream().filter(e -> act.startsWith(e.getKey())).findFirst().orElse(null);
+            if (more != null) {
+               more.getValue().accept(hunter, act);
+            } else {
+               Campaign.LOG.warn("[campaign] a talk wants {}, which nobody knows", act);
+            }
+         }
       }
    }
 
-   static boolean talking(ServerPlayer hunter) {
+   public static boolean talking(ServerPlayer hunter) {
       return OPEN.containsKey(hunter.getUUID());
    }
 
    /** Where the talk stands, for the test. */
-   static String node(ServerPlayer hunter) {
+   public static String node(ServerPlayer hunter) {
       return OPEN.containsKey(hunter.getUUID()) ? OPEN.get(hunter.getUUID()).node : "";
    }
 
-   static int serial(ServerPlayer hunter) {
+   public static int serial(ServerPlayer hunter) {
       return OPEN.containsKey(hunter.getUUID()) ? OPEN.get(hunter.getUUID()).serial : -1;
    }
 
-   static void close(ServerPlayer hunter) {
+   public static void close(ServerPlayer hunter) {
       if (OPEN.remove(hunter.getUUID()) != null) {
          PacketDistributor.sendToPlayer(hunter, new Show(0, -1, "", List.of(), List.of()));
       }
@@ -286,7 +296,7 @@ public final class Talk {
       OPEN.remove(hunter);
    }
 
-   static void passing(ServerPlayer hunter, String who, String id, String occasion) {
+   public static void passing(ServerPlayer hunter, String who, String id, String occasion) {
       Script script = scripts.get(id);
       List<String> lines = script == null ? List.of() : script.passing.getOrDefault(occasion, List.of());
       if (!lines.isEmpty()) {

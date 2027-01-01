@@ -144,7 +144,7 @@ public final class Steps {
    }
 
    /** For building: to this step, without what lies between. */
-   static boolean jump(ServerPlayer hunter, String id) {
+   public static boolean jump(ServerPlayer hunter, String id) {
       if (index(id) >= 0) {
          go(hunter, index(id));
       }
@@ -165,7 +165,7 @@ public final class Steps {
       PacketDistributor.sendToPlayer(hunter, state(hunter, fresh));
    }
 
-   static void fell(ServerPlayer hunter, int ticks) {
+   public static void fell(ServerPlayer hunter, int ticks) {
       PacketDistributor.sendToPlayer(hunter, new Fell(ticks));
    }
 

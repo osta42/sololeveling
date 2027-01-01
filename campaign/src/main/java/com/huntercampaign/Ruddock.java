@@ -194,7 +194,7 @@ public final class Ruddock extends Monster {
       this.level().playSound(null, this.getX(), this.getY(), this.getZ(), what, SoundSource.HOSTILE, loud, pitch);
    }
 
-   static void say(ServerPlayer hunter, String who, String talk, String occasion, int in) {
+   public static void say(ServerPlayer hunter, String who, String talk, String occasion, int in) {
       LATER.add(new Later(hunter.server.getTickCount() + in, hunter.getUUID(), who, talk, occasion));
    }
 

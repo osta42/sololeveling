@@ -20,8 +20,8 @@ public final class Campaign {
    public static final String MODID = "hunter_campaign";
    public static final Logger LOG = LoggerFactory.getLogger("HunterCampaign");
 
-   private static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
-   private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MODID);
+   public static final DeferredRegister<EntityType<?>> TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
+   public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MODID);
 
    public static final DeferredHolder<EntityType<?>, EntityType<Tess>> TESS = TYPES.register("tess",
       () -> EntityType.Builder.of(Tess::new, MobCategory.MISC).sized(0.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).updateInterval(2).build("tess"));
@@ -41,6 +41,10 @@ public final class Campaign {
          event.put(RUDDOCK.get(), Ruddock.attributes().build());
       });
       bus.addListener(Talk::packets);
+      com.huntercampaign.people.People.init(bus);
+      com.huntercampaign.foes.Foes.init(bus);
+      com.huntercampaign.places.Places.init(bus);
+      com.huntercampaign.scenes.Scenes.init(bus);
    }
 
    public static ResourceLocation id(String path) {

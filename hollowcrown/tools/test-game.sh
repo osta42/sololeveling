@@ -34,6 +34,8 @@ while :; do
   [ "${free:-99}" -ge $need ] && break
   sleep 20
 done
+# the owner plays (javaw; test games are java): no test game beside it, however long that takes (owner's rule)
+while powershell -NoProfile -c "if (Get-Process javaw -ErrorAction SilentlyContinue) {exit 0} else {exit 1}"; do sleep 30; done
 case "$*" in *Client*) powershell -NoProfile -ExecutionPolicy Bypass -File "$here/move-window.ps1" -Seconds 900 >/dev/null 2>&1 & mover=$! ;; esac
 gradle="$(ls -d "$HOME"/.gradle/wrapper/dists/gradle-9.2.1-bin/*/gradle-9.2.1/bin/gradle | head -1)"
 # a game that stands still must not hold its slot for hours, as two did on 2026-12-26: LIMIT=3h for a run that needs longer

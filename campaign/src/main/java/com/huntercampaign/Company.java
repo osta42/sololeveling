@@ -75,7 +75,7 @@ public final class Company {
    }
 
    /** Brings her near, where her hunter does not see it happen. */
-   static void fetch(ServerPlayer hunter, Tess tess) {
+   public static void fetch(ServerPlayer hunter, Tess tess) {
       if (tess.level() != hunter.level()) {
          make(hunter);
          return;
@@ -88,7 +88,7 @@ public final class Company {
    }
 
    /** Firm ground four to ten blocks off: behind the hunter's back or out of sight if there is any, else whatever is nearest. */
-   static Vec3 spot(ServerPlayer hunter) {
+   public static Vec3 spot(ServerPlayer hunter) {
       ServerLevel level = hunter.serverLevel();
       Vec3 look = Vec3.directionFromRotation(0.0F, hunter.getYHeadRot());
       Vec3 second = null;
@@ -128,7 +128,7 @@ public final class Company {
    }
 
    /** A line in passing, no window: one of a few for the occasion, never the same twice running. */
-   static void says(ServerPlayer hunter, String occasion) {
+   public static void says(ServerPlayer hunter, String occasion) {
       if (hunter == null) {
          return;
       }
@@ -165,7 +165,7 @@ public final class Company {
       }
    }
 
-   static void waits(ServerPlayer hunter, Tess tess, boolean waits) {
+   public static void waits(ServerPlayer hunter, Tess tess, boolean waits) {
       tess.waits(waits);
       Story.of(hunter).set("tess.waits", waits ? "yes" : "");
    }
@@ -209,7 +209,7 @@ public final class Company {
 
    // ---------------------------------------------------------------- her blows
 
-   static boolean boss(LivingEntity one) {
+   public static boolean boss(LivingEntity one) {
       return one.getType().is(Tags.EntityTypes.BOSSES) || one instanceof DeepBoss && !(one instanceof FloorMob);
    }
 
@@ -299,6 +299,13 @@ public final class Company {
             Ruddock.pit(hunter, hunter.position().add(Vec3.directionFromRotation(0.0F, hunter.getYRot()).scale(12.0)));
             return 1;
          }))
+         .then(net.minecraft.commands.Commands.literal("build").then(net.minecraft.commands.Commands.argument("place", string).executes(context -> {
+            var place = com.huntercampaign.places.Places.ALL.get(com.mojang.brigadier.arguments.StringArgumentType.getString(context, "place"));
+            if (place != null) {
+               place.build(context.getSource().getServer().overworld());
+            }
+            return place == null ? 0 : 1;
+         })))
          .then(net.minecraft.commands.Commands.literal("step").then(net.minecraft.commands.Commands.argument("id", string).executes(context ->
             Steps.jump(context.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(context, "id")) ? 1 : 0)))
          .then(net.minecraft.commands.Commands.literal("set").then(net.minecraft.commands.Commands.argument("name", string).then(net.minecraft.commands.Commands.argument("word", string).executes(context -> {

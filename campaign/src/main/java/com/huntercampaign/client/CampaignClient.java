@@ -14,6 +14,9 @@ public final class CampaignClient {
    static final net.minecraft.client.KeyMapping JOURNAL = new net.minecraft.client.KeyMapping("key.hunter_campaign.journal", org.lwjgl.glfw.GLFW.GLFW_KEY_HOME, "key.categories.hunter_campaign");
 
    public CampaignClient(IEventBus bus) {
+      PeopleClient.init(bus);
+      FoesClient.init(bus);
+      ScenesClient.init(bus);
       bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(TessModel.LAYER, TessModel::layer));
       bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(Campaign.TESS.get(), TessRender::new));
       bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> event.registerLayerDefinition(RuddockModel.LAYER, () -> TessModel.layer(RuddockParts.ALL)));
