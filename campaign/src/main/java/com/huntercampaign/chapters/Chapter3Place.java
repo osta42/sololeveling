@@ -14,6 +14,8 @@ import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -75,11 +77,27 @@ public final class Chapter3Place {
    }
 
    public static void build(ServerLevel level) {
+      long began = System.nanoTime();
+      if (drawn == null || drawn.level != level) {
+         // all of the land at once, so that the threads that make it work side by side and not one piece after the other
+         ChunkPos middle = new ChunkPos(origin);
+         level.getChunkSource().addRegionTicket(LAND, middle, 7, 0);
+         for (int x = (LINE - 20) >> 4; x <= 5; x++) {
+            for (int z = -5; z <= 5; z++) {
+               level.getChunk(middle.x + x, middle.z + z);
+            }
+         }
+      }
+      long land = System.nanoTime();
       Chapter3Kit kit = draw(level);
+      long paper = System.nanoTime();
       kit.place();
       Chapter3Colour.again(level);
+      com.huntercampaign.Campaign.LOG.info("[campaign] Madder: the land {} ms, the drawing {} ms, the building {} ms, {} blocks, {} cloths", (land - began) / 1000000, (paper - land) / 1000000, (System.nanoTime() - paper) / 1000000, kit.plan.size(), kit.cloths.size());
+
    }
 
+   private static final TicketType<Integer> LAND = TicketType.create("hunter_campaign_madder", Integer::compare, 600);
    private static Chapter3Kit drawn;
 
    static Chapter3Kit draw(ServerLevel level) {
@@ -156,7 +174,7 @@ public final class Chapter3Place {
                continue;
             }
             int g = this.g(x, z), raw = this.k.raw(x, z);
-            if (far(x, z) > 1.02 && Math.abs(raw - g) > 9) {
+            if (far(x, z) > 1.02 && Math.abs(raw - g) > 9 && this.steep(x, z)) {
                continue; // a steep bank of its own: it stays
             }
             for (int y = Math.min(raw, g - 2) - 1; y < g; y++) {
@@ -169,6 +187,16 @@ public final class Chapter3Place {
             }
          }
       }
+   }
+
+   /** A bank, and not one rock standing about by itself. */
+   private boolean steep(int x, int z) {
+      int many = 0;
+      for (int i = 0; i < 8; i++) {
+         int a = x + (int)Math.round(Math.cos(i * Math.PI / 4) * 7), b = z + (int)Math.round(Math.sin(i * Math.PI / 4) * 7);
+         many += Math.abs(this.k.raw(a, b) - this.g(a, b)) > 7 ? 1 : 0;
+      }
+      return many >= 3;
    }
 
    private static double brook(double z) {
@@ -251,6 +279,14 @@ public final class Chapter3Place {
                this.k.plan.remove(Chapter3Kit.key(x, g + 1, z));
             } else {
                this.k.set(x, g, z, (Math.hypot(x / 19.0, z / 13.5) < 1 ? PAVING : PATH).at(x, g, z));
+               if (x < -50 && Math.abs(z) < 3) { // the road goes up and down by steps
+                  int west = this.g(x - 1, z), east = this.g(x + 1, z);
+                  if (west == g - 1 && east >= g) {
+                     this.k.set(x, g, z, stair(Blocks.ANDESITE_STAIRS, Direction.EAST));
+                  } else if (east == g - 1 && west >= g) {
+                     this.k.set(x, g, z, stair(Blocks.ANDESITE_STAIRS, Direction.WEST));
+                  }
+               }
             }
          }
       }
@@ -284,13 +320,8 @@ public final class Chapter3Place {
       for (int y = 1; y <= 3; y++) {
          this.k.set(x, g + y, 4, Blocks.SPRUCE_FENCE);
       }
-      this.k.set(x, g + 2, 5, Blocks.RED_WOOL);
-      this.k.set(x, g + 1, 5, Blocks.RED_WALL_BANNER.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
-      this.k.set(x - 1, g + 2, 4, Blocks.RED_WALL_BANNER.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
-      this.k.set(x, g + 1, 5, Chapter3Kit.AIR);
-      this.k.set(x, g + 2, 5, Blocks.RED_CARPET.defaultBlockState());
-      this.k.plan.remove(Chapter3Kit.key(x, g + 2, 5));
-      this.k.plan.remove(Chapter3Kit.key(x, g + 1, 5));
+      // his scarf, tied to the post
+      this.cloth(Chapter3Cloth.HANG, x + 0.5, g + 3.3, 4.5, 90.0F, 0.7, 1.6, 0.0, 0.16, Chapter3Cloth.RED, Chapter3Cloth.FIXED, 0);
       // the milestone, right on the line: one half of it mossy
       int s = this.g(LINE, -5);
       this.k.set(LINE, s, -5, Blocks.ANDESITE);
@@ -314,7 +345,7 @@ public final class Chapter3Place {
       for (int row = -1; row <= 1; row += 2) {
          for (int i = 0; i < 6; i++) {
             int x = -13 + i * 5 + (i > 2 ? 1 : 0), z = row * 7;
-            this.vat(x, z, 1, n++ % 3 == 2 ? 2 : 1, Blocks.WHITE_STAINED_GLASS.defaultBlockState());
+            this.vat(x, z, 1, n % 3 == 2 ? 2 : 1, n++);
          }
       }
       // the pump, in the middle
@@ -358,23 +389,54 @@ public final class Chapter3Place {
       this.k.set(x, 4, z, Blocks.LANTERN);
    }
 
-   /** A round vat: a ring of staves, and what is in it. */
-   private void vat(int x, int z, int r, int high, BlockState in) {
+   private static final int[] DYES = {Chapter3Cloth.RED, Chapter3Cloth.BLUE, Chapter3Cloth.YELLOW, Chapter3Cloth.GREEN, Chapter3Cloth.PURPLE, Chapter3Cloth.ORANGE};
+
+   void cloth(int style, double x, double y, double z, float yaw, double wide, double long_, double drop, double thick, int dye, int zone, int glow) {
+      this.k.cloths.add(new Chapter3Cloth.Spec(style, x, y, z, yaw, wide, long_, drop, thick, dye, zone, glow));
+   }
+
+   /** A round vat: a ring of staves and a floor; the dye, the hoops and the ladle are {@link Chapter3Cloth}'s. A step behind it, some with half a lid. */
+   private void vat(int x, int z, int r, int high, int n) {
+      int out = z > 0 ? 1 : -1, dye = DYES[n % DYES.length];
       for (int a = -r - 1; a <= r + 1; a++) {
          for (int b = -r - 1; b <= r + 1; b++) {
             double d = Math.hypot(a, b);
             if (d < r + 0.5) {
-               this.k.set(x + a, 0, z + b, Blocks.WHITE_CONCRETE);
-               for (int y = 1; y < high; y++) {
+               for (int y = 0; y < high; y++) {
                   this.k.set(x + a, y, z + b, Blocks.WHITE_CONCRETE);
                }
-               this.k.set(x + a, high, z + b, in);
+               this.k.set(x + a, high, z + b, Chapter3Kit.AIR);
+               if (n % 4 == 1 && a < 1) {
+                  this.k.set(x + a, high + 1, z + b, slab(Blocks.BIRCH_SLAB, false));
+               }
             } else if (d < r + 1.45) {
                for (int y = 1; y <= high; y++) {
-                  this.k.set(x + a, y, z + b, log(Math.floorMod(a + b, 2) == 0 && y == high ? Blocks.BONE_BLOCK : Blocks.STRIPPED_BIRCH_LOG, Direction.Axis.Y));
+                  this.k.set(x + a, y, z + b, log(Blocks.BIRCH_WOOD, Direction.Axis.Y));
                }
             }
          }
+      }
+      if (n % 4 == 1) { // the lid's grip
+         this.k.set(x, high + 2, z, Blocks.BIRCH_BUTTON.defaultBlockState().setValue(net.minecraft.world.level.block.ButtonBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
+      }
+      Direction to = out > 0 ? Direction.NORTH : Direction.SOUTH;
+      for (int y = 1; y <= high; y++) { // steps, from outside the square
+         for (int a = 0; a <= 1; a++) {
+            this.k.set(x + a, y, z + out * (r + 1 + high - y + 1), stair(Blocks.BIRCH_STAIRS, to));
+            for (int h = 1; h < y; h++) {
+               this.k.set(x + a, h, z + out * (r + 1 + high - y + 1), PLANK);
+            }
+         }
+      }
+      if (n % 3 == 1) { // jars of what goes in
+         this.k.soft(x - 2, 1, z + out * 2, Blocks.DECORATED_POT.defaultBlockState());
+      } else if (n % 3 == 0) {
+         this.k.soft(x + 2, 1, z + out * 2, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+      }
+      this.cloth(Chapter3Cloth.VAT, x + 0.5, 1.0, z + 0.5, 0.0F, r + 0.5, r + 1.45, high, 0.0, dye, Chapter3Cloth.TOWN, 0);
+      for (int i = 0; i < 2; i++) {
+         double a = chance(n, 33, i) * 5 - 2.5;
+         this.cloth(Chapter3Cloth.SPILL, x + 0.5 + a, 1.0, z + 0.5 - out * (2.9 + 0.5 * chance(n, 34, i)), 0.0F, 0.5 + 0.7 * chance(n, 35, i), 0.35 + 0.4 * chance(n, 36, i), 0.0, 0.0, dye, Chapter3Cloth.TOWN, 0);
       }
    }
 
@@ -543,7 +605,7 @@ public final class Chapter3Place {
       this.at(t, 0, 1, 0, Blocks.WHITE_CARPET.defaultBlockState());
       if (who.equals("corwen")) {
          this.at(t, w - 1, 1, 0, Blocks.LOOM.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, t.side().getOpposite()));
-         this.at(t, w - 1, 1, 1, Blocks.WHITE_WOOL.defaultBlockState());
+         this.at(t, w - 1, 1, 1, Blocks.LOOM.defaultBlockState());
          this.at(t, w - 1, 2, 1, Blocks.WHITE_CARPET.defaultBlockState());
          this.k.spot("corwen", t.x(w - 2, 0) + 0.5, 1, t.z(w - 2, 0) + 0.5, t.side().toYRot());
       }
@@ -688,34 +750,26 @@ public final class Chapter3Place {
       // the cloths: from every beam, along the long sides and through the middle
       for (int floor = 0; floor <= 2; floor++) {
          int top = floor == 2 ? high : (floor + 1) * step;
-         for (int u = -w + 1; u <= w - 1; u++) {
-            if (u == 0 || Math.floorMod(u, 4) == 3) {
-               continue;
-            }
+         for (int c = -2; c <= 1; c++) {
+            int a = Math.max(c * 4, -w + 1) + (c == 0 ? 1 : 0), b = Math.min(c * 4 + 2, w - 1);
+            double u = (a + b) / 2.0, wide = b - a + 0.8;
             for (int v : new int[] {-d, d}) {
-               int cell = Math.floorDiv(u, 4), long_ = 1 + (int)(chance(x + cell, floor * 3 + 40, z + v) * 3.4);
-               boolean up = floor > 0 || v < 0;
-               for (int y = top - 1; up && y >= top - long_; y--) {
-                  this.cloth(t, u, y, v);
+               if (floor > 0 || v < 0) {
+                  this.drape(t, u, v, top, true, wide, 1.5 + chance(x + c, floor * 3 + 40, z + v) * 2.6, floor == 0 ? top - 1 : 0, 0.05, x + c * 3 + floor + v);
                }
             }
-            if (floor == 2 && Math.floorMod(u, 4) != 2) {
-               for (int y = top; y >= top - 2; y--) {
-                  this.cloth(t, u, y, 0);
-               }
+            if (floor == 2) {
+               this.drape(t, u, 0, top + 0.95, true, wide, 1.2 + 0.6 * chance(x + c, 48, z), 0, 0.05, x + c * 5 + 7);
             }
          }
          // through the room, from beam to beam, in folds to walk between
          for (int u : new int[] {3, 5}) {
-            for (int v = -d + 2; v <= d - 2; v++) {
-               for (int y = top - 1; floor < 2 && y >= top - 2 - (u == 5 ? 1 : 0); y--) {
-                  if (Math.floorMod(v + u, 4) != 0) {
-                     this.cloth(t, u, y, v);
-                  }
-               }
+            for (int c = -1; c <= 1 && floor < 2; c++) {
+               this.drape(t, u, c * 1.9, top + 0.5, false, 1.6, 2.4 + 1.3 * chance(x + u, floor + 50, z + c), top + 0.5 - (floor == 0 ? 1 : step + 1), 0.05, x + u * 3 + c + floor * 7);
             }
          }
       }
+      this.cloth(Chapter3Cloth.ROPE, x + 0.5, high + 0.97, z + 0.5, (float)Math.toDegrees(Math.atan2(t.side().getStepZ(), t.side().getStepX())), 2 * w - 1, 1.0, 0.0, 0.0, 0, Chapter3Cloth.FIXED, 0);
       for (int floor = 0; floor <= 1; floor++) {
          this.at(t, 1, (floor + 1) * step - 1, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
          this.at(t, 1, (floor + 1) * step, 0, log(TIMBER, front.getAxis()));
@@ -729,31 +783,39 @@ public final class Chapter3Place {
       this.k.spot("loft." + n + ".up", t.x(1, 1) + 0.5, 2 * step + 1, t.z(1, 1) + 0.5, front.toYRot());
    }
 
-   private void cloth(Turn t, int u, int y, int v) {
-      BlockState old = this.k.get(t.x(u, v), y, t.z(u, v));
-      if (old == null || old.isAir()) {
-         this.at(t, u, y, v, Blocks.WHITE_WOOL.defaultBlockState());
-      }
+   private static final int[] CLOTHES = {Chapter3Cloth.RED, Chapter3Cloth.BLUE, Chapter3Cloth.YELLOW, Chapter3Cloth.PURPLE, Chapter3Cloth.GREEN, Chapter3Cloth.ORANGE, Chapter3Cloth.SKY, Chapter3Cloth.PINK, Chapter3Cloth.TEAL, Chapter3Cloth.CRIMSON, Chapter3Cloth.LIME, Chapter3Cloth.MAGENTA};
+
+   /** One cloth of the town from there down, along a house's front or across it. */
+   private void drape(Turn t, double u, double v, double y, boolean along, double wide, double long_, double drop, double thick, int n) {
+      Direction to = along ? t.side() : t.front;
+      double x = t.x + 0.5 + t.side().getStepX() * u + t.front.getStepX() * v, z = t.z + 0.5 + t.side().getStepZ() * u + t.front.getStepZ() * v;
+      this.cloth(Chapter3Cloth.HANG, x, y, z, (float)Math.toDegrees(Math.atan2(to.getStepZ(), to.getStepX())), wide, Math.min(long_, drop > 0 ? drop - 0.3 : 9), drop, thick, CLOTHES[Math.floorMod(n, CLOTHES.length)], Chapter3Cloth.TOWN, 0);
    }
 
    // ---------------------------------------------------------------- washing over the lanes, and what grows
 
    private void washing() {
       for (int[] l : new int[][] {{-22, -14, -6, -14, 5}, {-9, 16, 8, 16, 5}, {5, 33, 14, 33, 4}, {-19, 3, -19, -4, 6}, {12, -13, 12, -20, 5}, {19, 4, 19, 12, 6}, {20, -12, 27, -18, 5}, {-46, -5, -46, 5, 6}, {-29, 23, -22, 23, 5}, {-5, 40, 9, 40, 5}, {38, 6, 46, 6, 4}}) {
-         int n = Math.max(Math.abs(l[2] - l[0]), Math.abs(l[3] - l[1]));
+         int n = Math.max(Math.abs(l[2] - l[0]), Math.abs(l[3] - l[1])), parts = n > 11 ? 2 : 1;
          for (int i = 0; i <= n; i++) {
-            int x = Math.round(l[0] + (l[2] - l[0]) * i / (float)n), z = Math.round(l[1] + (l[3] - l[1]) * i / (float)n);
-            if (i == 0 || i == n) {
-               for (int y = 1; y <= l[4]; y++) {
-                  this.k.soft(x, y, z, Blocks.BIRCH_FENCE.defaultBlockState());
-               }
-               continue;
+            this.k.under.add(Chapter3Kit.key(Math.round(l[0] + (l[2] - l[0]) * i / (float)n), 0, Math.round(l[1] + (l[3] - l[1]) * i / (float)n)));
+         }
+         for (int i = 0; i <= parts; i++) {
+            for (int y = 1; y <= l[4]; y++) {
+               this.k.soft(l[0] + (l[2] - l[0]) * i / parts, y, l[1] + (l[3] - l[1]) * i / parts, Blocks.BIRCH_FENCE.defaultBlockState());
             }
-            this.k.soft(x, l[4], z, Blocks.BIRCH_FENCE.defaultBlockState());
-            int long_ = l[4] - 3 + (chance(x / 3, 20, z / 3) < 0.4 ? 0 : 1);
-            boolean lane = street(x, z) > 0;
-            for (int y = l[4] - 1; i % 4 != 0 && y >= Math.max(lane ? 3 : 2, l[4] - long_); y--) {
-               this.k.soft(x, y, z, Blocks.WHITE_WOOL.defaultBlockState());
+         }
+         for (int i = 0; i < parts; i++) {
+            double x0 = l[0] + (l[2] - l[0]) * i / parts + 0.5, z0 = l[1] + (l[3] - l[1]) * i / parts + 0.5, x1 = l[0] + (l[2] - l[0]) * (i + 1) / parts + 0.5, z1 = l[1] + (l[3] - l[1]) * (i + 1) / parts + 0.5;
+            double long_ = Math.hypot(x1 - x0, z1 - z0), high = l[4] + 0.82, sag = long_ * 0.035;
+            float yaw = (float)Math.toDegrees(Math.atan2(z1 - z0, x1 - x0));
+            this.cloth(Chapter3Cloth.ROPE, (x0 + x1) / 2, high, (z0 + z1) / 2, yaw, long_, 1.0, sag, 0.0, 0, Chapter3Cloth.FIXED, 0);
+            int many = (int)(long_ / 2.1);
+            for (int c = 0; c < many; c++) {
+               int at = l[0] * 7 + l[1] * 3 + i * 5 + c;
+               double s = (c + 0.5) / many, x = x0 + (x1 - x0) * s, z = z0 + (z1 - z0) * s, y = high - 4 * sag * s * (1 - s), over = y - 1;
+               boolean lane = street(x, z) > 0;
+               this.cloth(Chapter3Cloth.HANG, x, y, z, yaw, 1.15 + 0.6 * chance(at, 21, c), Math.min(1.5 + 1.9 * chance(at, 20, c), over - (lane ? 2.1 : 0.6)), over, 0.045, CLOTHES[Math.floorMod(at, CLOTHES.length)], Chapter3Cloth.TOWN, 0);
             }
          }
       }
@@ -762,6 +824,9 @@ public final class Chapter3Place {
    private boolean bare(int x, int z, int r) {
       for (int a = -r; a <= r; a++) {
          for (int b = -r; b <= r; b++) {
+            if (this.k.under.contains(Chapter3Kit.key(x + a, 0, z + b))) {
+               return false;
+            }
             int g = this.g(x + a, z + b);
             BlockState s = this.k.get(x + a, g, z + b);
             if (s == null || !(s.is(Blocks.WHITE_CONCRETE_POWDER) || s.is(Blocks.LIGHT_GRAY_CONCRETE_POWDER) || s.is(Blocks.CLAY)) || !this.k.free(x + a, g + 1, z + b) || !this.k.free(x + a, g + 3, z + b) || Math.abs(g - this.g(x, z)) > 1) {
@@ -858,8 +923,7 @@ public final class Chapter3Place {
          this.k.set(x, 2, z - 1, Blocks.CAULDRON);
       }
       for (int x = 24; x <= 32; x += 2) {
-         this.k.set(x, 4, 5, Blocks.WHITE_WOOL);
-         this.k.set(x, 3, 5, Blocks.WHITE_WOOL);
+         this.cloth(Chapter3Cloth.HANG, x + 0.5, 4.9, 5.5, 0.0F, 1.5, 1.8 + 0.4 * (x % 4), 3.9, 0.05, CLOTHES[x % CLOTHES.length], Chapter3Cloth.TOWN, 0);
       }
       this.k.set(23, 1, 5, Blocks.BARREL);
       this.k.set(23, 1, 4, Blocks.BARREL);
@@ -940,10 +1004,12 @@ public final class Chapter3Place {
       return r <= b && r <= y ? 0 : b <= y ? 1 : 2;
    }
 
-   private static final Block[][] CLOTHS = {{Blocks.RED_WOOL, Blocks.ORANGE_WOOL, Blocks.PINK_WOOL, Blocks.RED_WOOL, Blocks.MAGENTA_WOOL}, {Blocks.BLUE_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.CYAN_WOOL, Blocks.PURPLE_WOOL, Blocks.BLUE_WOOL}, {Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.ORANGE_WOOL, Blocks.GREEN_WOOL, Blocks.YELLOW_WOOL}};
+   private static final int[][] CLOTHS = {{Chapter3Cloth.RED, Chapter3Cloth.ORANGE, Chapter3Cloth.PINK, Chapter3Cloth.CRIMSON, Chapter3Cloth.MAGENTA}, {Chapter3Cloth.BLUE, Chapter3Cloth.SKY, Chapter3Cloth.TEAL, Chapter3Cloth.PURPLE, Chapter3Cloth.BLUE}, {Chapter3Cloth.YELLOW, Chapter3Cloth.LIME, Chapter3Cloth.ORANGE, Chapter3Cloth.GREEN, Chapter3Cloth.YELLOW}};
 
-   private static BlockState dyed(int x, int z, int n) {
-      return CLOTHS[zone(x, z)][(int)(chance(n, 90, zone(x, z)) * 5)].defaultBlockState();
+   /** One of the cellar's, dyed in the vat nearest to it; no two neighbours alike. */
+   private void hung(int style, double x, double y, double z, float yaw, double wide, double long_, double drop, double thick, int n) {
+      int zone = zone((int)Math.floor(x), (int)Math.floor(z));
+      this.cloth(style, x, y, z, yaw, wide, long_, drop, thick, CLOTHS[zone][Math.floorMod(n, 5)], zone, 14);
    }
 
    private void cellar() {
@@ -982,40 +1048,39 @@ public final class Chapter3Place {
          for (int z = -CW + 1; z <= CW - 1; z++) { // the beam the cloths hang from
             this.k.set(x, CF + 9, z, this.k.free(x, CF + 9, z) ? log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Z) : this.k.get(x, CF + 9, z));
          }
-         for (int z : new int[] {-8, -3, 3, 8}) {
+         for (int z : new int[] {-10, -6, -2, 2, 6, 10}) {
             this.k.set(x, CF + 8, z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
          }
       }
-      // cloths from the beams, high enough to fight under
+      // over the beams, short in the middle and long to the sides, so that one looks down the room as through curtains
       int n = 0;
       for (int x = x0 + 3; x <= x1 - 3; x += 6) {
-         for (int[] span : new int[][] {{-9, -5}, {-1, 1}, {5, 9}}) {
-            n++;
-            int long_ = 2 + (int)(chance(n, 91, 0) * 2.4);
-            for (int z = span[0]; z <= span[1]; z++) {
-               for (int y = CF + 8; y >= CF + 9 - long_; y--) {
-                  this.k.soft(x, y, z, dyed(x, z, n));
-               }
-            }
+         for (int i = -2; i <= 2; i++) {
+            double long_ = new double[] {2.0, 3.0, 4.6}[Math.abs(i)] + 0.5 * chance(x, 91, i), at = Math.signum(i) * (Math.abs(i) == 2 ? 7.9 : 4.1);
+            this.hung(Chapter3Cloth.HANG, x + 0.5, CF + 10, 0.5 + at, 90.0F, i == 0 ? 2.9 : Math.abs(i) == 1 ? 2.5 : 3.1, long_, i == 0 && x >= x1 - 6 ? 0.0 : 9.0, 0.54, n++);
+         }
+         n++;
+      }
+      // and slung from beam to beam, close under the vault
+      for (int x = x0 + 6; x <= x1 - 6; x += 6) {
+         for (int i = -1; i <= 1; i++) {
+            this.hung(Chapter3Cloth.SWAG, x + 0.5, CF + (i == 0 ? 11.1 : 10.7), 0.5 + i * 3.9, 90.0F, 3.4, 5.4, i == 0 ? 1.3 : 1.0, 0.0, x / 6 + i * 2 + 3);
          }
       }
-      // drapes down the long walls, between the ribs
-      for (int x = x0 + 4; x <= x1 - 4; x++) {
-         int cell = Math.floorDiv(x - x0 - 3, 6), at = Math.floorMod(x - x0 - 3, 6);
-         if (at == 0) {
-            continue;
-         }
+      // down the long walls between the ribs, and beside the one on the end wall that is none
+      for (int x = x0 + 4; x <= x1 - 4; x += 6) {
          for (int s = -1; s <= 1; s += 2) {
-            int i = 100 + cell * 2 + (s > 0 ? 1 : 0);
-            for (int y = CF + 2 + (at == 1 || at == 5 ? 1 : 0); y <= CF + 6; y++) {
-               boolean band = y == CF + 3;
-               this.k.set(x, y, s * (CW + 1), dyed(x, s * CW, band ? i + 40 : i));
+            for (int i = 0; i < 2; i++) {
+               this.hung(Chapter3Cloth.HANG, x + 1.25 + i * 2.5, CF + 7.6, s < 0 ? -10.84 : 11.84, s < 0 ? 0.0F : 180.0F, 2.3, 4.5 + 0.9 * chance(x, 92, s + i), 0.0, 0.0, x / 6 * 2 + i + (s > 0 ? 3 : 0));
             }
          }
       }
-      this.great(RED, Blocks.RED_CONCRETE, Blocks.RED_STAINED_GLASS);
-      this.great(BLUE, Blocks.BLUE_CONCRETE, Blocks.BLUE_STAINED_GLASS);
-      this.great(YELLOW, Blocks.YELLOW_CONCRETE, Blocks.YELLOW_STAINED_GLASS);
+      for (int i : new int[] {-8, -5, 5, 8}) {
+         this.hung(Chapter3Cloth.HANG, x1 + 0.84, CF + (Math.abs(i) == 8 ? 8.4 : 9.6), 0.5 + i, 90.0F, 2.5, Math.abs(i) == 8 ? 5.2 : 6.4, 0.0, 0.0, i + 9);
+      }
+      this.great(RED, Blocks.RED_CONCRETE, 0, Chapter3Cloth.RED);
+      this.great(BLUE, Blocks.BLUE_CONCRETE, 1, Chapter3Cloth.BLUE);
+      this.great(YELLOW, Blocks.YELLOW_CONCRETE, 2, Chapter3Cloth.YELLOW);
       // the white vat, let into the floor in the middle
       for (int a = -4; a <= 4; a++) {
          for (int b = -4; b <= 4; b++) {
@@ -1046,6 +1111,7 @@ public final class Chapter3Place {
       for (int x = x0 + 1; x <= x1; x += 4) {
          for (int z = -9; z <= 9; z += 3) {
             this.k.soft(x, CF + 4, z, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15));
+            this.k.soft(x + 2, CF + 7, z, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15));
          }
       }
       // the way in: the blue door
@@ -1060,7 +1126,7 @@ public final class Chapter3Place {
       for (int z = 4; z <= 5; z++) {
          this.k.set(x0 - 2, CF, z, Blocks.BRICKS);
          this.k.set(x0 - 1, CF, z, Blocks.BRICKS);
-         this.k.set(x0 - 1, CF + 3, z, Blocks.BLUE_WOOL);
+         this.k.set(x0 - 1, CF + 3, z, Blocks.BLUE_CONCRETE);
          BlockState door = Blocks.WARPED_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST).setValue(DoorBlock.HINGE, z == 4 ? net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT : net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT);
          this.k.set(x0 - 1, CF + 1, z, door);
          this.k.set(x0 - 1, CF + 2, z, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
@@ -1082,7 +1148,14 @@ public final class Chapter3Place {
       this.k.set(RED[0] - 2, CF + 1, RED[1] + 4, log(Blocks.DARK_OAK_LOG, Direction.Axis.Y));
    }
 
-   private void great(int[] at, Block deep, Block top) {
+   private void great(int[] at, Block deep, int zone, int dye) {
+      this.cloth(Chapter3Cloth.VAT, at[0] + 0.5, CF + 1, at[1] + 0.5, 0.0F, 3.4, 4.35, 1.5, 0.0, dye, zone, 15);
+      for (int i = 0; i < 5; i++) {
+         double a = chance(zone, 37, i) * 6.3, r = 4.9 + 1.2 * chance(zone, 38, i);
+         if (Math.abs(at[1] + Math.sin(a) * r) < CW - 0.6) {
+            this.cloth(Chapter3Cloth.SPILL, at[0] + 0.5 + Math.cos(a) * r, CF + 1, at[1] + 0.5 + Math.sin(a) * r, 0.0F, 0.6 + 0.8 * chance(zone, 39, i), 0.5 + 0.5 * chance(zone, 40, i), 0.0, 0.0, dye, zone, 10);
+         }
+      }
       for (int a = -5; a <= 5; a++) {
          for (int b = -5; b <= 5; b++) {
             double r = Math.hypot(a, b);
@@ -1092,7 +1165,7 @@ public final class Chapter3Place {
             }
             if (r < 3.4) {
                this.k.set(x, CF, z, deep);
-               this.k.set(x, CF + 1, z, top);
+               this.k.set(x, CF + 1, z, deep);
             } else if (r < 4.35) {
                boolean hoop = Math.floorMod((int)Math.round(Math.toDegrees(Math.atan2(b, a)) / 30.0), 3) == 0;
                this.k.set(x, CF + 1, z, hoop ? log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y) : log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));

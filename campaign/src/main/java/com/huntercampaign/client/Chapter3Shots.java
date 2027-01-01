@@ -90,8 +90,9 @@ final class Chapter3Shots {
       }
       int still = Chapter3Pictures.VIEWS.get(n).still();
       if (this.t > still) {
-         boolean all = mc.levelRenderer.countRenderedSections() > 5 && mc.levelRenderer.hasRenderedAllSections();
-         if (all || ++this.drawn > 200) {
+         boolean far = mc.level.getChunkSource().getLoadedChunksCount() >= 480;
+         boolean all = far && mc.levelRenderer.countRenderedSections() > 5 && mc.levelRenderer.hasRenderedAllSections();
+         if (all || ++this.drawn > (far ? 200 : 2400)) {
             String name = "madder-" + Chapter3Pictures.VIEWS.get(n).name() + ".png";
             Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), said -> Campaign.LOG.info("[madder shots] {}", name));
             this.t = 0;

@@ -64,6 +64,7 @@ final class Chapter3Colour {
       ALIVE.put(Blocks.ANDESITE, Blocks.COBBLESTONE);
       ALIVE.put(Blocks.POLISHED_ANDESITE, Blocks.MUD_BRICKS);
       ALIVE.put(Blocks.STRIPPED_BIRCH_LOG, Blocks.DARK_OAK_LOG);
+      ALIVE.put(Blocks.BIRCH_WOOD, Blocks.STRIPPED_SPRUCE_WOOD);
       ALIVE.put(Blocks.BIRCH_PLANKS, Blocks.SPRUCE_PLANKS);
       ALIVE.put(Blocks.BIRCH_STAIRS, Blocks.SPRUCE_STAIRS);
       ALIVE.put(Blocks.BIRCH_SLAB, Blocks.SPRUCE_SLAB);
@@ -120,6 +121,32 @@ final class Chapter3Colour {
 
    private static final List<Wave> WAVES = new ArrayList<>();
 
+   /** The same change as the cloths see it: each of them asks whether it has come as far as them. */
+   private record Tide(boolean before, boolean white, Vec3 from, long since, double speed) {
+   }
+
+   /** The cellar's three vats and the town; null: as it was built. */
+   private static final Tide[] TIDES = new Tide[4];
+
+   static boolean white(ServerLevel level, int zone, Vec3 at) {
+      Tide one = TIDES[zone];
+      if (one == null) {
+         return zone == Chapter3Cloth.TOWN && !Chapter3Ground.of(level).coloured;
+      }
+      return one.speed <= 0.0 || at.distanceTo(one.from) <= (level.getGameTime() - one.since) * one.speed ? one.white : one.before;
+   }
+
+   private static void tide(ServerLevel level, int zone, boolean white, Vec3 from, double speed) {
+      boolean before = TIDES[zone] == null ? zone == Chapter3Cloth.TOWN : TIDES[zone].white;
+      TIDES[zone] = new Tide(before, white, from, level.getGameTime(), speed);
+   }
+
+   static void forget() {
+      WAVES.clear();
+      Arrays.fill(TIDES, null);
+   }
+
+
    private Chapter3Colour() {
    }
 
@@ -161,10 +188,6 @@ final class Chapter3Colour {
          Block b = DYED[Math.floorMod((int)(Chapter3Kit.chance(cloth, 3, 9) * 997), DYED.length)];
          return s.is(Blocks.WHITE_WOOL) ? b.defaultBlockState() : Blocks.RED_CARPET.defaultBlockState();
       }
-      if (s.is(Blocks.WHITE_STAINED_GLASS)) { // the vats in the square: each its own dye
-         int vat = Math.floorMod(Math.floorDiv(p.getX() + 16, 5) + (p.getZ() > 0 ? 1 : 0), 3);
-         return (vat == 0 ? Blocks.RED_STAINED_GLASS : vat == 1 ? Blocks.BLUE_STAINED_GLASS : Blocks.YELLOW_STAINED_GLASS).defaultBlockState();
-      }
       Block to = ALIVE.get(s.getBlock());
       if (to == null) {
          return null;
@@ -178,6 +201,11 @@ final class Chapter3Colour {
 
    /** The cellar, or the part of it that belongs to one vat (-1: all): drained or whole. speed 0: at once. */
    static void cellar(ServerLevel level, int zone, boolean drained, Vec3 from, double speed) {
+      for (int i = 0; i < 3; i++) {
+         if (zone < 0 || zone == i) {
+            tide(level, i, drained, from, speed);
+         }
+      }
       Chapter3Kit plan = Chapter3Place.draw(level);
       List<BlockPos> at = new ArrayList<>();
       List<BlockState> to = new ArrayList<>();
@@ -194,6 +222,7 @@ final class Chapter3Colour {
 
    /** The whole town gets its colours back, for good. */
    static void town(ServerLevel level, Vec3 from, double speed) {
+      tide(level, Chapter3Cloth.TOWN, false, from, speed);
       Chapter3Ground.of(level).coloured = true;
       Chapter3Ground.of(level).setDirty();
       Chapter3Kit plan = Chapter3Place.draw(level);
@@ -225,7 +254,7 @@ final class Chapter3Colour {
 
    /** After building anew: as far along as the world already was. */
    static void again(ServerLevel level) {
-      WAVES.clear();
+      forget();
       Chapter3Ground land = Chapter3Ground.of(level);
       if (land.coloured) {
          town(level, Vec3.ZERO, 0.0);

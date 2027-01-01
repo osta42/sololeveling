@@ -729,7 +729,7 @@ final class Chapter3Scenes {
 
    // ---------------------------------------------------------------- 11. red
 
-   private static final Block[] SIX = {Blocks.RED_WOOL, Blocks.BLUE_WOOL, Blocks.YELLOW_WOOL, Blocks.GREEN_WOOL, Blocks.ORANGE_WOOL, Blocks.PURPLE_WOOL};
+   private static final int[] SIX = {Chapter3Cloth.RED, Chapter3Cloth.BLUE, Chapter3Cloth.YELLOW, Chapter3Cloth.GREEN, Chapter3Cloth.ORANGE, Chapter3Cloth.PURPLE};
 
    /** Six long cloths on a line in Threescore's square, wherever a stretch of it is free. Once; they stay. */
    static boolean hang(ServerLevel level) {
@@ -744,23 +744,19 @@ final class Chapter3Scenes {
             int side = turn / 2 % 2 == 0 ? far : -far, off = turn >= 4 ? 5 : -5;
             BlockPos from = middle.offset(alongX ? off - 7 : side, 0, alongX ? side : off - 7);
             if (free(level, from, alongX)) {
-               for (int i = 0; i <= 13; i++) {
+               for (int i = 0; i <= 13; i += 13) {
                   BlockPos p = alongX ? from.east(i) : from.south(i);
-                  if (i == 0 || i == 13) {
                      for (int y = 0; y < 5; y++) {
                         level.setBlock(p.above(y), Blocks.SPRUCE_FENCE.defaultBlockState(), 3);
                      }
-                  } else {
-                     level.setBlock(p.above(4), Blocks.SPRUCE_FENCE.defaultBlockState(), 3);
-                     if (i % 2 == 1) {
-                        level.setBlock(p.above(3), SIX[i / 2].defaultBlockState(), 3);
-                        level.setBlock(p.above(2), SIX[i / 2].defaultBlockState(), 3);
-                     }
-                  }
                }
-               for (int i = 1; i <= 12; i++) {
-                  BlockPos p = (alongX ? from.east(i) : from.south(i)).above(4);
-                  level.setBlock(p, Block.updateFromNeighbourShapes(level.getBlockState(p), level, p), 3);
+               Vec3 o = Vec3.atLowerCornerOf(from);
+               float yaw = alongX ? 0.0F : 90.0F;
+               double high = 4.85, sag = 0.35;
+               Chapter3Cloth.make(level, new Chapter3Cloth.Spec(Chapter3Cloth.ROPE, alongX ? 7.0 : 0.5, high, alongX ? 0.5 : 7.0, yaw, 13.0, 1.0, sag, 0.0, 0, Chapter3Cloth.AWAY, 0), o, 0);
+               for (int i = 0; i < 6; i++) {
+                  double at = 1.45 + i * 2.02, t = at / 13.0, along = 0.5 + at;
+                  Chapter3Cloth.make(level, new Chapter3Cloth.Spec(Chapter3Cloth.HANG, alongX ? along : 0.5, high - 4 * sag * t * (1 - t), alongX ? 0.5 : along, yaw, 1.6, 2.2 + i % 3 * 0.3, 0.0, 0.05, SIX[i], Chapter3Cloth.AWAY, 0), o, 0);
                }
                Chapter3Ground.of(level).cloths = true;
                Chapter3Ground.of(level).setDirty();

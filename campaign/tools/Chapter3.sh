@@ -4,9 +4,9 @@
 cd "$(dirname "$0")/../.." || exit 1
 main=campaign/src/main/java/com/huntercampaign; tex=campaign/src/main/resources/assets/hunter_campaign/textures/entity
 mkdir -p campaign/build/skin3 $tex/folk $tex/c3
-javac -nowarn -d campaign/build/skin3 $main/client/{TessParts,FolkParts,FolkPose}.java $main/client/Chapter3Parts.java $main/people/{Look,Stance}.java $main/chapters/Chapter3Looks.java campaign/tools/{TessSkin,FolkSkin,FolkView,Chapter3Skin,Chapter3Moths}.java || exit 1
+javac -nowarn -d campaign/build/skin3 $main/client/{TessParts,FolkParts,FolkPose}.java $main/client/Chapter3Parts.java $main/people/{Look,Stance}.java $main/chapters/Chapter3Looks.java campaign/tools/{TessSkin,FolkSkin,FolkView,Chapter3Skin,Chapter3Moths,Chapter3Weaves}.java || exit 1
 case "$1" in
   view) java -cp campaign/build/skin3 Chapter3Skin "$@" ;;
   moth) java -cp campaign/build/skin3 Chapter3Moths view "$2" "$3" ;;
-  *) java -cp campaign/build/skin3 Chapter3Skin $tex/folk $tex/c3 && java -cp campaign/build/skin3 Chapter3Moths $tex/c3 ;;
+  *) java -cp campaign/build/skin3 Chapter3Skin $tex/folk $tex/c3 && java -cp campaign/build/skin3 Chapter3Moths $tex/c3 && java -cp campaign/build/skin3 Chapter3Weaves $tex/c3 ;;
 esac

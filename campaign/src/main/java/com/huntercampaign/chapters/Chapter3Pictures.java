@@ -164,7 +164,7 @@ public final class Chapter3Pictures {
       });
       view("stair", 19, -8, 4.5, 30, -18, 4.5, 9000, 40, level -> {
       });
-      view("cellar", 35, f + 2.4, 2, 66, f + 2.4, -1, 9000, 60, level -> {
+      view("cellar", 34.2, f + 3.4, 1.5, 66, f + 4.2, 0, 9000, 60, level -> {
          clear(level);
          jars(level);
          motley(level, 69.35, Chapter3Place.CF + 4.2, 0.5, Chapter3Parts.CLOTH, 0, -90);

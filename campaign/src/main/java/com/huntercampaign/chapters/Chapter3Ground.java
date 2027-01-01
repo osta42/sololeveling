@@ -18,6 +18,8 @@ final class Chapter3Ground extends SavedData {
    boolean coloured, cloths, scarf;
    /** The drain in the cellar: 0 under its cloth, 1 open and running, 2 plugged. */
    int drain;
+   /** Goes up with every building: what hangs from an older one takes itself away. */
+   int stamp;
 
    static Chapter3Ground of(ServerLevel level) {
       return level.getServer().overworld().getDataStorage().computeIfAbsent(FACTORY, "hunter_campaign_madder");
@@ -51,6 +53,7 @@ final class Chapter3Ground extends SavedData {
       g.middle = tag.getLong("middle");
       g.coloured = tag.getBoolean("coloured");
       g.drain = tag.getInt("drain");
+      g.stamp = tag.getInt("stamp");
       g.cloths = tag.getBoolean("cloths");
       g.scarf = tag.getBoolean("scarf");
       return g;
@@ -68,6 +71,7 @@ final class Chapter3Ground extends SavedData {
       tag.putLong("middle", this.middle);
       tag.putBoolean("coloured", this.coloured);
       tag.putInt("drain", this.drain);
+      tag.putInt("stamp", this.stamp);
       tag.putBoolean("cloths", this.cloths);
       tag.putBoolean("scarf", this.scarf);
       return tag;

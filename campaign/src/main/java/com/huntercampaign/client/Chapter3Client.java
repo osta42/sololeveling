@@ -17,6 +17,7 @@ final class Chapter3Client {
          event.registerEntityRenderer(Chapter3.BOLT_EATER.get(), context -> new Chapter3MothRender<>(context, 0.9F, "bolt_eater"));
          event.registerEntityRenderer(Chapter3.MOTLEY.get(), context -> new Chapter3MothRender<>(context, 1.6F, "motley", "motley_red", "motley_yellow", "motley_blue", "motley_clear"));
          event.registerEntityRenderer(Chapter3.HESPER.get(), PeopleRender::new);
+         event.registerEntityRenderer(Chapter3.CLOTH.get(), Chapter3ClothRender::new);
          event.registerEntityRenderer(Chapter3.THING.get(), Chapter3ThingRender::new);
       });
       NeoForge.EVENT_BUS.addListener(Chapter3Dyed::tick);
