@@ -61,6 +61,16 @@ public final class Town {
       return 9 + (has(level, HOMES) ? 3 : 0) + (has(level, SMITHY) ? 1 : 0);
    }
 
+   /** The long table in the square, and everything else as it stands. */
+   public static void table(ServerLevel level) {
+      TownGround land = TownGround.of(level);
+      if (land != null) {
+         Set<String> with = new java.util.HashSet<>(land.parts);
+         with.add(TABLE);
+         become(level, with);
+      }
+   }
+
    static void become(ServerLevel level, Set<String> parts) {
       TownGround land = TownGround.of(level);
       if (land.middle == Long.MIN_VALUE || land.parts.equals(parts)) {

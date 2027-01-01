@@ -14,7 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Doors into what is not ours and not open: Hollow Crown, which the campaign does not compile against, and a few things of the stage and the town. */
+/** Doors into what is not ours and not open: Hollow Crown, which the campaign does not compile against. */
 final class EndingBridge {
    private static final Set<String> SHUT = new HashSet<>();
 
@@ -79,12 +79,12 @@ final class EndingBridge {
    // ---------------------------------------------------------------- the stage's own
 
    static Entity thing(Level level, String what, ItemStack item, String label, int how) {
-      return (Entity)call(Thing.class.getName(), "of", null, new Class<?>[] {Level.class, String.class, ItemStack.class, String.class, int.class}, level, what, item, label, how);
+      return Thing.of(level, what, item, label, how);
    }
 
    /** Tess's cart, standing: using it is "use cart". */
    static Entity cart(Level level) {
-      Entity cart = (Entity)call(Wagon.class.getName(), "of", null, new Class<?>[] {Level.class, int.class, int.class}, level, Wagon.CART, 1);
+      Entity cart = Wagon.of(level, Wagon.CART, 1);
       if (cart != null) {
          cart.getPersistentData().putString("campaign.who", "cart");
       }
@@ -97,24 +97,16 @@ final class EndingBridge {
 
    /** The town's musicians, one tick. */
    static void tune(Play p) {
-      call("com.huntercampaign.scenes.Tune", "play", null, new Class<?>[] {Play.class}, p);
+      com.huntercampaign.scenes.Tune.play(p);
    }
 
    /** The long table in the square, and everything else as it stands. */
-   @SuppressWarnings("unchecked")
    static void table(ServerLevel level) {
-      String town = "com.huntercampaign.places.Town";
-      Object land = call("com.huntercampaign.places.TownGround", "of", null, new Class<?>[] {ServerLevel.class}, level), table = field(town, "TABLE", null);
-      if (land != null && table != null && field("com.huntercampaign.places.TownGround", "parts", land) instanceof Set<?> parts) {
-         Set<String> with = new HashSet<>((Set<String>)parts);
-         with.add(table.toString());
-         call(town, "become", null, new Class<?>[] {ServerLevel.class, Set.class}, level, with);
-      }
+      com.huntercampaign.places.Town.table(level);
    }
 
    /** For the test: this hunter is no player, and is played for all the same. */
-   @SuppressWarnings("unchecked")
    static Set<java.util.UUID> tested() {
-      return (Set<java.util.UUID>)field(Stage.class.getName(), "TESTED", null);
+      return Stage.TESTED;
    }
 }

@@ -35,7 +35,7 @@ public final class Play {
    String used = "";
    /** Somebody's place of waking after a fall; null: the game's own death. */
    Spots.Spot wake;
-   Consumer<Play> woken;
+   public Consumer<Play> woken;
    /** What a beat wants to remember until the scene is over. */
    public final Map<String, Object> notes = new HashMap<>();
    final Map<String, Mob> cast = new LinkedHashMap<>();

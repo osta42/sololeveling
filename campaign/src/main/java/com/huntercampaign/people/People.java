@@ -228,7 +228,7 @@ public final class People {
    /** How the town feels: "ditch" before the blow in the square, "bell" until the Pit is open, "people" after. */
    static String mood(ServerPlayer hunter) {
       String where = Story.of(hunter).get("where");
-      return where.equals("bell") || where.equals("people") ? where : "ditch";
+      return where.isEmpty() || where.equals("ditch") ? "ditch" : where.equals("bell") ? where : "people"; // later chapters have words of their own
    }
 
    /** A line in passing. occasion: "hit", or empty for whatever fits now. */
