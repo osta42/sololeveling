@@ -31,7 +31,7 @@ import org.joml.Vector3f;
  * ground, and one jumps it. After every third he has to lean on the thing and breathe.
  */
 public final class Weigher extends Foe {
-   static final int HEAVE_AT = 30, AGAIN_AT = 17, SWING_AT = 20, LEAN_FOR = 64, REEL_FOR = 50;
+   static final int HEAVE_AT = 30, AGAIN_AT = 12, SWING_AT = 20, LEAN_FOR = 64, REEL_FOR = 50;
    static final float SLAM_SHARE = 0.34F, RING_SHARE = 0.2F, SWEEP_SHARE = 0.24F;
    /** The ring: how fast it runs, how far, how thick it is and how high one has to be over it. */
    static final double RING_SPEED = 0.42, RING_FAR = 11.0, RING_HALF = 0.4, RING_HIGH = 0.35;
@@ -91,6 +91,7 @@ public final class Weigher extends Foe {
       }
       super.begin(one);
       this.bar.addPlayer(one);
+      this.rings.clear();
       this.slams = 0;
       this.twice = this.getHealth() < this.getMaxHealth() * 0.5F;
       Story story = Story.of(one);
@@ -133,7 +134,14 @@ public final class Weigher extends Foe {
          return;
       }
       this.bar.setProgress(this.getHealth() / this.getMaxHealth());
-      this.rings.removeIf(ring -> this.run(ring, one));
+      for (Ring ring : List.copyOf(this.rings)) { // a copy: a ring that brings the hunter down ends the fight, and all rings with it
+         if (this.run(ring, one)) {
+            this.rings.remove(ring);
+         }
+      }
+      if (this.mode != FIGHT) {
+         return;
+      }
       if (!this.twice && this.getHealth() < this.getMaxHealth() * 0.5F) {
          this.twice = true;
          this.says(one, "foe_weigher", "twice");
@@ -178,7 +186,7 @@ public final class Weigher extends Foe {
             }
          }
          case SLAM -> {
-            if (since > (this.twice && !this.second ? 9 : 24)) {
+            if (since > (this.twice && !this.second ? 5 : 24)) {
                if (this.twice && !this.second) {
                   this.second = true;
                   this.act(HEAVE);
@@ -263,15 +271,19 @@ public final class Weigher extends Foe {
          return true;
       }
       BlockParticleOption dirt = new BlockParticleOption(ParticleTypes.BLOCK, ring.ground);
-      DustParticleOptions brass = new DustParticleOptions(new Vector3f(0.95F, 0.68F, 0.25F), 1.5F);
-      int dots = (int)(r * 6.0) + 6;
+      DustParticleOptions brass = new DustParticleOptions(new Vector3f(0.95F, 0.68F, 0.25F), 0.8F);
+      int dots = (int)(r * 9.0) + 9;
       for (int i = 0; i < dots; i++) {
          double a = Math.PI * 2.0 * i / dots, x = ring.at.x + Math.cos(a) * r, z = ring.at.z + Math.sin(a) * r, y = this.floor(x, ring.at.y, z);
          if (Double.isNaN(y)) {
             continue;
          }
-         this.world().sendParticles(brass, x, y + 0.12, z, 1, 0.03, 0.02, 0.03, 0.0);
-         if (i % 2 == ring.age % 2) {
+         // the edge is sparks that are gone at once, so that one sees where it is, not where it was
+         this.world().sendParticles(ParticleTypes.CRIT, x, y + 0.15, z, 1, 0.0, 0.05, 0.0, 0.0);
+         if (i % 4 == ring.age % 4) {
+            this.world().sendParticles(brass, x, y + 0.1, z, 1, 0.02, 0.02, 0.02, 0.0);
+         }
+         if (i % 3 == ring.age % 3) {
             this.world().sendParticles(dirt, x, y + 0.15, z, 1, 0.05, 0.1, 0.05, 0.05);
          }
       }

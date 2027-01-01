@@ -494,7 +494,7 @@ public final class Foes {
    static void each(ServerPlayer hunter) {
       Story story = Story.of(hunter);
       if (story.get("foes.watch").equals("on")) {
-         if (hunter.tickCount % 20 == 0 && Steps.now(hunter).equals("ruddock")) {
+         if (hunter.server.getTickCount() % 20 == 0 && Steps.now(hunter).equals("ruddock")) {
             settle(hunter);
             return;
          }
