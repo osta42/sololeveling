@@ -1,4 +1,7 @@
 {
+  "key.hunter_campaign.skip": "Go on with the scene",
+  "entity.hunter_campaign.scene_thing": "Thing",
+  "entity.hunter_campaign.scene_wagon": "Cart",
   "entity.hunter_campaign.toll_sword": "Toll man",
   "entity.hunter_campaign.toll_shield": "Toll man with a door",
   "entity.hunter_campaign.toll_waiter": "Patient toll man",

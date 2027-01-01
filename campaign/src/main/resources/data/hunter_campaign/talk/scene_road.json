@@ -19,7 +19,7 @@
     }
   },
   "passing": {
-    "leak": ["...and the roof leaks, but only when it rains."],
+    "leak": ["...and the roof leaks, but only when the sky does."],
     "whoa": ["Whoa. WHOA! What's got into you two?"],
     "hold": ["Hold on to something!"],
     "take": ["The load's all over the ditch. Take something that hurts people."],

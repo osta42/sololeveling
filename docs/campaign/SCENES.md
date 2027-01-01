@@ -65,6 +65,9 @@ A new hunter in a world where `road.cart` is built starts at scene 1 by themselv
 - **The System keeps still until scene 2.** Its greeting, the daily quest box and the bars are off the screen during the ride, and come when the hunter gets up in the ditch.
 - **Five weapons:** sword, axe, bow with 48 arrows, staff, shield with a short blade. Taking one takes the others away. The staff is the pack's novice wand if the spell mod is there.
 - **The real places.** The cart and the wreck are the road's own blocks: the cart of blocks goes when the hunter sits down in the one that moves, and the wreck comes when they wake in the ditch. Where the road runs is read off its trodden blocks (`Others.trace`), so it may be laid anew. Twelve chimneys and the long table stand from scene 11 on (`Others.grown`).
+- **Waking in the ditch,** the hunter looks wherever there is most to see towards Tess and the road, never at the bank in front of them (`Chapter1.wakes`).
+- **Snow or rain:** the land where the story begins is cold, so it snows there. No line of ours says which of the two falls.
+- **Walking in a scene:** people plan farther than in the field. Who gets stuck on a sill steps off it; only after five seconds without getting on are they set down where they were to go (`Cast.SET_DOWN` tells the test).
 - **The bed:** the real post house has only a frame, so Tess also gives a bed there, and the list gets a fifth line. Fire and light count only in the same room, so a neighbour's hearth does not tick a box.
 - **Marrit** comes out of her cage by herself as soon as the last bar is gone, and mends the weapon beside its door. If a fight cuts her talk off, she begins again when the hunter stands by her for seven seconds.
 - **The post house** is ready with a door, a roof over the bed and a block round it, a light, a fire (campfire, furnace, hearth) and a bed. How it looks is the builder's own business. Tess gives a stone axe and a stone pickaxe.
