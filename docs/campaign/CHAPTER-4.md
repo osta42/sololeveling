@@ -296,7 +296,7 @@ Tess takes the paper to the lamp. She looks at how the man is standing.
 - **Two knocks for every choice:** the choice of scene 12 asks once more before it counts.
 - **The road up:** the yard lies on a hill about fifty blocks above the cutting. The road goes straight, with one bend or with two, whichever lies best on the land, half a block a step, and is kept as it was first laid. Each bend is a level place with something to stop for: a dead pine hung with the pans and lids of everybody who would not carry theirs any further; warm water out of the rock into a copper basin, with a bench under a cloth and a kettle. Half way between them lies a cart that lost its wheel. Lamps in between.
 - **The stage before the gate** (`yard.look`): steps of planks up to a small stage over the rim. The whole yard lies under one there, and that is where Greer says her first line about it, before anybody has set foot in it.
-- **Greer on the road** walks it step by step as it was laid (`Chapter4Road.up`), goes faster the closer one is behind her, and stops for whoever falls back more than fourteen blocks.
+- **Greer on the road** walks it step by step as it was laid (`Chapter4Road.up`), goes faster the closer one is behind her, and stops for whoever falls back more than fourteen blocks. No step of the road is higher than half a block, which the pictures run measures on the land.
 - **Cloth is cloth** (`Chapter4Cloth`): the game's own wool, but in thin sheets that hang, sag and are pegged down, on thin poles and ropes (block displays, as chapter 5 has its poles and ropes). Where a wall is only cloth, barriers keep people from walking through it. Five kinds of shelter (`Chapter4Tents`): over a ridge, round on one pole, over hoops like a wagon, one sail with a hammock under it, and a hut under old copper sheet. Chapter 5's tents are patched and pale, these are bright and striped: the poor camp and the busy one, with the same poles and ropes.
 - **At table** everybody sits on a low bench and looks at the table; little cloths on ropes over it.
 - **One opening is worth so much:** 17% of Greer, but 5.5% after a lunge that was turned aside and 8% after any other blow, because a hand that parries well makes many of them. Without that the duel was over in half a minute.
@@ -308,16 +308,16 @@ Tess takes the paper to the lamp. She looks at how the man is standing.
 | 1 Forty kitchens | yes | yes | yes, both runs | the road |
 | 2 Hot is soft | yes | yes | yes | clinkers in three states |
 | 3 Four fires | yes | yes | yes | yes |
-| 4 Hands wanted | yes | yes | yes | the heap, the fires |
-| 5 The long table | yes | yes | yes | the table without the sitting |
+| 4 Hands wanted | yes | yes | yes | the road up, the stage, the heap, the fires |
+| 5 The long table | yes | yes | yes | people sitting at supper |
 | 6 The back foot | yes | yes | yes, two right answers to each lesson | Greer on the floor |
-| 7 Night shift | yes | yes, three waves | yes | no |
+| 7 Night shift | yes | yes, three waves | yes | the fight at night |
 | 8 The cold furnace | yes | yes | yes, with the roof coming down | the halls, the Slagback |
 | 9 The pour | yes | yes | yes | yes |
 | 10 What was under it | yes | yes | yes | yes |
-| 11 Who taught you | yes | yes | yes: the first fall is none, later ones wake at the edge, a clumsy hunter wins in 3 to 7 minutes | Greer's stances |
+| 11 Who taught you | yes | yes | yes: the first fall is none, later ones wake at the edge, a clumsy hunter wins in 3 to 7 minutes, one that parries most blows in about 50 seconds | Greer's stances |
 | 12 One stroke | yes | yes, both ends | yes, both | both |
-| 13 Counting smoke | yes | yes | yes, on a stand-in town | no |
+| 13 Counting smoke | yes | yes | yes, on a stand-in town | the hill, the smithy, what comes home, the square |
 | The wager, A spoon that doesn't sing | yes | yes, as talks | yes, answered straight through | no |
 | Supper for the door | yes | yes | yes, taken once and refused once | no |
 

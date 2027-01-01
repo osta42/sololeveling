@@ -239,7 +239,13 @@ abstract class Chapter4Body extends PathfinderMob implements Posed {
    }
 
    /** How often one of them had to be set down where they should have walked to. */
-   static int setDown;
+   static int setDown, nudged;
+
+   /** For the walk in the pictures run. */
+   final String where() {
+      Vec3 next = this.step < this.by.size() ? this.by.get(this.step) : null;
+      return "step " + this.step + " of " + this.by.size() + ", at " + this.position() + ", next " + next + ", pace " + this.pace + ", stuck " + this.stuck + ", ground " + this.onGround() + ", told " + (this.to != null);
+   }
 
    final boolean there() {
       return this.to == null;
@@ -317,14 +323,17 @@ abstract class Chapter4Body extends PathfinderMob implements Posed {
             this.getNavigation().moveTo(this.to.x, this.to.y, this.to.z, speed);
          }
          if (this.tickCount % 20 == 0) {
-            this.stuck = this.was != null && this.was.distanceToSqr(this.position()) < 0.16 ? this.stuck + 1 : Math.max(0, this.stuck - 1);
+            this.stuck = this.was != null && this.was.subtract(this.position()).horizontalDistance() < 0.4 ? this.stuck + 1 : Math.max(0, this.stuck - 1);
             this.was = this.position();
-            if (this.stuck >= 4) {
+            if (this.stuck >= (next == null ? 4 : 2)) {
                Vec3 there = next == null ? this.to : next;
                this.teleportTo(there.x, there.y, there.z);
                this.stuck = 0;
                if (next == null) {
                   setDown++;
+               } else {
+                  nudged++;
+                  com.huntercampaign.Campaign.LOG.info("[chapter4] {} was helped over a step at {}", this.who(), there);
                }
             }
          }

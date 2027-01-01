@@ -236,6 +236,23 @@ public final class Chapter4Shots {
    private static List<Vec3> road;
    private static double gone;
 
+   /** The hunter of this run is carried, so the real steps are measured: nobody can jump more than a block and a quarter. */
+   private static void steps(ServerLevel level) {
+      double before = Double.NaN, worst = 0;
+      for (int i = 0; i + 1 < road.size(); i++) {
+         for (int k = 0; k < 10; k++) {
+            Vec3 p = road.get(i).lerp(road.get(i + 1), k / 10.0);
+            double top = level.clip(new net.minecraft.world.level.ClipContext(p.add(0, 2.4, 0), p.add(0, -4, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getLocation().y;
+            if (top - before > 0.6) {
+               Campaign.LOG.info("[chapter4 shots] a high step: {} up at step {}, {}", top - before, i, p);
+            }
+            worst = Double.isNaN(before) ? 0 : Math.max(worst, top - before);
+            before = top;
+         }
+      }
+      Campaign.LOG.info("[chapter4 shots] the highest step of the road is {}", worst);
+   }
+
    /** The third scene is begun at the cutting, and the hunter runs up the road as fast as legs go: where is she meanwhile? */
    private static boolean walk(ServerLevel level, ServerPlayer one) {
       if (walked++ == 0) {
@@ -243,6 +260,7 @@ public final class Chapter4Shots {
          one.onUpdateAbilities();
          level.setDayTime(11500L);
          road = Chapter4Road.up(level);
+         steps(level);
          Vec3 at = Spots.get(level, "yard.way.end").at();
          one.teleportTo(level, at.x, at.y, at.z, Set.of(), -90, 0);
          Chapter4Greer.away(one);
@@ -271,11 +289,11 @@ public final class Chapter4Shots {
       most = Math.max(most, far);
       mean += far;
       late += i < road.size() - 1 && she.position().distanceTo(road.getLast()) > here.distanceTo(road.getLast()) + 1.5 ? 1 : 0;
-      if (walked % 40 == 0) {
-         Campaign.LOG.info("[chapter4 shots] walk {}: hunter at step {} of {}, greer {} away, {} to go, set down {}", walked, i, road.size(), (int)far, (int)she.position().distanceTo(road.getLast()), Chapter4Body.setDown);
+      if (walked % 20 == 0) {
+         Campaign.LOG.info("[chapter4 shots] walk {}: hunter at step {} of {}, greer {} away, {} to go, set down {}; {}", walked, i, road.size(), (int)far, (int)she.position().distanceTo(road.getLast()), Chapter4Body.setDown, she.where());
       }
       if (gone > road.size() + 12 && she.there() || walked > 2400) {
-         Campaign.LOG.info("[chapter4 shots] the walk is over after {} ticks: {} away at most, {} on the middle, behind the hunter for {} ticks, set down {} times, she stands {} from the stage", walked, (int)most, Math.round(mean / walked * 10) / 10.0, late, Chapter4Body.setDown, Math.round(she.position().distanceTo(road.getLast()) * 10) / 10.0);
+         Campaign.LOG.info("[chapter4 shots] the walk is over after {} ticks: {} away at most, {} on the middle, behind the hunter for {} ticks, set down {} times, helped {} times, she stands {} from the stage", walked, (int)most, Math.round(mean / walked * 10) / 10.0, late, Chapter4Body.setDown, Chapter4Body.nudged, Math.round(she.position().distanceTo(road.getLast()) * 10) / 10.0);
          return true;
       }
       return false;
@@ -296,6 +314,9 @@ public final class Chapter4Shots {
                mc.getWindow().setWindowed(1600, 900);
                land = mc.gameDirectory.toPath().toAbsolutePath().normalize().getFileName().toString().equals("land");
                views();
+               if (Files.exists(mc.gameDirectory.toPath().resolve("only-walk"))) {
+                  VIEWS.clear();
+               }
                open(mc);
             }
             return;
