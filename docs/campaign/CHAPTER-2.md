@@ -309,8 +309,8 @@ In the square:
 | The three side stories | Built (`Chapter2Sides.java`), each with a gold mark and a line once it is taken up |
 | The land made ahead of time (`Chapter2Ahead.java`), a few chunks at a time from the Ruddock fight on; then the village, 25 ms of every tick | Built; see "No standing still" below |
 | The ride of three days | A cut in black, then the last stretch is ridden |
-| New chimneys on Threescore's roofs, a schoolroom | **Only written.** The number is counted (`town.chimneys`), the town does not show it |
-| Ivo's cap on the nail by the post house | **Only written.** The hunter keeps the cap |
+| New chimneys on Threescore's roofs, a schoolroom | Built with the growing town (`chapters/TownLater.java`) |
+| Ivo's cap on the nail by the post house | Built with the growing town (`chapters/TownLater.java`) |
 | The dog fetched by Wat | Simplified: he trots to the barn |
 | Voices, music | **Only written** |
 

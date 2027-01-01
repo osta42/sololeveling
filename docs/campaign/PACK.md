@@ -45,7 +45,7 @@ The copy tried is the map of 12:55 on 1 January, before the free spots at the ya
 | chapters 7 and 8: vale, before the castle, its hall | 68, 275, 130 | 16 to 22 | 5, 15, 30 chunks |
 | the hill over the town | 126 | 19 | none |
 
-- **The new land of chapters 6 to 8 lies 10 to 12 chunks off, in the corners of the view.** `MapMaker.land` makes that strip round (14 chunks to every side), and a view is square. Square instead of round would end it. Not changed here: the file is the map builder's.
+- **The new land of chapters 6 to 8 lies 10 to 12 chunks off, in the corners of the view.** `MapMaker.land` makes that strip round (14 chunks to every side), and a view is square. Since then it is made square.
 - **The seams cannot be found.** Past the edge of the made land the pack makes its own, with all its mods: at 14 edges round the five places, 3332 columns, the ground steps 0.35 blocks on average from old to new land and 0.38 between two columns inside the old; steps higher than 4 blocks are 1.3% and 2.0%. Measured in heights only; kinds of land and trees were seen in a few pictures, not compared.
 - **Whoever leaves the made land waits for it:** single ticks of 1 to 4 seconds while it is made, 15 seconds once.
 - **No monster stood within 40 blocks of the places of chapters 1 to 5**, by day. In the Ash and the castle there were some, as meant.
