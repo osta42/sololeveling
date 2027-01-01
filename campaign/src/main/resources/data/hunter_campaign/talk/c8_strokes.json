@@ -1,0 +1,14 @@
+{
+  "who": "Osbert",
+  "start": "start",
+  "nodes": {
+    "start": {"say": ["You're looking at the old beam. The founders'. Sixty-one strokes. I've dusted every one of them."], "answers": [{"say": "I've seen them before. Under the ash.", "to": "seen"}, {"say": "(Say nothing of it.)", "to": "leave", "set": {"c8.strokes": "kept"}}]},
+    "seen": {"say": ["The same count? On a wall? ...Were there any bones?"], "answers": [{"say": "None. There was a way out.", "to": "out"}]},
+    "out": {
+      "say": ["So they walked. All of them. Out of that house, and through the ash, and over the hill. And the first thing they did was to cut that.", "We've read our own sign wrong, all this time. It isn't threescore. It's threescore and one."],
+      "answers": [{"say": "Who was the one?", "to": "one"}]
+    },
+    "one": {"say": ["Whoever stood last in the row, I suppose, and was counted all the same.", "I've a pot of paint somewhere. ...After supper."], "answers": [{"say": "After supper.", "set": {"c8.strokes": "told"}}]},
+    "leave": {"say": ["No? Well. They're good strokes. Somebody was glad to be able to count."], "answers": [{"say": "Yes."}]}
+  }
+}

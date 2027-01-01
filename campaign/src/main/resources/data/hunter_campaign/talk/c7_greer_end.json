@@ -1,0 +1,19 @@
+{
+  "who": "Greer",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["He's called Corin. My brother. Nine years.", "He asked me to stop, in the winter. He said: I'm tired, Greer. And I said: not tonight."],
+      "answers": [{"say": "And the next night?", "to": "next"}, {"say": "(Sit down beside her.)", "to": "next"}]
+    },
+    "next": {
+      "say": ["I said it again. I've said it every night since.", "How do you stop? You're good at all this. Tell me how one stops."],
+      "answers": [
+        {"say": "Go to him. Tonight.", "to": "gone", "set": {"c7.greer": "go"}},
+        {"say": "Ask him what he wants.", "to": "gone", "set": {"c7.greer": "ask"}},
+        {"say": "I don't know. I'm sorry.", "to": "gone", "set": {"c7.greer": "sorry"}}
+      ]
+    },
+    "gone": {"say": ["I left my horse at the bridge.", "Nine years, and I never once just sat there. ...Mind the third stair, going down."], "answers": [{"say": "Ride well, Greer."}]}
+  }
+}

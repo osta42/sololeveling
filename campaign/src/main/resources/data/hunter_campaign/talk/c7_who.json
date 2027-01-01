@@ -1,0 +1,18 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["It's a small lift. Marrit measured it. You, and one who waits at the bottom with a lamp and something to eat.", "The rest of us hold the house. So? One of us. You pick."],
+      "answers": [
+        {"say": "You, Tess.", "set": {"c7.with": "tess"}},
+        {"say": "Marrit.", "set": {"c7.with": "marrit"}},
+        {"say": "Ruddock.", "if": "!e.ruddock=town", "set": {"c7.with": "ruddock"}},
+        {"say": "Greer.", "if": "c7.greer=down", "set": {"c7.with": "greer"}},
+        {"say": "Ivo.", "if": "e.ivo=asked", "set": {"c7.with": "ivo"}},
+        {"say": "What does Wat say?", "to": "wat"}
+      ]
+    },
+    "wat": {"say": ["He says he's small, and the lift's small. All of us said no at the same time. It was like singing."], "answers": [{"say": "So, one of you.", "to": "start"}]}
+  }
+}

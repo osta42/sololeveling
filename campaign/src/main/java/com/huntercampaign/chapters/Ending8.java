@@ -1,0 +1,357 @@
+package com.huntercampaign.chapters;
+
+import com.huntercampaign.Company;
+import com.huntercampaign.Story;
+import com.huntercampaign.people.Folk;
+import com.huntercampaign.people.People;
+import com.huntercampaign.people.Stance;
+import com.huntercampaign.places.Spots;
+import com.huntercampaign.scenes.Play;
+import com.huntercampaign.scenes.Scene;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BellAttachType;
+import net.minecraft.world.phys.Vec3;
+
+/** The Bell: docs/campaign/CHAPTER-8.md. The texts stand in talk/c8_*.json. No word of it is said inside a floor. */
+final class Ending8 {
+   private Ending8() {
+   }
+
+   static void init() {
+      for (int floor : EndingWatch.ROAD) {
+         floor(floor);
+      }
+      up();
+      home();
+      ring();
+   }
+
+   static String step(int floor) {
+      return floor == 1 ? "c8_down" : "c8_" + floor;
+   }
+
+   // ---------------------------------------------------------------- the floors
+
+   private static String with(Play p) {
+      String who = p.story().get("c7.with");
+      return who.isEmpty() ? "tess" : who;
+   }
+
+   /** Whoever was chosen waits by the lift; Tess does so there or, if it is somebody else, in the hall above. */
+   private static void waits(Play p) {
+      if (p.notes.containsKey("waits") || !p.at("lift.hall", 40.0)) {
+         return;
+      }
+      p.notes.put("waits", 1);
+      String who = with(p);
+      if (who.equals("tess")) {
+         tess(p, EndingSpots.by(p.level(), p.spot("lift.wait"), 0.0, 0.0, 0.0F));
+      } else {
+         tess(p, EndingSpots.by(p.level(), p.spot("keep.stone"), 3.0, 2.0, 180.0F));
+         EndingFolk.bring(p, who, "lift.wait", 0.0, 0.0, 0.0F, Stance.STAND);
+      }
+   }
+
+   private static void tess(Play p, Spots.Spot at) {
+      p.bring("tess", at);
+      Company.waits(p.hunter, Company.join(p.hunter), true);
+   }
+
+   private static void floor(int floor) {
+      Scene s = Ending6.scene(step(floor), "lift.hall");
+      int next = EndingWatch.ROAD.stream().filter(one -> one > floor).findFirst().orElse(0);
+      if (floor == 1) {
+         s.act(p -> {
+            if (!EndingWatch.won(p.hunter, "floor.1")) {
+               p.say("tess", "c8_all", "down");
+            }
+         });
+      }
+      s.way("lift.hall");
+      if (floor == 20) {
+         s.until("before the last door", p -> {
+            waits(p);
+            return EndingWatch.won(p.hunter, "floor.20") || p.at("lift.hall", 20.0);
+         });
+         s.run("talk c8_last", 0, p -> {
+            if (!EndingWatch.won(p.hunter, "floor.20")) {
+               p.open(EndingFolk.of(with(p)), "c8_last_" + with(p));
+            }
+         }, p -> !p.talking(), Play::hush);
+         s.mark("the last door");
+      }
+      s.until("floor " + floor, p -> {
+         waits(p);
+         return EndingWatch.won(p.hunter, "floor." + floor);
+      });
+      s.way();
+      if (floor < 20) {
+         // one who goes on and on hears nothing late
+         s.run("up again", 1200, Play::hush, p -> EndingWatch.won(p.hunter, "floor." + next) || p.at("lift.hall", 30.0), p -> {
+         });
+         s.run("what they say", 160, p -> {
+            waits(p);
+            if (here(p, next)) {
+               p.say(EndingFolk.of(with(p)), "c8_lift", with(p) + "." + floor);
+            }
+         }, p -> p.age > 20 && !here(p, next), p -> {
+            if (here(p, next) && with(p).equals("marrit")) {
+               Ending7.mend(p.hunter);
+            }
+         });
+         if (floor == 10 || floor == 18) {
+            s.run("talk rest", 0, p -> {
+               if (here(p, next)) {
+                  p.open(EndingFolk.of(with(p)), (floor == 10 ? "c8_ten_" : "c8_window_") + with(p));
+               }
+            }, p -> !p.talking(), Play::hush);
+         }
+      }
+      s.done().add();
+   }
+
+   private static boolean here(Play p, int next) {
+      return !EndingWatch.won(p.hunter, "floor." + next) && p.at("lift.hall", 30.0);
+   }
+
+   // ---------------------------------------------------------------- up, and home
+
+   private static void up() {
+      Scene s = Ending6.scene("c8_up", "keep.front");
+      s.act(p -> Company.waits(p.hunter, Company.join(p.hunter), false));
+      s.way("keep.front");
+      s.until("in the daylight", p -> p.at("keep.front", 44.0) || EndingScenes.home(p.hunter));
+      s.sky(23600L, 400, 22900L, 1500L);
+      s.mark("outside");
+      s.stand(p -> {
+         if (!EndingScenes.home(p.hunter)) {
+            Ending7.crowd(p, "keep.front", false);
+            p.bring("tess", EndingSpots.by(p.level(), p.spot("keep.front"), 2.0, 0.0, 180.0F));
+            Entity cart = EndingBridge.cart(p.level());
+            if (cart != null) {
+               Spots.Spot at = EndingSpots.by(p.level(), p.spot("keep.front"), -6.0, 5.0, 0.0F);
+               p.prop(cart, at.at(), at.yaw() + 180.0F);
+            }
+         }
+      });
+      s.until("among them", p -> p.at("keep.front", 9.0) || EndingScenes.home(p.hunter));
+      s.way().pause(50);
+      s.when("!c8.stopped", w -> EndingFolk.talk(w, "tess", "c8_up", "c8.stopped"));
+      s.aim("Climb on the cart when you are ready");
+      s.until("use cart", p -> p.used("cart") || EndingScenes.home(p.hunter));
+      s.done().add();
+   }
+
+   private static void home() {
+      Scene s = Ending6.scene("c8_home", "road.hill");
+      s.act(p -> {
+         if (!EndingScenes.home(p.hunter)) {
+            EndingBridge.dark(p, 12, 110, 60);
+            p.bare(true);
+         }
+      });
+      s.run("the wheels", 90, p -> {
+      }, p -> EndingScenes.home(p.hunter), p -> {
+         if (!EndingScenes.home(p.hunter)) {
+            put(p.hunter, p.spot("road.hill"));
+         }
+      });
+      s.sky(12300L, 10, 11900L, 13300L).rain(false);
+      s.mark("the hill");
+      s.stand(p -> {
+         EndingFolk.home(p);
+         p.bare(false);
+      });
+      s.act(p -> {
+         Spots.Spot hill = p.spot("road.hill");
+         p.bring("tess", EndingSpots.by(p.level(), hill, 0.5, 2.0, 0.0F));
+      });
+      s.pause(50).say("tess", "c8_all", "snore").pause(20).say("tess", "c8_all", "missed");
+      EndingFolk.talk(s, "tess", "c8_smoke", "c8.smoke");
+      s.free("tess");
+      s.way("town.square");
+      s.until("down the street", p -> p.at("town.square", 30.0));
+      s.way().done().add();
+   }
+
+   /** Set down somewhere else in the land. */
+   private static void put(ServerPlayer hunter, Spots.Spot at) {
+      hunter.stopRiding();
+      hunter.setDeltaMovement(Vec3.ZERO);
+      hunter.fallDistance = 0.0F;
+      hunter.serverLevel().getChunk(BlockPos.containing(at.at()));
+      hunter.connection.teleport(at.at().x, at.at().y, at.at().z, at.yaw(), 0.0F);
+      hunter.setPos(at.at());
+   }
+
+   // ---------------------------------------------------------------- the bell
+
+   private static final String BELL = "ending.bell";
+
+   private static void ring() {
+      Scene s = Ending6.scene("c8_ring", "town.bellpost");
+      s.sky(12700L, 200, 12200L, 13600L);
+      s.stand(p -> {
+         EndingFolk.home(p);
+         if (!p.notes.containsKey("evening")) {
+            p.notes.put("evening", 1);
+            EndingBridge.table(p.level());
+         }
+         hang(p);
+         EndingFolk.bring(p, "osbert", "town.bellpost", 0.0, 0.0, Stance.PALM);
+         EndingFolk.bring(p, "marrit", "town.bellpost", -2.0, 2.0, Stance.ARMS_FOLDED);
+      });
+      s.way("town.bellpost");
+      EndingFolk.talk(s, "osbert", "c8_osbert", "c8.osbert");
+      s.when("e.cistern=yes", w -> EndingFolk.talk(w, "osbert", "c8_strokes", "c8.strokes"));
+      s.aim("Ring the bell");
+      s.way("town.bellpost");
+      s.until("the bell", p -> {
+         Object rung = p.notes.get("rung");
+         return rung != null || p.story().get("c8.rung").equals("yes");
+      });
+      s.aim("").way();
+      s.act(p -> p.story().set("c8.rung", "yes"));
+      s.pause(50).say("osbert", "c8_all", "felt").say("osbert", "c8_all", "felt2");
+      s.mark("supper");
+      s.act(Ending8::table);
+      s.sky(13400L, 500, 12600L, 14500L);
+      tuned(s, 160);
+      s.way("town.table.1");
+      s.until("at the table", p -> {
+         EndingBridge.tune(p);
+         return p.at("town.table.1", 7.5);
+      });
+      s.way();
+      for (String[] one : LINES) {
+         s.when(one[0], w -> tune(w, one[1], one[2]));
+      }
+      s.when("e.trust=yes", w -> EndingFolk.talk(w, "greer", "c8_greer", "c8.greer"));
+      s.when("e.trust=no", w -> EndingFolk.talk(w, "hesper", "c8_hesper", "c8.greer"));
+      EndingFolk.talk(s, "tess", "c8_tess", "c8.after");
+      tuned(s, 60);
+      s.sky(17200L, 200, 16500L, 19000L);
+      tuned(s, 100);
+      s.act(p -> p.hunter.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(null, SoundSource.RECORDS)));
+      s.sound(SoundEvents.WOODEN_DOOR_OPEN, "town.posthouse.door", 0.01F, 1.0F);
+      s.pause(50).sound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, "", 0.35F, 1.3F).pause(14).sound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, "", 0.35F, 1.3F).pause(40);
+      EndingFolk.talk(s, "tess", "c8_door", "c8.door");
+      s.act(p -> EndingBridge.dark(p, 50, 30, 70)).pause(50);
+      s.card("AND ONE", "THREESCORE").pause(110);
+      s.done().add();
+   }
+
+   /** When, who, which line. In this order. */
+   private static final String[][] LINES = {
+      {"", "tess", "sit"},
+      {"e.ruddock=work", "ruddock", "chair"},
+      {"e.ruddock=work", "ansel", "chair.ansel"},
+      {"e.ruddock=town", "ansel", "head"},
+      {"e.ruddock=walk", "ruddock", "soup"},
+      {"e.wat=town", "wat", "wat.town"},
+      {"e.wat=greer,e.trust=yes", "wat", "wat.greer"},
+      {"e.ivo=home", "ivo", "ivo.home"},
+      {"e.ivo=stays", "ivo", "ivo.stays"},
+      {"e.ivo=asked", "ivo", "ivo.asked"},
+      {"e.medicine=town", "folk2", "cloth.colour"},
+      {"e.medicine=greer", "folk2", "cloth.pale"},
+      {"c6.bill=invited", "cook", "bill"},
+      {"", "posy", "posy"}};
+
+   private static void tune(Scene s, String who, String says) {
+      s.run("say " + says, 110, p -> p.say(EndingFolk.of(who), "c8_table", says), p -> {
+         EndingBridge.tune(p);
+         return false;
+      }, p -> {
+      });
+   }
+
+   private static void tuned(Scene s, int ticks) {
+      s.run("music", 0, p -> {
+      }, p -> {
+         EndingBridge.tune(p);
+         return p.age >= ticks;
+      }, p -> {
+      });
+   }
+
+   /** Everybody who is left to sit there, out of the doors and up the street. */
+   private static void table(Play p) {
+      Story story = p.story();
+      List<String> who = new ArrayList<>(List.of("osbert", "marrit", "posy", "cook"));
+      who.add("hesper");
+      if (story.holds("e.trust=yes")) {
+         who.add("greer");
+      }
+      if (story.holds("e.wat=town") || story.holds("e.trust=yes")) {
+         who.add("wat");
+      }
+      who.addAll(List.of("ivo", "ansel", "folk2", "folk4", "folk7", "folk10"));
+      int spot = 2;
+      for (String one : who) {
+         while (spot <= 14 && !p.has("town.table." + spot)) {
+            spot++;
+         }
+         if (spot > 14) {
+            break;
+         }
+         String name = "town.table." + spot++;
+         Folk body = People.get(p.level(), EndingFolk.of(one));
+         if (body != null && body.distanceTo(p.hunter) < 40.0F) {
+            Spots.Spot at = p.spot(name);
+            p.notes.put("sits." + one, body);
+            body.walk(at.at(), at.yaw(), 1.3).hold(Stance.EAT);
+         } else {
+            EndingFolk.bring(p, one, name, 0.0, 0.0, 0.0F, Stance.EAT);
+         }
+      }
+      if (!story.holds("e.ruddock=town")) {
+         EndingFolk.bring(p, "ruddock", "town.table.1", 5.0, 5.0, Stance.STAND);
+      }
+      Spots.Spot first = p.spot("town.table.1");
+      p.bring("tess", EndingSpots.by(p.level(), first, -1.3, 0.0, 0.0F));
+   }
+
+   /** Marrit's bell on Osbert's hook: a real one, and it stays. */
+   private static void hang(Play p) {
+      ServerLevel level = p.level();
+      BlockPos at = hook(level, BlockPos.containing(p.spot("town.bellpost").at()));
+      if (!level.getBlockState(at).is(Blocks.BELL)) {
+         level.setBlock(at, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING), 3);
+      }
+      p.story().set(BELL, at.getX() + " " + at.getY() + " " + at.getZ());
+   }
+
+   private static BlockPos hook(ServerLevel level, BlockPos by) {
+      for (BlockPos q : BlockPos.betweenClosed(by.offset(-4, 0, -4), by.offset(4, 8, 4))) {
+         BlockState s = level.getBlockState(q);
+         if (s.is(Blocks.TRIPWIRE_HOOK) || s.is(Blocks.BELL)) {
+            return q.immutable();
+         }
+      }
+      return by.offset(1, 2, 1); // a post of another kind, or none
+   }
+
+   /** Somebody has put a hand to a bell. True: it was this one, and it rang. */
+   static boolean rings(ServerPlayer hunter, BlockPos at) {
+      if (!Story.of(hunter).get(BELL).equals(at.getX() + " " + at.getY() + " " + at.getZ()) || !hunter.level().getBlockState(at).is(Blocks.BELL)) {
+         return false;
+      }
+      Play p = com.huntercampaign.scenes.Stage.of(hunter);
+      if (p != null && p.scene.step.equals("c8_ring")) {
+         p.notes.put("rung", 1);
+      }
+      hunter.level().playSound(null, at, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.7F, 1.1F);
+      return true;
+   }
+}

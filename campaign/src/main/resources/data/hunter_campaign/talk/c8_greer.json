@@ -1,0 +1,20 @@
+{
+  "who": "Greer",
+  "start": "start",
+  "nodes": {
+    "start": {"say": ["I've left the coat at home. I look like somebody's aunt."], "answers": [{"say": "How is Corin?", "to": "corin"}]},
+    "corin": {
+      "say": [
+        {"if": "e.corin=better", "say": "He slept. I sat there and gave him nothing, and I've never been so frightened. And in the morning he wanted an egg."},
+        {"if": "e.corin=better", "say": "He's complained about the egg. I cried into it."},
+        {"if": "e.corin=gone", "say": "He died on the night it stopped. Not because it stopped. He waited for me to sit down, I think."},
+        {"if": "e.corin=gone", "say": "I had his hand. He asked what colour the walls were. I told him. It was a good night."}
+      ],
+      "answers": [
+        {"say": "I'm glad you were there.", "to": "there", "set": {"c8.greer": "there"}},
+        {"say": "(Move up, and make room for her.)", "to": "there", "set": {"c8.greer": "room"}}
+      ]
+    },
+    "there": {"say": ["So am I. ...Is anybody going to eat that?"], "answers": [{"say": "It's yours."}]}
+  }
+}

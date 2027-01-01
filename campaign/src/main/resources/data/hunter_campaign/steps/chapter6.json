@@ -1,0 +1,12 @@
+{
+  "chapter": "Chapter Six",
+  "name": "The Ash",
+  "steps": [
+    {"id": "c6_mist", "goal": "Reach level 85 and walk into the mist", "where": "c6", "xp": 2000, "long": "Find the bell", "journal": "The wall of mist lets in whoever it knows. It knows me now. Tess came along, though nobody asked her to. That is why."},
+    {"id": "c6_inn", "goal": "Follow the King's Road to the Caravanserai", "where": "c6", "xp": 4000, "journal": "Behind the mist everything is grey, and far off in the middle stands a castle. People kneel beside the road. They do not turn their heads."},
+    {"id": "c6_night", "goal": "Sit down by the fire", "where": "c6", "xp": 3000, "journal": "An evening by a fire at the Caravanserai. Tess told me what she is afraid of. Greer has been here before us; her cup was still warm."},
+    {"id": "c6_town", "goal": "Find out who lives in the Waiting Town", "where": "c6.town", "xp": 6000, "journal": "A whole town of guests. Every one of them booked one night. Their boots still stand before the doors."},
+    {"id": "c6_ray", "goal": "Bring down Vael at the Rays' Shoal", "where": "c6.town", "xp": 9000, "journal": "The ray in the grey dunes had held on to one thing all this time: a black cloth, very old and very fine. Tess folded it."},
+    {"id": "c6_foot", "goal": "Climb to the camp at the foot of the hills", "where": "c6.ray", "xp": 6000, "journal": "All of them came to a funeral, and nobody had died yet. They were told to wait, and they are good at it. Somebody in that castle is still alive."}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "who": "Ivo",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["They're home. All of them. Somebody gave me a chair, and I sat on it, and then I got up again.", "I know the road from the wall on. I've stood in front of it long enough."],
+      "answers": [
+        {"say": "Does Tess know you're here?", "to": "tess"},
+        {"say": "Do you still want to go in?", "to": "want"},
+        {"say": "Good to have you."}
+      ]
+    },
+    "tess": {"say": ["She hit me, and then she held my ear for a while. So, yes."], "answers": [{"say": "That's Tess."}]},
+    "want": {"say": ["I want somebody to go in. I used to think it had to be me.", "You go to the door. I'll see that it stays open."], "answers": [{"say": "Deal."}]}
+  }
+}

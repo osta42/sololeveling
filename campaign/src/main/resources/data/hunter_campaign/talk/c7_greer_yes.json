@@ -1,0 +1,36 @@
+{
+  "who": "Greer",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Well struck. I was going to be first. I had a speech.", "Look at it. Nobody's sat on that for longer than anyone remembers. I've been jealous of an empty chair."],
+      "answers": [{"say": "Why did you want it so much?", "to": "why"}, {"say": "Who is C.?", "to": "corin"}]
+    },
+    "why": {"say": ["I didn't want the chair. I wanted whoever rings never to stop."], "answers": [{"say": "Why?", "to": "corin"}]},
+    "corin": {
+      "say": ["Corin. My brother. Nine years ill. Every night I give him what I've won that day, and every morning he opens his eyes.", "I thought: if the bell stops, this stops. And then he does."],
+      "answers": [{"say": "And now?", "to": "now"}]
+    },
+    "now": {
+      "say": [
+        "He asked me to sit down, last week. He said: Greer, I'm tired. He's been saying it for years. I'd always answered: not tonight.",
+        {"if": "e.medicine=greer", "say": "What you gave us in Madder put him on his feet. And the first thing he did with them was to walk to my chair and say so."},
+        "I'd like to come down with you. Not to stop you. I'd like to see somebody do it."
+      ],
+      "answers": [
+        {"say": "Come down with us.", "to": "down", "set": {"c7.greer": "down"}},
+        {"say": "Go home and sit with him.", "to": "home", "set": {"c7.greer": "home"}},
+        {"say": "I don't know what happens when it stops.", "to": "know"}
+      ]
+    },
+    "know": {
+      "say": ["No. Neither do I. Nine years, and that's the first honest thing anybody has said to me about it."],
+      "answers": [
+        {"say": "Come down with us.", "to": "down", "set": {"c7.greer": "down"}},
+        {"say": "Go home and sit with him.", "to": "home", "set": {"c7.greer": "home"}}
+      ]
+    },
+    "down": {"say": ["After you, then. ...You've no idea how hard that was to say."], "answers": [{"say": "I've some idea."}]},
+    "home": {"say": ["Just sit there. Without giving him anything.", "...That's the harder one. Yes. I'll go when we hear how it ends. Be quick."], "answers": [{"say": "I'll be quick."}]}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "who": "Greer",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Somebody painted that for him? So that he'd have something to look at? Every day?"],
+      "answers": [
+        {"say": "I saw a town. It isn't there any more.", "to": "on", "set": {"c8.window": "town"}},
+        {"say": "Somebody took a lot of trouble for him.", "to": "on", "set": {"c8.window": "trouble"}},
+        {"say": "It made me want to go home.", "to": "on", "set": {"c8.window": "home"}}
+      ]
+    },
+    "on": {"say": ["I've never asked Corin whether he likes the sea. I just went on painting it. I'll ask."], "answers": [{"say": "(Get up.)"}]}
+  }
+}

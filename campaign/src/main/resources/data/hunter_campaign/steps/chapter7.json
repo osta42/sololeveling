@@ -1,0 +1,13 @@
+{
+  "chapter": "Chapter Seven",
+  "name": "Kingswake",
+  "steps": [
+    {"id": "c7_pass", "goal": "Look who is at the camp in the pass", "where": "c7", "xp": 6000, "journal": "Osbert has written to everybody I ever did something for. They came."},
+    {"id": "c7_west", "goal": "Go down through the Westgate", "where": "c7", "xp": 6000, "journal": "Behind the hills lies a green valley where no leaf falls."},
+    {"id": "c7_bridge", "goal": "Clear the causeway before the castle", "where": "c7", "xp": 8000, "journal": "A wreath grew on the causeway, as large as a house. Somebody had laid it there, once."},
+    {"id": "c7_doors", "goal": "Win the courtyard and the great hall", "where": "c7.keep", "xp": 12000, "journal": "The hall is ours. Our people stand with their backs against the door, and hold it."},
+    {"id": "c7_up", "goal": "Climb to the throne room", "where": "c7.keep", "xp": 20000, "journal": "Six stood in the castle, and six have fallen."},
+    {"id": "c7_throne", "goal": "Speak with Greer", "where": "c7.keep", "xp": 6000, "journal": "The throne is empty. Nobody lives in the castle. Greer has a brother; now I know why she wanted to be first. And the bell rang from below us."},
+    {"id": "c7_who", "goal": "Choose who waits at the last door", "where": "c7.below", "xp": 4000, "journal": "There is a lift under the great hall, and it has begun to move. One comes with me as far as the last door."}
+  ]
+}

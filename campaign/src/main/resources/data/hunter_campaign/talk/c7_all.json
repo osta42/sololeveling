@@ -1,0 +1,24 @@
+{
+  "who": "Tess",
+  "passing": {
+    "army": ["Who told you all to... Osbert. Osbert told them."],
+    "lamp": ["Look back. On the mist, there. That's a lamp. That wasn't there yesterday. ...He's watching us go."],
+    "hill": ["There's people on that ridge. Just standing. They've heard her bell, and now they hear this one. They won't come nearer."],
+    "gate": ["One at the gate. Go through him or go round him. The others can have him, they're dying to."],
+    "pretty": ["It's pretty. Why is it pretty?"],
+    "leaf": ["Nothing's dropped. Look under the trees. Not one leaf."],
+    "been": ["You've been here before. Of course you have. You might have said."],
+    "floor": ["...It moved. The floor moved."],
+    "floor2": ["Nobody lives up here. It's under us."],
+    "counted": ["Is it over? I counted to a thousand. Twice."],
+    "blow.1": ["Stand aside. Please. I was ahead of you for nine years."],
+    "blow.2": ["I'm not good at this today. I haven't slept since... I don't sleep."],
+    "blow.3": ["...I can't lift it."],
+    "chosen.marrit": ["Me? I've a bag packed. I've had it packed since Tuesday."],
+    "chosen.ruddock": ["Me. ...You're sure. All right. Nobody tell my men I asked twice."],
+    "chosen.greer": ["Then I'll get to see the door after all. I'll only look at it."],
+    "chosen.ivo": ["I can tell you when it's about to ring. It's not much. It's what I have."],
+    "chosen.tess": ["Of course me. I've got the sandwiches."],
+    "lid": ["Fine. I'll sit on the lid. Come back up. That's not a request."]
+  }
+}

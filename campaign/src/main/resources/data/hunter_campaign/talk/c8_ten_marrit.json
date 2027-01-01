@@ -1,0 +1,15 @@
+{
+  "who": "Marrit",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Sit on the anvil. It's warm. Who was he, then?"],
+      "answers": [
+        {"say": "He couldn't stop.", "to": "on", "set": {"c8.ten": "stop"}},
+        {"say": "He thought it was love.", "to": "on", "set": {"c8.ten": "love"}},
+        {"say": "I don't want to talk about it.", "to": "on", "set": {"c8.ten": "quiet"}}
+      ]
+    },
+    "on": {"say": ["I've known smiths like that. You've to take the hammer out of their hand, and they thank you. Or they don't."], "answers": [{"say": "(Rest a while.)"}]}
+  }
+}
