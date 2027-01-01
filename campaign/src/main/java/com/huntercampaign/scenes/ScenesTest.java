@@ -53,7 +53,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @EventBusSubscriber(modid = Campaign.MODID)
 @GameTestHolder("hunter_scenes")
 public final class ScenesTest {
-   private static final boolean ON = Fields.on("scenes");
+   /** In the real places: on a flat field (-Pfield=scenesreal), or in the land of seed 3220 (:campaign:runViewsClient -Pviews=scenesland -Pdir=land, which opens the world). */
+   private static final boolean LAND = System.getProperty("huntercampaign.views", "").equals("scenesland"), REAL = LAND || System.getProperty("huntercampaign.field", "").equals("scenesreal");
+   private static final boolean ON = REAL || Fields.on("scenes");
+   private static final String NAME = LAND ? "scenes land" : REAL ? "scenes real" : "scenes";
+   /** Only these runs, by name; empty: all. */
+   private static final String ONLY = System.getProperty("huntercampaign.runs", "");
 
    private static final class Hunter extends FakePlayer {
       Hunter(ServerLevel level, String name) {
@@ -89,7 +94,8 @@ public final class ScenesTest {
    private static Run run;
    private static int at = -1, passed, failed, inStep, tick, talked, leftAt, fell;
    private static String step = "";
-   private static boolean started, finished;
+   private static boolean started;
+   public static boolean finished;
    private static final Set<String> SEEN = new HashSet<>();
    private static final Map<String, Object> KEPT = new HashMap<>();
    private static final List<String> TIMES = new ArrayList<>();
@@ -113,7 +119,7 @@ public final class ScenesTest {
       } else {
          failed++;
       }
-      Campaign.LOG.info("[field scenes] {} {}: {}", good ? "ok  " : "FAIL", run == null ? "before" : run.name, what);
+      Campaign.LOG.info("[field " + NAME + "] {} {}: {}", good ? "ok  " : "FAIL", run == null ? "before" : run.name, what);
    }
 
    @SubscribeEvent
@@ -128,6 +134,9 @@ public final class ScenesTest {
          started = true;
          level = event.getServer().overworld();
          level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+         if (REAL) {
+            return;
+         }
          BlockPos zero = Fields.origin("scenes");
          for (int x = -280; x <= 64; x += 16) {
             for (int z = -48; z <= 208; z += 16) {
@@ -142,13 +151,17 @@ public final class ScenesTest {
          return;
       }
       try {
+         if (REAL && !ready) {
+            lay();
+            return;
+         }
          if (hunter == null) {
             next();
          } else {
             one();
          }
       } catch (RuntimeException e) {
-         Campaign.LOG.error("[field scenes] broke at {} / {}", step, beat(), e);
+         Campaign.LOG.error("[field " + NAME + "] broke at {} / {}", step, beat(), e);
          check("nothing breaks (" + step + " / " + beat() + ")", false);
          end();
       }
@@ -160,19 +173,26 @@ public final class ScenesTest {
       if (++at == 0) {
          List<String> faults = new ArrayList<>(Talk.faults());
          faults.addAll(Lines.faults());
-         faults.forEach(fault -> Campaign.LOG.info("[field scenes] talk: {}", fault));
+         faults.forEach(fault -> Campaign.LOG.info("[field " + NAME + "] talk: {}", fault));
          check("the talks are whole", faults.isEmpty());
          for (Scene scene : Scene.ALL.values()) {
             check(scene.step + " has its marks (" + scene.marks() + ", " + scene.beats.size() + " beats)", scene.marks().stream().distinct().count() == scene.marks().size());
          }
       }
+      while (at < RUNS.size() && !ONLY.isEmpty() && !ONLY.contains(RUNS.get(at).name)) {
+         at++;
+      }
       if (at >= RUNS.size()) {
-         Campaign.LOG.info("[field scenes] {}: {} passed, {} failed", failed == 0 ? "PASSED" : "FAILED", passed, failed);
+         Campaign.LOG.info("[field " + NAME + "] {}: {} passed, {} failed", failed == 0 ? "PASSED" : "FAILED", passed, failed);
          finished = true;
          return;
       }
       run = RUNS.get(at);
-      Ground.build(level, Fields.origin("scenes"));
+      if (REAL) {
+         again();
+      } else {
+         Ground.build(level, Fields.origin("scenes"));
+      }
       level.getEntitiesOfClass(Folk.class, all()).forEach(Entity::discard);
       hunter = new Hunter(level, "Scenes" + run.name);
       try {
@@ -187,6 +207,9 @@ public final class ScenesTest {
       hunter.setGameMode(GameType.SURVIVAL);
       Sys.applyAttributes(hunter);
       hunter.setHealth(hunter.getMaxHealth());
+      way = null;
+      no.clear();
+      Cast.SET_DOWN.clear();
       Stage.TESTED.add(hunter.getUUID());
       tick = inStep = talked = fell = 0;
       leftAt = 0;
@@ -198,7 +221,88 @@ public final class ScenesTest {
       check("the story begins with the cart", Steps.now(hunter).equals("cart"));
    }
 
+   private static boolean ready;
+   private static int laid;
+   private static final Map<BlockPos, net.minecraft.world.level.block.state.BlockState> HOUSE = new HashMap<>();
+
+   /** The real places, one a tick: town, road, Pit. */
+   private static void lay() {
+      BlockPos town = LAND ? com.huntercampaign.places.Town.origin : Fields.origin("scenes"), pit = town.offset(-109, 0, -331);
+      long began = System.nanoTime();
+      switch (laid++) {
+         case 0 -> {
+            for (int x = town.getX() - 224 >> 4; x <= town.getX() + 208 >> 4; x++) {
+               for (int z = town.getZ() - 432 >> 4; z <= town.getZ() + 208 >> 4; z++) {
+                  level.setChunkForced(x, z, true);
+                  level.getChunk(x, z);
+               }
+            }
+         }
+         case 1 -> {
+            if (!LAND) {
+               com.huntercampaign.places.Town.origin = town;
+               BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+               for (int x = -210; x <= 196; x++) {
+                  for (int z = -262; z <= 184; z++) {
+                     for (int y = 244; y <= 249; y++) {
+                        level.setBlock(p.set(town.getX() + x, y, town.getZ() + z), (y == 249 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), 2 | 16);
+                     }
+                  }
+               }
+            }
+         }
+         case 2 -> com.huntercampaign.places.Places.ALL.get("town").build(level);
+         case 3 -> com.huntercampaign.places.Places.ALL.get("road").build(level);
+         case 4 -> {
+            if (LAND) {
+               com.huntercampaign.places.Places.ALL.get("pit").build(level);
+            } else {
+               try { // its own way to be built elsewhere is not for everybody
+                  Class<?> field = Class.forName("com.huntercampaign.places.TollPit$Field");
+                  var build = com.huntercampaign.places.TollPit.class.getDeclaredMethod("build", ServerLevel.class, BlockPos.class, field);
+                  build.setAccessible(true);
+                  build.invoke(null, level, pit.atY(214), field.getEnumConstants()[1]);
+               } catch (ReflectiveOperationException e) {
+                  throw new IllegalStateException(e);
+               }
+            }
+         }
+         default -> {
+            BlockPos bed = BlockPos.containing(Spots.get(level, "town.posthouse.bed").at());
+            for (BlockPos q : BlockPos.betweenClosed(bed.offset(-14, -2, -14), bed.offset(14, 10, 14))) {
+               HOUSE.put(q.immutable(), level.getBlockState(q));
+            }
+            List<String> want = List.of("road.cart", "road.ditch", "road.load", "road.tess", "road.hill", "road.pitbend", "town.gate", "town.square", "town.founders", "town.sign", "town.smithy", "town.bellpost", "town.posthouse.door", "town.posthouse.bed", "town.posthouse.board", "town.inn", "town.toll",
+               "town.streetend", "town.table.1", "town.table.14", "pit.road", "pit.rim", "pit.gate", "pit.drain", "pit.crane", "pit.shed", "pit.cage", "pit.cage.door", "pit.weigher", "pit.ledger", "pit.ruddock", "pit.wake");
+            List<String> missing = want.stream().filter(one -> Spots.get(level, one) == null).toList();
+            check("every spot the scenes ask for is set by the real places " + missing, missing.isEmpty());
+            ScenesFeet feet = new ScenesFeet(level);
+            Vec3 ledger = Spots.get(level, "pit.ledger").at();
+            for (String by : List.of("pit.gate", "pit.drain", "pit.crane")) {
+               check("a way on foot from " + by + " to the ledger", feet.way(Spots.get(level, by).at(), ledger, 2.0, null, 0.0) != null);
+            }
+            ready = true;
+            if (LAND) {
+               level.getServer().tickRateManager().setTickRate(60.0F);
+            }
+         }
+      }
+      Campaign.LOG.info("[field " + NAME + "] laying {} took {} ms", laid - 1, (System.nanoTime() - began) / 1000000);
+   }
+
+   /** As the hunter finds it, for the next run. */
+   private static void again() {
+      HOUSE.forEach((q, state) -> level.setBlock(q, state, 2 | 16));
+      Others.grown(level, false);
+      com.huntercampaign.places.Road.wreck(level, true);
+      com.huntercampaign.places.Road.cart(level, true);
+      level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, all()).forEach(Entity::discard);
+   }
+
    private static AABB all() {
+      if (REAL) {
+         return new AABB(Spots.get(level, "town.square").at(), Spots.get(level, "pit.ruddock").at()).inflate(260.0, 120.0, 260.0);
+      }
       BlockPos zero = Fields.origin("scenes");
       return new AABB(zero).inflate(400.0, 60.0, 400.0);
    }
@@ -264,8 +368,8 @@ public final class ScenesTest {
          }
       }
       tess();
-      if (inStep > 9000) {
-         check(step + " comes to its end (it stands at " + beat() + ", the hunter at " + near() + ")", false);
+      if (inStep > (REAL ? 16000 : 9000)) {
+         check(step + " comes to its end (it stands at " + beat() + ", the hunter at " + near() + state() + ")", false);
          end();
          return;
       }
@@ -280,6 +384,15 @@ public final class ScenesTest {
          leave();
          return;
       }
+      if (step.equals("scales") && beat().equals("talk scene_scales") && once("crowd")) {
+         List<String> hang = new ArrayList<>();
+         p.cast.forEach((who, one) -> {
+            if (level.noCollision(one, one.getBoundingBox().move(0.0, -0.6, 0.0))) {
+               hang.add(who + " " + one.blockPosition().toShortString());
+            }
+         });
+         check("everybody at the rim stands on firm ground " + hang, hang.isEmpty() && p.cast.size() >= 13);
+      }
       if (Talk.talking(hunter)) {
          if (++talked % 14 == 0) {
             answer();
@@ -293,8 +406,27 @@ public final class ScenesTest {
       act(p, beat());
    }
 
+   /** For whoever goes along with a camera: the hunter, or null. */
+   public static Entity hunter() {
+      return hunter;
+   }
+
+   /** Run, step and beat, as one word for a picture. */
+   public static String where() {
+      Run now = run;
+      return now == null || hunter == null ? "" : now.name + " " + step + " " + beat();
+   }
+
+   private static String state() {
+      Play p = Stage.of(hunter);
+      Story s = story();
+      Mob marrit = People.get(level, "marrit");
+      return "; shed " + s.get("foes.shed") + ", marrit " + s.get("pit.marrit") + (marrit == null ? " not there" : " at " + marrit.blockPosition().toShortString()) + ", mended " + s.get("pit.mended") + ", weigher " + s.get("foes.weigher") + ", ledger " + s.get("pit.ledger")
+         + ", talk " + (Talk.talking(hunter) ? Talk.node(hunter) : "none") + ", notes " + (p == null ? "" : p.notes.keySet()) + ", captives " + level.getEntitiesOfClass(Mob.class, all(), it -> it.getPersistentData().contains("foes_captive") && it.isAlive()).stream().map(one -> one.blockPosition().toShortString()).toList();
+   }
+
    private static String near() {
-      return Spots.under(level, "").entrySet().stream().min(java.util.Comparator.comparingDouble(e -> e.getValue().at().distanceToSqr(hunter.position()))).map(e -> e.getKey()).orElse("?") + " " + hunter.blockPosition().subtract(Fields.origin("scenes")).toShortString();
+      return Spots.under(level, "").entrySet().stream().min(java.util.Comparator.comparingDouble(e -> e.getValue().at().distanceToSqr(hunter.position()))).map(e -> e.getKey()).orElse("?") + " " + hunter.blockPosition().subtract(REAL ? BlockPos.ZERO : Fields.origin("scenes")).toShortString();
    }
 
    /** After every step Tess is there: at once, or within ten seconds where the game was just left and she has to come back. */
@@ -340,6 +472,9 @@ public final class ScenesTest {
          return false;
       }
       Vec3 way = to.subtract(hunter.position()).multiply(1.0, 0.0, 1.0);
+      if (REAL) {
+         return walk(to, near, null, 0.0);
+      }
       if (way.length() > near) {
          Vec3 on = hunter.position().add(way.normalize().scale(Math.min(0.27, way.length())));
          hunter.setPos(Chapter1.low(level, new Vec3(on.x, Fields.origin("scenes").getY(), on.z)));
@@ -348,6 +483,53 @@ public final class ScenesTest {
          return false;
       }
       return true;
+   }
+
+   private static final java.util.Set<String> no = new HashSet<>();
+   private static List<Vec3> way;
+   private static Vec3 wayTo;
+   private static int wayAt, wayAge;
+
+   /** One tick of a real way, block by block. A place without one is a fault, said once; then the hunter is set there so that the rest can be seen. */
+   private static boolean walk(Vec3 to, double near, Vec3 avoid, double off) {
+      if (hunter.isPassenger()) {
+         return false;
+      }
+      if (Stage.flat(hunter.position(), to) <= near && Math.abs(hunter.getY() - to.y) < 3.5) {
+         way = null;
+         return true;
+      }
+      wayAge++;
+      boolean lost = way == null || wayAt >= way.size() || way.get(Math.max(0, wayAt - 1)).distanceTo(hunter.position()) > 4.5;
+      if (lost || wayTo.distanceTo(to) > 1.5 && wayAge > 15) {
+         way = new ScenesFeet(level).way(hunter.position(), to, near, avoid, off);
+         wayTo = to;
+         wayAt = wayAge = 0;
+         if (way == null) {
+            if (no.add(step + beat())) {
+               check("there is a way on foot in " + step + " / " + beat() + " from " + hunter.blockPosition().toShortString() + " to " + BlockPos.containing(to).toShortString(), false);
+            }
+            hunter.setPos(to);
+            return true;
+         }
+      }
+      double left = 0.27;
+      while (wayAt < way.size() && left > 0.0) {
+         Vec3 by = way.get(wayAt).subtract(hunter.position());
+         double far = by.length();
+         if (by.horizontalDistance() > 0.01) {
+            hunter.setYRot((float)Math.toDegrees(Math.atan2(by.z, by.x)) - 90.0F);
+            hunter.setYHeadRot(hunter.getYRot());
+         }
+         hunter.setPos(far <= left ? way.get(wayAt) : hunter.position().add(by.scale(left / far)));
+         left -= far;
+         if (left >= 0.0) {
+            wayAt++;
+         }
+      }
+      hunter.setOnGround(true);
+      hunter.fallDistance = 0.0F;
+      return false;
    }
 
    private static void look(Entity at) {
@@ -400,7 +582,7 @@ public final class ScenesTest {
             case "use board" -> use("board");
             case "at the post" -> {
                if (run.name.equals("work") ? map() : true) {
-                  go(p.spot("town.bellpost").at().add(0.0, 0.0, 1.0), 1.0);
+                  go(p.spot("town.bellpost").at(), 2.0);
                }
             }
             case "near the bend" -> {
@@ -410,6 +592,8 @@ public final class ScenesTest {
             }
             case "past him" -> cold(p);
             case "in" -> {
+               hunter.setShiftKeyDown(false);
+               hunter.setPose(net.minecraft.world.entity.Pose.STANDING);
                String way = run.cold.equals("friend") ? "pit.drain" : run.cold.equals("sneaked") ? "pit.crane" : "pit.gate";
                go(p.spot(way).at(), 2.0);
             }
@@ -417,7 +601,7 @@ public final class ScenesTest {
             case "down there" -> down(p);
             case "the rim", "there" -> go(p.spot("pit.rim").at(), 1.0);
             case "the hill" -> go(p.spot("road.hill").at(), 3.0);
-            case "near the table", "the table" -> go(p.spot("town.table.1").at().add(-1.0, 0.0, -1.5), 1.0);
+            case "near the table", "the table" -> go(p.spot("town.table.1").at().add(-1.0, 0.0, -1.5), REAL ? 2.5 : 1.0);
             case "the woman in grey" -> look(p.actor("greer"));
             default -> {
             }
@@ -462,6 +646,10 @@ public final class ScenesTest {
    }
 
    private static void build(Play p) {
+      if (REAL) {
+         mend(p);
+         return;
+      }
       BlockPos bed = BlockPos.containing(p.spot("town.posthouse.bed").at()), door = BlockPos.containing(p.spot("town.posthouse.door").at()).south(2);
       int n = inStep / 30 % 6;
       int ticked = Integer.bitCount(p.hud.ticked());
@@ -496,6 +684,62 @@ public final class ScenesTest {
       }
    }
 
+   /** In the real post house: first nothing is right, then one thing after the other. */
+   private static void mend(Play p) {
+      if (!once("mend " + inStep / 30)) {
+         return;
+      }
+      BlockPos bed = BlockPos.containing(p.spot("town.posthouse.bed").at());
+      Spots.Spot at = p.spot("town.posthouse.door");
+      Direction in = Direction.fromYRot(at.yaw()), head = Direction.fromYRot(p.spot("town.posthouse.bed").yaw());
+      BlockPos door = BlockPos.containing(at.at()).relative(in, 5).atY(bed.getY());
+      int ticked = p.hud.ticked();
+      switch ((int)KEPT.merge("built", 1, (a, b) -> (int)a + 1)) {
+         case 2 -> {
+            check("as it is found nothing is right, and a bed is missing (" + ticked + ", " + p.hud.lines() + ")", ticked == 0 && p.hud.lines().size() == 5);
+            check("the doorway is where the door belongs (" + level.getBlockState(door) + ")", level.getBlockState(door).getCollisionShape(level, door).isEmpty());
+            check("Tess has brought a bed", hunter.getInventory().items.stream().anyMatch(one -> one.is(net.minecraft.world.item.Items.RED_BED)));
+            level.setBlockAndUpdate(door, Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, in));
+            level.setBlockAndUpdate(door.above(), Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, in).setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+         }
+         case 4 -> {
+            check("only the door is seen (" + ticked + ")", ticked == 1);
+            level.setBlockAndUpdate(bed, Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, head));
+            level.setBlockAndUpdate(bed.relative(head), Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, head).setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+         }
+         case 6 -> {
+            check("and the bed, with the sky still over it (" + ticked + ")", ticked == 17);
+            for (BlockPos q : BlockPos.betweenClosed(bed.offset(-3, 3, -3), bed.offset(3, 3, 3))) {
+               if (level.getBlockState(q).canBeReplaced()) {
+                  level.setBlockAndUpdate(q, Blocks.SPRUCE_SLAB.defaultBlockState());
+               }
+            }
+         }
+         case 8 -> {
+            check("and the roof (" + ticked + ")", ticked == 19);
+            for (BlockPos q : BlockPos.betweenClosed(bed.offset(-3, 0, -3), bed.offset(3, 0, 3))) {
+               if (level.getBlockState(q).isAir() && level.getBlockState(q.below()).isFaceSturdy(level, q.below(), Direction.UP)) {
+                  level.setBlockAndUpdate(q, Blocks.TORCH.defaultBlockState());
+                  break;
+               }
+            }
+         }
+         case 10 -> {
+            check("and the light (" + ticked + ")", ticked == 23);
+            for (BlockPos q : BlockPos.betweenClosed(bed.offset(-9, -1, -9), bed.offset(9, 1, 9))) {
+               if (level.getBlockState(q).is(Blocks.CAMPFIRE)) {
+                  level.setBlockAndUpdate(q, level.getBlockState(q).setValue(net.minecraft.world.level.block.CampfireBlock.LIT, true));
+                  KEPT.put("hearth", 1);
+                  break;
+               }
+            }
+            check("the cold hearth can be lit", KEPT.containsKey("hearth"));
+         }
+         default -> {
+         }
+      }
+   }
+
    private static void cold(Play p) {
       Foe he = level.getEntitiesOfClass(Foe.class, all(), one -> one.getType() == Foes.COLD.get() && one.isAlive()).stream().findFirst().orElse(null);
       if (he == null) {
@@ -506,6 +750,12 @@ public final class ScenesTest {
       }
       switch (run.cold) {
          case "sneaked" -> { // wide round him
+            if (REAL) {
+               hunter.setShiftKeyDown(true);
+               hunter.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+               walk(he.position().subtract(Vec3.directionFromRotation(0.0F, p.spot("road.pitbend").yaw()).scale(12.0)), 2.0, he.position(), 13.0);
+               return;
+            }
             Vec3 by = p.spot("road.pitbend").at().add(18.0, 0.0, 0.0);
             if (KEPT.containsKey("round") || go(by, 1.5)) {
                KEPT.put("round", 1);
@@ -523,7 +773,7 @@ public final class ScenesTest {
             if (once("soup")) {
                hunter.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MUSHROOM_STEW));
             }
-            go(he.position().add(Vec3.directionFromRotation(0.0F, he.yBodyRot).scale(2.5)), 0.5);
+            go(he.position().add(Vec3.directionFromRotation(0.0F, he.yBodyRot).scale(2.5)), REAL ? 1.5 : 0.5);
          }
       }
    }
@@ -540,7 +790,7 @@ public final class ScenesTest {
             net.neoforged.neoforge.common.CommonHooks.onInteractEntity(hunter, one, net.minecraft.world.InteractionHand.MAIN_HAND);
          }
       } else if (!story.get("pit.marrit").equals("free")) {
-         go(p.spot("pit.cage").at().add(0.0, 0.0, 1.0), 2.0);
+         go(p.spot(REAL ? "pit.cage.door" : "pit.cage").at().add(0.0, 0.0, REAL ? 0.0 : 1.0), REAL ? 1.0 : 2.0);
       } else if (!story.get("foes.weigher").equals("beaten")) {
          foe("weigher");
       } else {
@@ -593,7 +843,7 @@ public final class ScenesTest {
                   Spots.Spot by = Spots.get(level, n == 1 ? "road.hill" : n == 2 ? "town.streetend" : "road.pitbend");
                   Thing there = thing("map" + n);
                   if (there == null) {
-                     go(by.at(), 1.0);
+                     go(REAL ? Sides.place(level, n) : by.at(), REAL ? 20.0 : 1.0);
                      if (Stage.flat(hunter.position(), by.at()) < 2.0 && once("nothing at " + n)) {
                         KEPT.put("wait" + n, inStep);
                      }
@@ -627,7 +877,7 @@ public final class ScenesTest {
          Thing there = thing("pot");
          if (there == null || sexton == null) {
             Vec3 inn = Spots.get(level, "town.inn").at();
-            go(inn.add(0.0, 0.0, -16.0), 1.0);
+            go(REAL ? Sides.den(level) : inn.add(0.0, 0.0, -16.0), REAL ? 20.0 : 1.0);
          } else if (go(sexton.position(), 2.0)) {
             Stage.used(hunter, sexton);
          }
@@ -678,7 +928,7 @@ public final class ScenesTest {
 
    private static void over() {
       Story story = story();
-      Campaign.LOG.info("[field scenes] {}: {}; {} falls; level {}", run.name, String.join(", ", TIMES), fell, Sys.data(hunter).level);
+      Campaign.LOG.info("[field " + NAME + "] {}: {}; {} falls; level {}", run.name, String.join(", ", TIMES), fell, Sys.data(hunter).level);
       check("all twenty-two are free (" + story.number("pit.freed") + ")", story.number("pit.freed") == 22);
       check("twelve chimneys, and something was said", story.get("town.chimneys").equals("12") && !story.get("home.said").isEmpty());
       var left = level.getEntitiesOfClass(Entity.class, all(), one -> one instanceof Wagon || one instanceof Thing it && !it.what().startsWith("map")).stream().map(one -> one instanceof Thing thing ? thing.what() : "a wagon at " + one.blockPosition()).toList();
@@ -693,7 +943,7 @@ public final class ScenesTest {
       if (run.end.equals("walk")) {
          check("his map is in the bag", hunter.getInventory().items.stream().anyMatch(one -> one.is(net.minecraft.world.item.Items.FILLED_MAP)));
       }
-      check("no beat had to be looked for in vain", true);
+      check("nobody had to be set down because there was no way: " + Cast.SET_DOWN, Cast.SET_DOWN.isEmpty());
       end();
    }
 }

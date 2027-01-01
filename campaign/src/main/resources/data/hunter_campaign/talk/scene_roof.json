@@ -19,7 +19,9 @@
   "passing": {
     "need": ["A door, a roof over the bed, a light and a fire. Anything beyond that is showing off."],
     "tools": ["Here. Blunt, both of them, but so am I. The wood's behind the houses."],
+    "tools.bed": ["Here. Two blunt tools and a bed. The wood's behind the houses."],
     "nobed": ["And a bed, if you don't mind. You can't sleep in an idea."],
+    "bed": ["There. Now it has somewhere to lie down."],
     "door": ["A door that shuts. We'll have thieves next, out of respect."],
     "roof": ["Look at that. You can't see one star."],
     "light": ["Better. I'd forgotten it had corners."],

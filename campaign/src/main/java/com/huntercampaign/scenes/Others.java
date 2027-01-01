@@ -94,6 +94,49 @@ final class Others {
       Cast.walk(tess, new Spots.Spot(Chapter1.low(p.level(), first.at().add(Vec3.directionFromRotation(0.0F, first.yaw() + 180.0F).scale(1.3))), first.yaw()), 1.1);
    }
 
+   /** The last evening: three more houses are lived in, and the long table stands in the square. Done while the hunter is far off. */
+   static void grown(ServerLevel level, boolean grown) {
+      com.huntercampaign.places.Town.stage(level, grown ? 1 : 0);
+   }
+
+   // ---------------------------------------------------------------- the road
+
+   /** The road's own cart of blocks makes room for the one that rolls; the one on its side is there from the fall until Tess has fetched it home. */
+   static void road(ServerLevel level, boolean wreck) {
+      com.huntercampaign.places.Road.cart(level, false);
+      com.huntercampaign.places.Road.wreck(level, wreck);
+   }
+
+   private static final java.util.Set<net.minecraft.world.level.block.Block> TRODDEN = java.util.Set.of(net.minecraft.world.level.block.Blocks.DIRT_PATH, net.minecraft.world.level.block.Blocks.COARSE_DIRT, net.minecraft.world.level.block.Blocks.PACKED_MUD, net.minecraft.world.level.block.Blocks.GRAVEL, net.minecraft.world.level.block.Blocks.COBBLESTONE);
+
+   /** The middle of the road between two places, read off the ground: every four blocks the trodden stretch nearest to where it was before. */
+   static List<Vec3> trace(ServerLevel level, Vec3 from, Vec3 to) {
+      List<Vec3> way = new java.util.ArrayList<>();
+      Vec3 ahead = to.subtract(from).multiply(1.0, 0.0, 1.0);
+      double far = ahead.length();
+      ahead = ahead.normalize();
+      Vec3 side = new Vec3(-ahead.z, 0.0, ahead.x);
+      double off = 0.0;
+      for (double on = 4.0; on < far - 6.0; on += 4.0) {
+         double sum = 0.0;
+         int count = 0;
+         for (double by = off - 5.0; by <= off + 5.0; by += 0.5) {
+            Vec3 at = from.add(ahead.scale(on)).add(side.scale(by));
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int)Math.floor(at.x), (int)Math.floor(at.z));
+            if (TRODDEN.contains(level.getBlockState(BlockPos.containing(at.x, y - 1, at.z)).getBlock())) {
+               sum += by;
+               count++;
+            }
+         }
+         if (count > 2) {
+            off += Math.clamp(sum / count - off, -2.0, 2.0);
+         }
+         Vec3 at = from.add(ahead.scale(on)).add(side.scale(off));
+         way.add(new Vec3(at.x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int)Math.floor(at.x), (int)Math.floor(at.z)), at.z));
+      }
+      return way;
+   }
+
    static void greer(Play p) {
       p.bring("greer", "town.streetend");
       Cast.face(p.actor("greer"), p.hunter);
@@ -133,6 +176,7 @@ final class Others {
    /** The three are picked up by whoever they have; nobody sees it. */
    static void roadClear(Play p) {
       Foes.clear(p.hunter, "road");
+      road(p.level(), false);
    }
 
    static void cold(Play p) {
@@ -151,6 +195,9 @@ final class Others {
    /** Whoever is not there, after coming back to the game as well as at the first time. */
    static void pitAgain(Play p) {
       Story story = p.story();
+      if (story.get("pit.marrit").equals("free")) {
+         com.huntercampaign.places.TollPit.openCage(p.level()); // also where the Pit has been built again since
+      }
       AABB all = new AABB(p.spot("pit.shed").at(), p.spot("pit.shed").at()).inflate(200.0);
       boolean ten = !p.level().getEntitiesOfClass(Mob.class, all, one -> one.getPersistentData().contains("foes_captive") && one.isAlive()).isEmpty();
       if (!ten && !story.get("foes.shed").equals("gone")) {
@@ -181,6 +228,7 @@ final class Others {
 
    /** Her cage stands open: the bars before her are gone. */
    static void opens(Play p) {
+      com.huntercampaign.places.TollPit.openCage(p.level());
       Spots.Spot cage = p.spot("pit.cage");
       Vec3 ahead = Vec3.directionFromRotation(0.0F, cage.yaw());
       for (int far = 1; far <= 3; far++) {

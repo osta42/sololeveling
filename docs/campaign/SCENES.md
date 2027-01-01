@@ -56,6 +56,10 @@ A new hunter in a world where `road.cart` is built starts at scene 1 by themselv
 ## Chapter 1: choices made (all can be changed)
 
 - **The cart** is put together from the game's own blocks (boards, wool, a lantern). It slows down while Tess still talks, so the talk is never cut off by the road. The hunter sits beside her and looks about freely; nobody can get down. Esc out of the talk counts as saying nothing.
+- **Light at night:** the cart's lantern hangs in sight of the bench, and after the fall it lies burning by the load. Light a scene puts in the air goes when the scene does (`glow`).
+- **The first window** is the scene's own (`Scenes.greet`): three lines, six seconds, nothing to press.
+- **The System's own guide line waits** while the story runs (raids and fog would be a second goal). Where it stood is kept in the word `scene.guide` and given back when the chapter is over (`Stage.guide`).
+- **Nobody else in the same test game:** run `-Pfield=scenes` alone; the people test takes the same named people.
 - **The System keeps still until scene 2.** Its greeting, the daily quest box and the bars are off the screen during the ride, and come when the hunter gets up in the ditch.
 - **Five weapons:** sword, axe, bow with 48 arrows, staff, shield with a short blade. Taking one takes the others away. The staff is the pack's novice wand if the spell mod is there.
 - **The post house** is ready with a door, a roof over the bed and a block round it, a light, a fire (campfire, furnace, hearth) and a bed. How it looks is the builder's own business. Tess gives a stone axe and a stone pickaxe.

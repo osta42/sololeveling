@@ -32,6 +32,21 @@ final class Cast {
       private Entity eyes;
       private Vec3 point;
       private int stuck, again;
+      private net.minecraft.world.level.pathfinder.Path path;
+
+      private void step() {
+         if (this.path == null || --this.again <= 0) {
+            this.again = 60;
+            this.path = this.one.getNavigation().createPath(net.minecraft.core.BlockPos.containing(this.to), 0);
+         }
+         if (this.path != null && !this.path.isDone()) {
+            Vec3 next = this.path.getNextEntityPos(this.one);
+            if (Stage.flat(next, this.one.position()) < 0.5) {
+               this.path.advance();
+            }
+            this.one.getMoveControl().setWantedPosition(next.x, next.y, next.z, this.pace);
+         }
+      }
 
       Held(Mob one) {
          this.one = one;
@@ -58,7 +73,12 @@ final class Cast {
                this.one.getNavigation().stop();
                return;
             }
-            if (--this.again <= 0) {
+            if (flat < 2.3 && Math.abs(this.to.y - this.one.getY()) < 1.3) {
+               this.one.getNavigation().stop(); // the last step is not planned, it is taken
+               this.one.getMoveControl().setWantedPosition(this.to.x, this.to.y, this.to.z, this.pace);
+            } else if (this.one instanceof Ruddock) {
+               this.step(); // he stops his own walking every tick unless he fights: his scenes take him by the hand
+            } else if (--this.again <= 0) {
                this.again = 15;
                if (!this.one.getNavigation().moveTo(this.to.x, this.to.y, this.to.z, this.pace) && flat > 24.0) {
                   // farther than one can plan: the next stretch of it
@@ -70,7 +90,13 @@ final class Cast {
             if (this.one.tickCount % 20 == 0) {
                this.stuck = this.was != null && this.was.distanceToSqr(this.one.position()) < 0.3 ? this.stuck + 1 : 0;
                this.was = this.one.position();
+               if (this.stuck >= 2 && flat < 2.4) { // somebody stands there already: beside them will do
+                  this.to = null;
+                  this.one.getNavigation().stop();
+                  return;
+               }
                if (this.stuck >= 4) { // no way there: there they are
+                  if (SET_DOWN.size() < 50) SET_DOWN.add(who(this.one) + " from " + this.one.blockPosition().toShortString() + " to " + net.minecraft.core.BlockPos.containing(this.to).toShortString());
                   this.one.teleportTo(this.to.x, this.to.y, this.to.z);
                   this.stuck = 0;
                }
@@ -92,6 +118,8 @@ final class Cast {
    }
 
    private static final String WHO = "campaign.who", MADE = "campaign.made";
+   /** Who was set down where they were to go because they found no way there; for the test. */
+   static final java.util.List<String> SET_DOWN = new java.util.ArrayList<>();
    private static final Map<UUID, Held> HELD = new HashMap<>();
    private static final Map<String, String> NAMES = Map.of("tess", "Tess", "osbert", "Osbert", "marrit", "Marrit", "ansel", "The widow Ansel", "posy", "Posy", "cook", "The cook", "ruddock", "Ruddock", "hunter", "You");
 
@@ -171,6 +199,7 @@ final class Cast {
       }
       Held held = held(one);
       held.to = spot.at();
+      held.path = null;
       held.yaw = spot.yaw();
       held.pace = pace;
       held.eyes = null;

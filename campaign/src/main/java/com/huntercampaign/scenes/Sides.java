@@ -80,7 +80,7 @@ final class Sides {
    // ---------------------------------------------------------------- where
 
    /** The three places of the map: the town's own if it has built them, else off the road by a hill, the street's end and the bend. */
-   private static Vec3 place(ServerLevel level, int n) {
+   static Vec3 place(ServerLevel level, int n) {
       Spots.Spot own = Spots.get(level, "side.map." + n);
       if (own != null) {
          return own.at();
@@ -93,13 +93,57 @@ final class Sides {
       return by.at().add(side);
    }
 
-   /** The same on the ground; only where the land is loaded. */
+   /** On the ground there; only where the land is loaded. */
    private static Vec3 ground(ServerLevel level, Vec3 at) {
       BlockPos p = BlockPos.containing(at);
-      return at == null || !level.isLoaded(p) ? null : new Vec3(Math.floor(at.x) + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()), Math.floor(at.z) + 0.5);
+      return !level.isLoaded(p) ? null : new Vec3(Math.floor(at.x) + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()), Math.floor(at.z) + 0.5);
    }
 
-   private static Vec3 den(ServerLevel level) {
+   /** The nearest open ground to a place nobody has built for us: grass or earth, three by three and level, no roof and no water. Found once, and kept in the story. */
+   static Vec3 open(ServerLevel level, Story story, String key, Vec3 at) {
+      if (at == null) {
+         return null;
+      }
+      String kept = story.get("side.at." + key);
+      if (!kept.isEmpty()) {
+         String[] by = kept.split(" ");
+         return new Vec3(Double.parseDouble(by[0]), Double.parseDouble(by[1]), Double.parseDouble(by[2]));
+      }
+      if (!level.isLoaded(BlockPos.containing(at))) {
+         return null;
+      }
+      for (int r = 0; r <= 16; r++) {
+         for (int a = -r; a <= r; a++) {
+            for (int b = -r; b <= r; b++) {
+               if (Math.max(Math.abs(a), Math.abs(b)) != r) {
+                  continue;
+               }
+               Vec3 on = ground(level, at.add(a, 0.0, b));
+               if (on != null && Math.abs(on.y - at.y) < 12.0 && free(level, BlockPos.containing(on))) {
+                  story.set("side.at." + key, on.x + " " + on.y + " " + on.z);
+                  return on;
+               }
+            }
+         }
+      }
+      return ground(level, at);
+   }
+
+   private static boolean free(ServerLevel level, BlockPos p) {
+      for (int a = -1; a <= 1; a++) {
+         for (int b = -1; b <= 1; b++) {
+            BlockPos q = p.offset(a, 0, b);
+            BlockState under = level.getBlockState(q.below());
+            if (!under.is(net.minecraft.tags.BlockTags.DIRT) || !level.getBlockState(q).canBeReplaced() || !level.getFluidState(q).isEmpty() || !level.getBlockState(q.above()).isAir()
+               || level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q.getX(), q.getZ()) != p.getY()) {
+               return false;
+            }
+         }
+      }
+      return true;
+   }
+
+   static Vec3 den(ServerLevel level) {
       Spots.Spot own = Spots.get(level, "side.pot"), inn = Spots.get(level, "town.inn");
       return own != null ? own.at() : inn == null ? null : inn.at().add(Vec3.directionFromRotation(0.0F, inn.yaw() + 180.0F).scale(18.0));
    }
@@ -136,7 +180,7 @@ final class Sides {
          for (int n = 1; n <= 3; n++) {
             Vec3 at = place(hunter.serverLevel(), n);
             if (at != null && !story.get("side.maps").contains(String.valueOf(n))) {
-               Vec3 on = ground(hunter.serverLevel(), at);
+               Vec3 on = open(hunter.serverLevel(), story, String.valueOf(n), at);
                Vec3 mark = on == null ? at : on;
                marks.add(new Scenes.Mark(mark.x, mark.y + 2.6, mark.z, -1, Scenes.Mark.SIDE));
             }
@@ -184,7 +228,7 @@ final class Sides {
             if (at == null || story.get("side.maps").contains(String.valueOf(n)) || Stage.flat(at, hunter.position()) > 48.0 || shown(mine, "map" + n)) {
                continue;
             }
-            Vec3 on = ground(level, at);
+            Vec3 on = open(level, story, String.valueOf(n), at);
             if (on != null) {
                build(level, story, n, BlockPos.containing(on));
                thing(mine, level, "map" + n, new ItemStack(n == 1 ? Items.STONE : n == 2 ? Items.OAK_BOAT : Items.OAK_DOOR), n == 1 ? "A fallen stone" : n == 2 ? "A very small sea" : "A door", Thing.HIDDEN, on.add(0.0, n == 2 ? -0.2 : 0.2, 0.0));
@@ -194,13 +238,14 @@ final class Sides {
       Vec3 den = den(level);
       if (den != null && story.get("side.pot").equals("asked")) {
          if (Stage.flat(den, hunter.position()) < 48.0 && !shown(mine, "sexton")) {
-            Vec3 on = ground(level, den);
+            Vec3 on = open(level, story, "pot", den);
             if (on != null) {
                mine.things.put("sexton", Others.sexton(level, new Spots.Spot(on, 180.0F)));
                thing(mine, level, "pot", new ItemStack(Items.CAULDRON), "", Thing.BLOCK, on.add(0.8, 0.0, 0.4));
             }
          }
-         drips(hunter, level, den);
+         Vec3 pot = open(level, story, "pot", den);
+         drips(hunter, level, pot == null ? den : pot);
       }
       // the pot itself, once it has been handed over
       if (story.holds("side.pot=badger") || story.holds("side.pot=tell")) {

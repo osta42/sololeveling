@@ -274,6 +274,7 @@ public final class Stage {
          int stood = (int)p.notes.merge("lead.stood", 1, (a, b) -> (int)a + 1);
          if (Cast.there(one) || lefts < 3.0 || stood > 60 && lefts > 14.0 || stood > 160) {
             if (lefts > 14.0 || stood > 160) {
+               Cast.SET_DOWN.add(who + " led to " + spot + " from " + one.blockPosition().toShortString());
                Cast.place(one, to);
             }
             p.notes.remove("lead.stood");

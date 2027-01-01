@@ -100,7 +100,7 @@ final class SceneWagonRender extends EntityRenderer<Wagon> {
       pose.mulPose(Axis.YP.rotationDegrees(-yaw));
       pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partial, wagon.xRotO, wagon.getXRot())));
       if (tip > 0.0F) { // over on its left wheels
-         pose.translate(0.9 * tip / 90.0, -0.22 * tip / 90.0, 0.0);
+         pose.translate(0.1 * tip / 90.0, -0.24 * tip / 90.0, 0.0);
          pose.mulPose(Axis.ZP.rotationDegrees(-tip));
          pose.translate(-0.9 * tip / 90.0, 0.0, 0.0);
       }
@@ -168,7 +168,7 @@ final class SceneWagonRender extends EntityRenderer<Wagon> {
       pose.mulPose(Axis.XP.rotationDegrees(28.0F));
       this.beam(pose, buffers, light, BOARDS, 0.0, 0.1, 0.0, 1.5, 0.34, 0.06);
       pose.popPose();
-      this.beam(pose, buffers, light, OAK, 0.0, 0.58, 2.7, 0.1, 0.1, broken ? 1.4 : 3.2);
+      this.beam(pose, buffers, light, OAK, 0.0, 0.58, broken ? 1.75 : 2.7, 0.1, 0.1, broken ? 1.5 : 3.2);
       if (!broken) {
          this.beam(pose, buffers, light, OAK, 0.0, 0.62, 2.2, 1.9, 0.08, 0.1);
       }
