@@ -27,9 +27,9 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 final class Chapter2Ahead {
    private static final TicketType<Unit> TICKET = TicketType.create("campaign_c2_ahead", (a, b) -> 0);
    static final List<String> WHEN = List.of("ruddock", "scales", "home", "c2_plan", "c2_bar");
-   /** So many chunks are asked for at once; only one while the land round a hunter is still coming, for the game itself waits for that now and then. */
+   /** So many chunks are asked for at once; only half while the land round a hunter is still coming, for the game itself waits for that now and then. */
    private static final int AT_ONCE = 6;
-   private static int atOnce = 1;
+   private static int atOnce = 3;
    private static List<ChunkPos> left;
    private static final List<ChunkPos> now = new ArrayList<>();
    private static final List<ChunkPos> held = new ArrayList<>();
@@ -68,7 +68,7 @@ final class Chapter2Ahead {
       }
       if (wanted || left != null) {
          if (event.getServer().getTickCount() % 10 == 0) {
-            atOnce = hunters(event.getServer()).stream().allMatch(Chapter2Ahead::settled) ? AT_ONCE : 1;
+            atOnce = hunters(event.getServer()).stream().allMatch(Chapter2Ahead::settled) ? AT_ONCE : 3;
          }
          work(level, wanted);
       }
@@ -121,7 +121,12 @@ final class Chapter2Ahead {
       while (!jobs.isEmpty() && System.nanoTime() < until) {
          Chapter2Watch.what = "building, piece " + done++;
          long at = System.nanoTime();
-         jobs.poll().run();
+         Runnable piece = jobs.poll();
+         try {
+            piece.run();
+         } catch (RuntimeException e) {
+            Campaign.LOG.error("[chapter2] a piece of Emptyfold could not be built", e);
+         }
          longest = Math.max(longest, (System.nanoTime() - at) / 1000000L);
       }
       Chapter2Watch.what = "";

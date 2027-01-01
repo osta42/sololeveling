@@ -262,13 +262,21 @@ final class Chapter2Scenes {
    private static void bar() {
       Scene s = Scene.of("c2_bar");
       s.act(p -> dark(p.hunter, 8, 70, 24)).pause(10);
-      s.run("the long way", 6000, p -> {
-      }, p -> {
-         if (!Chapter2Ahead.ready(p.level()) && p.age % 50 == 0) {
+      // never skipped and never given up: going on without the village would build it in one go, and the game would stand still for minutes
+      s.until("the long way", p -> {
+         boolean ready = Chapter2Ahead.ready(p.level());
+         if (!ready && p.age % 50 == 0) {
             dark(p.hunter, 0, 70, 24); // still on the road: the land there is not made yet
          }
-         return Chapter2Ahead.ready(p.level());
-      }, p -> dark(p.hunter, 0, p.has("c2.gate") ? 70 : 2400, 24)); // the first building holds the game up for a while
+         if (!ready && p.age == 200) {
+            p.aim("The road to Emptyfold is long");
+         }
+         return ready;
+      });
+      s.act(p -> {
+         p.aim("");
+         dark(p.hunter, 0, 70, 24);
+      });
       s.pause(3);
       s.act(Chapter2Scenes::built);
       s.act(p -> {
