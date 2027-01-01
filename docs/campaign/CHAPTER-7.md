@@ -116,6 +116,10 @@ Everybody is there. **Only one can wait at the last door;** the others hold the 
 | **Somebody's post** | In Ivo's old bag was one letter for "the castle". He never dared | Carry it to the hall. To whom does one give it, when nobody lives there? Nail it up, open it, or take it down with you |
 | **The choir's last bar** | On the steps in the south of the valley they have practised the same piece for ever | Fight the master as he stands today, or sit and listen to the end. There is no end. Ruddock, if he is there, hums one |
 
+**Built (1 January 2027, `EndingSides`).** Both run beside the road, with a gold mark and a dim line, 2900 XP each, and stay open after the end.
+- **House numbers:** the slate splitter in the pass asks for three; whoever comes upon one alone starts it too. They are cut in the walls of the courtyard (12), the great hall (14) and the chapel (13). After the third Tess uses her sleeve. Nobody says what it means.
+- **Somebody's post:** Ivo gives the letter in the pass if he was asked in chapter 5; otherwise Tess has found it at the bottom of his bag. When the great hall is free, a bare bit of wall by its door can be used: nail it up, open it, or take it down. A nailed letter hangs there for good. Whoever takes it down can tell Tess so in chapter 8, outside.
+
 ## "Where were we?"
 - At the start: *"Everybody's here. I think we're the army. Don't tell them."*
 - In the castle: *"Six big ones in the castle, and we're counting down. The door's shut and our people are leaning on it."*

@@ -6,6 +6,8 @@
       "say": ["See the stones in that wall? No two cut by the same hand. That's not a castle. That was something else first."],
       "answers": [{"say": "What was it?", "to": "what"}, {"say": "Keep your head down."}]
     },
-    "what": {"say": ["Houses. That's a doorstep up there, in the tower. Somebody wore a hollow in it."], "answers": [{"say": "...I see it."}]}
+    "what": {"say": ["Houses. That's a doorstep up there, in the tower. Somebody wore a hollow in it."], "answers": [{"if": "!c7.houses", "say": "I'll look for more of them.", "to": "more", "set": {"c7.houses": "ask"}}, {"say": "...I see it."}]},
+    "more": {"say": ["Look for figures. Some of the front doors had numbers. Whoever built this didn't even turn the stones round."], "answers": [{"say": "How many?", "to": "many"}, {"say": "I'll look."}]},
+    "many": {"say": ["A whole street, by the look of that wall. Three would do me. Then I'd know I'm not seeing things."], "answers": [{"say": "Three, then."}]}
   }
 }

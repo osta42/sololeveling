@@ -1,0 +1,11 @@
+{
+  "who": "Tess",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["Here. This was at the very bottom of Ivo's bag. \"The castle.\" No name, only that.", "He never took it in. He never told me, either. I found it looking for the spoon."],
+      "answers": [{"say": "Then we'll deliver it.", "to": "take", "set": {"c7.post": "has"}}, {"say": "Later."}]
+    },
+    "take": {"say": ["You carry it. I'd read it."], "answers": [{"say": "I know you would."}]}
+  }
+}

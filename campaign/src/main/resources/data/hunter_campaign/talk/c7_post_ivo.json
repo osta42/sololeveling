@@ -1,0 +1,11 @@
+{
+  "who": "Ivo",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": ["There was a sixth letter. At the bottom of the bag. \"The castle.\" No name, only that.", "I walked past it every day for two years. I never dared."],
+      "answers": [{"say": "I'll take it in.", "to": "take", "set": {"c7.post": "has"}}, {"say": "Later."}]
+    },
+    "take": {"say": ["A post rider would knock. I don't know what you do if nobody comes."], "answers": [{"say": "I'll think of something."}]}
+  }
+}
