@@ -42,7 +42,9 @@ public final class Chapter3Place {
    /** The cellar: its middle, half its length and width, the floor's top block. */
    static final int CX = 51, CL = 18, CW = 11, CF = -20;
    static final int[] RED = {42, -6}, BLUE = {42, 6}, YELLOW = {60, -6};
-   private static final Block ROOF = Blocks.POLISHED_DIORITE_STAIRS, ROOF2 = Blocks.DIORITE_STAIRS, TIMBER = Blocks.BONE_BLOCK, PLANK = Blocks.BIRCH_PLANKS;
+   private static final Block ROOF = Blocks.POLISHED_DIORITE_STAIRS, ROOF2 = Blocks.DIORITE_STAIRS, TIMBER = Blocks.QUARTZ_PILLAR, FENCE = Blocks.IRON_BARS;
+   /** Boards. No birch and no bone anywhere: both have yellow in them, and the town has none left. */
+   private static final BlockState PLANK = Blocks.SMOOTH_STONE.defaultBlockState();
    private static final Chapter3Kit.Stuff WALL = mix(Blocks.CALCITE, Blocks.CALCITE, Blocks.SMOOTH_QUARTZ, Blocks.CALCITE, Blocks.WHITE_CONCRETE);
    private static final Chapter3Kit.Stuff FOOT = mix(Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.ANDESITE, Blocks.STONE);
    private static final Chapter3Kit.Stuff PAVING = mix(Blocks.POLISHED_ANDESITE, Blocks.ANDESITE, Blocks.DIORITE, Blocks.DIORITE, Blocks.ANDESITE);
@@ -239,8 +241,8 @@ public final class Chapter3Place {
                this.k.set(x, y + b, z + a, log(TIMBER, a == 0 ? Direction.Axis.Y : Direction.Axis.Z));
             }
             if (r < 5.2 && r > 4.2 && (Math.abs(a) * 7 + Math.abs(b) * 3) % 4 == 0) {
-               this.k.soft(x - 1, y + b, z + a, slab(Blocks.BIRCH_SLAB, a % 2 == 0));
-               this.k.soft(x + 1, y + b, z + a, slab(Blocks.BIRCH_SLAB, a % 2 == 0));
+               this.k.soft(x - 1, y + b, z + a, slab(Blocks.QUARTZ_SLAB, a % 2 == 0));
+               this.k.soft(x + 1, y + b, z + a, slab(Blocks.QUARTZ_SLAB, a % 2 == 0));
             }
          }
       }
@@ -251,7 +253,7 @@ public final class Chapter3Place {
          for (int h = -2; h < y; h++) {
             this.k.set(x + side * 3, h, z, log(TIMBER, Direction.Axis.Y));
          }
-         this.k.set(x + side * 3, y + 1, z, slab(Blocks.BIRCH_SLAB, false));
+         this.k.set(x + side * 3, y + 1, z, slab(Blocks.QUARTZ_SLAB, false));
       }
    }
 
@@ -294,16 +296,16 @@ public final class Chapter3Place {
       for (int x = -38; x <= -28; x++) {
          int up = Math.abs(x + 33) < 4 ? 1 : 0;
          for (int z = -2; z <= 2; z++) {
-            this.k.set(x, 0, z, up == 1 ? PLANK.defaultBlockState() : Math.abs(x + 33) == 4 ? PLANK.defaultBlockState() : this.k.get(x, 0, z) == null ? PLANK.defaultBlockState() : this.k.get(x, 0, z));
+            this.k.set(x, 0, z, up == 1 ? PLANK : Math.abs(x + 33) == 4 ? PLANK : this.k.get(x, 0, z) == null ? PLANK : this.k.get(x, 0, z));
             if (up == 1) {
-               this.k.set(x, 1, z, slab(Blocks.BIRCH_SLAB, false));
+               this.k.set(x, 1, z, slab(Blocks.QUARTZ_SLAB, false));
             }
          }
          for (int z = -3; z <= 3; z += 6) {
             this.k.set(x, 0, z, log(TIMBER, Direction.Axis.X));
-            this.k.set(x, 1, z, Blocks.BIRCH_FENCE);
+            this.k.set(x, 1, z, FENCE);
             if (Math.abs(x + 33) == 5 || x == -33) {
-               this.k.set(x, 2, z, Blocks.BIRCH_FENCE);
+               this.k.set(x, 2, z, FENCE);
             }
             if (x == -33) {
                this.k.set(x, 3, z, Blocks.LANTERN);
@@ -357,7 +359,7 @@ public final class Chapter3Place {
          }
       }
       this.k.set(0, 1, 0, Blocks.POLISHED_DIORITE);
-      this.k.set(0, 2, 0, Blocks.QUARTZ_PILLAR);
+      this.k.set(0, 2, 0, Blocks.CHISELED_QUARTZ_BLOCK);
       this.k.set(0, 3, 0, Blocks.SMOOTH_STONE_SLAB);
       this.k.set(-1, 1, 0, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
       this.k.set(-1, 2, 0, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
@@ -384,7 +386,7 @@ public final class Chapter3Place {
    private void lamp(int x, int z) {
       this.k.set(x, 0, z, Blocks.POLISHED_ANDESITE);
       for (int y = 1; y <= 3; y++) {
-         this.k.set(x, y, z, Blocks.BIRCH_FENCE);
+         this.k.set(x, y, z, FENCE);
       }
       this.k.set(x, 4, z, Blocks.LANTERN);
    }
@@ -407,7 +409,7 @@ public final class Chapter3Place {
                }
                this.k.set(x + a, high, z + b, Chapter3Kit.AIR);
                if (n % 4 == 1 && a < 1) {
-                  this.k.set(x + a, high + 1, z + b, slab(Blocks.BIRCH_SLAB, false));
+                  this.k.set(x + a, high + 1, z + b, slab(Blocks.QUARTZ_SLAB, false));
                }
             } else if (d < r + 1.45) {
                for (int y = 1; y <= high; y++) {
@@ -417,12 +419,12 @@ public final class Chapter3Place {
          }
       }
       if (n % 4 == 1) { // the lid's grip
-         this.k.set(x, high + 2, z, Blocks.BIRCH_BUTTON.defaultBlockState().setValue(net.minecraft.world.level.block.ButtonBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
+         this.k.set(x, high + 2, z, Blocks.STONE_BUTTON.defaultBlockState().setValue(net.minecraft.world.level.block.ButtonBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
       }
       Direction to = out > 0 ? Direction.NORTH : Direction.SOUTH;
       for (int y = 1; y <= high; y++) { // steps, from outside the square
          for (int a = 0; a <= 1; a++) {
-            this.k.set(x + a, y, z + out * (r + 1 + high - y + 1), stair(Blocks.BIRCH_STAIRS, to));
+            this.k.set(x + a, y, z + out * (r + 1 + high - y + 1), stair(Blocks.QUARTZ_STAIRS, to));
             for (int h = 1; h < y; h++) {
                this.k.set(x + a, h, z + out * (r + 1 + high - y + 1), PLANK);
             }
@@ -467,7 +469,7 @@ public final class Chapter3Place {
       for (int u = -w; u <= w; u++) {
          for (int v = -d; v <= d; v++) {
             this.at(t, u, -1, v, FOOT.at(u, 0, v));
-            this.at(t, u, 0, v, Math.abs(u) == w || Math.abs(v) == d ? FOOT.at(t.x(u, v), 0, t.z(u, v)) : PLANK.defaultBlockState());
+            this.at(t, u, 0, v, Math.abs(u) == w || Math.abs(v) == d ? FOOT.at(t.x(u, v), 0, t.z(u, v)) : PLANK);
             boolean edge = Math.abs(u) == w || Math.abs(v) == d, corner = Math.abs(u) == w && Math.abs(v) == d;
             for (int y = 1; y <= high; y++) {
                if (!edge) {
@@ -505,7 +507,7 @@ public final class Chapter3Place {
       for (int u = -1; u <= 1; u += 2) {
          this.at(t, u, 1, d, log(TIMBER, Direction.Axis.Y));
          this.at(t, u, 2, d, log(TIMBER, Direction.Axis.Y));
-         this.at(t, u, 2, d + 1, flap(Blocks.BIRCH_TRAPDOOR, u < 0 ? side.getOpposite() : side));
+         this.at(t, u, 2, d + 1, flap(Blocks.IRON_TRAPDOOR, u < 0 ? side.getOpposite() : side));
       }
       // the roof: up from front and back to the ridge
       int y = high;
@@ -516,15 +518,15 @@ public final class Chapter3Place {
             if (v == 0) {
                this.at(t, u, y, 0, slab(Blocks.POLISHED_DIORITE_SLAB, false));
                if (Math.abs(u) <= w) {
-                  this.at(t, u, y - 1, 0, Math.abs(u) == w ? log(TIMBER, Direction.Axis.Y) : PLANK.defaultBlockState());
+                  this.at(t, u, y - 1, 0, Math.abs(u) == w ? log(TIMBER, Direction.Axis.Y) : PLANK);
                }
                continue;
             }
             this.at(t, u, y, v, stair(tile, back));
             this.at(t, u, y, -v, stair(tile, front));
             if (Math.abs(u) == w + 1) {
-               this.at(t, u, y - 1, v, under(Blocks.BIRCH_STAIRS, front));
-               this.at(t, u, y - 1, -v, under(Blocks.BIRCH_STAIRS, back));
+               this.at(t, u, y - 1, v, under(Blocks.QUARTZ_STAIRS, front));
+               this.at(t, u, y - 1, -v, under(Blocks.QUARTZ_STAIRS, back));
             }
          }
          // the gables, and air under the slope
@@ -561,11 +563,11 @@ public final class Chapter3Place {
       for (int y = 2; y <= 3; y++) {
          this.at(t, u, y, v, Blocks.GLASS_PANE.defaultBlockState());
       }
-      this.at(t, u + ou, 1, v + ov, flap(Blocks.BIRCH_TRAPDOOR, out).setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true));
+      this.at(t, u + ou, 1, v + ov, flap(Blocks.IRON_TRAPDOOR, out).setValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN, true));
       for (int s = -1; s <= 1; s += 2) {
          int a = ou != 0 ? u + ou : u + s, b = ou != 0 ? v + s : v + ov;
          for (int y = 2; y <= 3; y++) {
-            this.at(t, a, y, b, flap(Blocks.BIRCH_TRAPDOOR, out));
+            this.at(t, a, y, b, flap(Blocks.IRON_TRAPDOOR, out));
          }
       }
    }
@@ -599,9 +601,9 @@ public final class Chapter3Place {
       this.at(t, 0, high + 1, 1, log(TIMBER, t.side().getAxis()));
       this.bed(t, -w + 1, -d + 2, front.getOpposite());
       this.at(t, -w + 1, 1, d - 1, Blocks.BARREL.defaultBlockState());
-      this.at(t, 1, 1, -d + 1, Blocks.BIRCH_FENCE.defaultBlockState());
+      this.at(t, 1, 1, -d + 1, FENCE.defaultBlockState());
       this.at(t, 1, 2, -d + 1, Blocks.WHITE_CARPET.defaultBlockState());
-      this.at(t, 0, 1, -d + 1, stair(Blocks.BIRCH_STAIRS, t.side().getOpposite()));
+      this.at(t, 0, 1, -d + 1, stair(Blocks.QUARTZ_STAIRS, t.side().getOpposite()));
       this.at(t, 0, 1, 0, Blocks.WHITE_CARPET.defaultBlockState());
       if (who.equals("corwen")) {
          this.at(t, w - 1, 1, 0, Blocks.LOOM.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, t.side().getOpposite()));
@@ -645,17 +647,17 @@ public final class Chapter3Place {
       for (int i = 0; i < 8; i++) {
          int u = new int[] {-9, -6, -3, 3}[i % 4] + (i % 4 == 3 ? 3 : 0), row = i < 4 ? -1 : 1;
          this.bed(t, u, row * (d - 2), row < 0 ? Direction.NORTH : Direction.SOUTH);
-         this.at(t, u + 1, 1, row * (d - 1), Blocks.BIRCH_FENCE.defaultBlockState());
+         this.at(t, u + 1, 1, row * (d - 1), FENCE.defaultBlockState());
          this.at(t, u + 1, 2, row * (d - 1), Blocks.LANTERN.defaultBlockState());
          this.k.spot("lamp." + (i + 1), t.x(u + 1, row * (d - 1)) + 0.5, 2, t.z(u + 1, row * (d - 1)) + 0.5, 0);
          this.k.spot("bed." + (i + 1), t.x(u, row * (d - 3)) + 0.5, 1, t.z(u, row * (d - 3)) + 0.5, row < 0 ? 180 : 0);
       }
       // her table, with the book on it
       for (int u = 3; u <= 4; u++) {
-         this.at(t, u, 1, 0, slab(Blocks.BIRCH_SLAB, true));
+         this.at(t, u, 1, 0, slab(Blocks.QUARTZ_SLAB, true));
       }
       this.at(t, 3, 2, 0, Blocks.WHITE_CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3).setValue(BlockStateProperties.LIT, true));
-      this.at(t, 2, 1, 0, stair(Blocks.BIRCH_STAIRS, t.side().getOpposite()));
+      this.at(t, 2, 1, 0, stair(Blocks.QUARTZ_STAIRS, t.side().getOpposite()));
       this.at(t, w - 1, 1, 1, Blocks.BREWING_STAND.defaultBlockState());
       this.at(t, w - 1, 1, 0, Blocks.BOOKSHELF.defaultBlockState());
       this.at(t, w - 1, 2, 0, Blocks.BOOKSHELF.defaultBlockState());
@@ -666,7 +668,7 @@ public final class Chapter3Place {
          this.at(t, u, high, 0, log(TIMBER, Direction.Axis.Z));
       }
       for (int u = -3; u <= 3; u += 6) {
-         this.at(t, u, 1, d + 2, Blocks.BIRCH_FENCE.defaultBlockState());
+         this.at(t, u, 1, d + 2, FENCE.defaultBlockState());
          this.at(t, u, 2, d + 2, Blocks.LANTERN.defaultBlockState());
       }
       this.k.sign(-1, 3, -21, Blocks.BIRCH_WALL_SIGN.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH), "", "SICK HOUSE", "wipe your feet", "");
@@ -690,13 +692,13 @@ public final class Chapter3Place {
 
    // ---------------------------------------------------------------- the lofts
 
-   /** Three storeys of beams and no walls: here the cloths dried. A stair goes up at one end. */
+   /** Three storeys of beams and no walls: here the cloths dried. A stair goes up at one end. Each of the three has work of its own: lamps, sheets, bolts. */
    private void loft(int n, int x, int z, Direction front) {
       Turn t = new Turn(x, z, front);
       int w = 7, d = 4, step = 5;
       for (int u = -w; u <= w; u++) {
          for (int v = -d; v <= d; v++) {
-            this.at(t, u, 0, v, PLANK.defaultBlockState());
+            this.at(t, u, 0, v, PLANK);
             boolean post = (Math.abs(u) == w || u == 0) && Math.abs(v) == d;
             for (int y = 1; y <= 2 * step + 4; y++) {
                this.at(t, u, y, v, post && y <= 2 * step + 1 ? log(TIMBER, Direction.Axis.Y) : Chapter3Kit.AIR);
@@ -704,10 +706,10 @@ public final class Chapter3Place {
             for (int floor = 1; floor <= 2; floor++) {
                boolean well = floor == 1 ? v < -d + 3 && v > -d && u > -w + 1 && u < -w + 7 : v > d - 3 && v < d && u > -w + 1 && u < -w + 7;
                if (!well) {
-                  this.at(t, u, floor * step, v, Math.abs(v) == d || Math.abs(u) == w ? log(TIMBER, Math.abs(v) == d ? t.side().getAxis() : front.getAxis()) : slab(Blocks.BIRCH_SLAB, true));
+                  this.at(t, u, floor * step, v, Math.abs(v) == d || Math.abs(u) == w ? log(TIMBER, Math.abs(v) == d ? t.side().getAxis() : front.getAxis()) : slab(Blocks.QUARTZ_SLAB, true));
                }
                if ((Math.abs(v) == d || Math.abs(u) == w) && !post) {
-                  this.at(t, u, floor * step + 1, v, Blocks.BIRCH_FENCE.defaultBlockState());
+                  this.at(t, u, floor * step + 1, v, FENCE.defaultBlockState());
                }
             }
          }
@@ -715,8 +717,8 @@ public final class Chapter3Place {
       // two flights
       for (int i = 0; i < step; i++) {
          for (int a = 1; a <= 2; a++) {
-            this.at(t, -w + 2 + i, 1 + i, -d + a, stair(Blocks.BIRCH_STAIRS, t.side()));
-            this.at(t, -w + 2 + i, step + 1 + i, d - a, stair(Blocks.BIRCH_STAIRS, t.side()));
+            this.at(t, -w + 2 + i, 1 + i, -d + a, stair(Blocks.QUARTZ_STAIRS, t.side()));
+            this.at(t, -w + 2 + i, step + 1 + i, d - a, stair(Blocks.QUARTZ_STAIRS, t.side()));
          }
       }
       // the roof
@@ -747,32 +749,10 @@ public final class Chapter3Place {
             this.at(t, u, y, 0, log(TIMBER, Direction.Axis.Y));
          }
       }
-      // the cloths: from every beam, along the long sides and through the middle
-      for (int floor = 0; floor <= 2; floor++) {
-         int top = floor == 2 ? high : (floor + 1) * step;
-         for (int c = -2; c <= 1; c++) {
-            int a = Math.max(c * 4, -w + 1) + (c == 0 ? 1 : 0), b = Math.min(c * 4 + 2, w - 1);
-            double u = (a + b) / 2.0, wide = b - a + 0.8;
-            for (int v : new int[] {-d, d}) {
-               if (floor > 0 || v < 0) {
-                  this.drape(t, u, v, top, true, wide, 1.5 + chance(x + c, floor * 3 + 40, z + v) * 2.6, floor == 0 ? top - 1 : 0, 0.05, x + c * 3 + floor + v);
-               }
-            }
-            if (floor == 2) {
-               this.drape(t, u, 0, top + 0.95, true, wide, 1.2 + 0.6 * chance(x + c, 48, z), 0, 0.05, x + c * 5 + 7);
-            }
-         }
-         // through the room, from beam to beam, in folds to walk between
-         for (int u : new int[] {3, 5}) {
-            for (int c = -1; c <= 1 && floor < 2; c++) {
-               this.drape(t, u, c * 1.9, top + 0.5, false, 1.6, 2.4 + 1.3 * chance(x + u, floor + 50, z + c), top + 0.5 - (floor == 0 ? 1 : step + 1), 0.05, x + u * 3 + c + floor * 7);
-            }
-         }
-      }
-      this.cloth(Chapter3Cloth.ROPE, x + 0.5, high + 0.97, z + 0.5, (float)Math.toDegrees(Math.atan2(t.side().getStepZ(), t.side().getStepX())), 2 * w - 1, 1.0, 0.0, 0.0, 0, Chapter3Cloth.FIXED, 0);
-      for (int floor = 0; floor <= 1; floor++) {
-         this.at(t, 1, (floor + 1) * step - 1, 0, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-         this.at(t, 1, (floor + 1) * step, 0, log(TIMBER, front.getAxis()));
+      switch (n) {
+         case 1 -> this.lamps(t, w, d, step, high);
+         case 2 -> this.sheets(t, w, d, step, high);
+         default -> this.bolts(t, w, d, step, high);
       }
       this.k.spot("loft." + n, t.x(1, d + 2) + 0.5, 1, t.z(1, d + 2) + 0.5, front.getOpposite().toYRot());
       int i = 0;
@@ -781,6 +761,137 @@ public final class Chapter3Place {
       }
       this.k.spot("loft." + n + ".big", t.x(3, 0) + 0.5, 2 * step + 1.6, t.z(3, 0) + 0.5, 0);
       this.k.spot("loft." + n + ".up", t.x(1, 1) + 0.5, 2 * step + 1, t.z(1, 1) + 0.5, front.toYRot());
+   }
+
+   private BlockState hanging() {
+      return Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
+   }
+
+   /** The first loft worked at night: lamps at every height between short cloths. What sits here drinks them. */
+   private void lamps(Turn t, int w, int d, int step, int high) {
+      int lamp = 0;
+      int[][] at = {{4, 0, 0, 1}, {1, 0, -1, 0}, {5, 0, 2, 0}, {-3, 0, 1, 1}, {3, 1, 0, 1}, {5, 1, -2, 0}, {1, 1, 1, 0}, {-3, 1, -1, 1}, {-5, 1, 1, 0}, {3, 2, -1, 1}, {5, 2, 1, 2}, {-3, 2, -1, 2}, {1, 2, -2, 0}, {6, 0, -2, 1}, {2, 0, 3, 1}, {-5, 0, 2, 0}, {6, 1, 2, 1}, {2, 1, -3, 1}, {-1, 1, 1, 0}, {5, 2, -2, 0}, {-5, 2, 0, 1}};
+      for (int[] l : at) {
+         int top = l[1] == 2 ? high : (l[1] + 1) * step - 1;
+         if (l[1] == 2) { // from the roof, wherever that is over it
+            top = high + (d + 1 - Math.abs(l[2])) - 1;
+         } else {
+            this.at(t, l[0], top + 1, l[2], log(TIMBER, t.front.getAxis()));
+         }
+         int y = l[1] == 2 ? high - l[3] : top - l[3];
+         for (int c = top; c > y; c--) {
+            this.at(t, l[0], c, l[2], Blocks.CHAIN.defaultBlockState());
+         }
+         this.at(t, l[0], y, l[2], this.hanging());
+         this.k.spot("loft.1.lamp." + ++lamp, t.x(l[0], l[2]) + 0.5, y, t.z(l[0], l[2]) + 0.5, 0);
+      }
+      for (int floor = 0; floor <= 2; floor++) {
+         int top = floor == 2 ? high : (floor + 1) * step;
+         for (int c = -2; c <= 1; c++) {
+            int a = Math.max(c * 4, -w + 1) + (c == 0 ? 1 : 0), b = Math.min(c * 4 + 2, w - 1);
+            for (int v : new int[] {-d, d}) {
+               if (floor > 0 || v < 0) {
+                  this.drape(t, (a + b) / 2.0, v, top, true, b - a + 0.8, 1.2 + 1.3 * chance(t.x + c, floor * 3 + 40, t.z + v), floor == 0 ? top - 1 : 0, 0.05, t.x + c * 3 + floor + v);
+               }
+            }
+         }
+      }
+      // where they sat and ate, half way through the night
+      this.at(t, 6, 2 * step + 1, -2, Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
+      this.at(t, 6, 2 * step + 1, -1, stair(Blocks.QUARTZ_STAIRS, t.front));
+      this.k.spot("loft.1.find", t.x(6, -2) + 0.5, 2 * step + 1.5, t.z(6, -2) + 0.5, t.front.toYRot());
+   }
+
+   private static final int SHEET = 0xF4F1EA;
+
+   /** The second loft hung the sheets of the whole town: long, white, row behind row, and shutters down both sides. What sits here is white too. */
+   private void sheets(Turn t, int w, int d, int step, int high) {
+      float across = (float)Math.toDegrees(Math.atan2(t.front.getStepZ(), t.front.getStepX()));
+      for (int floor = 0; floor <= 1; floor++) {
+         int top = (floor + 1) * step, under = top - (floor == 0 ? 1 : step + 1);
+         for (int u : new int[] {1, 3, 5}) {
+            this.at(t, u, top, 0, log(TIMBER, t.front.getAxis()));
+            for (int c = -1; c <= 1; c++) {
+               if ((u + c + floor) % 4 == 1) {
+                  continue; // a way through
+               }
+               double v = c * 2.2, x = t.x + 0.5 + t.side().getStepX() * u + t.front.getStepX() * v, z = t.z + 0.5 + t.side().getStepZ() * u + t.front.getStepZ() * v;
+               this.cloth(Chapter3Cloth.HANG, x, top - 0.02, z, across, 2.1, under - 0.35 - 0.3 * chance(t.x + u, floor + 50, t.z + c), 0.0, 0.05, SHEET, Chapter3Cloth.FIXED, 0);
+            }
+         }
+      }
+      float along = (float)Math.toDegrees(Math.atan2(t.side().getStepZ(), t.side().getStepX()));
+      for (int c = -2; c <= 1; c++) {
+         double u = c * 3.1 + 1.6;
+         this.cloth(Chapter3Cloth.HANG, t.x + 0.5 + t.side().getStepX() * u, high + 0.95, t.z + 0.5 + t.side().getStepZ() * u, along, 2.6, 2.5 + 0.4 * chance(t.x + c, 48, t.z), 0.0, 0.05, SHEET, Chapter3Cloth.FIXED, 0);
+      }
+      this.cloth(Chapter3Cloth.ROPE, t.x + 0.5, high + 0.97, t.z + 0.5, along, 2 * w - 1, 1.0, 0.0, 0.0, 0, Chapter3Cloth.FIXED, 0);
+      // and down both long sides, over the rails: one sees from the square which loft this is
+      for (int v : new int[] {-d, d}) {
+         for (int c = -2; c <= 1; c++) {
+            double u = c < 0 ? c * 3.3 + 1.0 + 0.0 : c * 3.3 + 2.3;
+            this.cloth(Chapter3Cloth.HANG, t.x + 0.5 + t.side().getStepX() * u + t.front.getStepX() * v, high, t.z + 0.5 + t.side().getStepZ() * u + t.front.getStepZ() * v, along, 2.9, 5.6 + 1.5 * chance(t.x + c, 52, t.z + v), 0.0, 0.53, SHEET, Chapter3Cloth.FIXED, 0);
+         }
+      }
+      // ashes for the lye, in pots, on every storey
+      int[][] pots = {{6, 0, -3}, {6, 0, 3}, {6, 1, 0}, {-1, 1, 0}, {6, 2, -2}, {0, 2, -3}};
+      int n = 0;
+      for (int[] p : pots) {
+         this.at(t, p[0], p[1] * step + 1, p[2], slab(Blocks.POLISHED_ANDESITE_SLAB, false));
+         this.k.spot("loft.2.ash." + ++n, t.x(p[0], p[2]) + 0.5, p[1] * step + 1.5, t.z(p[0], p[2]) + 0.5, 0);
+      }
+      this.k.spot("loft.2.find", t.x(3, 2) + 0.5, 2 * step + 1, t.z(3, 2) + 0.5, t.front.toYRot());
+   }
+
+   /** The third loft kept what was finished: bolts on racks, a long table to cut on, a hoist at the front. Three of them have a pattern left. */
+   private void bolts(Turn t, int w, int d, int step, int high) {
+      float along = (float)Math.toDegrees(Math.atan2(t.side().getStepZ(), t.side().getStepX()));
+      for (int floor = 0; floor <= 1; floor++) {
+         int y = floor * step;
+         this.at(t, 1, y + step - 1, 0, this.hanging());
+         this.at(t, 1, y + step, 0, log(TIMBER, t.front.getAxis()));
+         for (int u : new int[] {1, 4}) { // racks along the back, two boards high
+            for (int a = 0; a <= 2; a++) {
+               this.at(t, u + a, y + 1, -3, slab(Blocks.QUARTZ_SLAB, false));
+               this.at(t, u + a, y + 2, -3, slab(Blocks.QUARTZ_SLAB, true));
+            }
+            for (int row = 0; row < 2; row++) {
+               for (int i = 0; i < 3; i++) {
+                  this.bolt(t, u + 1, -3 + (i - 1) * 0.31, y + (row == 0 ? 1.66 : 3.16) + (i == 1 && row == 1 ? 0.26 : 0), along, 2.3 + 0.4 * chance(u + i, row + 9, floor), 0.15, 0, CLOTHES[Math.floorMod(u * 3 + i + row * 5 + floor, CLOTHES.length)], Chapter3Cloth.TOWN);
+               }
+            }
+         }
+      }
+      // the table, with what was being cut
+      for (int u = 3; u <= 5; u++) {
+         this.at(t, u, 1, 1, slab(Blocks.QUARTZ_SLAB, true));
+      }
+      this.bolt(t, 3.2, 1.0, 2.2, along + 90, 0.9, 0.2, 0, CLOTHES[4], Chapter3Cloth.TOWN);
+      this.cloth(Chapter3Cloth.HANG, t.x + 0.5 + t.side().getStepX() * 4.3 + t.front.getStepX() * 1.0, 2.04, t.z + 0.5 + t.side().getStepZ() * 4.3 + t.front.getStepZ() * 1.0, along, 1.6, 0.75, 0.0, 0.53, CLOTHES[4], Chapter3Cloth.TOWN, 0);
+      // upstairs the three it sits by
+      int i = 0;
+      for (int u : new int[] {-3, 2, 5}) {
+         this.at(t, u - 1, 2 * step + 1, -2, FENCE.defaultBlockState());
+         this.at(t, u + 1, 2 * step + 1, -2, FENCE.defaultBlockState());
+         this.bolt(t, u, -2.0, 2 * step + 2.24, along, 2.5, 0.36, ++i, 0xD9D6D8, Chapter3Cloth.FIXED);
+      }
+      for (int c = -2; c <= 1; c++) { // and short ends of cloth along the eaves
+         this.drape(t, c * 3.4 + 1.7, -d, high, true, 2.2, 1.0 + 0.7 * chance(t.x + c, 47, t.z), 0, 0.05, t.x + c * 3);
+         this.drape(t, c * 3.4 + 1.7, d, 2 * step, true, 2.2, 1.0 + 0.8 * chance(t.x + c, 46, t.z), 0, 0.05, t.x + c * 5);
+      }
+      // the hoist: a beam out of the front, a chain, and the last bolt nobody took in
+      for (int v = d; v <= d + 3; v++) {
+         this.at(t, 4, high, v, log(TIMBER, t.front.getAxis()));
+      }
+      for (int y = high - 1; y > high - 6; y--) {
+         this.at(t, 4, y, d + 3, Blocks.CHAIN.defaultBlockState());
+      }
+      this.bolt(t, 4, d + 3, high - 5.3, along, 1.9, 0.34, 0, CLOTHES[0], Chapter3Cloth.TOWN);
+      this.k.spot("loft.3.find", t.x(-5, -2) + 0.5, 2 * step + 1, t.z(-5, -2) + 0.5, t.front.toYRot());
+   }
+
+   private void bolt(Turn t, double u, double v, double y, float yaw, double wide, double thick, int pattern, int dye, int zone) {
+      this.cloth(Chapter3Cloth.BOLT, t.x + 0.5 + t.side().getStepX() * u + t.front.getStepX() * v, y, t.z + 0.5 + t.side().getStepZ() * u + t.front.getStepZ() * v, yaw, wide, thick, pattern, thick, dye, zone, 0);
    }
 
    private static final int[] CLOTHES = {Chapter3Cloth.RED, Chapter3Cloth.BLUE, Chapter3Cloth.YELLOW, Chapter3Cloth.PURPLE, Chapter3Cloth.GREEN, Chapter3Cloth.ORANGE, Chapter3Cloth.SKY, Chapter3Cloth.PINK, Chapter3Cloth.TEAL, Chapter3Cloth.CRIMSON, Chapter3Cloth.LIME, Chapter3Cloth.MAGENTA};
@@ -802,7 +913,7 @@ public final class Chapter3Place {
          }
          for (int i = 0; i <= parts; i++) {
             for (int y = 1; y <= l[4]; y++) {
-               this.k.soft(l[0] + (l[2] - l[0]) * i / parts, y, l[1] + (l[3] - l[1]) * i / parts, Blocks.BIRCH_FENCE.defaultBlockState());
+               this.k.soft(l[0] + (l[2] - l[0]) * i / parts, y, l[1] + (l[3] - l[1]) * i / parts, FENCE.defaultBlockState());
             }
          }
          for (int i = 0; i < parts; i++) {
@@ -863,7 +974,7 @@ public final class Chapter3Place {
    /** Every branch of it bare and white. In colour its boughs are leaves ({@link Chapter3Colour}). */
    private void tree(int x, int y, int z, int high) {
       for (int i = 0; i < high; i++) {
-         this.k.set(x, y + i, z, log(Blocks.BONE_BLOCK, Direction.Axis.Y));
+         this.k.set(x, y + i, z, log(TIMBER, Direction.Axis.Y));
       }
       int boughs = 5 + (int)(chance(x, 64, z) * 3);
       for (int b = 0; b < boughs; b++) {
@@ -873,16 +984,16 @@ public final class Chapter3Place {
          for (int i = 1; i <= long_; i++) {
             int nx = x + (int)Math.round(Math.cos(a) * i), nz = z + (int)Math.round(Math.sin(a) * i), ny = y + (int)(up + i * 0.55);
             // joined by edges, so that the walls reach each other
-            this.k.soft(nx, py, pz, Blocks.BIRCH_FENCE.defaultBlockState());
-            this.k.soft(nx, py, nz, Blocks.BIRCH_FENCE.defaultBlockState());
-            this.k.soft(nx, ny, nz, Blocks.BIRCH_FENCE.defaultBlockState());
+            this.k.soft(nx, py, pz, FENCE.defaultBlockState());
+            this.k.soft(nx, py, nz, FENCE.defaultBlockState());
+            this.k.soft(nx, ny, nz, FENCE.defaultBlockState());
             px = nx;
             pz = nz;
             py = ny;
          }
          this.web(px, py + 1, pz, 1.7);
       }
-      this.k.set(x, y + high, z, Blocks.BIRCH_FENCE);
+      this.k.set(x, y + high, z, FENCE);
       this.web(x, y + high + 1, z, 2.3);
    }
 
@@ -985,11 +1096,11 @@ public final class Chapter3Place {
       }
       if (n == 0) { // a rail round the hole in the floor
          for (int i = 0; i < 5; i++) {
-            this.k.set(x - i, 1, z0 - 1, Blocks.BIRCH_FENCE);
-            this.k.set(x - i, 1, z1 + 1, Blocks.BIRCH_FENCE);
+            this.k.set(x - i, 1, z0 - 1, FENCE);
+            this.k.set(x - i, 1, z1 + 1, FENCE);
          }
          for (int z = z0; z <= z1; z++) {
-            this.k.set(x - 4, 1, z, Blocks.BIRCH_FENCE);
+            this.k.set(x - 4, 1, z, FENCE);
          }
       }
    }
