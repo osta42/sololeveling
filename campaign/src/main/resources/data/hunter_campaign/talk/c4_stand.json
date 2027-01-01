@@ -1,0 +1,5 @@
+{"who": "Greer", "start": "start", "nodes": {
+  "start": {"say": ["(You are nearer than anybody.)"], "answers": [{"say": "Not her, Greer.", "to": "hope"}, {"say": "Put it down. We'll talk.", "to": "talk"}, {"say": "(Step between them.)", "to": "hope"}]},
+  "talk": {"say": ["I've talked for eight years. He's got till spring."], "answers": [{"say": "(Step between them.)", "to": "hope"}]},
+  "hope": {"say": ["Oh, I did hope it wouldn't be you."], "answers": [{"say": "So did I.", "set": {"c4.stood": "yes"}}]}
+}}

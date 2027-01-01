@@ -1,0 +1,5 @@
+{"who": "Tess", "start": "start", "nodes": {
+  "start": {"say": ["She's very good."], "answers": [{"say": "She is.", "to": "is"}, {"say": "You say that like a complaint.", "to": "was"}]},
+  "is": {"say": ["I wasn't asking."], "answers": [{"say": "(Follow Greer.)"}]},
+  "was": {"say": ["It was one."], "answers": [{"say": "(Follow Greer.)"}]}
+}}

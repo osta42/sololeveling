@@ -1,0 +1,23 @@
+{"passing": {
+  "now": ["Now!", "And... now!", "Now, now!"],
+  "early": ["Wait for it! She coughed."],
+  "good1": ["One! She likes you."],
+  "good2": ["Two!"],
+  "good3": ["Three! One more!"],
+  "count1": ["ONE! the whole yard shouts."],
+  "count2": ["TWO!"],
+  "count3": ["THREE!"],
+  "blown": ["That's the colour! Look at her. That's the colour."],
+  "view": ["From up here one sees the whole yard, the hills, and how very round the thing under the cloth is."],
+  "fell": ["Forty rungs, and you took the short way down. Again?"],
+  "greer.work": ["I'm told I hold the shovel wrong. Eight years, and I'm told it daily."],
+  "greer": ["Mind the runs, they bite.", "Have you eaten? One ought to ask that first.", "Somebody here sings flat. I've decided it's me."],
+  "greer.beaten": ["I'm quite all right. I'm only sitting."],
+  "cook.sit": ["Sit, sit. There's sixty places and you're letting the soup get cold."],
+  "sad": ["...Is it sad?"],
+  "cook.night": ["Every night. Don't ask. We don't."],
+  "like": ["I like her. That's a nuisance."],
+  "work": ["Mind your back!", "My door knocker's in there somewhere.", "She knows all our names. All four hundred.", "Hot! Hot, hot, hot.", "A month more, they said. That was a month ago.", "I came for a night. That's three years now."],
+  "table": ["Pass the bread, would you?", "Third sitting's the best. Nobody counts the dumplings.", "You're the one who blew for Patience!"],
+  "hushed": ["(They look at you, and say nothing.)"]
+}}

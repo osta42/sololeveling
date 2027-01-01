@@ -1,0 +1,9 @@
+{"who": "The man with the spoon", "start": "start", "nodes": {
+  "start": {"say": [{"if": "!c4.spoon", "say": "Nine days I've walked with it. My wife's spoon. They say if it sings, it stays. She won't knock on it for me."}, {"if": "c4.spoon=asked", "say": "You've an ear, they say. Would you knock on it?"}, {"if": "c4.spoon=told", "say": "I'll keep it, then. It's a good spoon for soup."}, {"if": "c4.spoon=sung", "say": "It sang! She'd have laughed."}, {"if": "c4.spoon=greer", "say": "Last of all, she said. Where she can see it."}],
+    "answers": [{"say": "Let me see it.", "if": "!c4.spoon", "to": "knock", "set": {"c4.spoon": "asked"}}, {"say": "(Knock on it.)", "if": "c4.spoon=asked", "to": "knock"}, {"say": "All the best."}]},
+  "knock": {"say": ["(Tin and lead. It says tock.)"],
+    "answers": [{"say": "It doesn't sing. I'm sorry.", "to": "told", "set": {"c4.spoon": "told"}, "do": "c4.pay.spoon"}, {"say": "(Ring your own blade while he looks away.)", "to": "sung", "set": {"c4.spoon": "sung"}, "do": "c4.pay.spoon"}, {"say": "Let's ask Greer.", "to": "greer", "set": {"c4.spoon": "greer"}, "do": "c4.pay.spoon"}]},
+  "told": {"say": ["No. ...No, she couldn't either. We used to sing anyway. Thank you for saying it."], "answers": [{"say": "Stay for supper."}]},
+  "sung": {"say": ["There! Oh, there. Did you hear how long it went on?"], "answers": [{"say": "I heard it."}]},
+  "greer": {"who": "Greer", "say": ["(She takes it in both hands.)", "That goes in last. Where I can see it."], "answers": [{"say": "(The old man can't speak.)"}]}
+}}
