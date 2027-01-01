@@ -3,11 +3,11 @@
   "start": "start",
   "nodes": {
     "start": {
-      "say": ["You can see all of it from here. The tents, the town, the roads. And every one of them looking up there.", "They came to bury somebody. And he hasn't died."],
+      "say": ["You can see all of it from here. The tents, the town, the roads. And every one of them looking up there.", "It's the King's Road, so it's a king. They came to bury him. And he hasn't died."],
       "answers": [{"say": "Two hundred years ago.", "to": "years"}, {"say": "He's still up there?", "to": "years"}]
     },
     "years": {
-      "say": ["Somebody said \"not today\". And the next day they said it again.", "That's who all this was for. Somebody who's still alive up there, and it's his bell."],
+      "say": ["Somebody said \"not today\". And the next day they said it again.", "That's who all this was for. A king, and he's still alive in there. And I think it's him that's ringing."],
       "answers": [
         {"say": "Then somebody should go in to him.", "to": "door", "set": {"c6.said": "door"}},
         {"say": "That's the saddest thing I ever heard.", "to": "sad", "set": {"c6.said": "sad"}},

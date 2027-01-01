@@ -11,6 +11,6 @@
         {"say": "He writes well.", "to": "right", "set": {"c7.letter": "well"}}
       ]
     },
-    "right": {"who": "Tess", "say": ["He's always right, in writing. ...Go on up. I've got something in my eye, and it's a castle."], "answers": [{"say": "(Go on up.)"}]}
+    "right": {"who": "Tess", "say": ["He's always right, in writing. ...Go on up. Don't look at me. Look at the castle."], "answers": [{"say": "(Go on up.)"}]}
   }
 }

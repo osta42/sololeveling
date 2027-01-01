@@ -262,6 +262,8 @@ final class Ending8 {
       {"e.ruddock=walk", "ruddock", "soup"},
       {"e.wat=town", "wat", "wat.town"},
       {"e.wat=greer,e.trust=yes", "wat", "wat.greer"},
+      {"e.wat=town", "wat", "wat.mum"},
+      {"e.wat=greer,e.trust=yes", "wat", "wat.mum"},
       {"e.ivo=home", "ivo", "ivo.home"},
       {"e.ivo=stays", "ivo", "ivo.stays"},
       {"e.ivo=asked", "ivo", "ivo.asked"},

@@ -16,7 +16,7 @@
       ]
     },
     "isnt": {
-      "say": ["Meat. Onions. Salt, since Tuesday. Hope, if you ask my wife, but she's hard on a soup."],
+      "say": ["Meat. Onions. Salt, for a week now. Hope, if you ask my wife, but she's hard on a soup."],
       "answers": [{"say": "Something else.", "to": "start"}, {"say": "I'll take a bowl."}]
     },
     "is": {

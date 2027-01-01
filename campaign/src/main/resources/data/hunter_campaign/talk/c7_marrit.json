@@ -12,7 +12,7 @@
       ]
     },
     "mend": {"say": ["Who sharpened that? ...I did. Hm. It'll do. Hold still, your buckle's hanging."], "answers": [{"say": "Something else.", "to": "start"}]},
-    "wheels": {"say": ["The anvil's the easy part. Try finding an ox who believes in you."], "answers": [{"say": "Something else.", "to": "start"}]},
+    "wheels": {"say": ["The anvil's the easy part. Try finding an ox who believes in you.", "And the fog? We told it we were with you. It thought about that for a while, and then it let us in."], "answers": [{"say": "Something else.", "to": "start"}]},
     "need": {"say": ["Somebody came down into a hole for me once. I'd nearly sawn through. I still think about it."], "answers": [{"say": "Something else.", "to": "start"}]},
     "storm": {
       "say": ["That's what it's for. We come behind you. You break it, we hold it."],

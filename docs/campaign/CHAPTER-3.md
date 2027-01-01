@@ -114,7 +114,7 @@ Draft 1, 2027-01-01. **Gives away chapter 3 only**; what belongs to later chapte
 > **Hesper:** I write down everybody who passes. It's all I learned at that school that was worth the money.
 > **Tess:** Everybody?
 *The goal line:* **Look in Hesper's book for Ivo.** *You turn the pages yourself.*
-> *Three winters back, a Thursday. I. Marlow, 24. Trade: post rider. Pulse: too quick, too even. Says he is well. Says he hears something. Mended the pump without being asked. Would not lie down. I let him go.*
+> *Two winters back, a Thursday. A whole village on foot, singing. With them I. Marlow, 22. Trade: post rider. Pulse: too quick, too even. Says he is well. Says he hears something. Mended the pump without being asked. Would not lie down. I let him go.*
 
 > **Tess:** You let him go.
 > **Hesper:** Yes.
@@ -266,7 +266,7 @@ Tess shoots at whatever has a colour; while it has none, she says so (*"Where? W
 
 *The long table. A place more. Somebody pours.*
 > **Osbert:** What did she say?
-> **Hesper:** I said, you are not deaf from age, you are deaf from WAX.
+> **Hesper:** I said, you are as deaf as that post. And there is WAX in it.
 > **Osbert:** Thursday, I think.
 > **Tess:** *(to you, quietly)* He wrote "post rider". In her book. He still wrote it. *(A breath.)* He could have written anything.
 
