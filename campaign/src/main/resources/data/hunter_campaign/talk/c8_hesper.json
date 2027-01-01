@@ -7,6 +7,6 @@
       "say": ["He died on the night it stopped. She'd ridden all day. She sat down, and he looked at her, and he laughed at her boots.", "She had his hand. She gave him nothing at all. She says it was the best night in nine years."],
       "answers": [{"say": "Is she by herself?", "to": "alone"}]
     },
-    "alone": {"say": [{"if": "e.wat=greer", "say": "No. Wat's with her. They're learning to bake bread, and it's terrible, and he tells her so."}, "I've left her my kettle, so she has to bring it back.", "She sends you this. \"You stood there and let me miss. Thank you.\""], "answers": [{"say": "We'll keep her a chair.", "set": {"c8.greer": "chair"}}, {"say": "(Nod.)", "set": {"c8.greer": "nod"}}]}
+    "alone": {"say": [{"if": "e.wat=greer", "say": "No. Wat's with her, and his mother has come. They're learning to bake bread, and it's terrible, and he tells them so."}, "I've left her my kettle, so she has to bring it back.", "She sends you this. \"You stood there and let me miss. Thank you.\""], "answers": [{"say": "We'll keep her a chair.", "set": {"c8.greer": "chair"}}, {"say": "(Nod.)", "set": {"c8.greer": "nod"}}]}
   }
 }

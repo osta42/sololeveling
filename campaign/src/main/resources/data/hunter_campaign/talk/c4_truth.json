@@ -1,6 +1,6 @@
 {"who": "Greer", "start": "start", "nodes": {
   "start": {"say": ["You asked me what it is. I said I'd show you.", "It's a bell."], "answers": [{"say": "We can hear one already.", "to": "answer"}, {"say": "Why would you make a bell?", "to": "answer"}]},
-  "answer": {"say": ["That one stops, you see. One stroke at midnight, and one day none at all.", "This one answers it. And it goes on, and on, for as long as somebody pulls the rope."], "answers": [{"say": "People walk away after that bell.", "to": "walk"}, {"say": "But why?", "to": "come"}]},
+  "answer": {"say": ["That one stops, you see. One stroke at midnight, and one day none at all.", "This one answers it. And it goes on, and on, for as long as somebody pulls the rope.", "You'll have heard the last one try, one red night. It cracked."], "answers": [{"say": "People walk away after that bell.", "to": "walk"}, {"say": "But why?", "to": "come"}]},
   "walk": {"say": ["Yes. They will after this one, too. More of them. I've counted it up.", "I shan't pretend I haven't."], "answers": [{"say": "Then why?", "to": "come"}]},
   "come": {"say": ["Come up to the house. You carried tin for it. You ought to know who for."], "answers": [{"say": "(Go with her.)"}]}
 }, "passing": {

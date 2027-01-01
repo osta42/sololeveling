@@ -1,6 +1,6 @@
 {"who": "Hesper's book", "start": "first", "nodes": {"first": {
   "say": ["\"Spring. Corwen Teasel, 51. Weaver. Threw a shoe at me. In good health.\"", "\"A tinker. Would not give his name. Blister.\""],
   "answers": [{"say": "(Turn the page.)", "to": "second"}]},
- "second": {"say": ["\"Autumn. A lady in grey, with forty people and a very good horse. Nobody ill. I did not like how well they were.\""], "answers": [{"say": "(Turn the page.)", "to": "ivo"}]},
- "ivo": {"say": ["\"Three winters back, a Thursday. I. Marlow, 24. Trade: post rider. Pulse: too quick, too even.\"", "\"Says he is well. Says he hears something. Mended the pump without being asked.\"", "\"Would not lie down. I let him go.\""],
+ "second": {"say": ["\"Autumn. A lady in grey, with two dozen people and a very good horse. Nobody ill. I did not like how well they were.\""], "answers": [{"say": "(Turn the page.)", "to": "ivo"}]},
+ "ivo": {"say": ["\"Two winters back, a Thursday. A whole village on foot, singing. With them I. Marlow, 22. Trade: post rider.\"", "\"Pulse: too quick, too even. Says he is well. Says he hears something. Mended the pump without being asked.\"", "\"Would not lie down. I let him go.\""],
   "answers": [{"say": "(Read it to Tess.)", "set": {"c3.page": "read"}}, {"say": "(Turn the book so that Tess can read.)", "set": {"c3.page": "read"}}]}}}

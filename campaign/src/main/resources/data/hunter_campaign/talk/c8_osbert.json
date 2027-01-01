@@ -3,7 +3,7 @@
   "start": "start",
   "nodes": {
     "start": {
-      "say": ["It went quiet in the wood four nights ago. I stood here till morning with my hand on it. I took my hat off.", "And then Marrit came home and had something in a sack."],
+      "say": ["It went quiet in the wood four nights ago. I stood here till morning with my hand on it. I took my hat off.", "And then Marrit came home, two days ahead of you, with something in a sack."],
       "answers": [{"say": "What is it?", "to": "what"}]
     },
     "what": {
@@ -14,7 +14,7 @@
       ],
       "answers": [{"say": "It's beautiful.", "to": "ring"}, {"say": "You've polished that hook for it.", "to": "hook"}]
     },
-    "hook": {"say": ["For thirty years. It's a very clean hook."], "answers": [{"say": "Ring it, then.", "to": "ring"}]},
+    "hook": {"say": ["Every day since we sold the old one. It's a very clean hook."], "answers": [{"say": "Ring it, then.", "to": "ring"}]},
     "ring": {
       "say": ["I can't be the one. I'd never know if I'd done it right.", "You do it. Please."],
       "answers": [{"say": "I'd be honoured.", "set": {"c8.osbert": "honoured"}}, {"say": "Put your hand on the post.", "set": {"c8.osbert": "hand"}}]

@@ -3,7 +3,7 @@
       {"if": "c3.phial=greer", "say": "And thank you. For Madder. I don't say it often enough, and I say it a good deal."},
       {"if": "c3.phial=town", "say": "We'll not speak of Madder. You had your reasons. I had mine. Are you hungry?"}],
     "answers": [{"say": "We're looking for Ivo Marlow.", "to": "ivo"}, {"say": "What were those things?", "to": "slag"}, {"say": "You fight well.", "to": "well"}]},
-  "ivo": {"say": ["He's been. He's written in my book. Come, I'll show you; I'd sooner show than tell."], "answers": [{"say": "Lead on."}]},
+  "ivo": {"say": ["Marlow? You never told me his name. He's been. He's written in my book. Come, I'll show you; I'd sooner show than tell."], "answers": [{"say": "Lead on."}]},
   "slag": {"say": ["Clinkers. What one leaves lying about, when one is in a hurry. They're mine, I'm afraid.", "Come and see what I was in a hurry for."], "answers": [{"say": "Lead on."}]},
-  "well": {"say": ["I've had eight years' practice and nobody to talk to while I did it.", "Come on. There's supper, and four hundred people to eat it with."], "answers": [{"say": "Lead on."}]}
+  "well": {"say": ["I've had nine years' practice and nobody to talk to while I did it.", "Come on. There's supper, and four hundred people to eat it with."], "answers": [{"say": "Lead on."}]}
 }}

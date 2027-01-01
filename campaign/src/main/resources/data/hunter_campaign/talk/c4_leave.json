@@ -1,6 +1,6 @@
 {"who": "Tess", "start": "start", "nodes": {
-  "start": {"say": ["Ivo mended a cart. So we follow the cart. It's the best plan we've had.", "It's a few days, and it gets hot. Shall we?"],
-    "answers": [{"say": "Let's go.", "to": "bag", "do": "c4.travel"}, {"say": "Where does it lead?", "to": "where"}, {"say": "Not yet."}]},
-  "where": {"say": ["Out to the Feverwold. Somebody there is building something, and it eats saucepans."], "answers": [{"say": "Let's go.", "to": "bag", "do": "c4.travel"}, {"say": "Not yet."}]},
+  "start": {"say": ["That red light. Every night now. Something out there answers your bell, and if Ivo was anywhere near it, he went to look.", "It's a few days, and it gets hot. Shall we?"],
+    "answers": [{"say": "Let's go.", "to": "bag", "do": "c4.travel"}, {"say": "What's out there?", "to": "where"}, {"say": "Not yet."}]},
+  "where": {"say": ["The Feverwold. Somebody's building something there, and it eats saucepans. The carts go by day and night. We follow the carts."], "answers": [{"say": "Let's go.", "to": "bag", "do": "c4.travel"}, {"say": "Not yet."}]},
   "bag": {"say": ["Good. I packed yesterday."], "answers": [{"say": "Of course you did."}]}
 }}
