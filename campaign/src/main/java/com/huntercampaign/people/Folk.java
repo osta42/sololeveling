@@ -316,6 +316,11 @@ public final class Folk extends PathfinderMob implements Posed {
       return this.to == null;
    }
 
+   /** Whose spots they live by: "town." is Threescore. */
+   public String place() {
+      return this.day.place;
+   }
+
    public boolean told() {
       return this.told;
    }
@@ -394,7 +399,7 @@ public final class Folk extends PathfinderMob implements Posed {
          this.heading = null;
          return true;
       }
-      double speed = STROLL * Math.sqrt(pace * People.life(this.who()).pace());
+      double speed = STROLL * Math.sqrt(pace * People.life(this).pace());
       if (flat < 1.4 && dy < 1.3) {
          this.getNavigation().stop();
          this.getMoveControl().setWantedPosition(at.x, at.y, at.z, speed);

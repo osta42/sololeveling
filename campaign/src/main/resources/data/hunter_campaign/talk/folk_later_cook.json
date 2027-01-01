@@ -1,0 +1,3 @@
+{"who": "The yard's cook", "start": "start", "nodes": {"start": {"say": ["I cooked for four hundred. Yesterday I made an egg. One. I didn't know how to begin."], "answers": [{"say": "How was it?", "to": "egg"}, {"say": "You'll get there."}]},
+ "egg": {"say": ["Magnificent. I had it all to myself."], "answers": [{"say": "Well done."}]}},
+ "passing": {"people": ["If you ever need soup for four hundred, knock.", "The cook at the Kettle and I have agreed about onions. It took a week.", "That's my chimney. Smells better than the others, doesn't it?"]}}

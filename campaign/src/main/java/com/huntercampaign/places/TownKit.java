@@ -47,6 +47,8 @@ final class TownKit {
    int roofs;
    /** Fires in the chimneys' heads. */
    final List<BlockPos> smoke = new ArrayList<>();
+   /** Houses that could still be opened for somebody, the best first. */
+   final List<TownHouse.Plan> spare = new ArrayList<>();
    /** Eye and aim inside the rooms, for pictures. */
    final List<double[]> rooms = new ArrayList<>();
    final Long2ObjectOpenHashMap<BlockState> plan = new Long2ObjectOpenHashMap<>();
@@ -58,9 +60,13 @@ final class TownKit {
    final Map<BlockPos, String[]> words = new java.util.LinkedHashMap<>();
 
    TownKit(ServerLevel level, BlockPos o) {
+      this(level, o, TownGround.of(level));
+   }
+
+   TownKit(ServerLevel level, BlockPos o, TownGround land) {
       this.level = level;
       this.o = o;
-      this.land = TownGround.of(level);
+      this.land = land;
    }
 
    static long key(int x, int y, int z) {
@@ -382,8 +388,46 @@ final class TownKit {
       this.spots.forEach((spot, s) -> Spots.set(this.level, spot, s.at().add(this.o.getX(), this.o.getY(), this.o.getZ()), s.yaw()));
    }
 
+   // ---------------------------------------------------------------- what the player has changed
+
+   private static boolean grows(BlockState s) {
+      return s.isAir() || s.canBeReplaced() || s.getBlock() instanceof net.minecraft.world.level.block.BushBlock || s.getBlock() instanceof net.minecraft.world.level.block.VineBlock || s.is(BlockTags.LEAVES)
+         || s.is(BlockTags.DIRT) || s.is(Blocks.DIRT_PATH) || s.is(Blocks.SNOW) || !s.getFluidState().isEmpty();
+   }
+
+   /** Something stands here that neither this drawing nor the weather has put there, or a chest of the drawing has something in it. */
+   boolean foreign(long key) {
+      BlockPos p = this.o.offset(BlockPos.getX(key), BlockPos.getY(key), BlockPos.getZ(key));
+      BlockState is = this.level.getBlockState(p), was = this.plan.get(key);
+      if (is.hasBlockEntity() && this.level.getBlockEntity(p) instanceof net.minecraft.world.Container box && !box.isEmpty()) {
+         return true;
+      }
+      return !grows(is) && (was == null ? BlockPos.getY(key) > this.g(BlockPos.getX(key), BlockPos.getZ(key)) : was.getBlock() != is.getBlock());
+   }
+
+   /** The player has moved in, or taken it apart. */
+   boolean claimed(TownHouse.Plan house) {
+      int r = Math.max(house.w(), house.d()) + 2, f = this.g(house.x(), house.z()), broken = 0;
+      for (int x = house.x() - r; x <= house.x() + r; x++) {
+         for (int z = house.z() - r; z <= house.z() + r; z++) {
+            for (int y = f - 2; y <= f + 4 * house.floors() + 6; y++) {
+               long key = key(x, y, z);
+               if (this.foreign(key)) {
+                  return true;
+               }
+               BlockState was = this.plan.get(key);
+               if (was != null && !grows(was) && this.level.getBlockState(this.o.offset(x, y, z)).isAir() && ++broken > 8) {
+                  return true;
+               }
+            }
+         }
+      }
+      return false;
+   }
+
    /** Only what is not as it was drawn before. */
    void change(TownKit before, java.util.function.LongPredicate skip) {
+      before.spots.keySet().stream().filter(one -> one.startsWith("town.home.") && !this.spots.containsKey(one)).forEach(one -> Spots.drop(this.level, one));
       Long2ObjectOpenHashMap<BlockState> changed = new Long2ObjectOpenHashMap<>();
       this.plan.forEach((key, s) -> {
          if (before.plan.get((long) key) != s) {

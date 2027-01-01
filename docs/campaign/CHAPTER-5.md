@@ -269,7 +269,7 @@ Names are the builder's own. The other twenty are seen as tents, smoke and voice
 **Only written, not built:**
 - Tess does not shoot at the glow in the fight; she stays at the head of the causeway.
 - "They change scarves" is said and not seen: Ivo's and Tess's scarves keep their colours.
-- Ivo does not yet stand in Threescore after `ivo.end=home` or `leads`. That belongs to the town and to chapters 7 and 8.
+- After `ivo.end=home` Ivo lives in Threescore at once, after `stays` and `leads` when all is over (TOWN.md, "What later chapters change"); there he says `folk_ivo`, not `c5_ivo`.
 - "Where were we?" lines are not connected to Tess.
 - Of the forty, twenty-four can be seen besides Ivo: twelve with names and talks, twelve quiet ones.
 

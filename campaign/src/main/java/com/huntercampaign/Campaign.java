@@ -50,6 +50,7 @@ public final class Campaign {
       com.huntercampaign.chapters.Chapter4.init(bus);
       com.huntercampaign.chapters.Chapter5.init(bus);
       com.huntercampaign.chapters.Ending.init(bus);
+      com.huntercampaign.chapters.TownLater.start();
    }
 
    public static ResourceLocation id(String path) {

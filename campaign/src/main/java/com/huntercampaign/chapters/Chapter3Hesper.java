@@ -110,12 +110,17 @@ public final class Chapter3Hesper extends PathfinderMob implements Posed {
       if (told != null && told.told() && !told.gone()) {
          with = false; // a scene has her
       }
+      // in Threescore she is at home, at her stall (TownLater); she leaves the hunter's side when they look elsewhere, and is back at it on the road
+      boolean home = told != null && told.place().equals("town.");
+      if (home && with && (one == null || one.isRemoved() || one.position().subtract(hunter.position()).normalize().dot(hunter.getLookAngle()) < 0.3)) {
+         with = false;
+      }
       if (one != null && (!with || one.isRemoved() || one.level() != hunter.level())) {
          one.discard();
          HERE.remove(hunter.getUUID());
          one = null;
       }
-      if (with && told != null && !told.gone()) {
+      if (with && !home && told != null && !told.gone()) {
          told.discard(); // never two of her
       }
       if (with && one == null) {
