@@ -1,0 +1,16 @@
+{
+  "who": "Osbert Tull",
+  "start": "large",
+  "nodes": {
+    "large": {
+      "say": ["Well? You have been nearer to it. Is it large?"],
+      "answers": [{"say": "As large as a house.", "to": "house", "set": {"c2.bell": "large"}}, {"say": "It isn't loud. It's far down.", "to": "down", "set": {"c2.bell": "down"}}, {"say": "It sounds tired.", "to": "tired", "set": {"c2.bell": "tired"}}]
+    },
+    "house": {"say": ["A house! I told my wife it was a church. We had words about it. She would be very pleased."], "answers": [{"say": "Good night, Osbert."}]},
+    "down": {"say": ["Down. Yes. In the wood it comes from below. I thought that was only my knees."], "answers": [{"say": "Good night, Osbert."}]},
+    "tired": {"say": ["Tired. ... I had not thought of that. One polishes it every day, and one never thinks to ask how it is."], "answers": [{"say": "Good night, Osbert."}]}
+  },
+  "passing": {
+    "set": ["You will be nearer to it out there. When you come back, tell me: is it a LARGE bell? One can feel that it is a bell. One cannot feel how large."]
+  }
+}

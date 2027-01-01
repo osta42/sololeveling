@@ -1,0 +1,14 @@
+{
+  "who": "Tess",
+  "start": "packed",
+  "nodes": {
+    "packed": {
+      "say": ["Three days on foot. I've packed for four. I know you.", "Ivo had his supper there every second Thursday. Forty-one people and one table, he said. He never shut up about that table."],
+      "answers": [{"say": "What if he's still there?", "to": "shout"}, {"say": "What do we say to them?", "to": "evening"}, {"say": "Let's go.", "to": "lunch"}]
+    },
+    "shout": {"say": ["Then I'll shout at him. I've had two years to think about what."], "answers": [{"say": "Can I listen?", "set": {"c2.ready": "yes"}}]},
+    "evening": {"say": ["\"Good evening.\" It works more often than you'd think."], "answers": [{"say": "I'll practise.", "set": {"c2.ready": "yes"}}]},
+    "lunch": {"say": ["You didn't even ask about lunch. Are you ill?"], "answers": [{"say": "What's for lunch?", "set": {"c2.ready": "yes"}}]}
+  },
+  "passing": {"trial": ["You're strong enough for the D rank trial, by the way. It won't run off. Emptyfold first, or that first. You choose."]}
+}

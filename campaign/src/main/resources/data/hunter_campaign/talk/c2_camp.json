@@ -1,0 +1,18 @@
+{
+  "who": "Greer Averill",
+  "start": "who",
+  "nodes": {
+    "who": {
+      "say": ["Greer Averill. This is what I do. I go about and look for people who've started listening to nothing."],
+      "answers": [{"say": "How did you know about me?", "to": "head"}, {"say": "What was that thing?", "to": "houses"}, {"say": "You're strong.", "to": "strong"}]
+    },
+    "head": {"say": ["You lift your head at midnight. It's as good as a uniform."], "answers": [{"say": "And the others here?", "to": "roof"}]},
+    "houses": {"say": ["Empty houses don't stay empty. Something always moves in, and sooner or later it thinks it lives there."], "answers": [{"say": "And the people here?", "to": "roof"}]},
+    "strong": {"say": ["I've been at it longer. And I've had help. That's all it is, you know. Nobody tells you."], "answers": [{"say": "Help from whom?", "to": "roof"}]},
+    "roof": {
+      "say": ["There are two dozen of us now, further in. There's a roof, and soup, and at midnight nobody has to pretend."],
+      "answers": [{"say": "That sounds good.", "set": {"c2.greer": "good"}}, {"say": "What do you want for it?", "to": "want"}]
+    },
+    "want": {"say": ["That you eat before it's cold. You may keep the face, if you like it."], "answers": [{"say": "(Eat.)", "set": {"c2.greer": "wary"}}]}
+  }
+}

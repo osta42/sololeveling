@@ -1,0 +1,14 @@
+{
+  "who": "Tess",
+  "start": "note",
+  "nodes": {
+    "note": {
+      "say": ["\"To whoever gets my round: the bridge is sound, the dog is a liar, and do stay for supper.", "They put everybody at one table and they don't let you wash up. I. Marlow.\""],
+      "answers": [{"say": "That's Ivo.", "to": "dots"}, {"say": "(Wait.)", "to": "dots"}]
+    },
+    "dots": {
+      "say": ["He dotted his i's with little circles until he was twenty. I told him I'd tell everybody.", "I never told anybody."],
+      "answers": [{"say": "You've told me.", "set": {"c2.note": "told"}}, {"say": "Keep the note.", "set": {"c2.note": "kept"}}]
+    }
+  }
+}

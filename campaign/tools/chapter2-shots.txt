@@ -1,0 +1,20 @@
+# Pictures of chapter 2; how a line is read stands in client/Chapter2Shots.java
+above   | campaign chapter2 check; campaign chapter2 guests; campaign chapter2 show camp | c2.gate+-14,26,4 | c2.table | 120 |
+hill    | | c2.hill+0,1,-1 | c2.table+0,4,-10 | 60 |
+bridge  | | c2.hill+0,1,40 | c2.barn.in+0,4,0 | 30 |
+lake    | | c2.hill+-34,9,20 | c2.barn.in+-10,0,-30 | 60 |
+northw  | | c2.gate+-10,3,-34 | c2.table | 30 |
+bar     | campaign chapter2 show bar | c2.bar+-3,0.5,-4 | c2.bar.man | 30 |
+field   | | c2.field+-3,0.6,0 | c2.straw.0 | 20 |
+stone   | | c2.stone+5,0.5,5 | c2.stone+-1,1,-3 | 20 |
+green   | | c2.table.end+4,1,6 | c2.table+-6,0,-6 | 20 |
+guests  | | c2.seat.42+2.5,0.6,-1 | c2.seat.18+0,0,1 | 20 |
+loft    | campaign chapter2 show loft | c2.loft+2,0,0 | c2.wat | 30 |
+camp    | | c2.camp+-1,1,-8 | c2.camp+0,1,4 | 20 |
+campn   | time set 18000 | c2.camp+-2,0.6,-3 | c2.camp+1,0.2,4 | 30 |
+fire    | | c2.camp.5+-1,0.3,-1 | c2.camp.3 | 20 |
+night   | | c2.seat.42+2.5,0.6,-1 | c2.seat.18+0,0,1 | 20 |
+supper  | time set 13100; campaign chapter2 show supper | c2.seat.3+-2.4,1.2,3.6 | c2.seat.3+0.6,-0.1,0 | 30 |
+last    | | c2.seat.42+-1.5,0.9,-4 | c2.seat.42 | 20 |
+stroke  | time set 11500; campaign chapter2 show stroke | c2.green+6,0.2,4.5 | c2.green+6,0.6,0 | 2 |
+street  | time set 12300 | c2.gate+4,1,2 | c2.table+0,2,-5 | 20 |

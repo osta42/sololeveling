@@ -1,0 +1,9 @@
+{
+  "who": "The door man",
+  "start": "door",
+  "nodes": {
+    "door": {"say": ["It shuts! Did you see? And then it opens. I've been doing it all day.", "They gave me soup. Nobody weighed it."], "answers": [{"say": "How's the plank?", "to": "plank"}, {"say": "Good door."}]},
+    "plank": {"say": ["I brought it. It's a shelf now."], "answers": [{"say": "It suits you."}]}
+  },
+  "passing": {"come": ["Come in! Or go out! Either way, I've got it."]}
+}

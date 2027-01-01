@@ -1,0 +1,27 @@
+{
+  "who": "Greer Averill",
+  "start": "greer",
+  "nodes": {
+    "greer": {
+      "say": ["He should be with people who know what it is. I'd teach him. He'd never be the odd one out again."],
+      "answers": [{"say": "Tess?", "to": "tess"}, {"say": "Wat?", "to": "stay"}]
+    },
+    "tess": {
+      "who": "Tess",
+      "say": ["He should be somewhere with a school, and a bell that ISN'T THERE. He's ten."],
+      "answers": [{"say": "Wat?", "to": "stay"}]
+    },
+    "stay": {
+      "who": "Wat",
+      "say": ["Can't I stay? I know where everything is. I can cook. I watched it."],
+      "answers": [{"say": "No, Wat. You can't. I'm sorry.", "to": "where"}]
+    },
+    "where": {
+      "say": ["Well. That's said. You did it better than I would have. So: with whom?"],
+      "answers": [{"say": "He goes with you, Greer.", "to": "mine", "set": {"c2.wat": "greer"}}, {"say": "He comes home with us.", "to": "yours", "set": {"c2.wat": "town"}}]
+    },
+    "mine": {"say": ["I'll look after him. You have my word. And take this coat: it's one of ours. You've earned it twice."], "answers": [{"say": "Look after yourself, Wat.", "set": {"c2.chosen": "yes"}}]},
+    "yours": {"say": ["As you like. He'll be safe there. And at midnight he'll be alone with it, but for you. Remember that."], "answers": [{"say": "I will.", "set": {"c2.chosen": "yes"}}]}
+  },
+  "passing": {"goodbye": ["He's holding my hand very hard. That's all right."]}
+}

@@ -1,0 +1,18 @@
+{
+  "who": "Tess",
+  "start": "like",
+  "nodes": {
+    "like": {
+      "say": ["All four of you. At the same moment. Like hens.", "What's it like? Nearer."],
+      "answers": [{"say": "Lower. I can feel it in the bench.", "to": "bench", "set": {"c2.like": "lower"}}, {"say": "Patient.", "to": "patient", "set": {"c2.like": "patient"}}, {"say": "I'd rather not say.", "to": "rather", "set": {"c2.like": "silent"}}]
+    },
+    "bench": {"say": ["I'm sitting on the same bench. ... Thank you for telling me."], "answers": [{"say": "Good night, Tess."}]},
+    "patient": {"say": ["Patient. I don't like that at all. ... Thank you for telling me."], "answers": [{"say": "Good night, Tess."}]},
+    "rather": {"say": ["He used to say that. \"I'd rather not say.\" Say it anyway, next time. Please."], "answers": [{"say": "Next time.", "set": {"c2.like": "promised"}}]}
+  },
+  "passing": {
+    "thanks": ["Thank you. I was all ready not to like you."],
+    "lace": ["Ha! You too! Look at the face!"],
+    "plough": ["There it goes. Sit, sit. It doesn't want anything tonight."]
+  }
+}
