@@ -33,7 +33,7 @@ Written 1 January 2027 by the builder `ending`. About 2½ hours on the main road
 
 | | Tess | Marrit | Ruddock | Greer | Ivo |
 |---|---|---|---|---|---|
-| after 1 | It had a *desk?* | Show me the blade. Not your face, the blade. | I've heard it for nine years. Never thought it'd have a waiting room. | The first one is polite. I read that they are all polite. | It's about to ring. …Now. |
+| after 1 | It had a *desk?* | Show me the blade. Not your face, the blade. | I've heard it for nine years. Never thought it'd have a waiting room. | The first one is polite. And it's a lobby? | It's about to ring. …Now. |
 | after 10 | You're shaking. Sit. That's not a question. | I've made tea. It's terrible. Drink it. | You needn't tell me. I know what a man looks like who couldn't stop. | I would have gone to him. Once. I'd have paid. | It's quieter after that one. Did you do that? |
 | after 12 | You're wet. How are you wet? | Rust. Give it here. All of it. | … *(gives you his coat)* | You smell of snow. | You look as if you'd let somebody out. |
 
@@ -50,7 +50,7 @@ After floor 10 and after floor 18 there is a **rest:** one sits down. What you s
 When you are ready: **Receipt and the cart** stand by the road. *Get on.* Or look round first, for as long as you like; the cart waits for good.
 
 ## Home
-*Black. Wheels. The picture opens on the hedge road, and it is the first scene of the game again: but it is evening, it does not rain, and nobody bolts.*
+*Black, and the sound of wheels. The picture opens on the hill above Threescore, in the evening. (First written as the whole ride down the hedge road; built shorter, because the cart of chapter 1 belongs to its own scene. The ride can still come.)*
 
 > **Tess:** You snore.
 > **Tess:** …I missed it.
@@ -116,8 +116,30 @@ Then no credits and no end screen: the goal line goes out, the card says THREESC
 
 ---
 ## Built, and not (all three chapters)
-State of 1 January 2027, kept up to date while building:
+State of 1 January 2027.
 
 | | Written | Built | Tested |
 |---|---|---|---|
-| Everything on these three pages | yes | not yet | no |
+| The 24 steps, goal lines, journal | yes | yes | on a flat field, three ways through with other earlier choices |
+| All talks (`c6_*`, `c7_*`, `c8_*`) | yes | yes | no faults found; every scene goes to its end |
+| The scenes, people brought to the real places | yes | yes | on the field; real places: see "At the real places" |
+| The game left in the middle of a scene | | yes | in one of the three runs, once or more in a step |
+| Listening for the mist, Vael, the six bosses, the floors, the ending | yes | yes | **not against the real bosses and floors:** the test only says that they are won |
+| Opening the next floor of the road | yes | yes | yes, and that the last one is never given away |
+| The bell on Osbert's hook, rung by hand | yes | yes | on the field |
+| The long evening | yes | yes | on the field; **not in the real Threescore** |
+| Waking at the last fire after a fall | yes | yes | no |
+| Lines on the way at the side places | yes | yes | no |
+| Greer in the throne room, the harder telling | yes | as a duel of three blows that one can read and step out of; not a whole fight like chapter 4's | on the field |
+| The ride home on the cart | yes | shorter: see "Home" | |
+| The long table set for this evening | yes | uses the town's own, with a stand-in way of changing it | no |
+| Somebody's post; the numbers on the houses (chapter 6) | yes | **no** | |
+| The floors between: a line for each | yes | **no** | |
+
+**After a fall** one wakes at the last fire the road went past, not in the bed at Threescore: the town lies some 30,000 blocks away. The bed there is set again when one comes home.
+
+**Stand-ins:** until the chapters 2, 3 and 5 are joined, somebody of Threescore stands in for Wat, Hesper and Ivo. As soon as people by the names `wat`, `hesper` and `ivo` exist, they are used. One table: `EndingFolk`.
+
+**Words of earlier chapters** are read in one table, `EndingWords`, anew at each step: `ruddock.end`, `foes.cold`, `c2.wat`, `c3.phial`, `c3.book`, `c4.bell` (chapter 4 had not fixed its word yet), `ivo.end`. Whoever jumps in without them gets a story that holds together.
+
+**To look at it:** `/campaign play <step>` as with chapter 1. Test: `bash campaign/tools/tests.sh ending`. Pictures at the real places: `:campaign:runViewsClient -Pviews=ending -Pdir=land`.

@@ -7,7 +7,7 @@ Written 1 January 2027 by the builder `ending`. About 1½ hours on the main road
 
 | | Step | Goal line on the screen | Minutes | Tension |
 |---|---|---|---|---|
-| 1 | `c6_mist` | Reach level 85 and walk into the mist | 5 | held breath |
+| 1 | `c6_mist` | Walk through the mist | 5 | held breath |
 | 2 | `c6_inn` | Follow the King's Road to the Caravanserai | 15 | low, wide |
 | 3 | `c6_night` | Sit down by the fire | 10 | rest |
 | 4 | `c6_town` | Find out who lives in the Waiting Town | 20 | climbing |
@@ -20,21 +20,21 @@ Nothing new is built. All of it stands in the land today; the chapter brings peo
 
 ---
 ## 1. The mist
-*The wall of mist, from the outside, in the morning. The road goes in and is gone. Tess stands before it with her collar up.*
+*Chapter 5 ends with the grey behind you, Tess on your sleeve. So this scene begins on the inside. Whoever stands outside all the same is led back to the wall.*
 
 What she says first hangs on what became of Ivo in chapter 5:
 
 > **Tess:** *(three tellings, one for each end of chapter 5; kept back)*
 
 - You don't have to come.
-- Why are you coming?
+- What will you do when we find it?
 - Stay close.
 
 > **Tess:** I know I don't. That's what makes it a nice walk. → *or* → **Tess:** Somebody rang my brother out of his own house. I'd like a word. → *or* → **Tess:** Closer than that, and you'd be carrying me.
 
-*If the level is not there yet the goal line says so, and Tess adds one line: "It doesn't know you yet. Go and get known." Level 85 gives the skill by itself. Then the mist opens, for the first time, where you stand.*
+*If somebody below level 85 is at this step, the goal line says so, and Tess adds one line: "It doesn't know you yet. Go and get known." Level 85 gives the skill by itself.*
 
-**Inside:** forty blocks of white. No sound but the bell. **Title card: CHAPTER SIX · THE ASH.**
+**Title card: CHAPTER SIX · THE ASH.**
 
 ## 2. The King's Road
 *The mist is behind you. Grey land to the edge of the world, and far off in the middle of it one dark tooth: the castle. This is the first time you see it.*
