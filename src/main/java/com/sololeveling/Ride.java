@@ -402,7 +402,7 @@ public final class Ride {
       ServerLevel overworld = server.overworld();
       if (state == IDLE) {
          // whoever comes near sees the great dial stand at the world's depth
-         if (server.getTickCount() % 100 == 0 && Spire.car(overworld)) {
+         if (server.getTickCount() % 100 == 0 && overworld.hasChunk(0, 0) && Spire.car(overworld)) {
             tell(overworld, 0, Floors.cleared(server), 0);
          }
          return;

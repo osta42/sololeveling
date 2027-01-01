@@ -177,6 +177,23 @@ public final class Chapter4Yard {
       return level.noCollision(box) && !level.noCollision(box.move(0.0, -0.4, 0.0));
    }
 
+   /** The same, or the nearest place beside it where nothing is in the way. */
+   private static void near(ServerLevel level, Chapter4Shape s, String name, int u, int v, float yaw) {
+      for (int r = 0; r <= 4; r++) {
+         for (int du = -r; du <= r; du++) {
+            for (int dv = -r; dv <= r; dv++) {
+               if (Math.max(Math.abs(du), Math.abs(dv)) == r && Math.abs(s.high(u + du, v + dv) - s.high(u, v)) <= 1) {
+                  on(level, s, name, u + du, v + dv, yaw);
+                  if (free(level, "yard." + name)) {
+                     return;
+                  }
+               }
+            }
+         }
+      }
+      on(level, s, name, u, v, yaw);
+   }
+
    private static void spots(ServerLevel level, Chapter4Works s, Chapter4Way w) {
       way(level, w, "way.start", -30, Chapter4Way.road(-30), -90);
       way(level, w, "way.carter", -15, Chapter4Way.road(-15) - 1, 90);
@@ -189,7 +206,7 @@ public final class Chapter4Yard {
       for (int i = 0; i < from.length; i++) {
          way(level, w, "way.clinker." + (i + 1), from[i][0], from[i][1], from[i][1] > 0 ? 180 : 0);
       }
-      on(level, s, "rim", -59, 8, -85);
+      near(level, s, "rim", -59, 8, -85);
       on(level, s, "gate", -62, Chapter4Shape.road(-62), -90);
       spot(level, s, "look", Chapter4Works.LOOK_U + 4, Chapter4Works.LOOK_H, Chapter4Works.lookV() + 2, -78);
       on(level, s, "foot", -43, 2, -90);
@@ -227,7 +244,7 @@ public final class Chapter4Yard {
       spot(level, s, "house.bench", -26, 7, -33, 0);
       spot(level, s, "house.in", -31, 7, -39, 0);
       on(level, s, "tips", 36, -19, -45);
-      on(level, s, "tips.tess", 27, -15, -60);
+      near(level, s, "tips.tess", 27, -15, -60);
       on(level, s, "tips.rest", 33, -13, 45);
       int[][] tips = {{42, -28}, {45, -20}, {40, -13}, {34, -30}, {47, -27}, {44, -12}, {38, -33}};
       for (int i = 0; i < tips.length; i++) {
@@ -249,8 +266,8 @@ public final class Chapter4Yard {
          on(level, s, "hand." + (i + 1), HANDS[i][0], HANDS[i][1], HANDS[i][2]);
       }
       for (int i = 0; i < HAULS.length; i++) {
-         on(level, s, "haul." + (i + 1) + ".a", HAULS[i][0], HAULS[i][1], 90);
-         on(level, s, "haul." + (i + 1) + ".b", HAULS[i][2], HAULS[i][3], -90);
+         near(level, s, "haul." + (i + 1) + ".a", HAULS[i][0], HAULS[i][1], 90);
+         near(level, s, "haul." + (i + 1) + ".b", HAULS[i][2], HAULS[i][3], -90);
       }
       for (int i = 0; i < 24; i++) { // round the casting floor, for who watches
          double a = Math.toRadians(62 + 236.0 * i / 23);

@@ -359,7 +359,9 @@ public final class EndingTest {
       }
       List<Entity> near = level.getEntitiesOfClass(Entity.class, hunter.getBoundingBox().inflate(14.0), one -> one != hunter);
       if (!near.isEmpty()) {
-         Entity one = near.get(used++ % near.size());
+         // whoever has a side story's mark over the head comes first, as for somebody who looks at the screen
+         Entity one = near.stream().filter(it -> !EndingSides.talk(hunter, it).isEmpty()).findFirst().filter(it -> used % 2 == 0).orElse(near.get(used % near.size()));
+         used++;
          if (one instanceof com.huntercampaign.scenes.Thing thing && thing.label().startsWith("A bare")) {
             return; // each run does something else with the letter: see sides
          }

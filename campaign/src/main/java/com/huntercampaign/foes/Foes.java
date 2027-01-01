@@ -96,6 +96,19 @@ public final class Foes {
             plain(mob);
          }
       });
+      // the story's creatures strike for a share of the hunter's health: Solo Leveling's wounds, which hurt by a fixed number, would come on top and kill
+      boolean[] had = new boolean[1];
+      net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (LivingDamageEvent.Post event) -> {
+         if (ours(event)) {
+            had[0] = wounded((ServerPlayer)event.getEntity());
+         }
+      });
+      net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, (LivingDamageEvent.Post event) -> {
+         if (ours(event) && !had[0] && wounded((ServerPlayer)event.getEntity())) {
+            com.sololeveling.Wounds.heal((ServerPlayer)event.getEntity());
+            ((ServerPlayer)event.getEntity()).displayClientMessage(Component.empty(), true); // nor its name on the screen
+         }
+      });
       bus.addListener((EntityAttributeCreationEvent event) -> {
          event.put(SWORD.get(), TollMan.attributes(14.0, 0.25).build());
          event.put(SHIELD.get(), TollMan.attributes(12.0, 0.23).build());
@@ -135,6 +148,20 @@ public final class Foes {
       Mobs.setLevel(one, strong);
       LIVE.add(one);
       return one;
+   }
+
+   /** One of the story's own has struck a hunter. */
+   private static boolean ours(LivingDamageEvent.Post event) {
+      return event.getEntity() instanceof ServerPlayer && event.getSource().getEntity() instanceof Mob mob && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace().equals(Campaign.MODID);
+   }
+
+   static boolean wounded(ServerPlayer hunter) {
+      for (com.sololeveling.Wounds.Kind kind : com.sololeveling.Wounds.Kind.values()) {
+         if (com.sololeveling.Wounds.stacks(hunter, kind) > 0) {
+            return true;
+         }
+      }
+      return false;
    }
 
    /** No affixes rolled on the story's own. */

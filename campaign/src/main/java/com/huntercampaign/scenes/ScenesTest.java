@@ -870,8 +870,10 @@ public final class ScenesTest {
       TEN.entrySet().removeIf(e -> {
          int took = e.getKey().getPersistentData().getInt("foes_gone");
          if (e.getKey().isRemoved() && took > 0) {
-            double far = e.getValue().distanceTo(Spots.get(level, "pit.drain").at());
-            GONE.add((far < 3.0 ? "drain" : "NOT THERE, " + (int)far + " blocks off at " + BlockPos.containing(e.getValue()).toShortString()) + " after " + took);
+            // where they stood when they went, not where the test last saw them: it does not look at every tick
+            double far = e.getKey().position().distanceTo(Spots.get(level, "pit.drain").at());
+            boolean carried = e.getKey().getPersistentData().getInt("set_down") > 0;
+            GONE.add((carried ? "SET DOWN" : far < 3.0 ? "drain" : "NOT THERE, " + (int)far + " blocks off at " + e.getKey().blockPosition().toShortString()) + " after " + took);
          }
          return e.getKey().isRemoved();
       });

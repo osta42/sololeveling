@@ -375,11 +375,29 @@ public final class SequenceTest {
       }
    }
 
+   private static long since;
+
+   /** Whoever was saved with the land round the hunter is there. That is read beside the game, which runs far faster here than in play. */
+   private static boolean peopled() {
+      since = since == 0 ? System.nanoTime() : since;
+      if (System.nanoTime() - since > 30_000_000_000L) {
+         return true;
+      }
+      for (int x = -4; x <= 4; x++) {
+         for (int z = -4; z <= 4; z++) {
+            if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(hunter.chunkPosition().x + x, hunter.chunkPosition().z + z))) {
+               return false;
+            }
+         }
+      }
+      return true;
+   }
+
    private static void one() {
       whole++;
       inStep++;
       level.getChunkSource().move(hunter); // the chapters' own fields are always awake; here only the land round the hunter is
-      if (whole == 1 && warm++ < 200) { // the land round somebody who has just come in is still being read
+      if (whole == 1 && (warm++ < 200 || !peopled())) { // the land round somebody who has just come in is still being read
          whole = inStep = 0;
          return;
       }
