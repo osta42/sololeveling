@@ -82,7 +82,7 @@ public final class SequenceTest {
    private static ServerLevel level;
    private static FakePlayer hunter;
    private static boolean started, finished;
-   private static int passed, failed, inStep, whole, stood;
+   private static int passed, failed, inStep, whole, stood, died;
    private static String step = "", beatWas = "";
    private static final Map<String, Integer> ASKED = new HashMap<>();
    private static final Set<String> SAID = new HashSet<>();
@@ -378,10 +378,23 @@ public final class SequenceTest {
    private static void one() {
       whole++;
       inStep++;
+      level.getChunkSource().move(hunter); // the chapters' own fields are always awake; here only the land round the hunter is
+      if (!hunter.isAlive()) { // a test hunter has no screen to wake from; whoever plays would begin again at the last mark
+         died++;
+         var by = hunter.getLastDamageSource();
+         log("the hunter died in {} / {} at {} ({}) by {}", step, beat(), hunter.blockPosition().toShortString(), near(), by == null ? "nobody knows what" : by.getMsgId() + (by.getEntity() == null ? "" : " of " + by.getEntity().getType().toShortString()));
+         if (died > 12) {
+            check("the hunter stays alive (" + died + " deaths)", false);
+            over();
+            return;
+         }
+         hunter.deathTime = 0;
+         hunter.setHealth(hunter.getMaxHealth());
+      }
       String now = Steps.now(hunter);
       if (!now.equals(step)) {
          if (!step.isEmpty()) {
-            log("played {} by {} in {} s, level {}, and ends at {}", step, chapter() == PART ? "the chapter's own test" : "the marks alone", inStep / 20, Sys.data(hunter).level, near());
+            log("played {} by {} in {} s, level {}, and ends at {}", step, !(chapter() == PART) || step.equals("c5_wall") || step.equals("c6_mist") ? "the marks alone" : PART >= 6 ? "the chapter's own test, the ways by the marks" : "the chapter's own test", inStep / 20, Sys.data(hunter).level, near());
             there();
          }
          step = now;
@@ -418,6 +431,10 @@ public final class SequenceTest {
 
    /** The fifth chapter's test has no step of its own for this. */
    private static void five(Class<?> test) {
+      if (step.equals("c5_day") && inStep % 1000 == 999) {
+         var she = com.huntercampaign.people.People.get(level, "c5_knitter");
+         log("the knitter: {}; marks {}; the camp: {}", she == null ? "not in the game" : she.blockPosition().toShortString() + (she.gone() ? " hidden" : "") + (she.told() ? "" : " untold"), Stage.of(hunter) == null ? "none" : get(Play.class, Stage.of(hunter), "way"), Chapter5Looks.ALL.stream().filter(one -> com.huntercampaign.people.People.get(level, one) != null).count());
+      }
       if (!step.equals(get(test, null, "step"))) {
          set(test, "step", step);
          set(test, "inStep", 0);
@@ -534,7 +551,7 @@ public final class SequenceTest {
          beatWas = beat;
          stood = 0;
       }
-      if (++stood > 5000) {
+      if (++stood > 14000) { // the longest way between two marks is two thousand blocks
          check(step + " goes on at \"" + beat + "\" (the hunter at " + hunter.blockPosition().toShortString() + ", " + near() + ", marks " + get(Play.class, p, "way") + ", talk " + (Talk.talking(hunter) ? Talk.node(hunter) : "none") + ")", false);
          over();
          return;
@@ -590,6 +607,11 @@ public final class SequenceTest {
          wayAt = wayAge = 0;
          boolean piece = by.length() > 90.0;
          Vec3 goal = to;
+         Vec3 ahead = piece ? from.add(by.normalize().scale(72.0)) : to;
+         if (!level.hasChunkAt(BlockPos.containing(ahead)) || !level.hasChunkAt(BlockPos.containing(from))) {
+            way = null; // the game runs far faster here than the land is read
+            return false;
+         }
          if (piece) { // the next dry piece of it, straight ahead or a little to the side
             for (int i = 0; i < 9; i++) {
                Vec3 at = from.add(by.normalize().yRot((float)Math.toRadians((i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 12)).scale(56.0));
