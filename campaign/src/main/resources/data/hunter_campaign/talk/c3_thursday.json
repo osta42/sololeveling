@@ -1,0 +1,3 @@
+{"who": "Tess", "start": "ask", "nodes": {"ask": {
+  "say": ["Say something. One of you say something."],
+  "answers": [{"say": "He'd have gone anyway.", "set": {"c3.thursday": "gone"}}, {"say": "(To Hesper:) You could have stopped him.", "set": {"c3.thursday": "stopped"}}, {"say": "(To Hesper:) Say sorry to her.", "set": {"c3.thursday": "sorry"}}]}}}

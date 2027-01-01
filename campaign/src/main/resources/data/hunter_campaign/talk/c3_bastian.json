@@ -1,0 +1,3 @@
+{"who": "Bastian", "start": "blue", "nodes": {"blue": {
+  "say": ["Good morning! Bastian Woad. Blue, would you say? Or the other one?"],
+  "answers": [{"say": "It's white."}, {"say": "Blue."}]}}}

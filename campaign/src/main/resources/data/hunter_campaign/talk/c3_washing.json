@@ -1,0 +1,6 @@
+{"who": "Orla", "start": "red", "nodes": {"red": {
+  "say": ["Madder root. It marks."],
+  "answers": [{"say": "Which red?", "to": "orla"}, {"say": "(Look into the vat.)", "to": "water"}]},
+ "water": {"say": ["(It is clear water. One can see the bottom.)", "Don't lean in, you'll get it on your sleeves."], "answers": [{"say": "Get what on them?", "to": "orla"}]},
+ "orla": {"say": ["That's what the last one asked. Orla Weld. Master dyer. Madder root, four hours at a low heat.", "And if you let it boil, you get brown. There. Brown. I wasn't listening."],
+  "answers": [{"say": "(Look at the cloth.)"}]}}}

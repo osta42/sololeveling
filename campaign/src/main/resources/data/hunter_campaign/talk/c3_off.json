@@ -1,0 +1,5 @@
+{"who": "Tess", "start": "off", "nodes": {"off": {
+  "say": ["Madder. The dyers' town. That's what his scrap of paper said.", "I know the post's short way. Two days, if we don't stop to look at things."],
+  "answers": [{"say": "Let's go.", "set": {"c3.off": "yes"}}, {"say": "What do you know about Madder?", "to": "what"}, {"say": "Not yet."}]},
+ "what": {"say": ["They dye cloth. Every flag you ever saw came from there.", "No cloth has come up the road for four years. Nobody asked why. Nobody ever asks why."],
+  "answers": [{"say": "Then we'll ask. Let's go.", "set": {"c3.off": "yes"}}, {"say": "Not yet."}]}}}

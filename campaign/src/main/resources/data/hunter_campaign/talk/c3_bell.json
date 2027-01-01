@@ -1,0 +1,3 @@
+{"who": "Tess", "start": "bell", "nodes": {"bell": {
+  "say": ["You've got that face. What does it sound like? Don't make it nice."],
+  "answers": [{"say": "Like something under water.", "set": {"c3.bell": "water"}}, {"say": "Like someone who won't stop asking.", "set": {"c3.bell": "asking"}}, {"say": "Like home, and I don't know why.", "set": {"c3.bell": "home"}}]}}}

@@ -1,0 +1,6 @@
+{"who": "Corwen", "start": "start", "nodes": {"start": {
+  "say": [{"if": "!c3.side.chair=done", "say": "(He passes the shuttle through. There is no thread on it.)"}, {"if": "c3.side.chair=done", "say": "You sat there. I saw you. I couldn't get up to where I could say so."}],
+  "answers": [{"say": "(Sit with him for a while.)", "if": "!c3.side.chair=done", "to": "sit"}, {"say": "How are you?", "to": "how"}, {"say": "(Leave him be.)"}]},
+ "sit": {"say": ["(He doesn't look up. The shuttle goes to and fro. Stay close to him, and wait.)"], "answers": [{"say": "(Stay.)", "set": {"c3.side.chair": "open"}}]},
+ "how": {"say": [{"if": "!c3.side.chair=done", "say": "However you like."}, {"if": "c3.side.chair=done", "say": "Cross. I think I'm cross. Fetch the doctor, I want to throw something."}], "answers": [{"say": "..."}]}},
+ "passing": {"people": ["...", "As you like.", "It's all one."]}}

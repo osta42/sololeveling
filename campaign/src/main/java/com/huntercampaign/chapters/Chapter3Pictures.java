@@ -1,0 +1,229 @@
+package com.huntercampaign.chapters;
+
+import com.huntercampaign.Campaign;
+import com.huntercampaign.client.Chapter3Parts;
+import com.huntercampaign.people.Folk;
+import com.huntercampaign.people.Stance;
+import com.huntercampaign.places.Spots;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+/** What client/Chapter3Shots photographs, and who stands there. Coordinates are Madder's own: x inwards, y 1 the square's ground. */
+public final class Chapter3Pictures {
+   public record View(String name, double x, double y, double z, double tx, double ty, double tz, long time, int still, Consumer<ServerLevel> set) {
+   }
+
+   public static final List<View> VIEWS = new ArrayList<>();
+   public static volatile boolean ready;
+
+   private Chapter3Pictures() {
+   }
+
+   private static void view(String name, double x, double y, double z, double tx, double ty, double tz, long time, int still, Consumer<ServerLevel> set) {
+      VIEWS.add(new View(name, x, y, z, tx, ty, tz, time, still, set));
+   }
+
+   public static void prepare(ServerPlayer one) {
+      ServerLevel level = one.serverLevel();
+      boolean land = net.neoforged.fml.ModList.get().isLoaded("tectonic");
+      if (!land) {
+         Chapter3Place.origin = new BlockPos(3000, level.getHeight(Heightmap.Types.WORLD_SURFACE, 3000, 3000), 3000);
+      }
+      if (!land) {
+         // a flat world has no ground deep enough for a cellar
+         BlockPos o = Chapter3Place.origin;
+         for (int x = o.getX() - 130 >> 4; x <= o.getX() + 100 >> 4; x++) {
+            for (int z = o.getZ() - 70 >> 4; z <= o.getZ() + 70 >> 4; z++) {
+               level.getChunk(x, z);
+            }
+         }
+      }
+      long began = System.nanoTime();
+      Chapter3Place.build(level);
+      Campaign.LOG.info("[madder shots] built in {} ms, {} blocks, middle {}", (System.nanoTime() - began) / 1000000, Chapter3Place.draw(level).plan.size(), Chapter3Place.middle(level));
+      one.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+      views();
+      ready = true;
+   }
+
+   private static Spots.Spot spot(ServerLevel level, String name) {
+      return Spots.get(level, "madder." + name);
+   }
+
+   private static Folk folk(ServerLevel level, String who, String spot, Stance stance) {
+      Folk one = Chapter3People.make(level, who, spot(level, spot));
+      one.hold(stance);
+      return one;
+   }
+
+   private static void clear(ServerLevel level) {
+      List<Entity> all = new ArrayList<>();
+      level.getAllEntities().forEach(all::add);
+      all.stream().filter(one -> one instanceof Mob || one instanceof Chapter3Thing).forEach(Entity::discard);
+   }
+
+   private static Chapter3Moth moth(ServerLevel level, boolean big, double x, double y, double z, int act, float yaw) {
+      BlockPos o = Chapter3Place.middle(level);
+      Chapter3Moth one = Chapter3Moth.make(level, big, new Vec3(o.getX() + x, o.getY() + y, o.getZ() + z), Chapter3Moth.SIT);
+      one.pose(act, 0);
+      turn(one, yaw);
+      return one;
+   }
+
+   private static void turn(Mob one, float yaw) {
+      one.setYRot(yaw);
+      one.setYBodyRot(yaw);
+      one.setYHeadRot(yaw);
+   }
+
+   private static void motley(ServerLevel level, double x, double y, double z, int act, int hue, float yaw) {
+      BlockPos o = Chapter3Place.middle(level);
+      Chapter3Motley one = new Chapter3Motley(Chapter3.MOTLEY.get(), level);
+      one.moveTo(o.getX() + x, o.getY() + y, o.getZ() + z, yaw, 0.0F);
+      level.addFreshEntity(one);
+      one.pose(act, hue);
+      turn(one, yaw);
+   }
+
+   private static void people(ServerLevel level) {
+      folk(level, "orla", "vats.by", Stance.STIR);
+      folk(level, "pia", "pia", Stance.LOOK_UP);
+      folk(level, "bastian", "bastian", Stance.CARRY);
+      folk(level, "hesper", "pump.hesper", Stance.READ);
+      folk(level, "corwen", "phial.orla", Stance.HEAD_DOWN);
+      folk(level, "madder1", "phial.tess", Stance.STAND);
+   }
+
+   private static void jars(ServerLevel level) {
+      int[] c = {Chapter3Thing.RED, Chapter3Thing.BLUE, Chapter3Thing.YELLOW};
+      for (int i = 1; i <= 8; i++) {
+         if (spot(level, "cellar.jar." + i) != null) {
+            Chapter3Thing.make(level, Chapter3Thing.JAR, c[i % 3], "jar." + i, "", spot(level, "cellar.jar." + i).at(), 0.0F);
+         }
+      }
+   }
+
+   private static void views() {
+      int f = Chapter3Place.CF + 1;
+      view("line", -101, 4.2, 5, -84, 2, -1, 7000, 60, level -> {
+      });
+      view("line-near", -94, 3.4, -4, -89.5, 2, 2.5, 7000, 30, level -> {
+      });
+      view("gate", -60, 7, 2, -20, 5, 0, 7500, 60, level -> people(level));
+      view("air", -62, 44, 60, 4, 0, 0, 7500, 100, level -> {
+      });
+      view("square", -17, 5.5, 9, 0, 1.5, -2, 7500, 60, level -> {
+      });
+      view("people", -12.5, 2.7, 2.5, -6, 1.6, -2.5, 7500, 30, level -> {
+      });
+      view("lanes", 12, 2.8, 15, 26, 5, 0, 8500, 40, level -> {
+      });
+      view("sickhouse", 2, 4, -7, 0, 4, -22, 13200, 50, level -> {
+         clear(level);
+         folk(level, "hesper", "sick.door", Stance.READ);
+      });
+      view("sick-in", 6.5, 3.4, -25.2, -5, 1.6, -29, 16000, 40, level -> {
+         clear(level);
+         folk(level, "hesper", "sick.hesper", Stance.READ);
+         for (int i = 1; i <= 8; i++) {
+            Spots.Spot bed = spot(level, "bed." + i);
+            Vec3 head = Vec3.directionFromRotation(0.0F, bed.yaw());
+            Vec3 at = bed.at().add(head.scale(1.5)).add(0.0, 0.5625, 0.0);
+            Chapter3Thing.make(level, Chapter3Thing.SLEEPER, 0, "", "", at, bed.yaw() + 180.0F);
+         }
+         Chapter3Thing.make(level, Chapter3Thing.BOOK, 0, "", "", spot(level, "sick.book").at(), spot(level, "sick.book").yaw());
+      });
+      view("lamps", 4.5, 3, -9.5, -1.5, 4.2, -19, 17000, 50, level -> {
+         clear(level);
+         folk(level, "hesper", "sick.door", Stance.POINT);
+         moth(level, false, -4, 3.4, -15, Chapter3Parts.FLY, 200);
+         moth(level, false, 2, 4.6, -16, Chapter3Parts.SWOOP, 320);
+         moth(level, true, -2, 5.5, -13.5, Chapter3Parts.FLY, 250);
+         moth(level, false, 4.4, 5, -18, Chapter3Parts.FLY, 30);
+      });
+      view("loft", 2, 2, -20, -14, 8, -30, 9000, 50, level -> {
+         clear(level);
+         for (int i = 1; i <= 7; i++) {
+            Chapter3Moth.make(level, false, spot(level, "loft.1.moth." + i).at(), Chapter3Moth.SIT).setNoAi(true);
+         }
+      });
+      view("loft-in", -18, 2.8, -25, -12, 4, -31, 9000, 40, level -> {
+      });
+      view("stair", 19, -8, 4.5, 30, -18, 4.5, 9000, 40, level -> {
+      });
+      view("cellar", 35, f + 2.4, 2, 66, f + 2.4, -1, 9000, 60, level -> {
+         clear(level);
+         jars(level);
+         motley(level, 69.35, Chapter3Place.CF + 4.2, 0.5, Chapter3Parts.CLOTH, 0, -90);
+      });
+      view("cellar-hang", 60, f + 2, 3, 70, f + 3.5, 0, 9000, 40, level -> {
+      });
+      view("motley-drinks", 49, f + 3, 2.5, 42, f + 3, -6, 9000, 40, level -> {
+         clear(level);
+         motley(level, 42.5, f + 3, -5.5, Chapter3Parts.DRINK, 0, -60);
+      });
+      view("motley-red", 44, f + 1.7, 6, 52, f + 2.6, 0, 9000, 40, level -> {
+         clear(level);
+         jars(level);
+         motley(level, 52, f + 2, 0, Chapter3Parts.BEAT, 1, 60);
+         Chapter3Colour.cellar(level, 0, true, Vec3.ZERO, 0.0);
+      });
+      view("cellar-white", 35, f + 2.4, 2, 66, f + 2.4, -1, 9000, 60, level -> {
+         clear(level);
+         jars(level);
+         motley(level, 50, f + 2, 2, Chapter3Parts.FLY, 4, 80);
+         Chapter3Colour.cellar(level, -1, true, Vec3.ZERO, 0.0);
+      });
+      view("motley-splashed", 46, f + 1.7, 7, 53, f + 2.2, 0, 9000, 40, level -> {
+         clear(level);
+         jars(level);
+         motley(level, 53, f + 1.7, 0, Chapter3Parts.SWOOP, 3, 50);
+      });
+      view("drain", 59, f + 3, -3.4, 68, f - 1.4, 1, 9000, 50, level -> {
+         clear(level);
+         Chapter3Colour.cellar(level, -1, false, Vec3.ZERO, 0.0);
+         Chapter3Place.drain(level, 1);
+         folk(level, "hesper", "cellar.drain.hesper", Stance.READ);
+         folk(level, "orla", "cellar.drain.orla", Stance.STAND);
+         Chapter3Thing.make(level, Chapter3Thing.PLUG, 0, "", "", spot(level, "cellar.plug").at(), 90.0F);
+      });
+      view("one-red-thing", -5.5, 2.8, 8.5, 1, 1.5, 3.6, 12200, 50, level -> {
+         clear(level);
+         folk(level, "hesper", "pump.hesper", Stance.STAND);
+         folk(level, "orla", "phial.orla", Stance.STAND);
+         folk(level, "pia_red", "phial.pia", Stance.CHEER);
+      });
+      view("coloured-square", -17, 5.5, 9, 0, 1.5, -2, 11000, 80, level -> {
+         clear(level);
+         people(level);
+         Chapter3Colour.town(level, Vec3.ZERO, 0.0);
+      });
+      view("coloured-air", -62, 44, 60, 4, 0, 0, 9500, 100, level -> {
+      });
+      view("coloured-lanes", 12, 2.8, 15, 26, 5, 0, 8500, 40, level -> {
+      });
+      String only = System.getProperty("huntercampaign.only", "");
+      if (!only.isEmpty()) {
+         VIEWS.removeIf(v -> !v.name.matches(only));
+      }
+   }
+
+   public static void stand(ServerPlayer one, int n) {
+      View v = VIEWS.get(n);
+      ServerLevel level = one.serverLevel();
+      BlockPos o = Chapter3Place.middle(level);
+      v.set.accept(level);
+      level.setDayTime(v.time);
+      Vec3 eye = new Vec3(o.getX() + v.x, o.getY() + v.y, o.getZ() + v.z), to = new Vec3(o.getX() + v.tx, o.getY() + v.ty, o.getZ() + v.tz).subtract(eye);
+      float yaw = (float)Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float)-Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+      one.teleportTo(level, eye.x, eye.y - one.getEyeHeight(), eye.z, yaw, pitch);
+   }
+}

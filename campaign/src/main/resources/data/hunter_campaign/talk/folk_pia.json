@@ -1,0 +1,5 @@
+{"who": "Pia", "start": "start", "nodes": {"start": {
+  "say": [{"if": "!c3.side.red=done", "say": "I want to KNOW it. Not be told. Bring me something hot that's red, and something sweet, and something that's ONLY red."}, {"if": "c3.side.red=done", "say": "I know it now. I'm not telling anyone. They had four years to tell me."}],
+  "answers": [{"say": "(Show her what you have.)", "if": "!c3.side.red=done", "do": "c3.red.show"}, {"say": "What would that be?", "if": "!c3.side.red=done", "to": "what"}, {"say": "See you, Pia."}]},
+ "what": {"say": ["Fire's red. Gran says so. And berries on a thorn bush, she says those are sweet. And there's a flower that isn't anything else."], "answers": [{"say": "A torch, sweet berries, a poppy. All right."}]}},
+ "passing": {"people": ["Is THAT red? ...Is that?", "I can hold my breath till the pump.", "You've got a lot of something on your coat. What's it called?"]}}
