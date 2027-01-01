@@ -1,0 +1,15 @@
+# Pictures of chapter 2; how a line is read stands in client/Chapter2Shots.java
+above   | | c2.gate+-14,26,4 | c2.table | 120 |
+hill    | | c2.hill | c2.table+0,4,0 | 60 |
+street  | | c2.gate+2,0,0 | c2.table+0,3,-8 | 20 |
+green   | | c2.table.end+4,1,6 | c2.table+-6,0,-6 | 20 |
+barn    | | c2.barn+-6,1,16 | c2.barn+0,5,0 | 20 |
+barnin  | | c2.barn.in+0,0,4 | c2.barn.in+-5,3,-4 | 20 |
+loft    | | c2.loft+2,0,0 | c2.wat | 20 |
+smoke   | | c2.smoke+1,0,2 | c2.smoke+-1,0,-2 | 20 |
+house   | | c2.smoke.door+3,1,-7 | c2.smoke.door+-1,2,2 | 20 |
+well    | | c2.well+5,1,-2 | c2.well+-2,1,3 | 20 |
+camp    | | c2.camp+-1,1,-8 | c2.camp+0,1,4 | 20 |
+bar     | | c2.bar+-5,1,1 | c2.bar.man | 40 |
+field   | | c2.field+0,0,0 | c2.straw.0 | 20 |
+stone   | | c2.stone+-3,0,2 | c2.stone+1,0,-3 | 20 |
