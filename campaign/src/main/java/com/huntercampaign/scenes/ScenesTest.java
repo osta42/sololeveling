@@ -72,6 +72,13 @@ public final class ScenesTest {
       }
 
       @Override
+      public void teleportTo(ServerLevel to, double x, double y, double z, float yaw, float pitch) { // chapter 2 takes them along so
+         this.setPos(x, y, z);
+         this.setYRot(yaw);
+         this.setXRot(pitch);
+      }
+
+      @Override
       public void die(DamageSource source) {
          net.neoforged.neoforge.common.CommonHooks.onLivingDeath(this, source);
       }

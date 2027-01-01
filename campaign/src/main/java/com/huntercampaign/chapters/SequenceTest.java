@@ -362,13 +362,27 @@ public final class SequenceTest {
       }
    }
 
+   /** The names of the spots each chapter's steps end among. */
+   private static final Map<String, List<String>> LAND = Map.of("c2_plan", List.of("town.", "road.", "c2."), "c2_bar", List.of("c2."), "line", List.of("madder."), "c4_road", List.of("yard."), "c5_road", List.of("c5."), "c5_camp", List.of("c5."),
+      "c6_mist", List.of("ash.", "c5."), "c6_inn", List.of("ash."), "c7_pass", List.of("vale.", "ash."), "c7_west", List.of("vale."));
+
+   /** A step over the seam is only played if the hunter stands where it plays. */
+   private static void there() {
+      List<String> names = LAND.get(step);
+      if (names != null) {
+         double far = Spots.under(level, "").entrySet().stream().filter(e -> names.stream().anyMatch(e.getKey()::startsWith)).mapToDouble(e -> e.getValue().at().distanceTo(hunter.position())).min().orElse(1.0E9);
+         check("the hunter really stands in the land of " + step + " (" + (int)far + " blocks from its nearest spot)", far < 120.0);
+      }
+   }
+
    private static void one() {
       whole++;
       inStep++;
       String now = Steps.now(hunter);
       if (!now.equals(step)) {
          if (!step.isEmpty()) {
-            log("played {} by {} in {} s, level {}", step, chapter() == PART ? "the chapter's own test" : "the marks alone", inStep / 20, Sys.data(hunter).level);
+            log("played {} by {} in {} s, level {}, and ends at {}", step, chapter() == PART ? "the chapter's own test" : "the marks alone", inStep / 20, Sys.data(hunter).level, near());
+            there();
          }
          step = now;
          inStep = stood = 0;
