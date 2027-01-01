@@ -278,17 +278,32 @@ public final class Chapter5Test {
          }
       });
       check("one gets to every spot on foot " + out, out.isEmpty());
-var cow = net.minecraft.world.entity.EntityType.COW.create(level);
-cow.setPos(spot("c5.cause.mid"));
-level.addFreshEntity(cow);
-var mine = net.minecraft.world.entity.EntityType.COW.create(level);
-mine.setPos(spot("c5.cause.mid"));
-mine.setCustomName(net.minecraft.network.chat.Component.literal("Mine"));
-level.addFreshEntity(mine);
-Chapter5Camp.wild(level);
-check("a wild cow leaves the causeway, one with a name stays", cow.isRemoved() && !mine.isRemoved());
-mine.discard();
-check("nineteen tents", Spots.under(level, "c5.tent.").size() == 19);
+      var cow = net.minecraft.world.entity.EntityType.COW.create(level);
+      cow.setPos(spot("c5.cause.mid"));
+      level.addFreshEntity(cow);
+      var mine = net.minecraft.world.entity.EntityType.COW.create(level);
+      mine.setPos(spot("c5.cause.mid"));
+      mine.setCustomName(net.minecraft.network.chat.Component.literal("Mine"));
+      level.addFreshEntity(mine);
+      var piglin = net.minecraft.world.entity.EntityType.ZOMBIFIED_PIGLIN.create(level);
+      piglin.setPos(spot("c5.cause.mid"));
+      level.addFreshEntity(piglin);
+      Chapter5Camp.wild(level);
+      check("a wild cow and a monster leave the causeway, a cow with a name stays", cow.isRemoved() && piglin.isRemoved() && !mine.isRemoved());
+      mine.discard();
+      List<String> ours = new ArrayList<>();
+      int kinds = 0;
+      for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+         String of = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace();
+         if ((of.equals("hunter_campaign") || of.equals("solo_leveling")) && type.create(level) instanceof net.minecraft.world.entity.Mob mob) {
+            kinds++;
+            if (Chapter5Camp.nobodys(mob)) {
+               ours.add(type.toString());
+            }
+         }
+      }
+      check("no body of our own is ever cleared away (" + kinds + " kinds) " + ours, kinds > 3 && ours.isEmpty());
+      check("nineteen tents", Spots.under(level, "c5.tent.").size() == 19);
       check("the top of the tower is " + (int)(spot("c5.tower.top").y - spot("c5.tower").y) + " up and can be climbed", spot("c5.tower.top").y - spot("c5.tower").y > 15 && been.contains(BlockPos.containing(spot("c5.tower.top"))));
       int trapped = 0;
       for (int x = 4; x < 78; x += 3) {
