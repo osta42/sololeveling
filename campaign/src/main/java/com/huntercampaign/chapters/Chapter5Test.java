@@ -494,6 +494,9 @@ public final class Chapter5Test {
          if (age < 60) {
             return false;
          }
+         if (name.equals("home")) {
+            check("home: the side stories had their marks", marked);
+         }
          long here = Chapter5Looks.EVERY.stream().map(who -> People.get(level, who)).filter(one -> one != null && one.position().distanceTo(spot("c5.kitchen")) < 160.0).count();
          int want = name.equals("home") ? 24 : name.equals("stays") ? 25 : 0;
          check(name + ": " + here + " are at the camp afterwards, " + want + " wanted", here == want);
@@ -513,6 +516,8 @@ public final class Chapter5Test {
       }
    }
 
+   private static boolean marked;
+
    private static void play(Map<String, Integer> answers, boolean skips) {
       Play p = Stage.of(hunter);
       if (p == null) {
@@ -528,6 +533,14 @@ public final class Chapter5Test {
             }
          }
          return;
+      }
+      if (step.equals("c5_day") && !marked && Chapter5Camp.marks(hunter).size() == 3) {
+         marked = true;
+         Story story = Story.of(hunter);
+         check("side stories: three marks by day, and no line yet", Chapter5Camp.lines(hunter).isEmpty());
+         story.set("c5.seven", "ask");
+         check("side stories: then Fenn and Oda have one each, and there is a line", Chapter5Camp.marks(hunter).size() == 4 && Chapter5Camp.lines(hunter).size() == 1);
+         story.set("c5.seven", "");
       }
       if (skips && whole % 20 == 0) {
          Stage.skip(hunter);
