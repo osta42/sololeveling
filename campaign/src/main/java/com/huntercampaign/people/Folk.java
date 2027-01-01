@@ -507,8 +507,9 @@ public final class Folk extends PathfinderMob implements Posed {
          return InteractionResult.PASS;
       }
       if (player instanceof ServerPlayer hunter && !(this.told && this.quiet)) {
-         if (People.talks(this.who())) {
-            if (!Talk.talking(hunter) && Talk.open(hunter, this, "folk_" + this.who())) {
+         String talk = People.talk(hunter, this.who());
+         if (talk != null) {
+            if (!Talk.talking(hunter) && Talk.open(hunter, this, talk)) {
                this.talker = hunter;
             }
          } else {
@@ -637,6 +638,7 @@ public final class Folk extends PathfinderMob implements Posed {
       tag.putBoolean("Gone", this.gone());
       put(tag, "Anchor", this.anchor);
       tag.putFloat("AnchorYaw", this.anchorYaw);
+      tag.putString("Place", this.day.place);
       tag.putBoolean("Told", this.told);
       if (this.told) {
          tag.putBoolean("Quiet", this.quiet);
@@ -658,6 +660,7 @@ public final class Folk extends PathfinderMob implements Posed {
       this.gone(tag.getBoolean("Gone"));
       this.anchor = get(tag, "Anchor") == null ? this.position() : get(tag, "Anchor");
       this.anchorYaw = tag.getFloat("AnchorYaw");
+      this.day.place = tag.contains("Place") ? tag.getString("Place") : "town.";
       this.told = tag.getBoolean("Told");
       if (this.told) {
          this.quiet = tag.getBoolean("Quiet");

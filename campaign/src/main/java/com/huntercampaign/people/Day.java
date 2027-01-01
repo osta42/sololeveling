@@ -27,6 +27,8 @@ final class Day {
    private Folk partner;
    /** For the test, which may not touch the world's time and weather. */
    int shift;
+   /** Whose spots they live by: "town." is Threescore; somewhere else for a later chapter. */
+   String place = "town.";
    boolean rain;
 
    Day(Folk me) {
@@ -57,7 +59,7 @@ final class Day {
 
    private boolean wet(Vec3 at) {
       BlockPos p = BlockPos.containing(at.x, at.y + 1.0, at.z);
-      return this.rain ? this.level().canSeeSky(p) : this.level().isRainingAt(p);
+      return this.rain ? this.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()) <= p.getY() : this.level().isRainingAt(p);
    }
 
    void tick() {
@@ -153,47 +155,47 @@ final class Day {
       if ((hour < up || hour > bed) && home != null) {
          return home;
       }
-      Plan out = hour > EVENING ? this.ring("town.inn", i) : null;
+      Plan out = hour > EVENING ? this.ring("inn", i) : null;
       if (out == null) {
          out = this.about(life, i);
       }
       if (life.minds() && this.wet(out.at)) {
-         Plan inn = i % 2 == 0 ? this.ring("town.inn", i) : null;
+         Plan inn = i % 2 == 0 ? this.ring("inn", i) : null;
          return inn != null && !this.wet(inn.at) ? inn : home != null ? home : out;
       }
       return out;
    }
 
    private Plan home(People.Life life) {
-      Map<String, Spots.Spot> doors = Spots.under(this.level(), "town.home.");
+      Map<String, Spots.Spot> doors = Spots.under(this.level(), this.place + "home.");
       if (doors.isEmpty()) {
          return null;
       }
-      String name = "town.home." + (Math.floorMod(life.home() - 1, doors.size()) + 1);
+      String name = this.place + "home." + (Math.floorMod(life.home() - 1, doors.size()) + 1);
       Spots.Spot door = doors.containsKey(name) ? doors.get(name) : doors.values().iterator().next();
       return new Plan(name, door.at(), door.yaw(), null, true);
    }
 
    private Plan about(People.Life life, int i) {
       int block = this.block();
-      Spots.Spot work = life.work().isEmpty() ? null : Spots.get(this.level(), life.work());
+      Spots.Spot work = life.work().isEmpty() ? null : Spots.get(this.level(), this.place + life.work());
       if (work != null && block != this.avoid && (life.always() || (block + i) % 3 != 2)) {
-         return new Plan(life.work(), work.at(), work.yaw(), life.at(), false);
+         return new Plan(this.place + life.work(), work.at(), work.yaw(), life.at(), false);
       }
-      List<Map.Entry<String, Spots.Spot>> walks = new ArrayList<>(Spots.under(this.level(), "town.walk.").entrySet());
+      List<Map.Entry<String, Spots.Spot>> walks = new ArrayList<>(Spots.under(this.level(), this.place + "walk.").entrySet());
       for (int k = 0; k < walks.size(); k++) {
          var one = walks.get(Math.floorMod(i * 5 + block * 3 + k + (block == this.avoid ? 7 : 0), walks.size()));
          if (People.loaded(this.level()).stream().noneMatch(f -> f != this.me && !f.told() && f.day.at().equals(one.getKey()))) {
             return new Plan(one.getKey(), one.getValue().at(), one.getValue().yaw(), null, false);
          }
       }
-      Plan square = this.ring("town.square", i);
+      Plan square = this.ring("square", i);
       return square != null ? square : new Plan("", this.me.anchor, this.me.anchorYaw, null, false);
    }
 
    /** Not all on one dot: round it, on firm ground, looking in. */
    private Plan ring(String name, int i) {
-      Spots.Spot spot = Spots.get(this.level(), name);
+      Spots.Spot spot = Spots.get(this.level(), this.place + name);
       if (spot == null) {
          return null;
       }
@@ -201,10 +203,10 @@ final class Day {
          double turn = (i + k * 3) * 2.39996, far = 1.5 + (i + k) % 3 * 0.9;
          Vec3 at = firm(this.level(), spot.at().add(Math.cos(turn) * far, 0.0, Math.sin(turn) * far));
          if (at != null) {
-            return new Plan(name, at, Folk.yaw(at, spot.at()), null, false);
+            return new Plan(this.place + name, at, Folk.yaw(at, spot.at()), null, false);
          }
       }
-      return new Plan(name, spot.at(), spot.yaw(), null, false);
+      return new Plan(this.place + name, spot.at(), spot.yaw(), null, false);
    }
 
    /** Firm ground with room for somebody, within a block up or down; null if there is none. */

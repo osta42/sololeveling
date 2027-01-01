@@ -1,0 +1,46 @@
+{
+  "who": "The widow Ansel",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "say": [
+        {"if": "!where=people", "say": "If it's about the toll, he had it on Tuesday. If it's about the garden, you may look. Keep off the thyme."},
+        {"if": "where=people,!ruddock.end", "say": "They've all come back. I stood at the gate and counted. I knew the number beforehand. I counted anyway."},
+        {"if": "where=people,ruddock.end=town", "say": "You let us speak. It didn't bring anybody back. I hadn't thought it would. I slept, though."},
+        {"if": "where=people,ruddock.end=walk", "say": "He went by my door. He took his hat off. I shut it. I'm not proud of that, and I'd do it again."},
+        {"if": "where=people,ruddock.end=work", "say": "I hear him across the square, hammering. Every stroke. I'll not be staying long."}
+      ],
+      "answers": [
+        {"say": "What grows here?", "to": "garden"},
+        {"say": "I heard about your husband.", "to": "man"},
+        {"say": "Is there something I can do?", "to": "do"},
+        {"say": "Good day."}
+      ]
+    },
+    "garden": {
+      "say": ["Thyme for the chest. Yarrow for cuts. Comfrey for bones. And that one's only pretty. He bought it me.", "It's the one that does best, of course."],
+      "answers": [{"say": "Something else.", "to": "start"}, {"say": "It is pretty."}]
+    },
+    "man": {
+      "say": ["Joss. In spring, under the slate. They brought his boots back and asked if I wanted them, because there was a debt on them.", "People lower their voices now. He was the loudest man in the Halemark. I miss the noise."],
+      "answers": [{"say": "I'm sorry.", "to": "sorry"}, {"say": "Something else.", "to": "start"}]
+    },
+    "sorry": {
+      "say": ["Yes. Everybody is.", "Here. Take some thyme. One has to do something with one's hands."],
+      "answers": [{"say": "Thank you."}]
+    },
+    "do": {
+      "say": ["You could talk a little louder, when you come by."],
+      "answers": [{"say": "I'LL DO THAT.", "to": "loud"}, {"say": "I will."}]
+    },
+    "loud": {
+      "say": ["(She very nearly laughs.)", "Get along with you."],
+      "answers": [{"say": "Good day, Mistress Ansel."}]
+    }
+  },
+  "passing": {
+    "ditch": ["Nine chimneys. Mine only smokes because I can't bear to let it stop.", "Wipe your feet. I know it's a street.", "You're thin. That's not a compliment here."],
+    "bell": ["If you're going up there, look at the slate, not at the men. It's the slate that does it.", "There was frost on the yarrow. In this month."],
+    "people": ["They talk so loudly at the table now. Good.", "I've put your plate with the others. I don't know why I'm telling you."]
+  }
+}
