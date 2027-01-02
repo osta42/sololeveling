@@ -1,0 +1,116 @@
+package com.huntercampaign;
+
+import com.sololeveling.Floors;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.Mob;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+
+/**
+ * Chapters 6 to 8 are fought against what the other two mods have made for a group: the Lord in the dunes, the castle's six and the
+ * floors below. While the story is there, and the hunter is alone, their blows weigh less and no fight is over in a moment. Nothing of
+ * it is written into those creatures: with the story over, for two hunters together, or in any other world they are as they were.
+ * Numbers and why: docs/campaign/FIGHTS.md.
+ */
+@EventBusSubscriber(modid = Campaign.MODID)
+public final class Alone {
+   /**
+    * weighs: this much of every blow reaches the hunter. most: and never more than this share of a whole life. counts: this much of the
+    * hunter's own blows. seconds: whoever would be done sooner than in this time is slowed down, the more so the stronger they are; 0: nobody.
+    */
+   record Rule(float weighs, float most, float counts, float seconds) {
+   }
+
+   private static final boolean OFF = "off".equals(System.getenv("FIGHTS_ALONE"));
+   private static final Map<String, Rule> RULES = Map.ofEntries(
+      Map.entry("vael", new Rule(0.35F, 0.25F, 1.0F, 240.0F)),
+      Map.entry("boss.0", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
+      Map.entry("boss.1", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
+      Map.entry("boss.2", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
+      Map.entry("boss.3", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
+      Map.entry("boss.4", new Rule(0.18F, 0.20F, 1.0F, 300.0F)),
+      Map.entry("boss.5", new Rule(0.20F, 0.24F, 1.0F, 300.0F)));
+
+   /** Another hunter this near, and it is no fight for one. */
+   private static final double COMPANY = 96.0;
+   /** What is over the pace counts by this power: one who is twice as strong is still a third quicker. */
+   private static final double STRONGER = 0.6;
+
+   /** What a foe has lost lately, as shares of its life: it fades within some seconds. */
+   private static final class Pace {
+      long at;
+      double lately;
+   }
+
+   private static final Map<Mob, Pace> PACES = new WeakHashMap<>();
+
+   private Alone() {
+   }
+
+   /** Which fight of the last chapters this is; empty for any other. */
+   static String fight(ServerPlayer hunter, Mob foe) {
+      String step = Steps.now(hunter);
+      if (!step.startsWith("c6_") && !step.startsWith("c7_") && !step.startsWith("c8_")) {
+         return "";
+      }
+      int floor = Floors.floor(hunter);
+      if (floor > 0) {
+         return step.startsWith("c8_") && foe.level() == hunter.level() ? "floor." + floor : "";
+      }
+      if (BuiltInRegistries.ENTITY_TYPE.getKey(foe.getType()).toString().equals("solo_leveling:ava_lord")) {
+         return "vael";
+      }
+      for (String tag : foe.getTags()) {
+         if (tag.startsWith("hc_citadel_boss_")) {
+            return "boss." + tag.substring("hc_citadel_boss_".length());
+         }
+      }
+      return "";
+   }
+
+   private static Rule rule(ServerPlayer hunter, Mob foe) {
+      if (OFF || foe.getTags().contains("hc_citadel_again")) {
+         return null;
+      }
+      Rule rule = RULES.get(fight(hunter, foe));
+      return rule == null || hunter.serverLevel().players().stream().anyMatch(one -> one != hunter && !one.isSpectator() && one.distanceToSqr(hunter) < COMPANY * COMPANY) ? null : rule;
+   }
+
+   /** After armour, shields of the class and all the other mods have had their say. */
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void onDamage(LivingDamageEvent.Pre event) {
+      if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+         return;
+      }
+      if (event.getEntity() instanceof ServerPlayer hunter && event.getSource().getEntity() instanceof Mob foe) {
+         Rule rule = rule(hunter, foe);
+         if (rule != null) {
+            event.setNewDamage(Math.min(event.getNewDamage() * rule.weighs, hunter.getMaxHealth() * rule.most) * (1.0F - Ease.EACH * Ease.of(hunter)));
+         }
+      } else if (event.getEntity() instanceof Mob foe && event.getSource().getEntity() instanceof ServerPlayer hunter) {
+         Rule rule = rule(hunter, foe);
+         if (rule != null) {
+            event.setNewDamage(lands(foe, event.getNewDamage() * rule.counts, rule.seconds));
+         }
+      }
+   }
+
+   private static float lands(Mob foe, float blow, float seconds) {
+      if (seconds <= 0.0F || blow <= 0.0F) {
+         return blow;
+      }
+      Pace pace = PACES.computeIfAbsent(foe, k -> new Pace());
+      long now = foe.level().getGameTime();
+      pace.lately *= Math.exp((pace.at - now) / 160.0); // eight seconds
+      pace.at = now;
+      pace.lately += blow / foe.getMaxHealth();
+      double over = pace.lately / 8.0 * seconds;
+      return over <= 1.0 ? blow : (float)(blow * Math.pow(over, -STRONGER));
+   }
+}

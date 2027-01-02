@@ -123,7 +123,9 @@ public final class Steps {
 
    private static void go(ServerPlayer hunter, int i) {
       Story story = Story.of(hunter);
+      Ease.forget(hunter);
       story.set("step", i < road.size() ? road.get(i).id : "end");
+
       if (i < road.size()) {
          story.set("where", road.get(i).where);
       }

@@ -167,6 +167,10 @@ public final class Ruddock extends Monster {
    public static Ruddock pit(ServerPlayer hunter, Vec3 at) {
       Ruddock one = make(hunter, at, WAITING);
       one.back = hunter.position();
+      one.part = Math.min(3, Ease.reached(hunter)); // left in the middle of it: on from there
+      if (one.part > 1) {
+         one.setHealth(one.getMaxHealth() * (one.part == 2 ? 0.66F : 0.33F));
+      }
       return one;
    }
 
@@ -363,7 +367,9 @@ public final class Ruddock extends Monster {
       int now = left > 0.66F ? 1 : left > 0.33F ? 2 : 3;
       if (now > this.part && act != DASH) {
          this.part = now;
+         Ease.reach(one, now);
          this.sinceRope = 200;
+
          this.dashes = 0;
          this.act(now == 2 ? ROPE : READ);
          say(one, "Ruddock", "ruddock", now == 2 ? "ropes" : "window", 5);

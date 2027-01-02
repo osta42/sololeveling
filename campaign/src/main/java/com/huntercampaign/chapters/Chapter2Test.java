@@ -505,6 +505,12 @@ public final class Chapter2Test {
                once("one wakes in the barn after a fall", hunter.position().distanceTo(at("c2.wake")) < 3.0);
                float left = it.getHealth() / it.getMaxHealth();
                once("and it is as whole as when its part began (" + left + ")", List.of(1.0F, 0.66F, 0.33F).stream().anyMatch(one -> Math.abs(one - left) < 0.005F));
+               if (!SEEN.contains("whoever leaves the game comes back to that part too")) {
+                  Chapter2Lodger again = Chapter2Lodger.make(hunter, it.position(), Chapter2Lodger.WAITING);
+                  once("whoever leaves the game comes back to that part too", Math.abs(again.getHealth() / again.getMaxHealth() - left) < 0.005F);
+                  again.discard();
+               }
+
             }
             hunter.setPos(at("c2.green"));
          }

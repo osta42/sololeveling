@@ -283,7 +283,11 @@ public final class RuddockTest {
          }
          check("nobody dies there: awake at the start, whole (" + hunter.position() + ")", hunter.isAlive() && hunter.getHealth() == hunter.getMaxHealth() && hunter.position().distanceTo(new Vec3(-20.5, Y, 0.5)) < 0.1);
          check("he waits again, in the part that was reached", he.getHealth() == he.getMaxHealth() * 0.66F && he.part() == 2 && he.mode() == Ruddock.WAITING);
+         he.discard();
+         he = Ruddock.pit(hunter, new Vec3(0.5, Y, 0.5)); // as when the game was left in the middle of it
+         check("and whoever leaves the game comes back to that part too", he.getHealth() == he.getMaxHealth() * 0.66F && he.part() == 2);
          return true;
+
       });
       pause(60);
       once(() -> stand(-6.5, 0.5));

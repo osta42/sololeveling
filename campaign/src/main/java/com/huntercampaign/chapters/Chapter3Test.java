@@ -443,6 +443,9 @@ public final class Chapter3Test {
          hunter.hurt(level.damageSources().mobAttack(motley), 1.0E7F);
          check("who falls to Motley wakes at the blue door", hunter.isAlive() && hunter.position().distanceTo(Spots.get(level, "madder.cellar.in").at()) < 2.0);
          check("and Motley hangs on its wall again, as far as it was (" + motley.getHealth() / motley.getMaxHealth() + ")", motley.mode() == Chapter3Motley.WAITING && motley.stage() == 1 && motley.getHealth() >= motley.getMaxHealth() * 0.75F);
+         Chapter3Motley again = Chapter3Motley.hang(hunter); // as when the game was left in the middle of it
+         check("whoever leaves the game comes back to that vat too", motley.isRemoved() && again.stage() == 1 && Math.abs(again.getHealth() / again.getMaxHealth() - 0.76F) < 0.01F);
+
          return;
       }
       boolean dyeWanted = motley.stage() == 3 && motley.hue() == Chapter3Motley.CLEAR;

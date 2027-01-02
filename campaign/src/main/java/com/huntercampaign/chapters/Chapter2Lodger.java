@@ -145,6 +145,10 @@ public final class Chapter2Lodger extends Monster {
       one.falls = Story.of(hunter).number("foes.falls");
       hunter.serverLevel().addFreshEntity(one);
       Mobs.setLevel(one, 18);
+      one.part = Math.min(3, com.huntercampaign.Ease.reached(hunter)); // left in the middle of it: on from there
+      if (one.part > 1) {
+         one.setHealth(one.getMaxHealth() * (one.part == 2 ? 0.66F : 0.33F));
+      }
       one.face(hunter.position());
       return one;
    }
@@ -356,7 +360,9 @@ public final class Chapter2Lodger extends Monster {
       int now = left > 0.66F ? 1 : left > 0.33F ? 2 : 3;
       if (now > this.part && act != STRIKE) {
          this.part = now;
+         com.huntercampaign.Ease.reach(one, now);
          this.blinks = 0;
+
          this.leaveGuests();
          this.act(BOW);
          Ruddock.say(one, "Wat", "c2_wat", now == 2 ? "scarf" : "dark", 20);

@@ -81,7 +81,8 @@ public final class Chapter4Greer extends Chapter4Body {
    int hers;
 
    // on the floor
-   private int part = 1, string, line, rest, near, chained;
+   private int thrown, part = 1, string,
+ line, rest, near, chained;
    private float budget, opening;
    private int floor, floorAt = -1000;
    private final Map<BlockPos, BlockState> lit = new HashMap<>();
@@ -529,6 +530,12 @@ public final class Chapter4Greer extends Chapter4Body {
             this.waits(one);
             return;
          }
+         // a heavy blow can throw her off the floor, and she does not fight anywhere else: she springs back on
+         this.thrown = off(this.position(), level) > 14.0 ? this.thrown + 1 : 0;
+         if (this.thrown > 25) {
+            this.back(level);
+            return;
+         }
          float left = this.getHealth() / this.getMaxHealth();
          int now = left > 0.66F ? 1 : left > 0.33F ? 2 : 3;
          if (now > this.part && this.move != Move.LUNGE) {
@@ -676,6 +683,19 @@ public final class Chapter4Greer extends Chapter4Body {
             }
          }
       }
+   }
+
+   private void back(ServerLevel level) {
+      Vec3 mid = middle(level), out = this.position().subtract(mid).multiply(1.0, 0.0, 1.0), to = mid.add(out.normalize().scale(9.0));
+      Fx.slash(level, this.getX(), this.getY() + 1.0, this.getZ(), 5, 0.4, 0xFFE2B0);
+      this.getNavigation().stop();
+      this.setDeltaMovement(Vec3.ZERO);
+      this.fallDistance = 0.0F;
+      this.teleportTo(to.x, to.y, to.z);
+      Fx.slash(level, to.x, to.y + 1.0, to.z, 5, 0.4, 0xFFE2B0);
+      this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 0.6F);
+      this.thrown = 0;
+      this.rest(16);
    }
 
    private Vec3 by(ServerPlayer one) {
@@ -922,6 +942,9 @@ public final class Chapter4Greer extends Chapter4Body {
          most = Math.min(most, Math.max(0.004F, greer.opening));
       }
       float much = whole * Mth.clamp(event.getNewDamage() / whole, Math.min(least, most), most);
+      if (event.getSource().getEntity() instanceof ServerPlayer one) {
+         much /= com.huntercampaign.Ease.brings(one);
+      }
       greer.budget -= much / whole;
       greer.opening -= much / whole;
       if (greer.getHealth() - much <= 1.0F && event.getSource().getEntity() instanceof ServerPlayer one) {

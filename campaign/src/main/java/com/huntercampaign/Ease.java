@@ -29,7 +29,35 @@ public final class Ease {
       }
    }
 
+   /** The part of a fight this hunter has reached in the step they are at, kept when they leave the game in the middle of it. */
+   public static void reach(ServerPlayer one, int part) {
+      Story.of(one).set("reached", Steps.now(one) + ":" + part);
+   }
+
+   /** 0: none yet. */
+   public static int reached(ServerPlayer one) {
+      String kept = Story.of(one).get("reached");
+      int at = kept.lastIndexOf(':');
+      return at > 0 && kept.substring(0, at).equals(Steps.now(one)) ? Integer.parseInt(kept.substring(at + 1)) : 0;
+   }
+
+   /** The road goes on, or back: every fight begins at its beginning. */
+   static void forget(ServerPlayer one) {
+      if (!Story.of(one).get("reached").isEmpty()) {
+         Story.of(one).set("reached", "");
+      }
+   }
+
+   /**
+    * 1 for a hunter with a sword and no more, up to 1.5 for one with a class and a whole set of iron or better. Their blows count for so
+    * much less with Motley and Greer, whose lives are measured in blows: who brings more has the easier fight, not one that is over at once.
+    */
+   public static float brings(ServerPlayer one) {
+      return 1.0F + (com.sololeveling.Jobs.of(com.sololeveling.Sys.data(one)) == com.sololeveling.Jobs.Job.NONE ? 0.0F : 0.25F) + 0.25F * Math.min(20, one.getArmorValue()) / 20.0F;
+   }
+
    /** 0: as it is meant; up to 5. */
+
    public static int of(ServerPlayer one) {
       return Math.clamp(falls(one) - FREE, 0, MOST);
    }

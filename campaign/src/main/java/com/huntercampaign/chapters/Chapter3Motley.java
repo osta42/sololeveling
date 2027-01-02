@@ -90,6 +90,10 @@ public final class Chapter3Motley extends Chapter3Moth {
       one.setYHeadRot(at.yaw());
       level.addFreshEntity(one);
       Mobs.setLevel(one, 42);
+      one.stage = Math.min(3, com.huntercampaign.Ease.reached(hunter)); // left in the middle of it: on from there
+      if (one.stage > 0) {
+         one.setHealth(one.getMaxHealth() * FLOOR[one.stage - 1]);
+      }
       one.act(Chapter3Parts.CLOTH);
       return one;
    }
@@ -272,7 +276,9 @@ public final class Chapter3Motley extends Chapter3Moth {
       boolean thirsty = this.stage < 3 && !this.drunk;
       if (!thirsty && this.stage < 3 && (left <= FLOOR[this.stage] + 0.01F || this.blows >= 6)) {
          this.stage++;
+         com.huntercampaign.Ease.reach(one, this.stage);
          this.blows = 0;
+
          this.drunk = this.choked = false;
          thirsty = this.stage < 3;
          if (this.stage == 3) {
@@ -627,8 +633,12 @@ public final class Chapter3Motley extends Chapter3Moth {
          // not before it has drunk: the vat comes first
          floor = Math.max(floor, (this.stage == 0 ? 0.88F : FLOOR[this.stage - 1] - 0.1F) * whole);
       }
+      if (byHunter && this.hunter() != null) {
+         most /= com.huntercampaign.Ease.brings(this.hunter());
+      }
       most = Math.max(0.0F, Math.min(most, this.getHealth() - floor));
-      if (this.stage == 3 && this.getHealth() - most <= 1.5F) {
+      if (this.stage == 3 &&
+ this.getHealth() - most <= 1.5F) {
          ServerPlayer one = this.hunter();
          if (one != null) {
             this.die(one);

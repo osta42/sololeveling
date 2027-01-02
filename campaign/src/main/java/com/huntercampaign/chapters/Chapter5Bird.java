@@ -286,8 +286,10 @@ public final class Chapter5Bird extends Monster {
       com.sololeveling.Affixes.apply(one, 0); // none by chance: one that regenerates could not be beaten
       level.addFreshEntity(one);
       Mobs.setLevel(one, LEVEL);
-      one.setHealth(one.getMaxHealth());
+      one.part = Math.clamp(com.huntercampaign.Ease.reached(hunter), 1, 3); // left in the middle of it: on from there
+      one.setHealth(one.getMaxHealth() * (one.part == 1 ? 1.0F : one.part == 2 ? 0.66F : 0.33F));
       FIGHTS.put(hunter.getUUID(), one);
+
       return one;
    }
 
@@ -720,7 +722,7 @@ public final class Chapter5Bird extends Monster {
    private void parts(ServerPlayer one) {
       float left = this.getHealth() / this.getMaxHealth();
       if (this.part == 1 && left <= 0.66F || this.part == 2 && left <= 0.33F) {
-         this.part++;
+         com.huntercampaign.Ease.reach(one, ++this.part);
          this.turn = 0;
          this.act(HURT);
          this.sound(SoundEvents.PARROT_IMITATE_PHANTOM, 2.5F, 0.4F);

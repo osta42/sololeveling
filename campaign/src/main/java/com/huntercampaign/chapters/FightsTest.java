@@ -58,6 +58,8 @@ public final class FightsTest {
    private static final String WHAT = ON ? FIELD.substring(6) : "";
    private static final int RUNS = number("FIGHTS_RUNS", 5);
    private static final String WEAPON = System.getenv().getOrDefault("FIGHTS_WEAPON", "sword");
+   /** plain: an iron sword and no more; full: what a hunter is likely to own by then ({@link FightsHand#outfit}). */
+   private static final String KIT = System.getenv().getOrDefault("FIGHTS_KIT", "plain");
    /** Nobody is made to go on for ever: this many falls or ticks of fighting, and it counts as not got through. */
    private static final int MOST_FALLS = 15, MOST_TICKS = 20 * 60 * 25;
 
@@ -69,7 +71,7 @@ public final class FightsTest {
       }
    }
 
-   private abstract static class Bout {
+   abstract static class Bout {
       final String name;
       final int chapter, strong;
       final boolean boss;
@@ -93,6 +95,10 @@ public final class FightsTest {
       void end() {
       }
 
+      /** The hunter has come down. */
+      void fell() {
+      }
+
       /** Whether the clock of the fight runs. */
       boolean runs(Sight s) {
          return s.foe != null;
@@ -103,10 +109,10 @@ public final class FightsTest {
    private record Came(boolean won, int falls, int whole, int last, double lost, Map<String, Double> by, List<String> felled, int eaten, Map<String, int[]> answers) {
    }
 
-   private static final List<Bout> BOUTS = new ArrayList<>();
+   static final List<Bout> BOUTS = new ArrayList<>();
    private static final Map<String, List<Came>> ALL = new LinkedHashMap<>();
-   private static ServerLevel level;
-   private static FightsHand hunter;
+   static ServerLevel level;
+   static FightsHand hunter;
    private static Random chance;
    private static int bout, skill, run, ticks, whole, since, talked, idle;
    private static boolean started, laid, finished;
@@ -145,9 +151,12 @@ public final class FightsTest {
          started = true;
          level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
          bouts();
-         BOUTS.removeIf(one -> !WHAT.isEmpty() && !(one.chapter + one.name).startsWith(WHAT) && !WHAT.equals(String.valueOf(one.chapter)));
+         boolean just = BOUTS.stream().anyMatch(one -> WHAT.equals(one.chapter + one.name));
+         BOUTS.removeIf(one -> just && !WHAT.equals(one.chapter + one.name) || !WHAT
+.isEmpty() && !(one.chapter + one.name).startsWith(WHAT) && !WHAT.equals(String.valueOf(one.chapter)) && !WHAT.equals(one.chapter + one.name));
+         BOUTS.removeIf(one -> WHAT.isEmpty() && one.chapter > 5); // those need the pack's creatures: campaign/tools/fights.sh 6, 7, 8
          for (String field : List.of("fights", "chapter2", "chapter3", "chapter4", "chapter5")) {
-            if (BOUTS.stream().anyMatch(one -> field.equals(one.chapter == 1 ? "fights" : "chapter" + one.chapter))) {
+            if (BOUTS.stream().anyMatch(one -> field.equals(one.chapter == 1 || one.chapter > 5 ? "fights" : "chapter" + one.chapter))) {
                BlockPos o = Fields.origin(field);
                for (int x = -208; x <= 208; x += 16) {
                   for (int z = field.equals("chapter2") ? -256 : -112; z <= 112; z += 16) {
@@ -179,12 +188,16 @@ public final class FightsTest {
 
    // ---------------------------------------------------------------- the places
 
-   private static Vec3 at(double x, double z) {
+   static Vec3 at(double x, double z) {
+
       BlockPos o = Fields.origin("fights");
       return new Vec3(o.getX() + x, o.getY(), o.getZ() + z);
    }
 
    private static void lay() {
+      if (BOUTS.stream().anyMatch(one -> one.chapter > 5)) {
+         FightsLate.lay();
+      }
       for (int chapter = 1; chapter <= 5; chapter++) {
          int n = chapter;
          if (BOUTS.stream().noneMatch(one -> one.chapter == n)) {
@@ -209,17 +222,18 @@ public final class FightsTest {
             default -> Places.ALL.get("camp").build(level);
          }
       }
-      Campaign.LOG.info("[field fights] {} fights, {} runs for each of three hands, weapon {}", BOUTS.size(), RUNS, WEAPON);
+      Campaign.LOG.info("[field fights] {} fights, {} runs for each of three hands, weapon {}, kit {}", BOUTS.size(), RUNS, WEAPON, KIT);
+
    }
 
    private static AABB ground() {
       int chapter = BOUTS.get(bout).chapter;
-      return new AABB(Fields.origin(chapter == 1 ? "fights" : "chapter" + chapter)).inflate(260.0, 120.0, 260.0);
+      return new AABB(Fields.origin(chapter == 1 || chapter > 5 ? "fights" : "chapter" + chapter)).inflate(260.0, 120.0, 260.0);
    }
 
    // ---------------------------------------------------------------- the fights
 
-   private static Object secret(Object of, Class<?> in, String name) {
+   static Object secret(Object of, Class<?> in, String name) {
       return FightsHand.peek(of, in, name);
    }
 
@@ -280,6 +294,7 @@ public final class FightsTest {
    }
 
    private static void bouts() {
+      FightsLate.bouts();
       foes("road", 1, false, 0, "road", to -> Foes.road(hunter, at(-10, 0)));
       foes("cold", 4, false, 0, "cold", to -> Foes.cold(hunter, new Spots.Spot(to, 90.0F)));
       foes("guards", 5, false, 0, "pair", to -> FightsFoes.pair(hunter, to, "toll_sword", "toll_shield"));
@@ -515,7 +530,7 @@ public final class FightsTest {
 
    // ---------------------------------------------------------------- one after the other
 
-   private static boolean walked;
+   static boolean walked;
 
    private static void next() {
       Bout b = BOUTS.get(bout);
@@ -530,6 +545,8 @@ public final class FightsTest {
       if (b.strong < 2) {
          hunter.bread = 0;
       }
+      hunter.outfit(KIT, b.strong, b.sharp, run);
+      hunter.draws = b.chapter > 5;
       @SuppressWarnings("unchecked")
       Collection<UUID> tested = (Collection<UUID>)secret(null, Stage.class, "TESTED");
       tested.add(hunter.getUUID());
@@ -566,6 +583,7 @@ public final class FightsTest {
       walked = false;
       if (hunter.justFell) {
          hunter.justFell = false;
+         b.fell();
          ticks = 0;
       }
       Sight s = Talk.talking(hunter) && b.chapter > 1 ? null : b.see();
@@ -583,6 +601,10 @@ public final class FightsTest {
       }
       if (walked) {
          return;
+      }
+      if (b.chapter > 1 && ticks % 3600 == 3599) { // nobody fights that long: where is everybody?
+         Campaign.LOG.info("[field fights] STUCK? {} {} {}: hunter {} from the middle of it, in {}, foe {} ({} of {} health), open {}, poke {}, tries {}", b.name, hunter.skill.name(), run, hunter.position().subtract(s.middle == null ? Vec3.ZERO : s.middle),
+            hunter.level().dimension().location(), s.foe == null ? null : s.foe.getType().builtInRegistryHolder().key().location().getPath() + " " + s.foe.position().subtract(hunter.position()), s.foe == null ? 0 : (int)s.foe.getHealth(), s.foe == null ? 0 : (int)s.foe.getMaxHealth(), s.open, s.poke, hunter.falls);
       }
       hunter.play(s);
    }
@@ -660,7 +682,8 @@ public final class FightsTest {
       level.getServer().tickRateManager().setFrozen(false);
       level.getEntitiesOfClass(Entity.class, ground(), one -> !(one instanceof ServerPlayer) && (one instanceof Mob && !(one instanceof Chapter2Straw) || one instanceof Chapter3Thing || one instanceof net.minecraft.world.entity.projectile.Projectile)).forEach(Entity::discard);
       hunter.discard();
-      level.removePlayerImmediately(hunter, Entity.RemovalReason.DISCARDED);
+      hunter.serverLevel().removePlayerImmediately(hunter, Entity.RemovalReason.DISCARDED);
+
       hunter = null;
       FightsReads.forget();
       if (++run >= RUNS) {
