@@ -129,6 +129,9 @@ public final class FightsHand extends FakePlayer {
    }
 
    private final Map<Integer, Answer> drawn = new HashMap<>();
+   private final List<String> blows = new ArrayList<>();
+   private int tryAt;
+
 
    private static ItemStack[] set(String of) {
       var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
@@ -338,6 +341,11 @@ public final class FightsHand extends FakePlayer {
          this.spared++; // let off, and the fight goes on: no lost try
          return;
       }
+      if (this.draws) {
+         Campaign.LOG.info("[field fights] FALL {} after {} s by {}, eased {} times, blows of this try (share of a life): {}", this.falls + 1, (this.now - this.tryAt) / 20, this.last, Ease.of(this), this.blows);
+         this.tryAt = this.now;
+         this.blows.clear();
+      }
       this.felled.add(this.last);
       this.falls++;
       this.justFell = true;
@@ -375,6 +383,10 @@ public final class FightsHand extends FakePlayer {
       float gone = falls != this.falls ? before : Math.max(0.0F, before - this.getHealth());
       if (gone > 0.0F) {
          this.lost += gone / this.getMaxHealth();
+         if (this.draws) {
+            this.blows.add((this.now - this.tryAt) / 20 + "s " + this.last + " " + Math.round(100.0F * gone / this.getMaxHealth()) + "% of " + Math.round(much));
+         }
+
          this.by.merge(this.last, (double)gone / this.getMaxHealth(), Double::sum);
          this.eating = 0;
       }

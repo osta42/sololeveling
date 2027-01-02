@@ -51,7 +51,7 @@ public final class Alone {
    /** What is over the pace counts by this power: one who is twice as strong is still a third quicker. */
    private static final double STRONGER = 0.6;
    /** With each fall after the second the hunter's own blows count for so much more, five times at most. */
-   private static final float SHORTER = 0.3F;
+   private static final float SHORTER = 0.5F;
 
 
    /** What a foe has lost lately, as shares of its life: it fades within some seconds. */
@@ -131,15 +131,15 @@ public final class Alone {
          Rule rule = rule(hunter, foe);
          if (rule != null) {
             float eased = 1.0F + SHORTER * Ease.of(hunter); // these begin again whole after a fall: lighter blows alone would not end them
-            event.setNewDamage(lands(foe, event.getNewDamage() * rule.counts * (1.0F + 2.5F * lacks(hunter)) * eased, rule.seconds / eased));
+            event.setNewDamage(lands(foe, event.getNewDamage() * rule.counts * (1.0F + 3.5F * lacks(hunter)) * eased, rule.seconds / eased));
          }
       }
    }
 
-   /** A fall in one of these fights counts for the easing like any other of the story; before the Descent catches it. */
+   /** A fall in one of these fights counts for the easing like any other of the story. On the floors afterTick counts: there the Descent is first. */
    @SubscribeEvent(priority = EventPriority.HIGHEST)
    public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
-      if (!OFF && event.getEntity() instanceof ServerPlayer hunter && (event.getSource().getEntity() instanceof Mob foe && !fight(hunter, foe).isEmpty() || Floors.floor(hunter) > 0 && Steps.now(hunter).startsWith("c8_"))) {
+      if (!OFF && event.getEntity() instanceof ServerPlayer hunter && Floors.floor(hunter) == 0 && event.getSource().getEntity() instanceof Mob foe && !fight(hunter, foe).isEmpty()) {
          Ease.fell(hunter);
       }
    }
@@ -179,8 +179,12 @@ public final class Alone {
                hunter.invulnerableTime = 0;
                hunter.hurt(source, hunter.getMaxHealth() * 20.0F);
             } else {
+               if (!OFF) {
+                  Ease.fell(hunter);
+               }
                hunter.setHealth(0.0F);
                hunter.die(source);
+
             }
          } finally {
             falling = false;
