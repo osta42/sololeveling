@@ -531,6 +531,7 @@ public final class SequenceTest {
       } else {
          if (SAID.add("vael")) {
             check("he rises when a hunter comes", true);
+            log("the shoal: " + EndingShoal.built(level) + " of " + EndingShoal.pieces() + " pieces stand");
          }
          hunter.setHealth(hunter.getMaxHealth());
          least = Math.min(least, he.getHealth() / he.getMaxHealth());

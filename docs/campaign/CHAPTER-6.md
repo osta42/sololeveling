@@ -83,7 +83,7 @@ Sleep here, or go on. Both are right.
 
 Three things to look at, in any order, each with one line from Tess; the guards make you earn them:
 - **The long street.** Doors shut, all of them from the inside. Beside each, boots, put out to be cleaned.
-- **The tents.** For those who came too late to get a room. *"They queued to be sad. That's a kind of manners."* Hollow Crown builds them of whole blocks of wool. When a hunter of this story comes near, `EndingTents` takes the wool away and hangs thin cloth over a pole instead: striped, sagging, patched, one strip torn off, pegged down with ropes, and two of the ten fallen in. Before each lies what people there live with (washing, firewood, packed bags, a table for two, a broom). Posts, beds and barrels are Hollow Crown's, and a world without the story keeps its tents as they were. In the court of the Caravanserai hangs a sail over four poles with rolled beds under it (`EndingTents.court`), if there is level ground free for it.
+- **The tents.** For those who came too late to get a room. *"They queued to be sad. That's a kind of manners."* Hollow Crown builds them of whole blocks of wool. When a hunter of this story comes near, `EndingTents` takes the wool away and hangs thin cloth over a pole instead: striped, sagging, patched, one strip torn off, pegged down with ropes, and two of the ten fallen in. Before each lies what people there live with (washing, firewood, packed bags, a table for two, a broom). Posts, beds and barrels are Hollow Crown's, and a world without the story keeps its tents as they were. The same was done with the tents of stairs and slabs at the mist's edge and at the last camp, and in the pass of chapter 7 (`EndingCamps`): it reads Hollow Crown's own plan of the camp and takes away only what still stands exactly as it was built. In the court of the Caravanserai hangs a sail over four poles with rolled beds under it (`EndingTents.court`), if there is level ground free for it.
 - **The crooked inn.** The guest book lies before its door. *Use it.* It is one line, again and again, in a hundred hands: **"One night."**
 
 > **Tess:** Everybody booked one night.
@@ -100,6 +100,13 @@ The last line in the book is in fresh ink, and in a hand you know **(kept back)*
 
 > **Tess:** It doesn't go over the rocks. See? Round, round, never over.
 > **Tess:** So: stand on a rock. Let it come. And then be rude.
+
+**What one sees from afar** (`EndingShoal`, 1 January, second round). Hollow Crown's pool, pier and rocks stay as they are; round them, when a hunter of this story comes near, stands what tells the rest without a word:
+- **The washers' lines.** Six of them, four beside the way in and two on the far bank, the white cloths still on them, and a bench with folded linen.
+- **The frame for the one great cloth,** 23 blocks high on the far bank. It is empty. Its beam is cracked, black rags hang at the corners, and black scraps lie down the bank to the pool.
+- **The bones of three other rays** on the banks, their fins like the ribs of ships.
+
+Everything stands 40 blocks or more from the middle. The level ground ends at 33, the Lord swims to 34 and takes as rock only what stands within 38; cloth and bones can be walked through. Each piece is built once and is marked by a block of bone four blocks under its middle.
 
 **The fight is the one that stands there** (Vael, 27,000 health, his habits from Solo Leveling). The campaign adds three things only: Tess's words before it; Tess on the south pier, shooting; and a word after each fall: *"You were on the sand. I saw you. You thought it looked nice."*
 
@@ -153,6 +160,8 @@ All four are open until the end of the game, and none is needed. Other places no
 | The medicine (3) and Greer's bell (4) | Whether a scrap lies under the cup, and what it says |
 | Ivo (5) | Why Tess has come along; what she says at the last fire |
 | Before the notice (1) | A line of your own at the fire: soldier, farmhand, mender, or quiet |
+
+**The mark outside the mist** (only for whoever is below level 85) lay in a gully from which one did not see the mist. It is now on the highest ground within 24 blocks (`EndingSpots.lookout`).
 
 ## "Where were we?"
 - On the road: *"Grey, grey, castle. We're walking at the castle. There's a roof halfway with soup in it."*
