@@ -83,7 +83,7 @@ Sleep here, or go on. Both are right.
 
 Three things to look at, in any order, each with one line from Tess; the guards make you earn them:
 - **The long street.** Doors shut, all of them from the inside. Beside each, boots, put out to be cleaned.
-- **The tents.** For those who came too late to get a room. *"They queued to be sad. That's a kind of manners."* Hollow Crown builds them of whole blocks of wool. When a hunter of this story comes near, `EndingTents` takes the wool away and hangs thin cloth over a pole instead: striped, sagging, patched, one strip torn off, pegged down with ropes, and two of the ten fallen in. Before each lies what people there live with (washing, firewood, packed bags, a table for two, a broom). Posts, beds and barrels are Hollow Crown's, and a world without the story keeps its tents as they were.
+- **The tents.** For those who came too late to get a room. *"They queued to be sad. That's a kind of manners."* Hollow Crown builds them of whole blocks of wool. When a hunter of this story comes near, `EndingTents` takes the wool away and hangs thin cloth over a pole instead: striped, sagging, patched, one strip torn off, pegged down with ropes, and two of the ten fallen in. Before each lies what people there live with (washing, firewood, packed bags, a table for two, a broom). Posts, beds and barrels are Hollow Crown's, and a world without the story keeps its tents as they were. In the court of the Caravanserai hangs a sail over four poles with rolled beds under it (`EndingTents.court`), if there is level ground free for it.
 - **The crooked inn.** The guest book lies before its door. *Use it.* It is one line, again and again, in a hundred hands: **"One night."**
 
 > **Tess:** Everybody booked one night.
