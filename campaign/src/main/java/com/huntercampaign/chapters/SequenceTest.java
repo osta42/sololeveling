@@ -316,6 +316,9 @@ public final class SequenceTest {
       } else {
          enter();
          if (PART == 1) {
+            for (int i = 0; i < 6; i++) { // other mods' guide books, as the whole pack gives them
+               hunter.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK));
+            }
             check("a fresh hunter has no step yet, and the road is there", Steps.now(hunter).isEmpty());
             Steps.begin(hunter);
             check("the story begins with the cart", Steps.now(hunter).equals("cart"));
