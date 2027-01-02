@@ -3,7 +3,7 @@
   "start": "start",
   "nodes": {
     "start": {
-      "say": ["Sit on the anvil. It's warm. Who was he, then?"],
+      "say": ["Sit on the barrel. It's the good seat. Who was he, then?"],
       "answers": [
         {"say": "He couldn't stop.", "to": "on", "set": {"c8.ten": "stop"}},
         {"say": "He thought it was love.", "to": "on", "set": {"c8.ten": "love"}},

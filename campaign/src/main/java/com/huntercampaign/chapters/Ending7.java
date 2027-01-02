@@ -123,10 +123,13 @@ final class Ending7 {
       s.until("in the camp", p -> p.at("vale.mouth", 13.0));
       s.way().card("CHAPTER SEVEN", "KINGSWAKE").pause(80);
       s.say("marrit", "c7_marrit", "late").say("tess", "c7_all", "army");
-      s.stand(p -> p.way("@marrit"));
+      s.stand(p -> {
+         p.way("@marrit");
+         p.aim("Talk to them, then tell Marrit you are ready");
+      });
       s.until("use all", p -> {
       }, p -> round(p, "c7.go=yes"));
-      s.way().say("marrit", "c7_marrit", "go");
+      s.aim("").way().say("marrit", "c7_marrit", "go");
       s.when("e.ivo=stays", w -> w.say("tess", "c7_all", "lamp"));
       s.when("e.work=used", w -> w.say("tess", "c7_all", "hill"));
       s.done().add();
