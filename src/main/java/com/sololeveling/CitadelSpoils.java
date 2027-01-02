@@ -660,7 +660,7 @@ public final class CitadelSpoils {
                bar.removePlayer(player);
             }
          }
-         for (ServerPlayer player : level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(level.players())) {
             if (player.distanceToSqr(mob) <= BAR_REACH * BAR_REACH) {
                bar.addPlayer(player);
             }

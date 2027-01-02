@@ -1516,7 +1516,7 @@ public final class Floor02Mobs {
          if (this.rolled == this.rolls) {
             level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, this.getSoundSource(), 0.7F, 1.1F);
          }
-         for (ServerPlayer player : level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(level.players())) {
             double x = player.getX() - at.x, z = player.getZ() - at.z, along = x * way.x + z * way.z, off = x * way.z - z * way.x, up = player.getY() - at.y;
             if (!Fight.fair(player) || Math.abs(along) > 1.5 || Math.abs(off) > 0.95 || up > 0.85 || up < -1.0) {
                continue;

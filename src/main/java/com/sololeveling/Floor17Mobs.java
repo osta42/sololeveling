@@ -390,7 +390,7 @@ public final class Floor17Mobs {
       /** Gold dust along a line on the floor: here something will pass. */
       protected final void lane(ServerLevel level, double x, double z, double dx, double dz, double from, double to, double wide, int colour) {
          ParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), 1.3F);
-         for (ServerPlayer player : level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(level.players())) {
             if (player.distanceToSqr(x, this.getY(), z) > 70 * 70) {
                continue;
             }

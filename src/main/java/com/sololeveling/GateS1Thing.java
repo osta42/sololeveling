@@ -338,7 +338,7 @@ public abstract class GateS1Thing extends FloorMob {
    /** Everyone within reach of a place is struck and thrown from it: whole in the inner half, three fifths beyond. */
    static int slam(DeepBoss by, double x, double y, double z, double radius, float amount, double blocks, Wounds.Kind wound) {
       int hit = 0;
-      for (ServerPlayer player : ((ServerLevel)by.level()).players()) {
+      for (ServerPlayer player : java.util.List.copyOf(((ServerLevel)by.level()).players())) {
          double d = Math.hypot(player.getX() - x, player.getZ() - z);
          if (Fight.fair(player) && d <= radius + 0.3 && player.getY() > y - 1.5 && player.getY() < y + 3.0 && Fight.hurt(player, Fight.area(by), amount * (d <= radius * 0.5 ? 1.0F : Fight.EDGE_SHARE))) {
             Fight.throwBack(player, x, z, blocks, 0.42);
@@ -365,7 +365,7 @@ public abstract class GateS1Thing extends FloorMob {
 
    static void dot(ServerLevel level, double x, double y, double z, int colour) {
       DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), 1.5F);
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(x, y, z) < 80.0 * 80.0) {
             level.sendParticles(player, dust, true, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
          }

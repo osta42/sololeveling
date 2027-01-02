@@ -88,7 +88,7 @@ final class JobBurst implements MobJobs.Job {
       level.getServer().tell(new TickTask(level.getServer().getTickCount(), () -> {
          DeepBoss.circle(level, at.x, at.y + 0.2, at.z, full + Fight.SPLASH, COLOUR, 36);
          level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 6, full * 0.4, 0.4, full * 0.4, 0.0);
-         for (ServerPlayer player : level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(level.players())) {
             double d = player.position().distanceTo(at);
             if (!Fight.fair(player) || d > full + Fight.SPLASH) {
                continue;

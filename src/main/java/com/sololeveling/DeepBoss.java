@@ -246,7 +246,7 @@ public abstract class DeepBoss extends Monster {
 
    protected List<ServerPlayer> hunters(double reach) {
       List<ServerPlayer> all = new ArrayList<>();
-      for (ServerPlayer player : ((ServerLevel)this.level()).players()) {
+      for (ServerPlayer player : java.util.List.copyOf(((ServerLevel)this.level()).players())) {
          if (player.isAlive() && !player.isSpectator() && !player.isCreative() && player.distanceToSqr(this) < reach * reach) {
             all.add(player);
          }
@@ -459,7 +459,7 @@ public abstract class DeepBoss extends Monster {
    protected static void circle(ServerLevel level, double x, double y, double z, double radius, int colour, int points) {
       ParticleOptions dust = new net.minecraft.core.particles.DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), 1.6F);
       double from = level.random.nextDouble() * Math.PI;
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(x, y, z) > 90.0 * 90.0) {
             continue;
          }

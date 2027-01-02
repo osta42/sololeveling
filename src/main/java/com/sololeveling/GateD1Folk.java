@@ -511,7 +511,7 @@ public abstract class GateD1Folk extends FloorMob implements GateD1Clay.Of {
                this.sound(SoundEvents.SLIME_BLOCK_FALL, 1.4F, 0.5F);
                Hurled lump = Fight.hurl(this, from, this.spot(0), Blocks.CLAY.defaultBlockState(), 0.9F, this.power(0.8F), 1.8);
                lump.landed = at -> {
-                  for (ServerPlayer p : level.players()) {
+                  for (ServerPlayer p : java.util.List.copyOf(level.players())) {
                      if (Fight.fair(p) && p.position().distanceTo(at) < 2.6) {
                         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
                      }

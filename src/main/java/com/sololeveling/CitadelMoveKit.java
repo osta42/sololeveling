@@ -99,7 +99,7 @@ final class CitadelMoveKit {
 
    static ServerPlayer behind(Mob mob, ServerLevel level) {
       Vec3 look = Vec3.directionFromRotation(0.0F, mob.yBodyRot);
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          Vec3 way = player.position().subtract(mob.position());
          if (Fight.fair(player) && way.horizontalDistance() < mob.getBbWidth() * 0.5 + 3.5 && Math.abs(way.y) < 3.0 && way.multiply(1.0, 0.0, 1.0).normalize().dot(look) < -0.3) {
             return player;
@@ -136,7 +136,7 @@ final class CitadelMoveKit {
    /** Everyone it can see within reach. */
    static List<ServerPlayer> hunters(Mob mob, double reach) {
       List<ServerPlayer> all = new ArrayList<>();
-      for (ServerPlayer player : ((ServerLevel)mob.level()).players()) {
+      for (ServerPlayer player : java.util.List.copyOf(((ServerLevel)mob.level()).players())) {
          if (Fight.fair(player) && player.distanceToSqr(mob) < reach * reach && mob.hasLineOfSight(player)) {
             all.add(player);
          }

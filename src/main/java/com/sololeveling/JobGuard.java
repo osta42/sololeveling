@@ -221,7 +221,7 @@ final class JobGuard implements MobJobs.Job {
    }
 
    private static boolean near(Mob mob, ServerLevel level) {
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (Fight.fair(player) && player.distanceTo(mob) <= reach(mob) && mob.hasLineOfSight(player)) {
             return true;
          }
@@ -450,7 +450,7 @@ final class JobGuard implements MobJobs.Job {
                Vec3 at = this.mob.position().add(ahead(this.block.yaw + this.side * (from + to) * 0.5F).scale(this.reach * (0.3 + 0.27 * i)));
                Fx.slash(this.level, at.x, this.mob.getY() + Math.min(1.1, this.mob.getBbHeight() * 0.5), at.z, 2, 0.25, SWEEP);
             }
-            for (ServerPlayer player : this.level.players()) {
+            for (ServerPlayer player : java.util.List.copyOf(this.level.players())) {
                this.strike(player, step == 0 ? -ARC - 5.0F : from, to);
             }
          }

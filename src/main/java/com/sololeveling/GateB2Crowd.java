@@ -30,7 +30,7 @@ public final class GateB2Crowd {
    // ---------------------------------------------------------------- what is drawn on the paving
 
    private static void dust(ServerLevel level, ParticleOptions dust, double x, double y, double z) {
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(x, y, z) < 70.0 * 70.0) {
             level.sendParticles(player, dust, true, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
          }

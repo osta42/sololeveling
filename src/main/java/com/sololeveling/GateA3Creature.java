@@ -47,7 +47,7 @@ public abstract class GateA3Creature extends FloorMob {
    /** The outline of a lane, from {@code at} along {@code (dx, dz)}. */
    static void lane(ServerLevel level, Vec3 at, double dx, double dz, double length, double wide, int colour) {
       DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), 1.6F);
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(at) > 90.0 * 90.0) {
             continue;
          }

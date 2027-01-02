@@ -25,7 +25,7 @@ final class GateA1Blows {
    }
 
    private static void send(ServerLevel level, ParticleOptions what, double x, double y, double z) {
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(x, y, z) < 64.0 * 64.0) {
             level.sendParticles(player, what, true, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
          }

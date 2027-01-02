@@ -322,7 +322,7 @@ public final class FirstPatient extends DeepBoss {
          this.say("boss.solo_leveling.patient.dark");
          level.playSound(null, this.home, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 8.0F, 0.4F);
       }
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          // off the edge is no death: he lets go of nobody
          if (player.isAlive() && player.getY() < this.home.getY() - 14 && player.getY() > this.home.getY() - 90 && Math.hypot(player.getX() - this.home.getX(), player.getZ() - this.home.getZ()) < 120) {
             Vec3 back = this.at(0, 0.2, 5);
@@ -1166,7 +1166,7 @@ public final class FirstPatient extends DeepBoss {
 
    private void wave(ServerLevel level, double x, double z) {
       var dust = new net.minecraft.core.particles.DustParticleOptions(Vec3.fromRGB24(0xF0D080).toVector3f(), 2.4F);
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          // only the stretch near each hunter: the ring is a hundred blocks round
          double a = Math.atan2(player.getZ() - z, player.getX() - x);
          for (int i = -26; i <= 26; i++) {

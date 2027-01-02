@@ -130,7 +130,7 @@ public final class GateA2Mobs {
             return;
          }
          DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(GateA2.ORANGE).toVector3f(), 1.4F);
-         for (ServerPlayer player : level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(level.players())) {
             if (player.distanceToSqr(from) > 60 * 60) {
                continue;
             }

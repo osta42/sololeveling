@@ -160,7 +160,7 @@ public abstract class GateS2Mob extends FloorMob {
    }
 
    private static void spot(GateStage stage, ParticleOptions dust, double x, double y, double z) {
-      for (ServerPlayer player : stage.level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(stage.level.players())) {
          if (player.distanceToSqr(x, y, z) < 80 * 80) {
             stage.level.sendParticles(player, dust, true, x, y, z, 1, 0, 0, 0, 0);
          }

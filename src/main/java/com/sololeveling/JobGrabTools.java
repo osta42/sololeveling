@@ -98,7 +98,7 @@ final class JobGrabTools {
       DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), size);
       double long_ = from.distanceTo(to);
       int n = Math.max(1, (int)Math.ceil(long_ / step));
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(from) < 64.0 * 64.0) {
             for (int i = 0; i <= n; i++) {
                Vec3 p = from.lerp(to, i / (double)n);

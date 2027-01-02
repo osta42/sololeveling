@@ -388,7 +388,7 @@ final class GateS6Run {
       double a = Math.toRadians(mob.getYRot()), shift = level.random.nextDouble() * 0.45;
       for (double d = 0.8 + shift; d <= length; d += 0.45) {
          double x = mob.getX() - Math.sin(a) * d, z = mob.getZ() + Math.cos(a) * d, y = ground(level, x, mob.getY(), z) + 0.25;
-         for (ServerPlayer player : level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(level.players())) {
             if (player.distanceToSqr(x, y, z) < 48 * 48) {
                level.sendParticles(player, dust, true, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
             }

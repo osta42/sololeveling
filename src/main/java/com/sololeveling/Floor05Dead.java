@@ -197,7 +197,7 @@ abstract class Floor05Dead extends FloorMob {
    static void lane(ServerLevel level, double x, double y, double z, double dx, double dz, double length, double half, int colour) {
       DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), 1.5F);
       double from = level.random.nextDouble();
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(x, y, z) > 90.0 * 90.0) {
             continue;
          }

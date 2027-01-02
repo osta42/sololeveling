@@ -144,7 +144,7 @@ public final class Fight {
    /** Something lands: the full blow in the inner half, three fifths to the edge, a quarter in the splash. Everyone is thrown out from the middle. Returns how many were hit. */
    public static int burst(Mob mob, double x, double y, double z, double radius, float amount, double blocks) {
       int hit = 0;
-      for (ServerPlayer player : ((ServerLevel)mob.level()).players()) {
+      for (ServerPlayer player : java.util.List.copyOf(((ServerLevel)mob.level()).players())) {
          double d = Math.hypot(player.getX() - x, player.getZ() - z);
          if (!fair(player) || d > radius + SPLASH || player.getY() < y - 1.5 || player.getY() > y + 3.5) {
             continue;

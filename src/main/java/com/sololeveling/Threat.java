@@ -112,7 +112,7 @@ public final class Threat {
          return;
       }
       List<ServerPlayer> all = new ArrayList<>();
-      for (ServerPlayer hunter : level.players()) {
+      for (ServerPlayer hunter : java.util.List.copyOf(level.players())) {
          if ((hunter == now || Party.sameParty(hunter, now)) && hunter.isAlive() && !hunter.isSpectator() && !hunter.isCreative() && hunter.distanceToSqr(mob) < 28.0 * 28.0 && mob.canAttack(hunter)) {
             all.add(hunter);
          }

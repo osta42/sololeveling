@@ -28,7 +28,7 @@ final class JobBoss implements MobJobs.Job {
    }
 
    private static boolean anyone(Mob mob, ServerLevel level, double reach) {
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (behind(mob, player, reach)) {
             return true;
          }
@@ -65,7 +65,7 @@ final class JobBoss implements MobJobs.Job {
          }
          level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.8F, 0.6F);
          Fx.shards(level, at.x, at.y + 0.6, at.z, 20, reach * 0.35, 0.35, COLOUR);
-         for (ServerPlayer player : level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(level.players())) {
             if (behind(mob, player, reach + 0.4) && Fight.hurt(player, mob.damageSources().mobAttack(mob), MobJobs.power(mob, 0.7F))) {
                Fight.throwBack(player, mob.getX(), mob.getZ(), Fight.blocks(mob), 0.42);
             }

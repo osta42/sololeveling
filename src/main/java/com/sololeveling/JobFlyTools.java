@@ -169,7 +169,7 @@ final class JobFlyTools {
       DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), 1.4F);
       Vec3 way = to.subtract(from);
       int points = Math.clamp((int)Math.ceil(way.length()), 1, 32);
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(to) < 64.0 * 64.0) {
             for (int i = 0; i <= points; i++) {
                Vec3 at = from.add(way.scale(i / (double)points));

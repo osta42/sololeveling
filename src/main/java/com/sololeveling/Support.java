@@ -210,7 +210,7 @@ public final class Support {
       }
       List<ServerPlayer> party = party(player, MageNumbers.HELP_RANGE);
       Set<ServerPlayer> seen = new java.util.LinkedHashSet<>(party);
-      for (ServerPlayer other : world(player).players()) {
+      for (ServerPlayer other : java.util.List.copyOf(world(player).players())) {
          if (other.isAlive() && !other.isSpectator() && other.distanceTo(player) <= MageNumbers.HELP_RANGE) {
             seen.add(other);
          }

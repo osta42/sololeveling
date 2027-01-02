@@ -46,7 +46,7 @@ public final class Floor13Mobs {
 
    /** One grain of light on the floor, seen from afar. */
    static void dot(ServerLevel level, ParticleOptions what, double x, double y, double z) {
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(x, y, z) < 70.0 * 70.0) {
             level.sendParticles(player, what, true, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
          }
