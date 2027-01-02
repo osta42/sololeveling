@@ -423,7 +423,11 @@ final class Ending8 {
 
    private static List<Folk> onBench(ServerPlayer hunter, double near) {
       List<Vec3> seats = java.util.stream.IntStream.rangeClosed(1, 14).mapToObj(i -> Spots.get(hunter.serverLevel(), "town.table." + i)).filter(java.util.Objects::nonNull).map(Spots.Spot::at).toList();
-      return hunter.serverLevel().getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> seats.stream().anyMatch(at -> at.distanceTo(one.position()) < near));
+      if (seats.isEmpty()) {
+         return List.of();
+      }
+      // about the table and not about the hunter, who may have left it in one step
+      return hunter.serverLevel().getEntitiesOfClass(Folk.class, new net.minecraft.world.phys.AABB(seats.get(0), seats.get(0)).inflate(30.0, 20.0, 30.0), one -> seats.stream().anyMatch(at -> at.distanceTo(one.position()) < near));
    }
 
    /** Up from the bench, and behind it: each then goes their own way. */
@@ -445,10 +449,18 @@ final class Ending8 {
          return;
       }
       boolean sit = onBench(hunter, 1.2).stream().anyMatch(one -> one.told() && one.stance() == Stance.EAT);
-      int since = sit ? LATE.merge(hunter.getUUID(), 1, Integer::sum) : 0;
+      boolean away = !hunter.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD) || hunter.position().distanceTo(table.at()) > 22.0;
       if (!sit) {
-         LATE.remove(hunter.getUUID());
-      } else if (since > 180 || hunter.position().distanceTo(table.at()) > 22.0) {
+         if (!away) {
+            LATE.remove(hunter.getUUID());
+            // and whoever an older save still holds there with a spoon in the hand, beside the bench
+            hunter.serverLevel().getEntitiesOfClass(Folk.class, new net.minecraft.world.phys.AABB(table.at(), table.at()).inflate(12.0, 4.0, 12.0), one -> one.told() && one.stance() == Stance.EAT).forEach(Folk::free);
+         } else if (LATE.containsKey(hunter.getUUID())) { // gone so far that the town is not there: they get up as soon as it is again
+            LATE.put(hunter.getUUID(), 181);
+         }
+         return;
+      }
+      if (away || LATE.merge(hunter.getUUID(), 1, Integer::sum) > 180) {
          LATE.remove(hunter.getUUID());
          rise(hunter, onBench(hunter, 1.2));
       }

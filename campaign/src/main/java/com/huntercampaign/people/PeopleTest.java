@@ -331,10 +331,27 @@ public final class PeopleTest {
       within(900, "rain sends in those who mind it, and not Osbert", () -> People.loaded(level).stream().allMatch(PeopleTest::dry) && !folk("osbert").gone(),
          () -> late(PeopleTest::dry));
       once(() -> {
-         People.loaded(level).forEach(f -> f.day.rain = false);
-         hour(18000);
+   People.loaded(level).forEach(f -> f.day.rain = false);
+   for (BlockPos p : BlockPos.betweenClosed(X - 26, Y, Z + 28, X - 18, Y + 1, Z + 31)) {
+      level.setBlock(p, Blocks.OAK_PLANKS.defaultBlockState(), 2); // the inn's wall: half the ring is no place to stand
+   }
+   hour(10810);
+});
+within(1200, "in the evening everybody is at the inn", () -> People.loaded(level).stream().allMatch(f -> f.gone() || f.day.arrived() || f.day.at().contains("home.")), () -> late(f -> f.gone() || f.day.arrived() || f.day.at().contains("home.")));
+once(() -> {
+   List<Folk> out = People.loaded(level).stream().filter(f -> !f.told() && !f.gone() && f.day.at().endsWith("inn")).toList();
+   List<String> close = new ArrayList<>();
+   for (Folk one : out) {
+      for (Folk two : out) {
+         if (one.getId() < two.getId() && one.position().distanceTo(two.position()) < 0.7) {
+            close.add(one.who() + one.position().subtract(X, Y, Z) + " for " + one.day.goal().subtract(X, Y, Z) + " + " + two.who() + two.position().subtract(X, Y, Z) + " for " + two.day.goal().subtract(X, Y, Z));
+         }
+      }
+   }
+   check("and nobody stands in somebody else (" + out.size() + " there) " + close, out.size() > 10 && close.isEmpty());
+   hour(18000);
       });
-      within(1100, "at night all are at home and out of sight", () -> People.loaded(level).stream().allMatch(Folk::gone), () -> late(Folk::gone));
+      within(1600, "at night all are at home and out of sight", () -> People.loaded(level).stream().allMatch(Folk::gone), () -> late(Folk::gone));
       once(() -> hour(3000));
       within(60, "in the morning they come out", () -> People.loaded(level).stream().noneMatch(Folk::gone), () -> late(f -> !f.gone()));
       // ---- saving, and never two

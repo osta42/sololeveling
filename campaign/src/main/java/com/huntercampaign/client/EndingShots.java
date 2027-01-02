@@ -36,8 +36,11 @@ final class EndingShots {
 
    private static final double STAYS = -99;
    private static final List<Shot> SHOTS = java.util.stream.Stream.of(
-      new Shot("01-wall", "ash.wall", -70, 0, 6, "ash.wall", 10, 0, 6, "", "", "", 40),
+      new Shot("01-wall", "ash.wall", -40, 0, 103, "ash.wall", 20, 0, 8, "", "", "", 200),
+      new Shot("01b-wall", "ash.wall", 0, 0, 101, "ash.wall", 30, 6, 6, "", "", "", 100),
       new Shot("02-edge", "ash.edge", -3, 2, 0, "ash.edge", 20, 0, 0, "c6_inn", "", "", 60),
+      new Shot("02b-edge", "ash.edge", -6, -7, 101, "ash.edge", 12, 3, 0, "", "", "", 40),
+      new Shot("02c-edge", "ash.edge", -24, 0, 112, "ash.edge", -4, 0, 0, "", "", "", 40),
       new Shot("03-inn", "ash.inn", -10, 0, 0, "ash.inn", 6, 0, 0, "", "", "", 40),
       new Shot("03b-court", "ash.inn", 0, 0, 0.5, "ash.inn", 4, 7, 0, "", "", "", 40),
       new Shot("04-fire", "ash.fire", -1, -2, 0, "ash.fire", 1, 1, 0, "c6_night", "", "", 160),
@@ -45,12 +48,25 @@ final class EndingShots {
       new Shot("06-tents", "ash.tents", 0, 0, 0, "ash.tents", 4, 0, 0, "", "", "", 40),
       new Shot("06b-tents", "ash.tents", 8, 7, 0, "ash.tents", -1, -6, 0, "", "", "", 40),
       new Shot("06c-tents", "ash.tents", 9, -4, 0, "ash.tents", 0, -1, 0, "", "", "", 40),
-      new Shot("06d-tents", "ash.tents", -3, 2.5, 0.2, "ash.tents", 6, -5, 0, "", "", "", 40),
+      new Shot("06d-inside", "ash.tents", -3, -1, 0.1, "ash.tents", -7, -1, 0, "", "", "", 40),
+      new Shot("06e-inside", "ash.tents", -3, -1, 0.1, "ash.tents", -3, -5, 0, "", "", "", 40),
+      new Shot("06f-inside", "ash.tents", 4, -8, 0.1, "ash.tents", 0, -8, 0, "", "", "", 40),
+      new Shot("06g-inside", "ash.tents", 4, -8, 0.1, "ash.tents", 4, -4, 0, "", "", "", 40),
       new Shot("07-crooked", "ash.crooked", -4, 0, 0, "ash.crooked", 6, 0, 0, "", "", "", 40),
       new Shot("08-shoal", "ash.shoal", -3, 0, 0, "ash.ray", 0, 0, 0, "c6_ray", "", "", 80),
+      new Shot("08a-far", "ash.shoal", -75, 10, 102, "ash.ray", 0, 0, 6, "", "", "", 200),
+      new Shot("08b-lines", "ash.shoal", -18, -6, 101, "ash.shoal", 2, -18, 4, "", "", "", 60),
+      new Shot("08c-pool", "ash.shoal", 46, 3, 101, "ash.shoal", 104, 0, 10, "", "", "", 60),
+      new Shot("08d-frame", "ash.shoal", 84, 9, 101, "ash.shoal", 104, 0, 13, "", "", "", 60),
+      new Shot("08e-bones", "ash.shoal", 50, -62, 103, "ash.shoal", 68, -50, 1, "", "", "", 60),
+      new Shot("08f-above", "ash.shoal", -30, 0, 140, "ash.shoal", 60, 0, 0, "", "", "", 60),
+      new Shot("08g-west", "ash.shoal", 30, 150, 104, "ash.ray", 0, 0, 8, "", "", "", 200),
       new Shot("09-foot", "ash.foot", 0, 0, 0, "ash.foot", -3, 0.6, 0, "c6_foot", "", "vael", 120),
+      new Shot("09b-foot", "ash.foot", 4, 3, 105, "ash.foot", -6, -1, 0, "", "", "", 400),
       new Shot("10-pass", "vale.mouth", -3, 0, 0, "vale.mouth", 6, 0, 0, "c7_pass", "", "", 140),
       new Shot("10b-smithy", "vale.mouth", 2.5, 5.5, 0, "vale.mouth", 1, 9, 0.3, "", "", "", 60),
+      new Shot("10c-pass", "vale.mouth", -8, 0, 109, "vale.mouth", 6, 0, 0, "", "", "", 40),
+      new Shot("10d-pass", "vale.mouth", 2, 0, 101, "vale.mouth", 16, 0, 1, "", "", "", 40),
       new Shot("11-westgate", "vale.gate", -30, 0, 3, "vale.gate", 10, 0, 0, "c7_west", "", "", 60),
       new Shot("12-front", "keep.front", -6, 0, 0, "keep.front", 4, 0, 0, "c7_bridge", "", "", 120),
       new Shot("13-warden", "keep.warden", -6, 0, 0, "keep.warden", 20, 0, 0, "", "", "", 40),
@@ -63,7 +79,10 @@ final class EndingShots {
       new Shot("20-greer", "keep.throne", 0, 0, 0, "keep.steps", 0, 2, 0, "c7_throne", "greer", "boss.3 boss.4 boss.5", 150),
       new Shot("21-who", "keep.stone", 2, 0, 0, "keep.hall", 2, 0, 0, "c7_who", "", "", 120),
       new Shot("22-lift", "lift.hall", -4, 0, 0, "lift.wait", 0, 0, 0, "c8_down", "", "", 160),
-      new Shot("23-wait", "lift.hall", 0, -2, 0, "lift.wait", 0, 0, 0, "c8_5", "", "floor.1", 80),
+      new Shot("23-wait", "lift.hall", 1, 1.2, 0.4, "lift.wait", 1, 0.8, -1, "c8_5", "", "floor.1", 80),
+      new Shot("23b-wait", "lift.hall", 1, 1.2, 0.4, "lift.wait", 1, 0.8, -1, "c8_10", "", "floor.5", 80),
+      new Shot("23c-wait", "lift.hall", 1, 1.2, 0.4, "lift.wait", 1, 0.8, -1, "c8_15", "", "floor.10 floor.12", 80),
+      new Shot("23d-wait", "lift.hall", 1, 1.2, 0.4, "lift.wait", 1, 0.8, -1, "c8_19", "", "floor.15 floor.18", 80),
       new Shot("24-out", "keep.front", -3, 0, 0, "keep.front", 6, 1, 0, "c8_up", "outside", "floor.5 floor.10 floor.12 floor.15 floor.18 floor.19 floor.20", 160),
       // from above, to see how a place lies: only when asked for
       new Shot("x04-fire", "ash.fire", -6, 0, 7, "ash.fire", 0, 0, -1, "", "", "", 20),
@@ -85,7 +104,11 @@ final class EndingShots {
       new Shot("33-seats", "town.table.1", -3, 3.5, 0, "town.table.5", 1, 0, 0, "", "", "", 60),
       new Shot("33b-high", "town.table.1", -5, 4, 4, "town.table.4", 1, 0, 0, "", "", "", 60),
       new Shot("34-late", "town.table.14", -4, 2, 0, "town.table.4", 1, 0, 0, "", "", "", 1500),
-      new Shot("36-night", "town.table.14", -6, -2, 4, "town.table.4", 1, 0, 0, "", "", "", 60)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", ".*"))).toList();
+      new Shot("36-night", "town.table.14", -6, -2, 4, "town.table.4", 1, 0, 0, "", "", "", 60),
+      // the hunter leaves the table, and comes back to it
+      new Shot("37-away", "road.hill", 0, 0, 0, "town.square", 0, 0, 2, "", "", "", 100),
+      new Shot("38-over", "town.table.14", -4, 2, 0, "town.table.4", 1, 0, 0, "", "", "", 60),
+      new Shot("39-over", "town.table.1", -5, 4, 4, "town.table.4", 1, 0, 0, "", "", "", 200)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", ".*"))).toList();
    private int titled, stood, at, t, answered, in, waited, unseen;
    private net.minecraft.client.gui.screens.Screen screen;
    private static volatile int asked, answeredBy;
@@ -102,7 +125,7 @@ final class EndingShots {
          if (mc.getOverlay() == null && mc.level == null && ++this.titled == 60) {
             this.begun = true;
             mc.options.pauseOnLostFocus = false;
-            mc.options.renderDistance().set(HOME ? 16 : 10);
+            mc.options.renderDistance().set(Integer.parseInt(System.getenv().getOrDefault("ENDING_FAR", HOME ? "16" : "10")));
             mc.getWindow().setWindowed(1600, 900);
             world(mc);
          }

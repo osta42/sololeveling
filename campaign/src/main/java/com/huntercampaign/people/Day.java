@@ -45,6 +45,11 @@ final class Day {
       return this.plan == null ? "" : this.plan.name;
    }
 
+   /** For the test: the place itself. */
+   Vec3 goal() {
+      return this.plan == null ? Vec3.ZERO : this.plan.at;
+   }
+
    boolean arrived() {
       return this.there;
    }
@@ -196,20 +201,28 @@ final class Day {
       return square != null ? square : new Plan("", this.me.anchor, this.me.anchorYaw, null, false);
    }
 
-   /** Not all on one dot: round it, on firm ground, looking in. */
+   /** Not all on one dot: round it, on firm ground, looking in, wider and wider until there is a place nobody else has. */
    private Plan ring(String name, int i) {
       Spots.Spot spot = Spots.get(this.level(), this.place + name);
       if (spot == null) {
          return null;
       }
-      for (int k = 0; k < 6; k++) {
-         double turn = (i + k * 3) * 2.39996, far = 1.5 + (i + k) % 3 * 0.9;
+      if (this.plan != null && this.plan.name.equals(this.place + name) && this.plan.at.distanceToSqr(spot.at()) > 0.01 && this.free(this.plan.at)) {
+         return this.plan;
+      }
+      for (int k = 0; k < 120; k++) {
+         double turn = (i + k * 3) * 2.39996, far = 1.5 + (i + k) % 3 * 0.9 + k / 10 * 0.6;
          Vec3 at = firm(this.level(), spot.at().add(Math.cos(turn) * far, 0.0, Math.sin(turn) * far));
-         if (at != null) {
+         if (at != null && this.free(at)) {
             return new Plan(this.place + name, at, Folk.yaw(at, spot.at()), null, false);
          }
       }
       return new Plan(this.place + name, spot.at(), spot.yaw(), null, false);
+   }
+
+   /** Nobody else of the place stands there or is on the way there. */
+   private boolean free(Vec3 at) {
+      return People.loaded(this.level()).stream().noneMatch(f -> f != this.me && !f.told() && f.day.plan != null && !f.day.plan.home && f.day.plan.at.distanceToSqr(at) < 1.9);
    }
 
    /** Firm ground with room for somebody, within a block up or down; null if there is none. */

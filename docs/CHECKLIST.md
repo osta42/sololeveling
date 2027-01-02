@@ -311,4 +311,6 @@ Every choice (anywhere but gates and the Spire, free, 30 seconds between calls, 
 - [ ] **X11. The owner plays chapter 1** in a separate copy of the pack. Needs the owner's yes; nothing is installed.
 - [~] **X12. Small things the whole pack showed:** gates and hunts wait near the story, the guide books go into the bag (built). Open: the update box of Punchy Moves over every talk.
 - [x] **X13. Who is who:** a People page in the journal (Home), one or two plain sentences on everybody met so far, never on anybody earlier (`Who.java`, `data/hunter_campaign/who/people.json`). Lead's choice, because the owner does not follow today's story.
-- [~] **X14. Fair fights and finished late chapters:** in work on `claude/campaign-fights` and `claude/campaign-late`.
+- [x] **X14. Fair fights, chapters 1 to 5** (`docs/campaign/FIGHTS.md`): measured with a simulated hunter, longer signs, bosses keep the part that was reached, quiet easing from the third fall on (lead's choice). An ordinary hand wins each boss within three tries in 8 of 10 runs or more. Open: difficulty hardly climbs, Motley and the Slagback are short, the boss of chapter 5 is hard at the first try; classes, skills and armour not measured.
+- [x] **X15. Chapters 6 to 8 finished off:** lines for the floors between, thin worn tents, the Rays' Shoal, a smithy on wheels, the school's sign, a read-through for three sets of choices.
+- [x] **X16. Nobody stands in anybody** round the inn and the square (`people/Day.ring`).

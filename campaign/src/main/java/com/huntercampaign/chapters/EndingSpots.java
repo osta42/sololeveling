@@ -125,7 +125,7 @@ final class EndingSpots {
             continue;
          }
          EXACT.add(plan.name);
-         Vec3 from = planned(plan);
+         Vec3 from = plan.name.equals("ash.wall") ? lookout(level, planned(plan)) : planned(plan);
          Vec3 at = from == null ? null : free(level, plan.up == SURFACE ? from.with(net.minecraft.core.Direction.Axis.Y, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int)Math.floor(from.x), (int)Math.floor(from.z))) : from, 7);
          if (at != null) {
             Spots.set(level, plan.name, at, plan.yaw);
@@ -133,6 +133,23 @@ final class EndingSpots {
             Campaign.LOG.warn("[campaign ending] no free ground at {} {}", plan.name, spot.at());
          }
       }
+   }
+
+   /** Out there the land is the game's own, and the plan may hit a gully: up on the highest ground near by, where one sees the mist. */
+   private static Vec3 lookout(ServerLevel level, Vec3 plan) {
+      Vec3 best = plan;
+      int top = Integer.MIN_VALUE;
+      for (int x = -24; plan != null && x <= 24; x += 3) {
+         for (int z = -24; z <= 24; z += 3) {
+            BlockPos p = BlockPos.containing(plan.x + x, 0.0, plan.z + z);
+            int high = level.isLoaded(p) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) : Integer.MIN_VALUE;
+            if (high > top && stands(level, p.atY(high)) && !level.getBlockState(p.atY(high - 1)).is(net.minecraft.tags.BlockTags.LOGS)) {
+               top = high;
+               best = new Vec3(p.getX() + 0.5, high, p.getZ() + 0.5);
+            }
+         }
+      }
+      return best;
    }
 
    static void forget() {
