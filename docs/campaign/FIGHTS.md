@@ -28,7 +28,7 @@ The hunter (`FightsHand.java`) walks, runs, jumps and falls by the game's own ru
 | Points spent | 60% | 85% | all |
 
 - A sign met for the first time is noticed a third less often and answered half as badly again; the second time is in between. From behind it is noticed less, and while eating.
-- Level as the story gives it at that step; an iron sword, Sharpness 3 from the Weigher on; no armour; eight loaves, eaten when health is low. **No class and no skills.** That makes the hunter weaker than most real ones from level 40 on.
+- Level as the story gives it at that step; an iron sword, Sharpness 3 from the Weigher on; no armour; eight loaves, eaten when health is low. **No class and no skills** in this first round (the second is further down). That makes the hunter weaker than most real ones from level 40 on.
 - Three hands, ten runs each, each run with its own seed. With ten runs a result of 7 or 9 of 10 may be the same fight.
 
 ## Before and after
