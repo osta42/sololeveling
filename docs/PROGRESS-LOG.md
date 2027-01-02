@@ -523,4 +523,4 @@ The owner's three prompts, built side by side by eleven sessions and joined by t
 
 2026-12-29, 23:00: branch `claude/calm-rings` (Solo Leveling 2.91.0, installed 23:11): no hunts, calamities, rifts or big wild creatures in the Halemark, the Fallows held to the land's level (`docs/CALM-RINGS.md`).
 
-2027-01-02, 13:00: branch `claude/campaign`: the flour sacks of chapter 1 (one lay behind the hedge, no count) and ten pieces of music of our own. Compiled; every track checked with the game's decoder. The tests town, scenes and the pack trial with music wait until the owner's game is closed.
+2027-01-02, 12:30: branch `claude/campaign`: the flour sacks of chapter 1 (one lay behind the hedge, no count) and ten pieces of music of our own. Compiled; every track checked with the game's decoder. The tests town, scenes and the pack trial with music wait until the owner's game is closed.
