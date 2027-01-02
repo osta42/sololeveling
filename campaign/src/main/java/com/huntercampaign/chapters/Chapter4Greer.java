@@ -57,7 +57,7 @@ public final class Chapter4Greer extends Chapter4Body {
    /** What she is doing with the blade. */
    private enum Move { STALK, WIND, LUNGE, CUT, BACKCUT, LATE, THIRD, DOOR, OPEN, REEL, TIRED, ANSWER, SPARES, REST }
 
-   static final int SIGN = 17, FAST_SIGN = 14, CUT_AT = 11, DOOR_FOR = 22, OPEN_FOR = 24, TIRED_FOR = 56, GLOWS = 30, BURNS = 44;
+   static final int SIGN = 20, FAST_SIGN = 16, CUT_AT = 11, DOOR_FOR = 22, OPEN_FOR = 24, TIRED_FOR = 56, GLOWS = 30, BURNS = 44;
    static final float LUNGE_BLOW = 0.22F, CUT_BLOW = 0.11F, LATE_BLOW = 0.17F, FLOOR_BLOW = 0.18F, ANSWER_BLOW = 0.16F, TAP = 0.0001F;
    /** The most one blow takes of her while her guard is up. She is beaten in her openings; what comes between only wears her. */
    static final float SHUT_MOST = 0.006F;

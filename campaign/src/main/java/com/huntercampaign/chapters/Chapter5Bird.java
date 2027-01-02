@@ -60,11 +60,11 @@ public final class Chapter5Bird extends Monster {
    public static final double REACH = 3.9;
    static final float KICK_SHARE = 0.22F, BEAK_SHARE = 0.30F, RUN_SHARE = 0.36F, STAMP_SHARE = 0.36F;
    /** The most one blow takes of it: as it stands, and while it is open; and all blows of one opening together. */
-   static final float MOST = 0.008F, OPEN_MOST = 0.034F, OPENING = 0.18F;
+   static final float MOST = 0.008F, OPEN_MOST = 0.038F, OPENING = 0.19F;
    static final int WAITING = 0, FIGHT = 1, OVER = 2;
    static final int SPEAKS = 46, CALLS = 46, FOLLOWS = 46;
    /** From when it has chosen its spot (7, and 5) there is time for a step: the foot, and the beak drawn back. */
-   static final int KICK_AT = 18, DRAWS = 17;
+   static final int KICK_AT = 20, DRAWS = 17;
    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(Chapter5Bird.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Boolean> BELLED = SynchedEntityData.defineId(Chapter5Bird.class, EntityDataSerializers.BOOLEAN);
    /** Counts the strokes of iron that show it; and whether its throat is lit. */
