@@ -165,6 +165,18 @@ final class Chapter4Cloth {
          form.put("translation", floats(off.x, off.y, off.z));
          nbt.put("transformation", form);
          nbt.putFloat("view_range", p.range);
+         BlockPos middle = BlockPos.containing(p.at.add(Vec3.atLowerCornerOf(zero)));
+         if (level.getBlockState(middle).isSolidRender(level, middle)) { // bound about a post: its middle lies in the dark of the wood
+            int sky = 0, block = 0;
+            for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+               sky = Math.max(sky, level.getBrightness(net.minecraft.world.level.LightLayer.SKY, middle.relative(side)));
+               block = Math.max(block, level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, middle.relative(side)));
+            }
+            CompoundTag light = new CompoundTag();
+            light.putInt("sky", level.canSeeSky(middle.above()) || level.canSeeSky(middle.north()) || level.canSeeSky(middle.south()) ? 15 : sky);
+            light.putInt("block", block);
+            nbt.put("brightness", light);
+         }
          ListTag tags = new ListTag();
          tags.add(StringTag.valueOf(tag));
          nbt.put("Tags", tags);

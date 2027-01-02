@@ -473,10 +473,21 @@ case "c8_up" -> check("they stand outside", met("marrit") && !story.get("c8.stop
       check("whoever only stands behind a chair is not told to eat", eating.stream().noneMatch(one -> one.who().equals("c5_sella")));
       EndingScenes.tick(hunter);
       check("nobody gets up while the hunter sits there", eating.stream().allMatch(one -> one.isAlive() && one.told()));
-      net.minecraft.world.phys.Vec3 was = hunter.position();
-      hunter.setPos(was.add(40.0, 0.0, 0.0));
-      EndingScenes.tick(hunter);
-      hunter.setPos(was);
+      if (run.name.equals("town")) { // this one stays: after three minutes they get up all the same, and not before
+         for (int second = 2; second <= 179; second++) {
+            EndingScenes.tick(hunter);
+         }
+         check("a second before three minutes they still sit there", eating.stream().allMatch(one -> one.isAlive() && one.told()));
+         for (int second = 180; second <= 182; second++) {
+            EndingScenes.tick(hunter);
+         }
+         check("after three minutes they have got up", eating.stream().noneMatch(one -> one.isAlive() && one.told()));
+      } else {
+         net.minecraft.world.phys.Vec3 was = hunter.position();
+         hunter.setPos(was.add(run.name.equals("work") ? 90.0 : 40.0, 0.0, 0.0));
+         EndingScenes.tick(hunter);
+         hunter.setPos(was);
+      }
       List<String> held = level.getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), Folk::told).stream().map(Folk::who).toList();
       List<String> bench = level.getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> !one.gone() && java.util.stream.IntStream.rangeClosed(1, 14).mapToObj(i -> Spots.get(level, "town.table." + i)).anyMatch(s -> s != null && s.at().distanceTo(one.position()) < 0.8)).stream().map(Folk::who).toList();
       check("nobody is left standing on a bench " + bench, bench.isEmpty());

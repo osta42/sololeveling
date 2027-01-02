@@ -52,7 +52,7 @@ final class EndingTents {
       }
    }
 
-   private static boolean awake(ServerLevel level, BlockPos at) {
+   static boolean awake(ServerLevel level, BlockPos at) {
       for (int[] by : new int[][] {{-8, -8}, {8, -8}, {-8, 8}, {8, 8}}) {
          BlockPos p = at.offset(by[0], 0, by[1]);
          if (!level.isPositionEntityTicking(p) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(p))) {
@@ -77,8 +77,10 @@ final class EndingTents {
    // ---------------------------------------------------------------- a tent
 
    /** Its own directions: u to one side, v along the ridge, the open end at +3; heights from the floor one stands on. */
-   private static final class Frame {
+   static final class Frame {
       final Vec3 zero, side, along;
+      /** How much wider, higher and longer than a tent of the ash road. */
+      double su = 1.0, sy = 1.0, sv = 1.0;
       final ServerLevel level;
       final BlockPos foot;
 
@@ -91,34 +93,41 @@ final class EndingTents {
       }
 
       Vec3 at(double u, double y, double v) {
-         return this.zero.add(this.side.scale(u)).add(this.along.scale(v)).add(0.0, y, 0.0);
+         return this.zero.add(this.side.scale(u * this.su)).add(this.along.scale(v * this.sv)).add(0.0, y * this.sy, 0.0);
       }
 
       /** Out of doors the ash lies higher here and lower there: so far above the ground of that very place. */
-Vec3 out(double u, double y, double v) {
-   Vec3 flat = this.at(u, 0.0, v);
-   return flat.add(0.0, ground(this.level, this.foot, flat) + y, 0.0);
-}
+      Vec3 out(double u, double y, double v) {
+         Vec3 flat = this.at(u, 0.0, v);
+         return flat.add(0.0, ground(this.level, this.foot, flat) + y * this.sy, 0.0);
+      }
 
-Vec3 way(double u, double y, double v) {
-         return this.side.scale(u).add(this.along.scale(v)).add(0.0, y, 0.0);
+      Frame sized(double su, double sy, double sv) {
+         this.su = su;
+         this.sy = sy;
+         this.sv = sv;
+         return this;
+      }
+
+      Vec3 way(double u, double y, double v) {
+         return this.side.scale(u * this.su).add(this.along.scale(v * this.sv)).add(0.0, y * this.sy, 0.0);
       }
    }
 
    /** How high one stands there, from the floor of `foot` and at most a block and a half off it. */
-private static double ground(ServerLevel level, BlockPos foot, Vec3 flat) {
-   BlockPos column = BlockPos.containing(foot.getX() + flat.x, foot.getY(), foot.getZ() + flat.z);
-   for (int y = 1; y >= -2; y--) {
-      BlockPos p = column.above(y);
-      double top = level.getBlockState(p).getShape(level, p).max(Direction.Axis.Y);
-      if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty() && top > 0.0 && top <= 1.0) {
-         return Math.min(1.0, y + top);
+   private static double ground(ServerLevel level, BlockPos foot, Vec3 flat) {
+      BlockPos column = BlockPos.containing(foot.getX() + flat.x, foot.getY(), foot.getZ() + flat.z);
+      for (int y = 1; y >= -2; y--) {
+         BlockPos p = column.above(y);
+         double top = level.getBlockState(p).getShape(level, p).max(Direction.Axis.Y);
+         if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty() && top > 0.0 && top <= 1.0) {
+            return Math.min(1.0, y + top);
+         }
       }
+      return 0.0;
    }
-   return 0.0;
-}
 
-private static BlockPos on(BlockPos foot, Direction side, Direction along, int u, int y, int v) {
+   private static BlockPos on(BlockPos foot, Direction side, Direction along, int u, int y, int v) {
       return foot.relative(side, u).relative(along, v).above(y);
    }
 
@@ -159,16 +168,21 @@ private static BlockPos on(BlockPos foot, Direction side, Direction along, int u
       } else {
          standing(cloth, f, number);
       }
-      things(cloth, f, number, down);
+      things(cloth, f, number, down ? 4.5 : 4.0, !down);
       Chapter4Cloth.write(level, foot, cloth, "ash" + number, new AABB(foot).inflate(9.0, 7.0, 9.0));
    }
 
    /** Two colours of the same cloth, and what it was patched with. */
    private static Block[] dye(int number) {
-      return switch (number % 5) {
+      return switch (number < 10 ? number % 5 : number) {
+         // the hunters' camps (EndingCamps): cared for, not given up
+         case 10 -> new Block[] {Blocks.SMOOTH_SANDSTONE, Blocks.WHITE_WOOL, Blocks.GREEN_TERRACOTTA, Blocks.WHITE_WOOL, Blocks.SMOOTH_SANDSTONE};
+         case 11 -> new Block[] {Blocks.WHITE_WOOL, Blocks.SMOOTH_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.RED_TERRACOTTA, Blocks.SMOOTH_SANDSTONE};
+         case 12 -> new Block[] {Blocks.BROWN_WOOL, Blocks.SMOOTH_SANDSTONE, Blocks.BROWN_WOOL, Blocks.BROWN_TERRACOTTA, Blocks.SMOOTH_SANDSTONE};
+         case 13 -> new Block[] {Blocks.LIGHT_GRAY_WOOL, Blocks.SMOOTH_SANDSTONE, Blocks.LIGHT_GRAY_WOOL, Blocks.CYAN_TERRACOTTA, Blocks.LIGHT_GRAY_WOOL};
          case 0 -> new Block[] {Blocks.LIGHT_GRAY_WOOL, Blocks.WHITE_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.LIGHT_GRAY_TERRACOTTA};
          case 1 -> new Block[] {Blocks.BROWN_WOOL, Blocks.BROWN_TERRACOTTA, Blocks.BROWN_WOOL, Blocks.BROWN_WOOL, Blocks.BROWN_TERRACOTTA};
-         case 2 -> new Block[] {Blocks.BONE_BLOCK, Blocks.LIGHT_GRAY_WOOL, Blocks.BONE_BLOCK, Blocks.WHITE_WOOL, Blocks.LIGHT_GRAY_WOOL};
+         case 2 -> new Block[] {Blocks.SMOOTH_SANDSTONE, Blocks.LIGHT_GRAY_WOOL, Blocks.SMOOTH_SANDSTONE, Blocks.WHITE_WOOL, Blocks.LIGHT_GRAY_WOOL};
          case 3 -> new Block[] {Blocks.GRAY_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.GRAY_WOOL, Blocks.GRAY_WOOL, Blocks.CYAN_TERRACOTTA};
          default -> new Block[] {Blocks.LIGHT_GRAY_WOOL, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.LIGHT_GRAY_WOOL, Blocks.BROWN_TERRACOTTA, Blocks.LIGHT_GRAY_TERRACOTTA};
       };
@@ -176,7 +190,7 @@ private static BlockPos on(BlockPos foot, Direction side, Direction along, int u
 
    private static final Block[] PATCH = {Blocks.RED_TERRACOTTA, Blocks.BLUE_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.GREEN_TERRACOTTA, Blocks.ORANGE_TERRACOTTA};
 
-   private static final double TOP = 3.42, LOW = 1.0, WIDE = 2.95, BACK = -3.25, FRONT = 3.3;
+   static final double TOP = 3.42, LOW = 1.0, WIDE = 2.95, BACK = -3.25, FRONT = 3.3;
 
    /** How high the cloth hangs so far from the ridge: steep by the pole, flatter towards the ropes. */
    private static double slope(double u) {
@@ -184,7 +198,7 @@ private static BlockPos on(BlockPos foot, Direction side, Direction along, int u
       return TOP - (TOP - LOW) * t - 0.22 * Math.sin(Math.PI * t);
    }
 
-   private static void standing(Chapter4Cloth c, Frame f, int n) {
+   static void standing(Chapter4Cloth c, Frame f, int n) {
       Block[] of = dye(n);
       int stripes = 9;
       double one = (FRONT - BACK) / stripes;
@@ -274,11 +288,10 @@ private static BlockPos on(BlockPos foot, Direction side, Direction along, int u
       return log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, x ? Direction.Axis.X : Direction.Axis.Z);
    }
 
-   private static void things(Chapter4Cloth c, Frame f, int n, boolean down) {
+   static void things(Chapter4Cloth c, Frame f, int n, double front, boolean inside) {
       double turn = f.side.x != 0.0 ? 0.0 : Math.PI / 2.0;
       // before the door: where one sits, what one cooks in
       int s = n % 2 == 0 ? 1 : -1;
-      double front = down ? 4.5 : 4.0;
       c.thing(f.out(s * 1.7, 0.0, front), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), 0.48, 0.42, 0.48, turn + 0.4);
       c.thing(f.out(s * 1.72, 0.42, front), Blocks.BROWN_WOOL.defaultBlockState(), 0.42, 0.06, 0.42, turn + 0.7);
       switch (n % 5) {
@@ -313,7 +326,7 @@ private static BlockPos on(BlockPos foot, Direction side, Direction along, int u
             c.thing(f.out(s * 0.9, 0.0, front + 0.5), Blocks.DECORATED_POT.defaultBlockState(), 0.6, 0.6, 0.6, turn + 0.6);
          }
       }
-      if (!down) { // inside: a rug, a roll of blankets, a candle on the barrel's neighbour
+      if (inside) { // a rug, a roll of blankets, a candle on the barrel's neighbour
          c.thing(f.at(-0.35, 0.0, 0.9), Blocks.LIGHT_GRAY_WOOL.defaultBlockState(), 1.3, 0.04, 1.9, turn + 0.05);
          c.thing(f.at(-1.75, 0.0, 0.2), Blocks.BROWN_WOOL.defaultBlockState(), 0.34, 0.32, 1.0, turn + 0.1);
          c.thing(f.at(-1.75, 0.07, 0.2), PATCH[n % PATCH.length].defaultBlockState(), 0.37, 0.3, 0.1, turn + 0.1);
@@ -322,7 +335,7 @@ private static BlockPos on(BlockPos foot, Direction side, Direction along, int u
       }
    }
 
-   private static Vec3 lies(ServerLevel level, BlockPos at, Vec3 flat) {
+   static Vec3 lies(ServerLevel level, BlockPos at, Vec3 flat) {
       return flat.add(0.0, ground(level, at, flat), 0.0);
    }
 
@@ -465,7 +478,7 @@ private static BlockPos on(BlockPos foot, Direction side, Direction along, int u
          c.rope(o.add(s * 2.6, 3.05, -1.6), o.add(s * 2.6, 2.48, 1.7), 0.12);
       }
       c.cloth(new Vec3[] {o.add(-2.6, 3.06, -1.65), o.add(-2.6, 2.72, -0.5), o.add(-2.6, 2.46, 0.6), o.add(-2.6, 2.45, 1.75), o.add(-2.6, 2.05, 1.85)}, new Vec3(5.2, 0.0, 0.0), 9, 0.3,
-         Blocks.BROWN_WOOL, Blocks.BONE_BLOCK, Blocks.LIGHT_GRAY_WOOL, Blocks.BONE_BLOCK);
+         Blocks.BROWN_WOOL, Blocks.SMOOTH_SANDSTONE, Blocks.LIGHT_GRAY_WOOL, Blocks.SMOOTH_SANDSTONE);
       for (int i = 0; i < 4; i++) { // four places, three rolled up, one made
          double x = -1.95 + i * 1.25;
          Vec3 bed = lies(level, foot, o.add(x, 0.0, -0.6));

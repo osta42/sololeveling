@@ -17,7 +17,7 @@ Written 1 January 2027 by the builder `ending`. About 2½ hours. Level 90 to 100
 
 ---
 ## 1. Who came
-*The camp at the mouth of the pass, morning. There should be one tent and a cold fire. There are seven, and a smithy on wheels.* (The smithy is built since 1 January, `EndingTents.smithy`: a wagon bed on four wheels, a fire in a box, an anvil, tools on a rail, a red and white cloth.)
+*The camp at the mouth of the pass, morning. There should be one tent and a cold fire. There are seven, and a smithy on wheels.* (The smithy is built since 1 January, `EndingTents.smithy`: a wagon bed on four wheels, a fire in a box, an anvil, tools on a rail, a red and white cloth. The camp's four tents and the captain's pavilion are thin cloth too, `EndingCamps`.)
 
 > **Marrit:** You're late. I've been rescuing you since Tuesday.
 

@@ -91,7 +91,7 @@ public final class Company {
    public static Vec3 spot(ServerPlayer hunter) {
       ServerLevel level = hunter.serverLevel();
       Vec3 look = Vec3.directionFromRotation(0.0F, hunter.getYHeadRot());
-      Vec3 second = null;
+      Vec3 second = null, shut = null;
       for (int i = 0; i < 48; i++) {
          // from straight behind, swinging wider and wider to both sides
          double turn = Math.toRadians(hunter.getYHeadRot() + 180.0F + (i % 2 == 0 ? 1 : -1) * (i / 2) * 7.5F);
@@ -107,13 +107,20 @@ public final class Company {
                continue;
             }
             Vec3 to = at.subtract(hunter.position()).multiply(1.0, 0.0, 1.0).normalize();
-            if (to.dot(look) < 0.2) {
+            // not behind a wall: there may be no way out of there (the hollow under a great stair)
+            boolean open = level.clip(new net.minecraft.world.level.ClipContext(hunter.getEyePosition(), at.add(0.0, 1.5, 0.0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+               net.minecraft.world.level.ClipContext.Fluid.NONE, hunter)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+            if (open && to.dot(look) < 0.2) {
                return at;
             }
-            second = second == null ? at : second;
+            if (open) {
+               second = second == null ? at : second;
+            } else {
+               shut = shut == null ? at : shut;
+            }
          }
       }
-      return second != null ? second : hunter.position();
+      return second != null ? second : shut != null ? shut : hunter.position();
    }
 
    /** Whether the hunter stands in the way of a bolt. */

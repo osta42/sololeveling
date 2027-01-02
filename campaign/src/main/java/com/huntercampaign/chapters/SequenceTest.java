@@ -531,6 +531,7 @@ public final class SequenceTest {
       } else {
          if (SAID.add("vael")) {
             check("he rises when a hunter comes", true);
+            log("the shoal: " + EndingShoal.built(level) + " of " + EndingShoal.pieces() + " pieces stand");
          }
          hunter.setHealth(hunter.getMaxHealth());
          least = Math.min(least, he.getHealth() / he.getMaxHealth());
@@ -655,6 +656,11 @@ public final class SequenceTest {
          wayTo = to;
          wayAt = wayAge = 0;
          boolean piece = by.length() > 90.0;
+         if (by.length() < 2.5 && Math.abs(from.y - to.y) < 1.5) { // one step across a corner: too short to be a way
+            way = null;
+            hunter.setPos(to);
+            return true;
+         }
          Vec3 goal = to;
          Vec3 ahead = piece ? from.add(by.normalize().scale(72.0)) : to;
          if (!level.hasChunkAt(BlockPos.containing(ahead)) || !level.hasChunkAt(BlockPos.containing(from))) {

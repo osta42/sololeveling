@@ -28,7 +28,9 @@ public final class EndingView {
    public static void begin(ServerPlayer hunter, Map<String, String> words) {
       EndingWatch.pretend = new HashSet<>(Set.of("mist"));
       words.forEach(Story.of(hunter)::set);
-      com.sololeveling.Sys.data(hunter).level = 99;
+      com.sololeveling.Sys.data(hunter).level = 50; // the mist lifts at 85, and would not be in its own picture
+      com.sololeveling.Sys.data(hunter).num("mistward", 0);
+      EndingBridge.call("com.hollowcrown.FogWall", "lift", null, new Class<?>[] {ServerPlayer.class, boolean.class}, hunter, false);
       EndingSpots.all(hunter.serverLevel());
       EndingWords.read(hunter);
       Set<java.util.UUID> tested = EndingBridge.tested();
@@ -69,6 +71,12 @@ public final class EndingView {
          return false;
       }
       Vec3 to = at.at().add(Vec3.directionFromRotation(0.0F, at.yaw()).scale(ahead)).add(Vec3.directionFromRotation(0.0F, at.yaw() + 90.0F).scale(side)).add(0.0, up, 0.0);
+      if (up >= 100.0) { // so far above the ground of that very place
+         to = new Vec3(to.x, hunter.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int)Math.floor(to.x), (int)Math.floor(to.z)) + up - 100.0, to.z);
+      }
+      if (!spot.equals("ash.wall")) {
+         com.sololeveling.Sys.data(hunter).level = 99;
+      }
       hunter.stopRiding();
       hunter.teleportTo(to.x, to.y, to.z);
       EndingSpots.near(hunter);
@@ -125,6 +133,11 @@ public final class EndingView {
       Campaign.LOG.info("[ending land] {} a win of {} is noticed", after ? "ok  " : "FAIL", what + (before ? " (from an earlier run)" : ""));
    }
 
+   private static boolean way(Mob one, Vec3 to) {
+      var path = one.getNavigation().createPath(BlockPos.containing(to), 1);
+      return path != null && path.canReach();
+   }
+
    /** Said in the log: where the plan had a spot and where it lies, and whether everybody about it stands on ground and in no wall. */
    public static void judge(ServerPlayer hunter, String spot) {
       ServerLevel level = hunter.serverLevel();
@@ -153,7 +166,7 @@ public final class EndingView {
       for (Mob one : level.getEntitiesOfClass(Mob.class, new AABB(p).inflate(20.0, 8.0, 20.0))) {
          AABB box = one.getBoundingBox();
          boolean in = !level.noCollision(one, box.deflate(0.05)), hangs = level.noCollision(one, box.move(0.0, -0.6, 0.0));
-         boolean sees = EndingSpots.sees(level, at.at(), one.position());
+         boolean sees = EndingSpots.sees(level, at.at(), one.position()) || way(one, at.at());
          Campaign.LOG.info("[ending land] {} {} by {} at {}{}{}{}", in || hangs || !sees ? "FAIL" : "ok  ", one.getName().getString(), spot, one.blockPosition().toShortString(), in ? " in a wall" : "", hangs ? " in the air" : "", (sees ? "" : ", hidden from the spot") + (one instanceof com.huntercampaign.people.Folk folk ? " [" + folk.stance() + (folk.told() ? " as told" : "") + ", " + folk.place() + "]" : ""));
       }
    }

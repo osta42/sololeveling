@@ -91,6 +91,8 @@ final class EndingScenes {
       sides(hunter);
       EndingTents.tick(hunter);
       EndingTents.court(hunter);
+      EndingCamps.tick(hunter);
+      EndingShoal.tick(hunter);
       if (!ours) {
          Ending8.late(hunter);
       }
