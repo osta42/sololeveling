@@ -443,6 +443,9 @@ public final class Chapter3Test {
          hunter.hurt(level.damageSources().mobAttack(motley), 1.0E7F);
          check("who falls to Motley wakes at the blue door", hunter.isAlive() && hunter.position().distanceTo(Spots.get(level, "madder.cellar.in").at()) < 2.0);
          check("and Motley hangs on its wall again, as far as it was (" + motley.getHealth() / motley.getMaxHealth() + ")", motley.mode() == Chapter3Motley.WAITING && motley.stage() == 1 && motley.getHealth() >= motley.getMaxHealth() * 0.75F);
+         BEFORE[0] = motley.drinks;
+         BEFORE[1] = motley.chokes;
+         BEFORE[2] = motley.splashes;
          Chapter3Motley again = Chapter3Motley.hang(hunter); // as when the game was left in the middle of it
          check("whoever leaves the game comes back to that vat too", motley.isRemoved() && again.stage() == 1 && Math.abs(again.getHealth() / again.getMaxHealth() - 0.76F) < 0.01F);
 
@@ -465,12 +468,13 @@ public final class Chapter3Test {
          motley.hurt(level.damageSources().playerAttack(hunter), motley.act() == 3 ? (run == 0 ? 0.5F : 40.0F) : 12.0F);
       }
       kills = motley.chokes;
-      LAST[0] = motley.drinks;
-      LAST[1] = motley.chokes;
-      LAST[2] = motley.splashes;
+      LAST[0] = BEFORE[0] + motley.drinks;
+      LAST[1] = BEFORE[1] + motley.chokes;
+      LAST[2] = BEFORE[2] + motley.splashes;
    }
 
-   private static final int[] LAST = new int[3];
+   private static final int[] LAST = new int[3], BEFORE = new int[3];
+
 
    /** How many of Madder's cloths hang there, and how many of them are white. */
    private static int[] cloths() {
