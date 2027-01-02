@@ -29,14 +29,23 @@ public final class Alone {
 
    private static final boolean OFF = "off".equals(System.getenv("FIGHTS_ALONE"));
    private static final Map<String, Rule> RULES = Map.ofEntries(
-      Map.entry("vael", new Rule(0.35F, 0.25F, 1.0F, 240.0F)),
-      Map.entry("boss.0", new Rule(0.18F, 0.20F, 1.0F, 300.0F)),
+      Map.entry("vael", new Rule(0.32F, 0.24F, 1.0F, 240.0F)),
+      Map.entry("boss.0", new Rule(0.15F, 0.16F, 1.0F, 300.0F)),
       Map.entry("boss.1", new Rule(0.18F, 0.20F
 , 1.0F, 300.0F)),
       Map.entry("boss.2", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
       Map.entry("boss.3", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
       Map.entry("boss.4", new Rule(0.18F, 0.20F, 1.0F, 300.0F)),
-      Map.entry("boss.5", new Rule(0.20F, 0.24F, 1.0F, 300.0F)));
+      Map.entry("boss.5", new Rule(0.20F, 0.24F, 1.0F, 300.0F)),
+      Map.entry("floor.1", new Rule(0.75F, 0.35F, 1.0F, 0.0F)),
+      Map.entry("floor.5", new Rule(0.40F, 0.26F, 1.8F, 0.0F)),
+      Map.entry("floor.10", new Rule(0.25F, 0.22F, 1.2F, 0.0F)),
+      Map.entry("floor.12", new Rule(0.45F, 0.28F, 1.9F, 0.0F)),
+      Map.entry("floor.15", new Rule(0.38F, 0.26F, 2.0F, 0.0F)),
+      Map.entry("floor.18", new Rule(0.42F, 0.28F, 2.1F, 0.0F)),
+      Map.entry("floor.19", new Rule(0.42F, 0.28F, 2.0F, 0.0F)),
+      Map.entry("floor.20", new Rule(0.22F, 0.13F, 1.6F, 0.0F)));
+
 
    /** Another hunter this near, and it is no fight for one. */
    private static final double COMPANY = 96.0;
@@ -90,7 +99,20 @@ public final class Alone {
       last(event);
    }
 
+   /**
+    * A creature that came into the world Regenerating mends 1.5% of its life every second: on an elite of the Descent that is more than
+    * one hunter can strike off it, and the floor could not be won. Here it mends a tenth of that.
+    */
+   @SubscribeEvent
+   public static void onHeal(net.neoforged.neoforge.event.entity.living.LivingHealEvent event) {
+      if (event.getEntity() instanceof Mob foe && !foe.level().isClientSide && com.sololeveling.Affixes.has(foe, com.sololeveling.Affixes.Affix.REGENERATING)
+         && foe.level().getNearestPlayer(foe, COMPANY) instanceof ServerPlayer hunter && rule(hunter, foe) != null) {
+         event.setAmount(event.getAmount() * 0.1F);
+      }
+   }
+
    private static void weigh(LivingDamageEvent.Pre event) {
+
       if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          return;
       }

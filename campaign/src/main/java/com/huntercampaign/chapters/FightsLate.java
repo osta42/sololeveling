@@ -120,6 +120,9 @@ final class FightsLate {
             Vec3 in = FightsTest.at(0, 0);
             this.foe.moveTo(in.x, in.y, in.z);
          }
+         if (FightsTest.hunter.getY() < FightsTest.at(0, 0).y - 4.0) { // over the edge of the test's ground, which the castle has not
+            FightsTest.hunter.setPos(FightsTest.at(-10, 0));
+         }
          if (this.foe.getTarget() == null && this.alone++ % 20 == 0) {
             this.foe.setTarget(FightsTest.hunter);
          }
@@ -282,6 +285,10 @@ final class FightsLate {
             HallProp prop = hunter.serverLevel().getEntitiesOfClass(HallProp.class, hunter.getBoundingBox().inflate(80.0), HallProp::isAttackable).stream().filter(one -> one.kind() != HallProp.CAR).min(Comparator.comparingDouble(hunter::distanceToSqr)).orElse(null);
             if (this.foe == null || !this.foe.isAlive() || this.foe.isRemoved() || this.still > 160) {
                if (this.foe != null && this.still > 160) {
+                  if (this.foe.isAlive() && Math.abs(this.foe.getY() - hunter.getY()) > 3.0) { // this hand finds no stairs
+                     hunter.setPos(this.foe.position());
+                  }
+
                   this.left.merge(this.foe.getId(), 1, Integer::sum);
                }
                this.still = 0;
