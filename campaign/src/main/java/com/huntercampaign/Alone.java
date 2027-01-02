@@ -30,8 +30,9 @@ public final class Alone {
    private static final boolean OFF = "off".equals(System.getenv("FIGHTS_ALONE"));
    private static final Map<String, Rule> RULES = Map.ofEntries(
       Map.entry("vael", new Rule(0.35F, 0.25F, 1.0F, 240.0F)),
-      Map.entry("boss.0", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
-      Map.entry("boss.1", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
+      Map.entry("boss.0", new Rule(0.18F, 0.20F, 1.0F, 300.0F)),
+      Map.entry("boss.1", new Rule(0.18F, 0.20F
+, 1.0F, 300.0F)),
       Map.entry("boss.2", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
       Map.entry("boss.3", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
       Map.entry("boss.4", new Rule(0.18F, 0.20F, 1.0F, 300.0F)),
@@ -85,6 +86,11 @@ public final class Alone {
    /** After armour, shields of the class and all the other mods have had their say. */
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onDamage(LivingDamageEvent.Pre event) {
+      weigh(event);
+      last(event);
+   }
+
+   private static void weigh(LivingDamageEvent.Pre event) {
       if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          return;
       }
@@ -101,7 +107,60 @@ public final class Alone {
       }
    }
 
-   private static float lands(Mob foe, float blow, float seconds) {
+   /** A fall in one of these fights counts for the easing like any other of the story; before the Descent catches it. */
+   @SubscribeEvent(priority = EventPriority.HIGHEST)
+   public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+      if (!OFF && event.getEntity() instanceof ServerPlayer hunter && (event.getSource().getEntity() instanceof Mob foe && !fight(hunter, foe).isEmpty() || Floors.floor(hunter) > 0 && Steps.now(hunter).startsWith("c8_"))) {
+         Ease.fell(hunter);
+      }
+   }
+
+   /** Blows that end it on a floor of the Descent, until the end of this tick. */
+   private static final Map<ServerPlayer, net.minecraft.world.damagesource.DamageSource> DUE = new java.util.LinkedHashMap<>();
+   private static boolean falling;
+
+   /**
+    * Down there whoever falls is in another world the same moment, and Solo Leveling's blows that strike everybody round a place
+    * (Fight.burst) are still going through the list of players of this one: alone, that stopped the whole game. So the last blow
+    * leaves a breath of life, and the fall comes when the tick is over.
+    */
+   private static void last(LivingDamageEvent.Pre event) {
+
+      if (!falling && event.getEntity() instanceof ServerPlayer hunter && Floors.floor(hunter) > 0 && Steps.now(hunter).startsWith("c8_") && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+         && event.getNewDamage() >= hunter.getHealth() && hunter.isAlive()) {
+         event.setNewDamage(Math.max(0.0F, hunter.getHealth() - 0.5F));
+         DUE.put(hunter, event.getSource());
+      }
+   }
+
+   @SubscribeEvent
+   public static void afterTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+      if (DUE.isEmpty()) {
+         return;
+      }
+      var due = Map.copyOf(DUE);
+      DUE.clear();
+      due.forEach((hunter, source) -> {
+         if (!hunter.isAlive() || hunter.isRemoved() || Floors.floor(hunter) == 0) {
+            return;
+         }
+         falling = true;
+         try {
+            if (hunter.isHolding(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
+               hunter.invulnerableTime = 0;
+               hunter.hurt(source, hunter.getMaxHealth() * 20.0F);
+            } else {
+               hunter.setHealth(0.0F);
+               hunter.die(source);
+            }
+         } finally {
+            falling = false;
+         }
+      });
+   }
+
+   private static float lands(
+Mob foe, float blow, float seconds) {
       if (seconds <= 0.0F || blow <= 0.0F) {
          return blow;
       }
