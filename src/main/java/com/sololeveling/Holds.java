@@ -86,7 +86,7 @@ public final class Holds {
       double yaw = Math.toRadians(mob.getYRot());
       Vec3 ahead = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw)), to = mob.position().add(ahead.scale(blocks));
       double best = blocks + 6.0;
-      for (ServerPlayer other : ((ServerLevel)mob.level()).players()) {
+      for (ServerPlayer other : java.util.List.copyOf(((ServerLevel)mob.level()).players())) {
          Vec3 way = other.position().subtract(mob.position());
          double far = way.horizontalDistance();
          if (other != player && Fight.fair(other) && far > 2.0 && far < best && way.normalize().dot(ahead) > 0.3 && mob.hasLineOfSight(other)) {
@@ -145,7 +145,7 @@ public final class Holds {
          player.fallDistance = 0.0F;
          boolean over = --flight.left <= 0 || !Fight.fair(player) || !flight.by.isAlive() || flight.left < 18 && player.onGround();
          if (!over && flight.left < 22) {
-            for (ServerPlayer other : ((ServerLevel)player.level()).players()) {
+            for (ServerPlayer other : java.util.List.copyOf(((ServerLevel)player.level()).players())) {
                if (other != player && Fight.fair(other) && other.distanceToSqr(player) < 1.8 * 1.8) {
                   if (Fight.hurt(other, Fight.area(flight.by), flight.amount)) {
                      Fight.throwBack(other, player.getX(), player.getZ(), 3.0, 0.35);

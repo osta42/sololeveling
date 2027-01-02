@@ -421,7 +421,7 @@ public final class HeadSurgeon extends DeepBoss {
       dx /= l;
       dz /= l;
       var dust = new net.minecraft.core.particles.DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), 1.5F);
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(a) > 90.0 * 90.0) {
             continue;
          }

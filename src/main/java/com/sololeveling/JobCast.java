@@ -213,7 +213,7 @@ final class JobCast implements MobJobs.Job {
 
    private static ServerPlayer nearest(Mob mob, ServerLevel level) {
       ServerPlayer best = null;
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (Fight.fair(player) && (best == null || player.distanceToSqr(mob) < best.distanceToSqr(mob))) {
             best = player;
          }
@@ -370,7 +370,7 @@ final class JobCast implements MobJobs.Job {
 
       private void fall(int age) {
          int count = 0;
-         for (ServerPlayer player : this.level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(this.level.players())) {
             if (count < 4 && Fight.fair(player) && player.distanceToSqr(this.mob) < 20.0 * 20.0 && this.mob.hasLineOfSight(player)) {
                this.put(this.under(player), this.radius, 0.9F, age);
                count++;
@@ -453,7 +453,7 @@ final class JobCast implements MobJobs.Job {
          Fx.shards(this.level, at.x, at.y + 0.5, at.z, 8 + (int)(mark.radius * 4.0), mark.radius * 0.4, 0.35, this.kind.colour);
          this.level.sendParticles(spark(this.kind), at.x, at.y + 0.4, at.z, 12 + (int)(mark.radius * 6.0), mark.radius * 0.45, 0.4, mark.radius * 0.45, 0.08);
          sound(this.level, at, blow(this.kind), 1.2F, this.kind == Wounds.Kind.DENT ? 0.6F : 0.8F);
-         for (ServerPlayer player : this.level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(this.level.players())) {
             // the shares of Fight.burst, but not through walls, and with the wound
             double d = Math.hypot(player.getX() - at.x, player.getZ() - at.z);
             if (!Fight.fair(player) || d > mark.radius + Fight.SPLASH || player.getY() < at.y - 1.5 || player.getY() > at.y + 3.5 || age - this.hit.getOrDefault(player.getUUID(), -100) < 9
@@ -495,7 +495,7 @@ final class JobCast implements MobJobs.Job {
    }
 
    private static boolean lonely(ServerLevel level, Vec3 at) {
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (Fight.fair(player) && player.position().distanceToSqr(at) < 4.5 * 4.5) {
             return false;
          }

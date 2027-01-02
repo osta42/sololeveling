@@ -132,7 +132,7 @@ final class JobPick implements MobJobs.Job {
       if (at == null && random.nextInt(3) == 0) {
          // somebody stands back while a friend keeps it busy
          double best = 0.0;
-         for (ServerPlayer player : level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(level.players())) {
             double d = player.distanceToSqr(mob);
             if (player != target && Fight.fair(player) && d > best && away(mob, player, false) && mob.hasLineOfSight(player)) {
                best = d;

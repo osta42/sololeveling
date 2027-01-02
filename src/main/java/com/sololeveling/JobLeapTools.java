@@ -137,7 +137,7 @@ final class JobLeapTools {
    /** One coloured point, seen from afar and on the lowest particle setting. */
    static void dot(ServerLevel level, double x, double y, double z, int colour) {
       DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), 1.5F);
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(x, y, z) < 64.0 * 64.0) {
             level.sendParticles(player, dust, true, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
          }
@@ -157,7 +157,7 @@ final class JobLeapTools {
    /** {@link Fight#burst}, and whoever stood in the inner half and was hurt gets the creature's wound. */
    static void burst(Mob mob, ServerLevel level, Vec3 at, double radius, float amount, double blocks) {
       java.util.Map<ServerPlayer, Float> inner = new java.util.HashMap<>();
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (Fight.fair(player) && Math.hypot(player.getX() - at.x, player.getZ() - at.z) <= radius * 0.5 && Math.abs(player.getY() - at.y) < 3.5) {
             inner.put(player, player.getHealth() + player.getAbsorptionAmount());
          }

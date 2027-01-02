@@ -251,7 +251,7 @@ final class JobGrab implements MobJobs.Job {
          double more = this.way == Way.SNAP ? this.reach() * 0.5 : 0.5;
          AABB grip = this.mob.getBoundingBox().inflate(0.35, 0.3, 0.35).expandTowards(ahead.x * more * 2.0, 0.0, ahead.z * more * 2.0);
          ServerPlayer found = null;
-         for (ServerPlayer player : this.level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(this.level.players())) {
             if (Fight.fair(player) && player.getBoundingBox().intersects(grip) && this.mob.hasLineOfSight(player)
                && player.position().subtract(this.mob.position()).multiply(1.0, 0.0, 1.0).dot(ahead) > -0.2 && (found == null || player == this.who)) {
                found = player;
@@ -285,7 +285,7 @@ final class JobGrab implements MobJobs.Job {
          to = wall.getLocation();
          ServerPlayer first = null;
          double best = Double.MAX_VALUE;
-         for (ServerPlayer player : this.level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(this.level.players())) {
             if (Fight.fair(player) && player.getBoundingBox().inflate(0.35).clip(from, to).isPresent() && player.distanceToSqr(from) < best) {
                best = player.distanceToSqr(from);
                first = player;
@@ -379,7 +379,7 @@ final class JobGrab implements MobJobs.Job {
       private void choose() {
          ServerPlayer friend = null;
          double best = this.blocks() + 5.0;
-         for (ServerPlayer other : this.level.players()) {
+         for (ServerPlayer other : java.util.List.copyOf(this.level.players())) {
             double far = other.distanceTo(this.mob);
             if (other != this.who && Fight.fair(other) && far > 2.2 && far < best && Math.abs(other.getY() - this.mob.getY()) < 4.0 && this.mob.hasLineOfSight(other)) {
                best = far;

@@ -63,7 +63,7 @@ final class JobBurrow implements MobJobs.Job {
       }
       ServerPlayer prey = null;
       long longest = Long.MAX_VALUE;
-      for (ServerPlayer hunter : level.players()) {
+      for (ServerPlayer hunter : java.util.List.copyOf(level.players())) {
          if (Fight.fair(hunter) && (hunter == target || Party.sameParty(hunter, target)) && hunter.distanceToSqr(mob) < 28.0 * 28.0 && Math.abs(hunter.getY() - mob.getY()) < 8.0 && mob.canAttack(hunter)
             && mob.hasLineOfSight(hunter)) {
             long when = TROUBLED.getOrDefault(hunter.getUUID(), 0L);

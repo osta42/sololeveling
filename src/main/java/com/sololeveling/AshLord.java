@@ -202,7 +202,7 @@ public abstract class AshLord extends GateLord {
    /** Who may open its chest: all who struck it in this fight, and those of their parties who stand on its ground. */
    private Set<UUID> earned(ServerLevel level) {
       Set<UUID> all = new HashSet<>(this.struck);
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          Party.Group group = Party.of(player);
          if (group != null && !player.isSpectator() && this.onGround(player.getX(), player.getZ()) && this.struck.stream().anyMatch(id -> Party.of(id) == group)) {
             all.add(player.getUUID());

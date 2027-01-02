@@ -44,7 +44,7 @@ public abstract class GateA7Creature extends FloorMob {
    static void lane(ServerLevel level, Vec3 at, double yaw, double length, double wide, int colour) {
       Vec3 d = way(yaw);
       DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), 1.5F);
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(at) > 90.0 * 90.0) {
             continue;
          }
@@ -63,7 +63,7 @@ public abstract class GateA7Creature extends FloorMob {
    static void line(ServerLevel level, Vec3 from, Vec3 to, int colour, float size, double step) {
       DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(colour).toVector3f(), size);
       double l = to.distanceTo(from);
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (player.distanceToSqr(from) < 90.0 * 90.0) {
             for (double t = level.random.nextDouble() * step; t <= l; t += step) {
                Vec3 p = from.lerp(to, t / l);

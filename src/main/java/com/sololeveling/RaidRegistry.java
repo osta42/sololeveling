@@ -705,7 +705,7 @@ public final class RaidRegistry {
          }
       }
       // a hunter caught in the new walls is set at the entrance
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          if (instance.reach.isInside(player.blockPosition()) && !level.noCollision(player) && instance.saved.entrance != null) {
             BlockPos to = instance.saved.entrance;
             player.teleportTo(to.getX() + 0.5, to.getY() + 0.1, to.getZ() + 0.5);

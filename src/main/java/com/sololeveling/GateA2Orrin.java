@@ -394,7 +394,7 @@ public final class GateA2Orrin extends GateLord implements GateA2Run.Keeper {
       DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(GateA2.ORANGE).toVector3f(), 1.5F);
       for (double a = -wide / 2; a <= wide / 2; a += 300 / (reach * 8)) {
          double r = Math.toRadians(this.getYRot() + a);
-         for (ServerPlayer player : level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(level.players())) {
             level.sendParticles(player, dust, true, this.getX() - Math.sin(r) * reach, this.getY() + 0.15, this.getZ() + Math.cos(r) * reach, 1, 0, 0, 0, 0);
          }
       }

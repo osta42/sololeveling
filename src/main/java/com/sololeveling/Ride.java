@@ -139,7 +139,7 @@ public final class Ride {
    private static void tell(ServerLevel overworld, int phase, int to, int ticks) {
       BlockPos car = new BlockPos(0, Spire.state(overworld).base(), 0);
       Net.LiftRide note = new Net.LiftRide(phase, to, ticks, Floors.cleared(overworld.getServer()), car);
-      for (ServerPlayer player : overworld.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(overworld.players())) {
          if (!player.hasDisconnected() && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer) && player.distanceToSqr(0.5, car.getY(), 0.5) < 70.0 * 70.0) {
             PacketDistributor.sendToPlayer(player, note);
          }

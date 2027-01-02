@@ -89,7 +89,7 @@ public final class Hurled extends ThrowableProjectile {
             }
          }
       }
-      for (ServerPlayer player : level.players()) {
+      for (ServerPlayer player : java.util.List.copyOf(level.players())) {
          double d = player.position().distanceTo(this.position());
          if (player != struck && Fight.fair(player) && d < this.radius + Fight.SPLASH
             && Fight.hurt(player, Fight.area(mob), this.amount * (d < this.radius ? Fight.EDGE_SHARE : Fight.SPLASH_SHARE))) {

@@ -264,7 +264,7 @@ public final class Floor14Mobs {
 
       void dust(ServerLevel level, double x, double z, float size) {
          ParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(YELLOW).toVector3f(), size);
-         for (ServerPlayer player : level.players()) {
+         for (ServerPlayer player : java.util.List.copyOf(level.players())) {
             if (player.distanceToSqr(x, this.getY(), z) < 60 * 60) {
                level.sendParticles(player, dust, true, x, this.getY() + 0.15, z, 1, 0.0, 0.0, 0.0, 0.0);
             }
