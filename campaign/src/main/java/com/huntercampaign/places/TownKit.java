@@ -501,7 +501,7 @@ final class TownKit {
       }
       this.words.forEach((at, lines) -> {
          if (blocks.containsKey(at.asLong()) && this.level.getBlockEntity(at.offset(this.o)) instanceof SignBlockEntity sign) {
-            SignText text = new SignText().setColor(net.minecraft.world.item.DyeColor.WHITE);
+            SignText text = new SignText().setColor(blocks.get(at.asLong()).is(Blocks.BIRCH_WALL_SIGN) ? net.minecraft.world.item.DyeColor.BLACK : net.minecraft.world.item.DyeColor.WHITE); // dark on light wood
             for (int n = 0; n < Math.min(4, lines.length); n++) {
                text = text.setMessage(n, Component.literal(lines[n]));
             }
