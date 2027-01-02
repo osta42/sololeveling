@@ -103,7 +103,9 @@ public final class Alone {
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onDamage(LivingDamageEvent.Pre event) {
       weigh(event);
-      last(event);
+      if (!OFF) {
+         last(event);
+      }
    }
 
    /**
@@ -151,7 +153,7 @@ public final class Alone {
 
    /**
     * Down there whoever falls is in another world the same moment, and Solo Leveling's blows that strike everybody round a place
-    * (Fight.burst) are still going through the list of players of this one: alone, that stopped the whole game. So the last blow
+    * (Fight.burst) are still going through the list of players of this one: alone, that stopped the whole game until Solo Leveling 2.93.4. So the last blow
     * leaves a breath of life, and the fall comes when the tick is over.
     */
    private static void last(LivingDamageEvent.Pre event) {
