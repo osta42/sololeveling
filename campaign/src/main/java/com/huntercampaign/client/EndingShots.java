@@ -36,8 +36,8 @@ final class EndingShots {
 
    private static final double STAYS = -99;
    private static final List<Shot> SHOTS = java.util.stream.Stream.of(
-      new Shot("01-wall", "ash.wall", -40, 0, 103, "ash.wall", 20, 0, 8, "", "", "", 80),
-      new Shot("01b-wall", "ash.wall", 0, 0, 101, "ash.wall", 30, 0, 6, "", "", "", 60),
+      new Shot("01-wall", "ash.wall", -40, 0, 103, "ash.wall", 20, 0, 8, "", "", "", 200),
+      new Shot("01b-wall", "ash.wall", 0, 0, 101, "ash.wall", 30, 6, 6, "", "", "", 100),
       new Shot("02-edge", "ash.edge", -3, 2, 0, "ash.edge", 20, 0, 0, "c6_inn", "", "", 60),
       new Shot("02b-edge", "ash.edge", -6, -7, 101, "ash.edge", 12, 3, 0, "", "", "", 40),
       new Shot("02c-edge", "ash.edge", -24, 0, 112, "ash.edge", -4, 0, 0, "", "", "", 40),
@@ -48,10 +48,10 @@ final class EndingShots {
       new Shot("06-tents", "ash.tents", 0, 0, 0, "ash.tents", 4, 0, 0, "", "", "", 40),
       new Shot("06b-tents", "ash.tents", 8, 7, 0, "ash.tents", -1, -6, 0, "", "", "", 40),
       new Shot("06c-tents", "ash.tents", 9, -4, 0, "ash.tents", 0, -1, 0, "", "", "", 40),
-      new Shot("06d-inside", "ash.tents", -3, -1, 100.1, "ash.tents", -7, -1, 0, "", "", "", 40),
-      new Shot("06e-inside", "ash.tents", -3, -1, 100.1, "ash.tents", -3, -5, 0, "", "", "", 40),
-      new Shot("06f-inside", "ash.tents", 4, -8, 100.1, "ash.tents", 0, -8, 0, "", "", "", 40),
-      new Shot("06g-inside", "ash.tents", 4, -8, 100.1, "ash.tents", 4, -4, 0, "", "", "", 40),
+      new Shot("06d-inside", "ash.tents", -3, -1, 0.1, "ash.tents", -7, -1, 0, "", "", "", 40),
+      new Shot("06e-inside", "ash.tents", -3, -1, 0.1, "ash.tents", -3, -5, 0, "", "", "", 40),
+      new Shot("06f-inside", "ash.tents", 4, -8, 0.1, "ash.tents", 0, -8, 0, "", "", "", 40),
+      new Shot("06g-inside", "ash.tents", 4, -8, 0.1, "ash.tents", 4, -4, 0, "", "", "", 40),
       new Shot("07-crooked", "ash.crooked", -4, 0, 0, "ash.crooked", 6, 0, 0, "", "", "", 40),
       new Shot("08-shoal", "ash.shoal", -3, 0, 0, "ash.ray", 0, 0, 0, "c6_ray", "", "", 80),
       new Shot("08a-far", "ash.shoal", -75, 10, 102, "ash.ray", 0, 0, 6, "", "", "", 200),

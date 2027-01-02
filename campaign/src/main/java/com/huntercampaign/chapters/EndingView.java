@@ -28,7 +28,9 @@ public final class EndingView {
    public static void begin(ServerPlayer hunter, Map<String, String> words) {
       EndingWatch.pretend = new HashSet<>(Set.of("mist"));
       words.forEach(Story.of(hunter)::set);
-      com.sololeveling.Sys.data(hunter).level = 99;
+      com.sololeveling.Sys.data(hunter).level = 50; // the mist lifts at 85, and would not be in its own picture
+      com.sololeveling.Sys.data(hunter).num("mistward", 0);
+      EndingBridge.call("com.hollowcrown.FogWall", "lift", null, new Class<?>[] {ServerPlayer.class, boolean.class}, hunter, false);
       EndingSpots.all(hunter.serverLevel());
       EndingWords.read(hunter);
       Set<java.util.UUID> tested = EndingBridge.tested();
@@ -71,6 +73,9 @@ public final class EndingView {
       Vec3 to = at.at().add(Vec3.directionFromRotation(0.0F, at.yaw()).scale(ahead)).add(Vec3.directionFromRotation(0.0F, at.yaw() + 90.0F).scale(side)).add(0.0, up, 0.0);
       if (up >= 100.0) { // so far above the ground of that very place
          to = new Vec3(to.x, hunter.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int)Math.floor(to.x), (int)Math.floor(to.z)) + up - 100.0, to.z);
+      }
+      if (!spot.equals("ash.wall")) {
+         com.sololeveling.Sys.data(hunter).level = 99;
       }
       hunter.stopRiding();
       hunter.teleportTo(to.x, to.y, to.z);

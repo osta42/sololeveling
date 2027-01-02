@@ -453,6 +453,8 @@ final class Ending8 {
       if (!sit) {
          if (!away) {
             LATE.remove(hunter.getUUID());
+            // and whoever an older save still holds there with a spoon in the hand, beside the bench
+            hunter.serverLevel().getEntitiesOfClass(Folk.class, new net.minecraft.world.phys.AABB(table.at(), table.at()).inflate(12.0, 4.0, 12.0), one -> one.told() && one.stance() == Stance.EAT).forEach(Folk::free);
          } else if (LATE.containsKey(hunter.getUUID())) { // gone so far that the town is not there: they get up as soon as it is again
             LATE.put(hunter.getUUID(), 181);
          }
