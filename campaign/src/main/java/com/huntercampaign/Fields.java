@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
  */
 public final class Fields {
    private static final String WANTED = System.getProperty("huntercampaign.field", "");
-   private static final List<String> NAMES = List.of("town", "pit", "people", "foes", "scenes", "chapter2", "chapter3", "chapter4", "chapter5", "ending", "townlater");
+   private static final List<String> NAMES = List.of("town", "pit", "people", "foes", "scenes", "chapter2", "chapter3", "chapter4", "chapter5", "ending", "townlater", "fights");
 
    private Fields() {
    }
