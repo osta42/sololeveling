@@ -17,6 +17,6 @@
     },
     "two": {"say": [{"if": "!e.wat=greer", "say": "One's for Corin. She'd put him down even here. As if he'd only gone to see to the horse."}, {"if": "e.wat=greer", "say": "One's for Wat. She's put him down as Averill, too. I hope he got the one by the stove."}], "answers": [{"say": "And the others? What did they come for?", "to": "funeral"}]},
     "funeral": {"say": ["Right. So there was a funeral. And afterwards you go home. Everybody knows that bit.", "Here, in the margin. \"Still no black cloth from the Shoal. Asked again.\" And again. And again.", "...So it never started."], "answers": [{"say": "After all this time?", "to": "time"}]},
-    "time": {"say": ["Then let's see what's keeping their cloth. And I want to be out of here before somebody offers me a room."], "answers": [{"say": "One night?"}]}
+    "time": {"say": ["Then let's go to the Shoal and see what's keeping their cloth. Before somebody here offers me a room."], "answers": [{"say": "One night?"}]}
   }
 }

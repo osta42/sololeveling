@@ -10,7 +10,7 @@
         {"if": "where=c7", "say": "Everybody's here. I think we're the army. Don't tell them. Down to the castle, and ask who's ringing."},
         {"if": "where=c7.keep", "say": "Six big ones in the castle, and we're counting down. The door's shut, and our people are leaning on it."},
         {"if": "where=c7.below", "say": "Nobody lives here. Somebody rings here. It's under the floor. I hate it."},
-        {"if": "where=c8", "say": "You go down, somebody sits at the top. Then you come up. I like the second part."},
+        {"if": "where=c8", "say": "You go down, floor by floor, to whoever's ringing. One of us waits by the lift with a lamp. Then you come up. I like that part."},
         {"if": "where=c8.up", "say": "It stopped. I don't know where we are. Home's that way."},
         {"if": "where=c8.home", "say": "Here. We're here."}
       ],
