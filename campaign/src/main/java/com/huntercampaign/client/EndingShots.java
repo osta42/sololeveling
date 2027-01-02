@@ -85,7 +85,7 @@ final class EndingShots {
       new Shot("33-seats", "town.table.1", -3, 3.5, 0, "town.table.5", 1, 0, 0, "", "", "", 60),
       new Shot("33b-high", "town.table.1", -5, 4, 4, "town.table.4", 1, 0, 0, "", "", "", 60),
       new Shot("34-late", "town.table.14", -4, 2, 0, "town.table.4", 1, 0, 0, "", "", "", 1500),
-      new Shot("36-night", "town.table.14", -6, -2, 4, "town.table.4", 1, 0, 0, "", "", "", 60),
+      new Shot("36-night", "town.table.14", -6, -2, 4, "town.table.4", 1, 0, 0, "", "", "", 60)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", ".*"))).toList();
    private int titled, stood, at, t, answered, in, waited, unseen;
    private net.minecraft.client.gui.screens.Screen screen;
    private static volatile int asked, answeredBy;
