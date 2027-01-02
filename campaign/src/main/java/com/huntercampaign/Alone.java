@@ -50,8 +50,9 @@ public final class Alone {
    private static final double COMPANY = 96.0;
    /** What is over the pace counts by this power: one who is twice as strong is still a third quicker. */
    private static final double STRONGER = 0.6;
-   /** With each fall after the second the hunter's own blows count for so much more, five times at most. */
-   private static final float SHORTER = 0.5F;
+   /** With each fall after the second the hunter's own blows count for so much more, eight times at most. */
+   private static final float SHORTER = 0.7F;
+
 
 
    /** What a foe has lost lately, as shares of its life: it fades within some seconds. */
@@ -130,7 +131,7 @@ public final class Alone {
       } else if (event.getEntity() instanceof Mob foe && event.getSource().getEntity() instanceof ServerPlayer hunter) {
          Rule rule = rule(hunter, foe);
          if (rule != null) {
-            float eased = 1.0F + SHORTER * Ease.of(hunter); // these begin again whole after a fall: lighter blows alone would not end them
+            float eased = 1.0F + SHORTER * Math.clamp(Ease.falls(hunter) - Ease.FREE, 0, 8); // these begin again whole after a fall: lighter blows alone would not end them
             event.setNewDamage(lands(foe, event.getNewDamage() * rule.counts * (1.0F + 3.5F * lacks(hunter)) * eased, rule.seconds / eased));
          }
       }
