@@ -126,13 +126,13 @@ public final class Alone {
       if (event.getEntity() instanceof ServerPlayer hunter && event.getSource().getEntity() instanceof Mob foe) {
          Rule rule = rule(hunter, foe);
          if (rule != null) {
-            event.setNewDamage(Math.min(event.getNewDamage() * rule.weighs, hunter.getMaxHealth() * rule.most) * (1.0F - 0.6F * lacks(hunter)) * (1.0F - Ease.EACH * Ease.of(hunter)));
+            event.setNewDamage(Math.min(event.getNewDamage() * rule.weighs, hunter.getMaxHealth() * rule.most) * (1.0F - 0.85F * lacks(hunter)) * (1.0F - Ease.EACH * Ease.of(hunter)));
          }
       } else if (event.getEntity() instanceof Mob foe && event.getSource().getEntity() instanceof ServerPlayer hunter) {
          Rule rule = rule(hunter, foe);
          if (rule != null) {
             float eased = 1.0F + SHORTER * Math.clamp(Ease.falls(hunter) - Ease.FREE, 0, 8); // these begin again whole after a fall: lighter blows alone would not end them
-            event.setNewDamage(lands(foe, event.getNewDamage() * rule.counts * (1.0F + 3.5F * lacks(hunter)) * eased, rule.seconds / eased));
+            event.setNewDamage(lands(foe, event.getNewDamage() * rule.counts * (1.0F + 7.0F * lacks(hunter)) * eased, rule.seconds / eased));
          }
       }
    }
