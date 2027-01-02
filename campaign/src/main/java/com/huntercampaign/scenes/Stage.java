@@ -344,9 +344,15 @@ public final class Stage {
       }
       Play p = of(hunter);
       if (p != null && p.at < p.scene.beats.size()) {
-         p.used = who;
-         p.notes.put("used.thing", what);
          String beat = p.scene.beats.get(p.at).name;
+         if (what instanceof Thing thing) {
+            thing.touch();
+         }
+         // one blow of a wide weapon can meet several at once: what the scene waits for is not forgotten for who stands beside it
+         if (p.used.isEmpty() || !beat.startsWith("use " + p.used)) {
+            p.used = who;
+            p.notes.put("used.thing", what);
+         }
          if (p.notes.containsKey("talk.left") && p.cast.get(who) == what || beat.startsWith("use " + who)) {
             return true;
          }

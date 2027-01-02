@@ -41,6 +41,7 @@ public final class Campaign {
          event.put(RUDDOCK.get(), Ruddock.attributes().build());
       });
       bus.addListener(Talk::packets);
+      Tunes.init(bus);
       com.huntercampaign.people.People.init(bus);
       com.huntercampaign.foes.Foes.init(bus);
       com.huntercampaign.places.Places.init(bus);

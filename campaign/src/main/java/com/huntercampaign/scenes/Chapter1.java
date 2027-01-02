@@ -35,7 +35,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /** Threescore: the eleven scenes of docs/campaign/CHAPTER-1.md. The texts stand in talk/scene_*.json. */
-final class Chapter1 {
+public final class Chapter1 {
    private Chapter1() {
    }
 
@@ -427,13 +427,35 @@ final class Chapter1 {
       p.level().playSound(null, p.hunter.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
    }
 
+   /**
+    * Where a thing of the spilled load lies: along the road and never across it (there is a hedge on the far side), and where a
+    * hunter who stands at the load sees it. along: blocks up the road; near: a little towards its middle.
+    */
+   public static Vec3 load(ServerLevel level, Spots.Spot load, double along, double near) {
+      Vec3 ahead = Vec3.directionFromRotation(0.0F, load.yaw()), middle = Vec3.directionFromRotation(0.0F, load.yaw() - 90.0F);
+      Vec3 first = low(level, load.at().add(ahead.scale(along)).add(middle.scale(0.9 + near)));
+      for (double nearer : new double[] {0.0, 0.6, 1.2, 1.8}) {
+         Vec3 to = low(level, load.at().add(ahead.scale(along)).add(middle.scale(0.9 + near + nearer)));
+         if (seen(level, load, to)) {
+            return to;
+         }
+      }
+      return first;
+   }
+
+   /** Nothing solid between the eyes of somebody at the load and what lies there, and nothing solid around it. */
+   public static boolean seen(ServerLevel level, Spots.Spot load, Vec3 to) {
+      Vec3 eyes = load.at().add(Vec3.directionFromRotation(0.0F, load.yaw() - 90.0F).scale(1.5)).add(0.0, 1.6, 0.0), at = to.add(0.0, 0.3, 0.0);
+      return level.getBlockState(BlockPos.containing(at)).getCollisionShape(level, BlockPos.containing(at)).isEmpty() && level.clip(new net.minecraft.world.level.ClipContext(eyes, at,
+         net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getLocation().distanceTo(at) < 0.9;
+   }
+
    private static void lay(Play p) {
       Spots.Spot at = p.spot("road.load");
-      Vec3 side = Vec3.directionFromRotation(0.0F, at.yaw() + 90.0F), ahead = Vec3.directionFromRotation(0.0F, at.yaw());
       int i = 0;
       for (var one : WEAPONS.entrySet()) {
-         Vec3 to = at.at().add(side.scale((i - 2) * 1.25)).add(ahead.scale(i % 2 * 0.5));
-         Thing thing = p.prop(Thing.of(p.level(), one.getKey(), look(one.getKey()), one.getValue(), Thing.FLAT), low(p.level(), to), at.yaw() + 35.0F * i);
+         Vec3 to = load(p.level(), at, (i - 2) * 1.25, i % 2 * 0.5);
+         Thing thing = p.prop(Thing.of(p.level(), one.getKey(), look(one.getKey()), one.getValue(), Thing.FLAT), to, at.yaw() + 35.0F * i);
          p.notes.put("thing." + one.getKey(), thing);
          i++;
       }
@@ -553,10 +575,11 @@ final class Chapter1 {
 
    // ---------------------------------------------------------------- 3. nine chimneys
 
+   private static final String FLOUR = "Pick up the flour sacks by the cart";
+
    private static void sack(Play p, int n) {
       Spots.Spot at = p.spot("road.load");
-      Vec3 side = Vec3.directionFromRotation(0.0F, at.yaw() + 90.0F);
-      p.notes.put("thing.sack" + n, p.prop(Thing.of(p.level(), "sack", new ItemStack(Blocks.WHITE_WOOL), "A sack of flour", Thing.SACK), low(p.level(), at.at().add(side.scale((n - 1) * 2.6)).add(0.0, 0.0, n == 1 ? 1.2 : -0.6)), 30.0F * n));
+      p.notes.put("thing.sack" + n, p.prop(Thing.of(p.level(), "sack", new ItemStack(Blocks.WHITE_WOOL), "A sack of flour", Thing.SACK), load(p.level(), at, (n - 1) * 2.6, n == 1 ? 0.8 : 0.2), 30.0F * n));
    }
 
    /** The horse that came back: it goes after Tess on its lead, with the flour. */
@@ -580,7 +603,7 @@ final class Chapter1 {
       s.stand(Chapter1::wreck).stand(Chapter1::lamp);
       s.bring("tess", "road.tess").look("tess", "hunter");
       s.say("tess", "scene_road", "quick").pause(20);
-      s.aim("Help Tess with the flour");
+      s.aim(FLOUR + " (0 of 3)");
       s.act(p -> {
          for (int i = 0; i < 3; i++) {
             sack(p, i);
@@ -589,13 +612,21 @@ final class Chapter1 {
          p.way("road.load");
          p.say("tess", "scene_road", "flour");
       });
+      s.act(p -> p.way("#thing.sack0", "#thing.sack1", "#thing.sack2"));
       s.until("use sack", p -> {
-         int had = (int)p.notes.getOrDefault("sacks", 0);
-         if (p.used.equals("sack") && p.notes.get("used.thing") instanceof Thing thing && !thing.isRemoved()) {
-            p.used = "";
-            thing.discard();
-            p.notes.put("sacks", ++had);
+         int had = (int)p.notes.getOrDefault("sacks", 0), before = had;
+         for (int i = 0; i < 3; i++) {
+            // a hand, a blow that also met somebody else, or a foot against it: all the same to a sack
+            if (p.notes.get("thing.sack" + i) instanceof Thing thing && !thing.isRemoved() && (thing.touched() || Stage.flat(thing.position(), p.hunter.position()) < 0.9 && Math.abs(thing.getY() - p.hunter.getY()) < 1.5)) {
+               thing.discard();
+               had++;
+            }
+         }
+         p.used = "";
+         if (had > before) {
+            p.notes.put("sacks", had);
             p.level().playSound(null, p.hunter.blockPosition(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 1.0F, 0.7F);
+            p.aim(FLOUR + " (" + had + " of 3)");
             p.say("tess", "scene_road", "flour" + had);
          }
          return had >= 3;

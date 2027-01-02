@@ -1,0 +1,12 @@
+{
+  "music.title": {"sounds": [{"name": "hunter_campaign:music/title", "stream": true}]},
+  "music.town": {"sounds": [{"name": "hunter_campaign:music/town", "stream": true}]},
+  "music.travel": {"sounds": [{"name": "hunter_campaign:music/travel", "stream": true}]},
+  "music.explore": {"sounds": [{"name": "hunter_campaign:music/explore", "stream": true}]},
+  "music.tense": {"sounds": [{"name": "hunter_campaign:music/tense", "stream": true}]},
+  "music.sad": {"sounds": [{"name": "hunter_campaign:music/sad", "stream": true}]},
+  "music.battle": {"sounds": [{"name": "hunter_campaign:music/battle", "stream": true}]},
+  "music.boss": {"sounds": [{"name": "hunter_campaign:music/boss", "stream": true}]},
+  "music.boss2": {"sounds": [{"name": "hunter_campaign:music/boss2", "stream": true}]},
+  "music.ending": {"sounds": [{"name": "hunter_campaign:music/ending", "stream": true}]}
+}

@@ -230,6 +230,10 @@ public final class Play {
             if (one != null && !one.isRemoved()) {
                marks.add(new Scenes.Mark(one.getX(), one.getY() + one.getBbHeight() + 0.7, one.getZ(), one.getId(), Scenes.Mark.GOAL));
             }
+         } else if (to.startsWith("#")) { // a thing of the scene, by its note
+            if (this.notes.get(to.substring(1)) instanceof Thing thing && !thing.isRemoved()) {
+               marks.add(new Scenes.Mark(thing.getX(), thing.getY() + 1.4, thing.getZ(), -1, Scenes.Mark.GOAL));
+            }
          } else if (this.has(to)) {
             Vec3 at = this.spot(to).at();
             marks.add(new Scenes.Mark(at.x, at.y + 2.4, at.z, -1, Scenes.Mark.GOAL));

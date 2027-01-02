@@ -55,6 +55,7 @@ public final class TownTest {
    private static void spots(ServerLevel level, String when) {
       List<String> faults = TownCheck.run(level);
       faults.forEach(fault -> Campaign.LOG.info("[field town]      {}", fault));
+      spilled(level, when);
       check("every spot is set, free and can be walked to, " + when + " (" + (Spots.under(level, "town.").size() + Spots.under(level, "road.").size()) + " spots, " + faults.size() + " faults)", faults.isEmpty());
    }
 
@@ -135,6 +136,25 @@ public final class TownTest {
       } catch (RuntimeException e) {
          Campaign.LOG.error("[field town] FAIL step " + (step - 1), e);
          failed++;
+      }
+   }
+
+   /** What lies spilled by the cart can be seen from the road and is not one heap: a sack once lay behind the hedge. */
+   private static void spilled(ServerLevel level, String when) {
+      Spots.Spot load = Spots.get(level, "road.load");
+      for (double[] row : new double[][] {{-2.5, 1.25, 5}, {-2.6, 2.6, 3}}) {
+         java.util.List<net.minecraft.world.phys.Vec3> all = new java.util.ArrayList<>();
+         for (int i = 0; i < row[2]; i++) {
+            all.add(com.huntercampaign.scenes.Chapter1.load(level, load, row[0] + i * row[1], row[2] == 5 ? i % 2 * 0.5 : i == 1 ? 0.8 : 0.2));
+         }
+         double nearest = 99.0;
+         for (int i = 0; i < all.size(); i++) {
+            for (int j = 0; j < i; j++) {
+               nearest = Math.min(nearest, all.get(i).distanceTo(all.get(j)));
+            }
+         }
+         check((int)row[2] + " things by the cart are all in sight, " + when + " " + all, all.stream().allMatch(at -> com.huntercampaign.scenes.Chapter1.seen(level, load, at)));
+         check((int)row[2] + " things by the cart lie apart, " + when + " (" + nearest + ")", nearest > 0.95);
       }
    }
 }

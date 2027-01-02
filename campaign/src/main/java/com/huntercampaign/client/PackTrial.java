@@ -451,6 +451,9 @@ public final class PackTrial {
          answered = 0;
          if (++cue >= CUES.size()) {
             if (shaders || OPT.contains("plain")) {
+               if (OPT.contains("music")) {
+                  log("{} the music: heard {}", TunesClient.HEARD.containsAll(java.util.Set.of("title", "battle", "tense", "sad")) ? "PASS" : " FAIL", TunesClient.HEARD);
+               }
                end(mc, "the look is done");
                return;
             }

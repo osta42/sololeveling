@@ -62,7 +62,7 @@ One line from the west, because the King's Road, the Waiting Town, Vael's ground
 | Levels from the story | rewards as a share of a level | Small, much tuning |
 | A lone hunter's numbers in ch. 6 to 8 | tuned for a strong party | **Needs play** |
 | Main-road floors only | a floor opens after the one before it; progress is one number for the world | Small to middling; rewards of passed-over floors must stay to be had |
-| Music | the game's own, ambient mods | **Open.** The story would gain much; nothing of ours exists, and downloads need the owner's yes |
+| Music | ten pieces of our own beside the game's | **Built 2027-01-02** (`MUSIC.md`); not installed yet |
 
 ## 6. Rules for the writing
 - Somebody wants something in every scene. If nobody does, cut it.

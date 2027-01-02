@@ -23,6 +23,7 @@ public final class Thing extends Entity {
    /** Flat on the ground, leaning on something, lying as a block lies, not seen at all, or a flour sack. */
    public static final int FLAT = 0, LEANS = 1, BLOCK = 2, HIDDEN = 3, SACK = 4;
    private String what = "";
+   private boolean touched;
 
    public Thing(EntityType<? extends Thing> type, Level level) {
       super(type, level);
@@ -43,6 +44,17 @@ public final class Thing extends Entity {
    @Override
    protected void defineSynchedData(SynchedEntityData.Builder builder) {
       builder.define(ITEM, ItemStack.EMPTY).define(LABEL, "").define(HOW, 0);
+   }
+
+   /** Somebody has used it since this was last asked. */
+   boolean touched() {
+      boolean was = this.touched;
+      this.touched = false;
+      return was;
+   }
+
+   void touch() {
+      this.touched = true;
    }
 
    String what() {
