@@ -31,7 +31,7 @@ public final class Alone {
    private static final Map<String, Rule> RULES = Map.ofEntries(
       Map.entry("vael", new Rule(0.32F, 0.24F, 1.0F, 240.0F)),
       Map.entry("boss.0", new Rule(0.15F, 0.16F, 1.0F, 300.0F)),
-      Map.entry("boss.1", new Rule(0.15F, 0.16F, 1.0F, 300.0F)),
+      Map.entry("boss.1", new Rule(0.12F, 0.13F, 1.0F, 300.0F)),
       Map.entry("boss.2", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
       Map.entry("boss.3", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
       Map.entry("boss.4", new Rule(0.16F, 0.17F, 1.0F, 300.0F)),
@@ -122,12 +122,12 @@ public final class Alone {
       if (event.getEntity() instanceof ServerPlayer hunter && event.getSource().getEntity() instanceof Mob foe) {
          Rule rule = rule(hunter, foe);
          if (rule != null) {
-            event.setNewDamage(Math.min(event.getNewDamage() * rule.weighs, hunter.getMaxHealth() * rule.most) * (1.0F - Ease.EACH * Ease.of(hunter)));
+            event.setNewDamage(Math.min(event.getNewDamage() * rule.weighs, hunter.getMaxHealth() * rule.most) * (1.0F - 0.5F * lacks(hunter)) * (1.0F - Ease.EACH * Ease.of(hunter)));
          }
       } else if (event.getEntity() instanceof Mob foe && event.getSource().getEntity() instanceof ServerPlayer hunter) {
          Rule rule = rule(hunter, foe);
          if (rule != null) {
-            event.setNewDamage(lands(foe, event.getNewDamage() * rule.counts, rule.seconds));
+            event.setNewDamage(lands(foe, event.getNewDamage() * rule.counts * (1.0F + 0.9F * lacks(hunter)), rule.seconds));
          }
       }
    }
@@ -184,7 +184,17 @@ public final class Alone {
       });
    }
 
+   /**
+    * 0 for a hunter with a class and a set such as the castle's chests hold, 1 for one with neither: the story gives no gear on the way
+    * and lets everybody say no to the class trial, and they have to come through as well.
+    */
+   private static float lacks(ServerPlayer hunter) {
+      boolean job = com.sololeveling.Jobs.of(com.sololeveling.Sys.data(hunter)) != com.sololeveling.Jobs.Job.NONE;
+      return 1.0F - (job ? 0.5F : 0.0F) - 0.5F * Math.min(1.0F, hunter.getArmorValue() / 30.0F);
+   }
+
    private static float lands(
+
 Mob foe, float blow, float seconds) {
       if (seconds <= 0.0F || blow <= 0.0F) {
          return blow;
