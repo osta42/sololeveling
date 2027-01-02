@@ -489,7 +489,8 @@ public final class Chapter3Motley extends Chapter3Moth {
 
    /** What lies or runs about the room. */
    private void hazards(ServerPlayer one) {
-      this.clouds.removeIf(cloud -> {
+      // copies: what brings the hunter down ends the fight, and clears them all
+      List.copyOf(this.clouds).stream().filter(cloud -> {
          int left = cloud.bursts - this.tickCount;
          if (left > 0) {
             if (left % 3 == 0) {
@@ -508,8 +509,8 @@ public final class Chapter3Motley extends Chapter3Moth {
             one.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 35, 0, false, false, false));
          }
          return true;
-      });
-      this.waves.removeIf(wave -> {
+      }).toList().forEach(this.clouds::remove);
+      List.copyOf(this.waves).stream().filter(wave -> {
          double wide = (this.tickCount - wave.began) * 0.42;
          int many = 10 + (int)(wide * 5);
          for (int i = 0; i < many; i++) {
@@ -521,8 +522,8 @@ public final class Chapter3Motley extends Chapter3Moth {
             one.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 2, false, false, false));
          }
          return wide > 15.0;
-      });
-      this.flames.entrySet().removeIf(flame -> {
+      }).toList().forEach(this.waves::remove);
+      List.copyOf(this.flames.entrySet()).stream().filter(flame -> {
          Vec3 at = flame.getKey();
          if (this.tickCount % 4 == 0) {
             this.in().sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.2, at.z, 2, 0.3, 0.1, 0.3, 0.01);
@@ -531,7 +532,7 @@ public final class Chapter3Motley extends Chapter3Moth {
             strike(this, one, FLAME);
          }
          return this.tickCount > flame.getValue();
-      });
+      }).toList().forEach(this.flames.entrySet()::remove);
    }
 
    // ---------------------------------------------------------------- the end of it

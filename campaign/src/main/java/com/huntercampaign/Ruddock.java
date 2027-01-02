@@ -348,7 +348,14 @@ public final class Ruddock extends Monster {
       int since = this.tickCount - this.actStart, act = this.act();
       this.bar.setProgress(this.getHealth() / this.getMaxHealth());
       this.sinceRope++;
-      this.slates.removeIf(slate -> this.slateTick(slate, one));
+      for (Slate slate : List.copyOf(this.slates)) { // a copy: one that brings the hunter down ends the fight, and clears them all
+         if (this.slateTick(slate, one)) {
+            this.slates.remove(slate);
+         }
+      }
+      if (this.mode != FIGHT) {
+         return;
+      }
       float left = this.getHealth() / this.getMaxHealth();
       int now = left > 0.66F ? 1 : left > 0.33F ? 2 : 3;
       if (now > this.part && act != DASH) {
