@@ -63,6 +63,10 @@ public final class Alone {
    }
 
    /** Which fight of the last chapters this is; empty for any other. */
+   public static boolean weighs(ServerPlayer hunter, Mob foe) {
+      return rule(hunter, foe) != null;
+   }
+
    static String fight(ServerPlayer hunter, Mob foe) {
       String step = Steps.now(hunter);
       if (!step.startsWith("c6_") && !step.startsWith("c7_") && !step.startsWith("c8_")) {

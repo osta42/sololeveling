@@ -132,7 +132,7 @@ public final class FightsTest {
       });
    }
 
-   private static void check(String what, boolean good) {
+   static void check(String what, boolean good) {
       if (good) {
          passed++;
       } else {

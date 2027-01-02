@@ -75,7 +75,8 @@ final class FightsLate {
    /** One against one, on bare ground. */
    private abstract static class Lord extends FightsTest.Bout {
       Mob foe;
-      float whole;
+      int told;
+
       int alone;
 
       Lord(int chapter, String name, int strong) {
@@ -93,6 +94,17 @@ final class FightsLate {
          }
          this.fell();
          this.stand();
+         if (!"off".equals(System.getenv("FIGHTS_ALONE")) && FightsTest.hunter.skill.name().equals("clumsy") && this.told++ == 0) {
+            boolean here = com.huntercampaign.Alone.weighs(FightsTest.hunter, this.foe);
+            var story = com.huntercampaign.Story.of(FightsTest.hunter);
+            boolean others = false;
+            for (String step : new String[] {"", "ruddock", "c5_bird", "end"}) {
+               story.set("step", step);
+               others |= com.huntercampaign.Alone.weighs(FightsTest.hunter, this.foe);
+            }
+            story.set("step", this.step());
+            FightsTest.check(this.name + ": lighter in its chapter, and as it always was before it, after the story and without one", here && !others);
+         }
       }
 
       void stand() {
