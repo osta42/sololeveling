@@ -290,7 +290,7 @@ Tess takes the paper to the lamp. She looks at how the man is standing.
 - **The mother clinker** of the third wave is almost twice as big, takes three times as long, and drops a small one each time it lands.
 - **The lessons** ask for two right answers each. Greer only taps; a wrong step costs nothing and she says what it was.
 - **The duel** has three parts and keeps the part reached. The first fall is none (she owes you one). After every later fall one wakes at the edge of the floor, whole; Tess says what it was, and after five falls says exactly which blow it was.
-- **One blow never takes more than 8.5%** of Greer, and no second more than 12.5%: a strong class cannot skip the fight, and a weak one always gets at least 1.4% through an opening.
+- **One blow never takes more than 4%** of Greer in an opening (3% in the last part) and 0.6% while her guard is up, and no second more than 10%: she is beaten in her openings, a strong class cannot skip the fight, and a weak one always gets at least 1.4% through an opening. Measured in [FIGHTS.md](FIGHTS.md).
 - **Lava in the runs** burns a tenth and throws the hunter out. Nobody loses their things in this chapter.
 - **Emptyfold** can be put to Greer on the warm slag after the night shift (`c4_wall`, word `c4.village=asked`), at the start of that talk or as the last thing before "Good night". She admits it. It can be left alone. Asked: Tess has a line the next morning, and Greer another at the house. Not asked: Greer says there that she waited for it.
 - **"Supper for the door"** is asked at the end of scene 6, because that is the one evening when Greer stays at the fires. It can be refused.

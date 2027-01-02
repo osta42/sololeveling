@@ -140,7 +140,7 @@ Draft 1, 2027-01-01. **Gives away chapter 3 only**; what belongs to later chapte
 
 *Moths, as big as dogs, white as flour, coming out of the grey wood towards the lamps. They do not want blood. They want the yellow of the lamps and the brown of your coat; where they have sat, it is white.*
 - **The goal:** keep them off the sick house until the bell of the mill strikes. Three waves: three, five, then four and one as big as a pony.
-- Nobody in the beds can be killed. Every moth that gets to the door puts out a lamp; each lamp out makes the next wave one moth bigger. Hesper lights them again between the waves.
+- Nobody in the beds can be killed. They come one after the other. A moth that gets to the door goes round the lamp for three seconds before it puts it out: that is the time to strike it. Lamps lost make the next wave bigger, by two moths at most. Hesper lights them again between the waves.
 - Tess shoots from the steps. Hesper throws powder: where it bursts, they fall out of the air for a moment.
 
 > **Tess:** I hate that they're pretty.
@@ -200,7 +200,8 @@ Draft 1, 2027-01-01. **Gives away chapter 3 only**; what belongs to later chapte
 **What one learns in it: look at the wings. The colour is what comes next.**
 - **It drinks.** It flies to a vat and puts its tongue in. Two and a half seconds. Hit it hard enough then and it chokes and falls: the best moment in the fight. Let it, and the vat goes white, a third of the room goes grey, and its wings take the colour.
 - **Red:** it beats burning dust in front of it, and swoops with a line of fire. Get out of the line.
-- **Yellow:** a blinding cloud: a ring on the floor fills, then it bursts. Get out of the ring.
+- **If you fall** you wake at the blue door; the vats it was done with stay done with. In the air a blow takes little of it, on the floor and at the vat twice as much ([FIGHTS.md](FIGHTS.md)).
+- **Yellow:** a blinding cloud: a ring on the floor fills for 1.9 s, then it bursts. Get out of the ring.
 - **Blue:** cold waves run outward along the floor. Jump them, or block.
 - **When all three vats are white** the room is white too, and it lets go of its own colour. Now it is white on white, and you cannot see it. You hear it. You see dust fall, and a shadow on the floor.
 - **The jars.** On the shelves stand Orla's jars of dye. Use one and it flies where you look, and bursts. What it hits has a colour again for twelve seconds, and while it has, every blow counts half as much again. If you find no jar for a while, Orla throws one. She has a good arm.

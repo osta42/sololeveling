@@ -172,6 +172,7 @@ public final class Steps {
    }
 
    public static void fell(ServerPlayer hunter, int ticks) {
+      Ease.fell(hunter);
       PacketDistributor.sendToPlayer(hunter, new Fell(ticks));
    }
 

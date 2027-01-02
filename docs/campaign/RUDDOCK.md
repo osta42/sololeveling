@@ -13,9 +13,9 @@ Built 2027-01-01 in `campaign/` (`Ruddock.java`, `client/RuddockModel.java`, `to
 | The empty window | the rest | Three quick dashes, then his guard is open for 2.8 s: blows count 1.4 times |
 
 - **The first parried dash stops the world for 1.2 seconds**, once in the story.
-- What he takes of a whole health bar, before armour: dash 32%, cut 17%, slate 40%. Full armour takes off 35% of that.
-- No blow takes more than 15% of his health, so each part is seen.
-- **Nobody dies there.** The hunter wakes where they came down with full health, he is whole again, and Tess says a line: a new one for each of the first five falls, then what it was that got them.
+- What he takes of a whole health bar, before armour: dash 32%, cut 15%, slate 36%. Full armour takes off 35% of that; many falls take off some too ([FIGHTS.md](FIGHTS.md)). A cut shows itself for 0.7 s.
+- No blow takes more than 15% of his health, so each part is seen. While his guard is up blows count 0.4 times, while he is open or reels 1.4 times.
+- **Nobody dies there.** The hunter wakes where they came down with full health, he stands where he stood and keeps the part he had come to, and Tess says a line: a new one for each of the first five falls, then what it was that got them.
 - Beaten he kneels, the step `ruddock` ends (500 XP), and the talk `ruddock` opens.
 
 To try: `/campaign toll`, `/campaign ruddock` (the hunter's place then is where they wake).

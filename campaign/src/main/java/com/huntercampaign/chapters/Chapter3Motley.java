@@ -45,7 +45,7 @@ public final class Chapter3Motley extends Chapter3Moth {
    private static final int[] ORDER = {RED, BLUE, YELLOW};
    private static final float[] FLOOR = {0.76F, 0.53F, 0.30F, 0.0F};
    static final int DRINKS = 50, SPLASHED = 240;
-   private static final float BURN = 0.2F, SWOOP_SHARE = 0.22F, FLAME = 0.05F, CLOUD = 0.26F, WAVE = 0.18F;
+   private static final float BURN = 0.18F, SWOOP_SHARE = 0.19F, FLAME = 0.05F, CLOUD = 0.2F, WAVE = 0.15F;
    static final Map<UUID, Chapter3Motley> FIGHTS = new HashMap<>();
 
    private record Cloud(Vec3 at, int bursts) {
@@ -138,12 +138,18 @@ public final class Chapter3Motley extends Chapter3Moth {
          return;
       }
       this.mode = FIGHT;
-      this.stage = 0;
       this.blows = 0;
       this.choked = this.drunk = false;
       FIGHTS.put(one.getUUID(), this);
       this.bar.addPlayer(one);
       this.hue(QUILT);
+      if (this.stage == 3) {
+         this.fade(one);
+      } else {
+         for (int i = 0; i < this.stage; i++) { // what it has drunk stays drunk
+            Chapter3Colour.cellar(this.in(), ORDER[i] == RED ? 0 : ORDER[i] == BLUE ? 1 : 2, true, this.home, 0.35);
+         }
+      }
       this.act(Chapter3Parts.UNFOLD);
       this.sound(SoundEvents.PHANTOM_AMBIENT, 2.0F, 0.5F);
       this.sound(SoundEvents.WOOL_BREAK, 2.0F, 0.5F);
@@ -153,7 +159,7 @@ public final class Chapter3Motley extends Chapter3Moth {
       }
    }
 
-   /** Everything as it was: the room in its colours, the moth on its wall. */
+   /** The moth on its wall, the room in its colours; but the vats it was done with stay done with. */
    private void again() {
       if (this.hunter != null) {
          FIGHTS.remove(this.hunter);
@@ -169,7 +175,7 @@ public final class Chapter3Motley extends Chapter3Moth {
       this.setYRot(-90.0F);
       this.setYBodyRot(-90.0F);
       this.setYHeadRot(-90.0F);
-      this.setHealth(this.getMaxHealth());
+      this.setHealth(this.stage == 0 ? this.getMaxHealth() : Math.max(this.getHealth(), this.getMaxHealth() * FLOOR[this.stage - 1]));
       this.hue(QUILT);
       this.act(Chapter3Parts.CLOTH);
       Chapter3Colour.cellar(this.in(), -1, false, this.home, 0.0);
@@ -455,7 +461,7 @@ public final class Chapter3Motley extends Chapter3Moth {
       this.face(one.position(), 8.0F);
       if (since == 8 || since == 20 || since == 32) {
          Vec3 to = one.position().add(one.getDeltaMovement().multiply(6.0, 0.0, 6.0));
-         this.clouds.add(new Cloud(new Vec3(to.x, this.floor(), to.z), this.tickCount + 30));
+         this.clouds.add(new Cloud(new Vec3(to.x, this.floor(), to.z), this.tickCount + 38));
          this.sound(SoundEvents.SAND_FALL, 1.6F, 0.6F);
       }
       if (since > 48) {
@@ -494,7 +500,7 @@ public final class Chapter3Motley extends Chapter3Moth {
          int left = cloud.bursts - this.tickCount;
          if (left > 0) {
             if (left % 3 == 0) {
-               double wide = 3.4 * (1.0 - left / 34.0);
+               double wide = 3.4 * (1.0 - left / 42.0);
                for (int i = 0; i < 20; i++) {
                   double a = i * 0.314;
                   this.in().sendParticles(Chapter3Colour.dust(0xEDB41F, 1.0F), cloud.at.x + Math.cos(a) * 3.4, cloud.at.y + 0.15, cloud.at.z + Math.sin(a) * 3.4, 1, 0.0, 0.0, 0.0, 0.0);
@@ -613,7 +619,9 @@ public final class Chapter3Motley extends Chapter3Moth {
 
    /** The last word on what a blow takes: no single one ends the fight, none is wasted, and no vat is skipped. */
    float takes(float damage, boolean byHunter) {
-      float whole = this.getMaxHealth(), most = Math.clamp(damage, byHunter ? whole * 0.008F : 0.0F, whole * 0.07F);
+      // it is won while it lies or drinks or shows its colour at the end, not by striking at it in the air
+      boolean open = this.act() == Chapter3Parts.FALLEN || this.act() == Chapter3Parts.DRINK;
+      float whole = this.getMaxHealth(), most = Math.clamp(damage, byHunter ? whole * 0.008F : 0.0F, whole * (open ? 0.04F : this.stage == 3 && this.hue() != CLEAR ? 0.03F : 0.024F));
       float floor = this.stage < 3 ? (FLOOR[this.stage] - 0.04F) * whole : 1.0F;
       if (this.stage < 3 && !this.drunk) {
          // not before it has drunk: the vat comes first

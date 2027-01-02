@@ -319,7 +319,7 @@ public final class Chapter4Slagback extends Chapter4Slag {
 
    @Override
    protected float most(DamageSource source) {
-      return source.getEntity() instanceof Tess ? 0.003F : this.open(source) ? 0.03F : 0.005F;
+      return source.getEntity() instanceof Tess ? 0.003F : this.open(source) ? 0.016F : 0.005F;
    }
 
    @Override

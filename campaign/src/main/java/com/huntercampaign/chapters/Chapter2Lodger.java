@@ -53,8 +53,8 @@ public final class Chapter2Lodger extends Monster {
    public static final int PLATE = 0, WAVE = 1, SWEEP = 2, COME = 3, RAISE = 4, STRIKE = 5, OPEN = 6, THROW = 7, BOW = 8, HIDE = 9, BREAK = 10, WALK = 11, FLY = 12;
    static final int STALK = 1, WAITING = 2, FIGHT = 3, BEATEN = 4;
    /** Ticks from the lifted arm to the blow: unseen in parts one and two, and before one's eyes in the last. */
-   static final int SIGN = 15, DARK_SIGN = 23, CAUGHT = 52, STARED = 90;
-   static final float BLOW_SHARE = 0.34F, PINCH_SHARE = 0.08F, GUEST_SHARE = 0.2F, PLATE_SHARE = 0.15F;
+   static final int SIGN = 22, DARK_SIGN = 23, CAUGHT = 52, STARED = 90;
+   static final float BLOW_SHARE = 0.3F, PINCH_SHARE = 0.08F, GUEST_SHARE = 0.2F, PLATE_SHARE = 0.15F;
    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(Chapter2Lodger.class, EntityDataSerializers.INT);
    private static float share;
    private final ServerBossEvent bar = new ServerBossEvent(this.getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
@@ -158,19 +158,19 @@ public final class Chapter2Lodger extends Monster {
          return;
       }
       this.mode = FIGHT;
-      this.part = 1;
+      this.part = Math.max(1, this.part);
       this.stared = this.thrown = this.blinks = 0;
       this.falls = Story.of(one).number("foes.falls");
       this.bar.addPlayer(one);
       this.act(BOW);
    }
 
-   /** After a fall: whole again, at its place, and the fight goes on once the hunter is back on the green. */
+   /** After a fall: at its place, as whole as it was when the part began, and the fight goes on once the hunter is back on the green. */
    private void again() {
       this.leaveGuests();
       this.bar.removeAllPlayers();
       this.mode = WAITING;
-      this.setHealth(this.getMaxHealth());
+      this.setHealth(this.getMaxHealth() * (this.part <= 1 ? 1.0F : this.part == 2 ? 0.66F : 0.33F)); // the part that was reached stays reached
       this.put(this.home);
       this.act(PLATE);
    }
@@ -727,7 +727,7 @@ public final class Chapter2Lodger extends Monster {
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onDamage(LivingDamageEvent.Pre event) {
       if (share > 0.0F && event.getEntity() instanceof ServerPlayer one) {
-         event.setNewDamage(one.getMaxHealth() * share * (1.0F - Math.min(20, one.getArmorValue()) * 0.0175F));
+         event.setNewDamage(com.huntercampaign.Ease.blow(one, share));
       }
       if (event.getEntity() instanceof Chapter2Lodger it && it.mode == FIGHT && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          float most = Math.min(event.getNewDamage(), it.getMaxHealth() * (it.act() == OPEN ? 0.12F : 0.03F));

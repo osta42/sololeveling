@@ -442,7 +442,7 @@ public final class Chapter3Test {
          hunter.invulnerableTime = 0;
          hunter.hurt(level.damageSources().mobAttack(motley), 1.0E7F);
          check("who falls to Motley wakes at the blue door", hunter.isAlive() && hunter.position().distanceTo(Spots.get(level, "madder.cellar.in").at()) < 2.0);
-         check("and Motley hangs on its wall again, whole", motley.mode() == Chapter3Motley.WAITING && motley.getHealth() == motley.getMaxHealth());
+         check("and Motley hangs on its wall again, as far as it was (" + motley.getHealth() / motley.getMaxHealth() + ")", motley.mode() == Chapter3Motley.WAITING && motley.stage() == 1 && motley.getHealth() >= motley.getMaxHealth() * 0.75F);
          return;
       }
       boolean dyeWanted = motley.stage() == 3 && motley.hue() == Chapter3Motley.CLEAR;

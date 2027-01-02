@@ -229,7 +229,7 @@ Each with its own picture, and short.
 Names are the builder's own. The other twenty are seen as tents, smoke and voices; the game would stutter with forty.
 
 ## The fight in numbers
-- Shares of your health, not fixed damage: kick 28%, beak 42%, run 45%, step 50%; armour takes off up to a third; parry and dodge take off all.
+- Shares of your health, not fixed damage: kick 22%, beak 30%, run 36%, step 36%, less after many falls ([FIGHTS.md](FIGHTS.md)); armour takes off up to a third; parry and dodge take off all.
 - No single blow takes more than 0.8% of its health, 1.8% while it is open, and all blows of one opening together 11%. It is open for 2.6 to 3.4 seconds. So strength alone does not shorten it below about a dozen openings.
 - Nobody dies here.
 

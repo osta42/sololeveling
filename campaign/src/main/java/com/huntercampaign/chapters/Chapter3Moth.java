@@ -42,6 +42,8 @@ public class Chapter3Moth extends Monster {
    public static final int PLAIN = 0, FED = 1, ASHEN = 5, STRIPES = 1, RINGS = 2, WAVES = 3, SHEET = 4;
    /** How long one drinks, and how many things of the lofts have happened, for the test. */
    static final int SIPS = 46;
+   /** So long a moth goes round a lamp before it puts it out: the time to strike it down. */
+   static final int DANCES = 60;
    static int sips, chokes, ashes, bolts;
    /** What a moth's blow takes of a hunter's whole health, before armour. */
    static final float SMALL = 0.08F, BIG = 0.15F, WAVE = 0.1F;
@@ -58,7 +60,7 @@ public class Chapter3Moth extends Monster {
    private Runnable drunk;
    private final List<Chapter3Cloth> meals = new ArrayList<>();
    private double storey;
-   private int waited, pass;
+   private int waited, pass, dance;
    private Vec3 ring;
    private int bursts;
    private final List<Ripple> ripples = new ArrayList<>();
@@ -272,10 +274,18 @@ public class Chapter3Moth extends Monster {
          case LAMP -> {
             ServerPlayer one = this.near(3.2);
             this.face(this.goal, 14.0F);
-            this.steer(this.goal.add(0.0, Math.sin(this.tickCount * 0.2) * 0.4, 0.0), this.big() ? 0.17 : 0.2, 0.15);
-            if (this.position().distanceToSqr(this.goal) < 2.3) {
-               this.there.accept(this);
-               this.away();
+            double a = this.tickCount * 0.22 + this.getId(), wide = this.dance > 0 ? 0.9 : 0.0;
+            this.steer(this.goal.add(Math.cos(a) * wide, Math.sin(this.tickCount * 0.2) * 0.4, Math.sin(a) * wide), this.big() ? 0.17 : 0.2, 0.15);
+            if (this.dance > 0 || this.position().distanceToSqr(this.goal) < 2.3) {
+               // round the lamp first, as moths do, low enough for a blade
+
+               if (++this.dance == 1) {
+                  this.sound(SoundEvents.PHANTOM_FLAP, 1.2F, 1.7F);
+               }
+               if (this.dance > DANCES) {
+                  this.there.accept(this);
+                  this.away();
+               }
             } else if (one != null && since > 30 && this.big()) {
                this.mode = HUNT;
             }

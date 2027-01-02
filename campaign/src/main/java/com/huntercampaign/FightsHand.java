@@ -95,7 +95,7 @@ public final class FightsHand extends FakePlayer {
    private int now, eating, nextBlow, strafe = 1, fled;
    private float had;
    // what is counted
-   public int falls, bread = 8, eaten, struck, landed;
+   public int falls, spared, bread = 8, eaten, struck, landed;
    public double lost;
    public final Map<String, Double> by = new TreeMap<>();
    public final List<String> felled = new ArrayList<>();
@@ -163,6 +163,10 @@ public final class FightsHand extends FakePlayer {
    public void die(DamageSource source) {
       // what the story does with it: wakes them somewhere, or spares them, and then they are whole enough
       net.neoforged.neoforge.common.CommonHooks.onLivingDeath(this, source);
+      if (this.getHealth() > 0.0F && this.getHealth() < this.getMaxHealth() * 0.9F) {
+         this.spared++; // let off, and the fight goes on: no lost try
+         return;
+      }
       this.felled.add(this.last);
       this.falls++;
       this.justFell = true;

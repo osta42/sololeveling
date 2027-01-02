@@ -58,11 +58,13 @@ public final class Chapter5Bird extends Monster {
    public static final float SCALE = 1.25F;
    /** From its legs to where the beak meets the ground, in blocks. */
    public static final double REACH = 3.9;
-   static final float KICK_SHARE = 0.28F, BEAK_SHARE = 0.42F, RUN_SHARE = 0.45F, STAMP_SHARE = 0.5F;
+   static final float KICK_SHARE = 0.22F, BEAK_SHARE = 0.30F, RUN_SHARE = 0.36F, STAMP_SHARE = 0.36F;
    /** The most one blow takes of it: as it stands, and while it is open; and all blows of one opening together. */
-   static final float MOST = 0.008F, OPEN_MOST = 0.018F, OPENING = 0.11F;
+   static final float MOST = 0.008F, OPEN_MOST = 0.034F, OPENING = 0.18F;
    static final int WAITING = 0, FIGHT = 1, OVER = 2;
    static final int SPEAKS = 46, CALLS = 46, FOLLOWS = 46;
+   /** From when it has chosen its spot (7, and 5) there is time for a step: the foot, and the beak drawn back. */
+   static final int KICK_AT = 18, DRAWS = 17;
    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(Chapter5Bird.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Boolean> BELLED = SynchedEntityData.defineId(Chapter5Bird.class, EntityDataSerializers.BOOLEAN);
    /** Counts the strokes of iron that show it; and whether its throat is lit. */
@@ -461,7 +463,7 @@ public final class Chapter5Bird extends Monster {
             this.turnTo(this.aim, 30.0F);
             Vec3 from = this.position().subtract(this.aim).multiply(1.0, 0.0, 1.0);
             this.go(this.aim.add((from.lengthSqr() < 0.1 ? new Vec3(0, 0, 1) : from.normalize()).scale(REACH)), 0.9);
-            if (t >= 11) {
+            if (t >= DRAWS) {
                this.act(STAB);
             }
          }
@@ -582,7 +584,7 @@ public final class Chapter5Bird extends Monster {
          this.aim = him;
       }
       this.turnTo(this.aim, 30.0F);
-      if (t < 12) {
+      if (t < KICK_AT - 2) {
          Vec3 from = this.position().subtract(this.aim).multiply(1.0, 0.0, 1.0);
          this.go(this.aim.add((from.lengthSqr() < 0.1 ? new Vec3(1, 0, 0) : from.normalize()).scale(2.9)), 0.95);
          this.setPos(this.getX(), this.getY() + Mth.clamp(this.deck() - 1.2 - this.getY(), -0.3, 0.3), this.getZ());
@@ -590,7 +592,7 @@ public final class Chapter5Bird extends Monster {
       if (t == 4) {
          this.sound(SoundEvents.PHANTOM_SWOOP, 1.5F, 0.5F);
       }
-      if (t == 14) {
+      if (t == KICK_AT) {
          Vec3 at = this.position().add(this.ahead().scale(2.9));
          this.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 0.5F);
          Fx.slash((ServerLevel)this.level(), at.x, this.deck() + 1.0, at.z, 8, 0.8, 0xC9D2C4);
@@ -599,7 +601,7 @@ public final class Chapter5Bird extends Monster {
          }
          this.missed = !this.hit;
       }
-      if (t > 20 && this.act() == KICK) {
+      if (t > KICK_AT + 6 && this.act() == KICK) {
          if (this.missed) {
             this.act(STAND); // a foot too far forward
             this.actStart -= 26;
@@ -774,10 +776,10 @@ public final class Chapter5Bird extends Monster {
 
    private static void onDamage(LivingDamageEvent.Pre event) {
       if (share > 0.0F && event.getEntity() instanceof ServerPlayer one) {
-         event.setNewDamage(one.getMaxHealth() * share * (1.0F - Math.min(20, one.getArmorValue()) * 0.0175F));
+         event.setNewDamage(com.huntercampaign.Ease.blow(one, share));
       }
       if (event.getEntity() instanceof Chapter5Bird he && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-         float all = he.getMaxHealth(), most = Math.min(event.getNewDamage(), all * (he.open() ? OPEN_MOST : MOST));
+         float all = he.getMaxHealth(), most = Math.min(event.getNewDamage(), all * (he.open() ? Math.clamp(OPENING - he.taken, 0.002F, OPEN_MOST) : MOST)); // one opening is worth so much, however fast one strikes
          // a part is not jumped over
          float floor = he.part == 1 ? all * 0.655F : he.part == 2 ? all * 0.325F : 1.0F;
          most = Math.max(0.0F, Math.min(most, he.getHealth() - floor));

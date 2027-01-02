@@ -191,7 +191,7 @@ Level 18, you are about 15. Nothing it does is new: everything was learned in sc
 | **Everybody sit down** | to 33% | The straw people get up, plates before their faces, and it goes among them. **Only one wears a blue scarf.** Wat shouts it from the loft as well. A wrong one bursts into straw and laughs; they move unseen too, and they pinch |
 | **Lights out** | the rest | Evening comes at once. It makes *you* blink: the picture goes black for a moment, and it is nearer. Three times; at the third it stands before you with its arm up, and there is half a second to step aside, strike or parry. Then it is open |
 
-**If you fall:** you wake in the barn on hay, Tess beside you, and it has tucked you in. *"It put a blanket on you. I don't know how I feel about that."* A new line for each of the first four falls, then what it was that got you.
+**If you fall:** you wake in the barn on hay, Tess beside you, and it has tucked you in. *"It put a blanket on you. I don't know how I feel about that."* A new line for each of the first four falls, then what it was that got you. The part of the fight you had come to stays reached. Its blow from behind shows itself for 1.1 s, which is long enough to hear it and turn ([FIGHTS.md](FIGHTS.md)).
 
 **The end.** It does not die. The plate breaks. It walks to the table, slowly, whether you look or not; it straightens one fork; it sits down in the last free chair; and then it is only straw, and some clothes.
 

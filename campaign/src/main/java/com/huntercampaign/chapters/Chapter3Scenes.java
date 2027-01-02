@@ -315,7 +315,7 @@ final class Chapter3Scenes {
    }
 
    private static void wave(Play p, int n) {
-      int out = (int)p.notes.getOrDefault("out", 0), many = WAVES[n - 1] + out;
+      int out = (int)p.notes.getOrDefault("out", 0), many = WAVES[n - 1] + Math.min(2, out); // a lamp lost is felt in the next wave, but one bad wave does not lose the night
       p.notes.put("out", 0);
       lit(p, true);
       List<Chapter3Moth> all = living(p);
@@ -323,6 +323,8 @@ final class Chapter3Scenes {
       for (int i = 0; i < many; i++) {
          boolean big = n == 3 && i == 0;
          Vec3 from = p.spot("madder.sky." + (1 + (i * 2 + n) % 6)).at().add(i * 0.9 - 2.0, i % 3, 0.0);
+         // one after the other: about as long as one of them takes to strike down
+         from = from.add(from.subtract(door).multiply(1.0, 0.0, 1.0).normalize().scale(i * 7.0));
          all.add(Chapter3Moth.make(p.level(), big, from, Chapter3Moth.LAMP).to(door, moth -> {
             int gone = Math.min(8, (int)p.notes.merge("out", 1, (a, b) -> (int)a + (int)b));
             lamp(p, gone, false);

@@ -112,7 +112,7 @@ public final class Chapter3 {
 
    private static void onDamage(LivingDamageEvent.Pre event) {
       if (Chapter3Moth.share > 0.0F && event.getEntity() instanceof ServerPlayer one) {
-         event.setNewDamage(one.getMaxHealth() * Chapter3Moth.share * (1.0F - Math.min(20, one.getArmorValue()) * 0.0175F));
+         event.setNewDamage(com.huntercampaign.Ease.blow(one, Chapter3Moth.share));
          return;
       }
       if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {

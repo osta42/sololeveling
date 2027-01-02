@@ -503,7 +503,7 @@ public final class Foes {
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onDamage(LivingDamageEvent.Pre event) {
       if (Foe.share > 0.0F && event.getEntity() instanceof ServerPlayer one) {
-         event.setNewDamage(one.getMaxHealth() * Foe.share * (1.0F - Math.min(20, one.getArmorValue()) * 0.0175F));
+         event.setNewDamage(com.huntercampaign.Ease.blow(one, Foe.share));
       }
       if (event.getEntity() instanceof Foe foe && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          float most = Math.min(event.getNewDamage(), foe.getMaxHealth() * foe.most());

@@ -282,7 +282,7 @@ public final class RuddockTest {
             return age > 400;
          }
          check("nobody dies there: awake at the start, whole (" + hunter.position() + ")", hunter.isAlive() && hunter.getHealth() == hunter.getMaxHealth() && hunter.position().distanceTo(new Vec3(-20.5, Y, 0.5)) < 0.1);
-         check("he is whole again too and waits", he.getHealth() == he.getMaxHealth() && he.mode() == Ruddock.WAITING);
+         check("he waits again, in the part that was reached", he.getHealth() == he.getMaxHealth() * 0.66F && he.part() == 2 && he.mode() == Ruddock.WAITING);
          return true;
       });
       pause(60);

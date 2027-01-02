@@ -358,11 +358,11 @@ public final class FightsTest {
          }
       });
       BOUTS.add(new Told(3, "lofts", 40, false, "trade") {
-         private boolean in;
+         private boolean third;
 
          @Override
          void begin() {
-            this.in = false;
+            this.third = false;
             super.begin();
             Story.of(hunter).set("c3.asked", "yes");
             Story.of(hunter).set("c3.trade", "later");
@@ -374,7 +374,6 @@ public final class FightsTest {
             if (all.isEmpty()) {
                return null;
             }
-            this.in = true;
             Sight s = FightsReads.moths(all, hunter, 9.0);
             // up and down the storeys one climbs: that is not fought, only gone
             if (s.signs.isEmpty() && (s.foe == null || Math.abs(s.foe.getY() - hunter.getY()) > 3.2)) {
@@ -394,7 +393,8 @@ public final class FightsTest {
 
          @Override
          boolean won() {
-            return super.won() || this.in && !beat().startsWith("loft") && !beat().startsWith("say") && !beat().isEmpty() && beat().equals("the trial");
+            this.third |= beat().equals("loft 3");
+            return super.won() || this.third && !beat().startsWith("loft");
          }
       });
       BOUTS.add(new Told(3, "motley", 42, true, "motley") {

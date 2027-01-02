@@ -59,9 +59,12 @@ public final class Ruddock extends Monster {
    static final int TOLL = 1, WAITING = 2, FIGHT = 3, BEATEN = 4;
    /** Ticks from the first sign of the dash to the dash, in the first two parts of the fight and in the last. */
    static final int SIGN = 17, WILD_SIGN = 12;
-   static final int CUT_AT = 10, SLATE_TICKS = 38, BREATH = 24;
+   public static final int CUT_AT = 14;
+   static final int SLATE_TICKS = 38, BREATH = 24;
    /** What his blows take of a hunter's whole health, before armour. */
-   static final float DASH_SHARE = 0.32F, CUT_SHARE = 0.17F, SLATE_SHARE = 0.4F;
+   static final float DASH_SHARE = 0.32F, CUT_SHARE = 0.15F, SLATE_SHARE = 0.36F;
+   /** What a blow on him counts while he stands open, and while he does not: he is beaten by reading him. */
+   static final float OPEN_COUNTS = 1.4F, CLOSED_COUNTS = 0.4F;
    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(Ruddock.class, EntityDataSerializers.INT);
    private static final Map<UUID, Ruddock> FIGHTS = new HashMap<>();
    private static final Map<UUID, Long> LYING = new HashMap<>();
@@ -309,7 +312,7 @@ public final class Ruddock extends Monster {
 
    private void begin(ServerPlayer one) {
       this.mode = FIGHT;
-      this.part = 1;
+      this.part = Math.max(1, this.part);
       this.dashes = 0;
       this.sinceRope = 0;
       this.opened = false;
@@ -327,7 +330,7 @@ public final class Ruddock extends Monster {
       }
    }
 
-   /** Back to where he stood, whole again, until the hunter comes. */
+   /** Back to where he stood until the hunter comes; the part that was reached stays reached. */
    private void again() {
       if (this.hunter != null) {
          FIGHTS.remove(this.hunter);
@@ -340,7 +343,7 @@ public final class Ruddock extends Monster {
       if (this.home != null) {
          this.teleportTo(this.home.x, this.home.y, this.home.z);
       }
-      this.setHealth(this.getMaxHealth());
+      this.setHealth(this.getMaxHealth() * (this.part <= 1 ? 1.0F : this.part == 2 ? 0.66F : 0.33F));
       this.act(STAND);
    }
 
@@ -603,7 +606,7 @@ public final class Ruddock extends Monster {
       if (this.act() == REST && this.actStart > this.tickCount) {
          this.act(STAND);
       }
-      return super.hurt(source, this.act() == OPEN || this.act() == REEL ? amount * 1.4F : amount);
+      return super.hurt(source, amount * (this.act() == OPEN || this.act() == REEL ? OPEN_COUNTS : CLOSED_COUNTS));
    }
 
    @Override
@@ -636,7 +639,7 @@ public final class Ruddock extends Monster {
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onDamage(LivingDamageEvent.Pre event) {
       if (share > 0.0F && event.getEntity() instanceof ServerPlayer one) {
-         event.setNewDamage(one.getMaxHealth() * share * (1.0F - Math.min(20, one.getArmorValue()) * 0.0175F));
+         event.setNewDamage(Ease.blow(one, share));
       }
       if (event.getEntity() instanceof Ruddock he && he.mode == FIGHT && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          float most = Math.min(event.getNewDamage(), he.getMaxHealth() * 0.15F);

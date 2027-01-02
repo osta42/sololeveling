@@ -46,7 +46,7 @@ public final class Chapter5Pose {
          }
          case Chapter5Acts.KICK -> {
             // the right leg is drawn up high, then it snaps forward
-            float up = ease(t / 10.0), out = ease((t - 12.0) / 3.0), rest = ease((t - 22.0) / 14.0);
+            float up = ease(t / 10.0), out = ease((t - 16.0) / 3.0), rest = ease((t - 26.0) / 14.0);
             rt = mix(mix(mix(rt, -1.5, up), -1.35, out), rt, rest);
             rs = mix(mix(mix(rs, 2.2, up), 0.25, out), rs, rest);
             rf = mix(mix(mix(rf, -1.1, up), -0.15, out), rf, rest);

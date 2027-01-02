@@ -81,7 +81,7 @@ final class RuddockModel extends HumanoidModel<Ruddock> {
          }
          case Ruddock.CUT, Ruddock.BACKCUT -> {
             boolean first = he.act() == Ruddock.CUT;
-            float up = ease(t / 7.0F), down = ease((t - 8.0F) / 3.0F), side = first ? 1.0F : -1.0F;
+            float up = ease(t / 7.0F), down = ease((t - Ruddock.CUT_AT + 2.0F) / 3.0F), side = first ? 1.0F : -1.0F;
             this.rightArm.xRot = Mth.lerp(down, Mth.lerp(up, this.rightArm.xRot, first ? -2.3F : -1.2F), first ? -0.7F : -1.7F);
             this.rightArm.yRot = Mth.lerp(down, 0.55F * up * side, -0.75F * side);
             this.body.yRot = Mth.lerp(down, 0.35F * up * side, -0.4F * side);

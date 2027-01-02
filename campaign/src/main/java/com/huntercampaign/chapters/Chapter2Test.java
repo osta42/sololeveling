@@ -503,7 +503,8 @@ public final class Chapter2Test {
          if (it != null && it.mode() == Chapter2Lodger.WAITING && hunter.position().distanceTo(at("c2.green")) > 8.0) {
             if (!Story.of(hunter).get("c2.falls").isEmpty()) {
                once("one wakes in the barn after a fall", hunter.position().distanceTo(at("c2.wake")) < 3.0);
-               once("and it is whole again", it.getHealth() >= it.getMaxHealth() - 0.1F);
+               float left = it.getHealth() / it.getMaxHealth();
+               once("and it is as whole as when its part began (" + left + ")", List.of(1.0F, 0.66F, 0.33F).stream().anyMatch(one -> Math.abs(one - left) < 0.005F));
             }
             hunter.setPos(at("c2.green"));
          }

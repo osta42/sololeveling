@@ -57,8 +57,10 @@ public final class Chapter4Greer extends Chapter4Body {
    /** What she is doing with the blade. */
    private enum Move { STALK, WIND, LUNGE, CUT, BACKCUT, LATE, THIRD, DOOR, OPEN, REEL, TIRED, ANSWER, SPARES, REST }
 
-   static final int SIGN = 17, FAST_SIGN = 12, CUT_AT = 9, DOOR_FOR = 22, OPEN_FOR = 24, TIRED_FOR = 56, GLOWS = 30, BURNS = 44;
-   static final float LUNGE_BLOW = 0.27F, CUT_BLOW = 0.13F, LATE_BLOW = 0.20F, FLOOR_BLOW = 0.18F, ANSWER_BLOW = 0.16F, TAP = 0.0001F;
+   static final int SIGN = 17, FAST_SIGN = 14, CUT_AT = 11, DOOR_FOR = 22, OPEN_FOR = 24, TIRED_FOR = 56, GLOWS = 30, BURNS = 44;
+   static final float LUNGE_BLOW = 0.22F, CUT_BLOW = 0.11F, LATE_BLOW = 0.17F, FLOOR_BLOW = 0.18F, ANSWER_BLOW = 0.16F, TAP = 0.0001F;
+   /** The most one blow takes of her while her guard is up. She is beaten in her openings; what comes between only wears her. */
+   static final float SHUT_MOST = 0.006F;
    static final int LEVEL = 70;
    private static final EntityDataAccessor<Boolean> SPENT = SynchedEntityData.defineId(Chapter4Greer.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Boolean> HATLESS = SynchedEntityData.defineId(Chapter4Greer.class, EntityDataSerializers.BOOLEAN);
@@ -521,7 +523,7 @@ public final class Chapter4Greer extends Chapter4Body {
       }
       if (duel) {
          this.bar.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
-         this.budget = Math.min(0.125F, this.budget + 0.125F / 20.0F);
+         this.budget = Math.min(0.1F, this.budget + 0.1F / 20.0F);
          this.floorTick(one);
          if (this.distanceTo(one) > 60.0) {
             this.waits(one);
@@ -915,7 +917,7 @@ public final class Chapter4Greer extends Chapter4Body {
       if (!(event.getEntity() instanceof Chapter4Greer greer) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          return;
       }
-      float whole = greer.getMaxHealth(), most = Math.min(greer.opened() ? greer.part == 3 ? 0.05F : 0.085F : greer.part == 3 ? 0.04F : 0.0625F, greer.budget), least = greer.opened() ? 0.014F : 0.007F;
+      float whole = greer.getMaxHealth(), most = Math.min(greer.opened() ? greer.part == 3 ? 0.03F : 0.04F : SHUT_MOST, greer.budget), least = greer.opened() ? 0.014F : 0.004F;
       if (greer.opened()) { // one opening is worth so much, however fast one strikes: three good parries do not end her
          most = Math.min(most, Math.max(0.004F, greer.opening));
       }

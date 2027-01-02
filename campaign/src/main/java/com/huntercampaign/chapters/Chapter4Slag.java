@@ -290,7 +290,7 @@ public abstract class Chapter4Slag extends Monster {
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onDamage(LivingDamageEvent.Pre event) {
       if (share > 0.0F && event.getEntity() instanceof ServerPlayer one) {
-         event.setNewDamage(one.getMaxHealth() * share * (1.0F - Math.min(20, one.getArmorValue()) * 0.0175F));
+         event.setNewDamage(com.huntercampaign.Ease.blow(one, share));
       }
       if (event.getEntity() instanceof Chapter4Slag slag && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
          float whole = slag.getMaxHealth(), much = Math.min(event.getNewDamage(), whole * slag.most);
