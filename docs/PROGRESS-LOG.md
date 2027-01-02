@@ -2,6 +2,9 @@
 
 Newest entry first. One entry per clean-up or milestone: what was true on GitHub at that moment. The running state is in HANDOFF.md; this file is the history.
 
+## 2027-01-02: 41 outside mods updated in Hunter-Pack-1.21.1 (installed 01:44)
+Asked for by the owner. Learned: a pack update that looks harmless can stop the start with an error that blames another mod (Quark, "Where is minecraft???!"); the first real line was Connector's "Skipping early mod setup due to previous error", and halving the updates found Structory Towers in six starts. Compare any long freeze with the old versions before blaming the new ones.
+
 ## 2026-12-30: rank trials without the boss raid (2.93.3, branch `claude/trial-only`, installed 15:05)
 Asked for by the owner after a B trial that needed a boss raid sent them round the map. `Trials.needsBossRaid`, the record `raid.boss.best`, the locked chip and its messages are gone. Boss raids keep their drops. Self-tests: server 2366/0, client 486/0. Learned: with all 48 gates laid, the test server can run out of heap while saving its world after the checks, and Gradle then says FAILED; read the PASSED line.
 
