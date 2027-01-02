@@ -50,7 +50,7 @@ The chapters only keep words (`town.chimneys`, `c2.wat`, ...). `chapters/TownLat
 | Since | Word | What one sees | Chimneys |
 |---|---|---|---|
 | End of chapter 1 | | The long table is put away, the forge burns | 13 |
-| Chapter 2 | `c2.wat=town` | The school: the shut house nearest to the square with room for a class. Board, benches, slates, books. Wat lives there, the schoolmistress teaches | +1 |
+| Chapter 2 | `c2.wat=town` | The school: the shut house nearest to the square with room for a class. Board, benches, slates, books, and beside the door a pale sign with dark letters that can be read from the street. Wat lives there, the schoolmistress teaches | +1 |
 | | `c2.bar=town` | The door man has a house and holds the inn's door | +1 |
 | | | Ivo's post cap on a nail by the post house door, once the hunter comes by with it in the bag (not if it is worn or enchanted) | |
 | Chapter 3 | `hesper.with=yes` | The empty grey stall becomes the doctor's: yellow and white over it, bottles, a stool. Two posts between inn and well for Madder's six cloths | |

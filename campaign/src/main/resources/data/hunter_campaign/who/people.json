@@ -1,0 +1,40 @@
+{
+  "people": [
+    {"name": "Tess Marlow", "pages": [
+      {"after": "cart", "text": "Fetched me with a cart of flour. She lives in Threescore and comes with me."},
+      {"after": "post", "text": "My friend from Threescore. Ivo is her brother, and she wants him back. She can't hear the bell."},
+      {"after": "c5_ivo", "text": "My friend from Threescore. She has found her brother Ivo, and still she comes with me."}]},
+    {"name": "Ivo Marlow", "pages": [
+      {"after": "roof", "text": "A name on a bag of letters in my house: I. Marlow."},
+      {"after": "post", "text": "Tess's brother. He carried the post. Two years ago he heard the bell, grew strong, and walked off after it. We are looking for him."},
+      {"after": "c5_ivo", "text": "Tess's brother. We found him at the camp before the wall of fog."}]},
+    {"name": "Osbert Tull", "pages": [
+      {"after": "post", "text": "The old bell-ringer of Threescore. He is deaf, and he can feel the far bell in the wood of his post."}]},
+    {"name": "Ruddock", "pages": [
+      {"after": "toll", "text": "Takes a toll from Threescore every week. He put me down with one blow. He has a window in the air, as I have."},
+      {"after": "ruddock", "text": "Took the toll from Threescore and kept people in the Pit. I beat him there. He hears the bell too, and never dared to follow it."}]},
+    {"name": "Marrit Cobb", "pages": [
+      {"after": "pit", "text": "The smith of Threescore. She sat in a cage in the Toll Pit and had nearly sawn her way out."}]},
+    {"name": "Posy", "pages": [
+      {"after": "home", "text": "Eight years old, from Threescore. She draws maps of places she has never seen."}]},
+    {"name": "Greer Averill", "pages": [
+      {"after": "c2_cross", "text": "A woman in grey. She struck the thing in Emptyfold once, and it flew twenty steps."},
+      {"after": "c2_greer", "text": "The woman in grey. She gathers people who hear the bell, and feeds them."},
+      {"after": "c4_truth", "text": "She leads the Casting Yard. She taught me to fight better, and then we stood against each other."}]},
+    {"name": "Wat", "pages": [
+      {"after": "c2_wat", "text": "Ten years old. All the others in Emptyfold walked off after the bell, and he was left alone there."}]},
+    {"name": "Hesper", "pages": [
+      {"after": "round", "text": "The doctor in Madder. She writes down everybody who falls ill, and everybody who leaves."},
+      {"after": "red", "text": "The doctor from Madder. She has come to Threescore with us."}]},
+    {"name": "Pia", "pages": [
+      {"after": "washing", "text": "Seven years old, from Madder. She had never seen the colour red."},
+      {"after": "phial", "text": "Seven years old, from Madder. Now she has seen red."}]},
+    {"name": "Orla", "pages": [
+      {"after": "round", "text": "She looks after the dye house in Madder, and keeps the key to its cellar."}]},
+    {"name": "The king", "pages": [
+      {"after": "c6_foot", "text": "A whole town came to bury him, and he had not died. He must be somewhere in the castle."},
+      {"after": "c8_20", "text": "For two hundred years nobody had let him die. He rang the bell so that somebody would come."}]},
+    {"name": "The surgeon", "pages": [
+      {"after": "c8_10", "text": "Long ago he promised to keep somebody alive, and he could not stop."}]}
+  ]
+}

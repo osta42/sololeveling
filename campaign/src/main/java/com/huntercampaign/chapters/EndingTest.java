@@ -192,6 +192,9 @@ public final class EndingTest {
          check("the talks are whole", faults.isEmpty());
          check("every spot of the ending is set", EndingSpots.names().stream().allMatch(one -> Spots.get(level, one) != null));
          check("every step has its scene", scenes().keySet().containsAll(ROAD));
+         Map<String, List<String>> lift = lines(EndingLift.TALK);
+         List<String> silent = EndingLift.all().stream().filter(one -> lift.getOrDefault(one, List.of()).isEmpty()).toList(), idle = lift.keySet().stream().filter(one -> !EndingLift.all().contains(one)).toList();
+         check("whoever waits by the lift has a word after every floor (none for " + silent + ", never said " + idle + ")", silent.isEmpty() && idle.isEmpty());
          Campaign.LOG.info("[field ending] stand-ins for {}; words {}", EndingFolk.missing(), EndingWords.expected());
       }
       if (at >= RUNS.size()) {
@@ -225,6 +228,19 @@ public final class EndingTest {
    @SuppressWarnings("unchecked")
    private static Map<String, Scene> scenes() {
       return (Map<String, Scene>)EndingBridge.field(Scene.class.getName(), "ALL", null);
+   }
+
+   @SuppressWarnings("unchecked")
+   private static Map<String, List<String>> lines(String talk) {
+      Map<String, List<String>> all = new HashMap<>();
+      if (EndingBridge.field("com.huntercampaign.scenes.Lines", "all", null) instanceof Map<?, ?> read) {
+         ((Map<String, List<String>>)read).forEach((name, lines) -> {
+            if (name.startsWith(talk + "/")) {
+               all.put(name.substring(talk.length() + 1), lines);
+            }
+         });
+      }
+      return all;
    }
 
    private static String beat() {
@@ -330,7 +346,17 @@ public final class EndingTest {
          // not home before the cart has gone there
          hunter.setPos(Spots.get(level, spot).at().add(0.6, 0.0, 0.6));
       }
-      if (inStep % 60 == 59 && EndingWatch.pretend != null) { // null: what is won there is really won (SequenceTest)
+      if (inStep == 65 && EndingWatch.pretend != null && step.startsWith("c8_") && !GOES.containsKey(step)) { // and what lies between, in two of the three runs
+   int next = step.equals("c8_down") ? 1 : Integer.parseInt(step.substring(3));
+   if (!run.name.equals("walk")) {
+      for (int one = 1; one < next; one++) {
+         EndingWatch.pretend.add("floor." + one);
+      }
+   }
+   int here = level.getEntitiesOfClass(com.huntercampaign.scenes.Thing.class, hunter.getBoundingBox().inflate(90.0), one -> EndingLift.used(hunter, one)).size();
+   check("what they pass the time with lies by the lift before floor " + next + " (" + here + ")", here == 1);
+}
+      if (inStep % 60 == 59 && inStep > 100 && EndingWatch.pretend != null) { // null: what is won there is really won (SequenceTest)
          List<String> wins = WINS.getOrDefault(step, step.startsWith("c8_") && !GOES.containsKey(step) ? List.of(step.equals("c8_down") ? "floor.1" : "floor." + step.substring(3)) : List.of());
          wins.stream().filter(one -> !EndingWatch.pretend.contains(one)).findFirst().ifPresent(one -> {
             if (one.startsWith("floor.")) {
@@ -396,7 +422,8 @@ public final class EndingTest {
          case "c7_throne" -> check("Greer's story is over (" + story.get("c7.greer") + ")", met("greer") && !story.get("c7.greer").isEmpty() && story.get("c7.drew").isEmpty() == run.trust && hunter.getHealth() > 0.0F);
          case "c7_who" -> check("who waits is kept (" + story.get("c7.with") + ")", story.get("c7.with").equals(run.with));
          case "c8_5" -> check("whoever was chosen waits by the lift", met(run.with));
-         case "c8_up" -> check("they stand outside", met("marrit") && !story.get("c8.stopped").isEmpty());
+         case "c8_18" -> check("the floors between are spoken of where they were won (" + story.get("c8.heard") + ")", story.get("c8.heard").equals(run.name.equals("walk") ? "" : "2 3 4 6 7 8 9 11 13 14 16 17"));
+case "c8_up" -> check("they stand outside", met("marrit") && !story.get("c8.stopped").isEmpty());
          case "c8_home" -> check("the cart has brought the hunter home", EndingScenes.home(hunter));
          default -> {
          }
@@ -440,6 +467,16 @@ public final class EndingTest {
       boolean rung = story.holds("e.work=used");
       check("who came after Greer's bell, or from her yard, sits there as the choice at the pin was", met("plough") == rung && met("lace") == rung && met("hand.sorter") != rung && met("hand.bellows") != rung);
       check("the cook and both who speak of the cloth and of her boy are there", met("cook") && met("folk2") && met("folk4"));
+      // the supper goes on after the last word, and is over once the hunter leaves the table
+      List<Folk> eating = level.getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> one.told() && one.stance() == com.huntercampaign.people.Stance.EAT);
+      check("they sit on when the card is over (" + eating.size() + ")", eating.size() >= 5);
+      check("whoever only stands behind a chair is not told to eat", eating.stream().noneMatch(one -> one.who().equals("c5_sella")));
+      EndingScenes.tick(hunter);
+      check("nobody gets up while the hunter sits there", eating.stream().allMatch(one -> one.isAlive() && one.told()));
+      net.minecraft.world.phys.Vec3 was = hunter.position();
+      hunter.setPos(was.add(40.0, 0.0, 0.0));
+      EndingScenes.tick(hunter);
+      hunter.setPos(was);
       List<String> held = level.getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), Folk::told).stream().map(Folk::who).toList();
       List<String> bench = level.getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> !one.gone() && java.util.stream.IntStream.rangeClosed(1, 14).mapToObj(i -> Spots.get(level, "town.table." + i)).anyMatch(s -> s != null && s.at().distanceTo(one.position()) < 0.8)).stream().map(Folk::who).toList();
       check("nobody is left standing on a bench " + bench, bench.isEmpty());

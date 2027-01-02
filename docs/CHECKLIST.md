@@ -309,4 +309,6 @@ Every choice (anywhere but gates and the Spire, free, 30 seconds between calls, 
 - [~] **X9. Chapters 2 to 8,** all at once (owner, 2027-01-01): built, two rounds each, joined, every test passes; the real bosses and eight floors of chapters 6 to 8 fought by a robot in the whole pack (`docs/campaign/PACK.md`). Open: a person playing them.
 - [x] **X10. The finished map:** seed 3220 with every place already standing (lead's choice, so that nobody waits for land; 263 MB), and one hunter taken through all chapters on it, 320 checks, none failed (`docs/campaign/MAP.md`).
 - [ ] **X11. The owner plays chapter 1** in a separate copy of the pack. Needs the owner's yes; nothing is installed.
-- [ ] **X12. Small things the whole pack showed:** should gates and hunts wait while a scene plays; six guide books of other mods in the first hotbar; the update box of Punchy Moves over every talk.
+- [~] **X12. Small things the whole pack showed:** gates and hunts wait near the story, the guide books go into the bag (built). Open: the update box of Punchy Moves over every talk.
+- [x] **X13. Who is who:** a People page in the journal (Home), one or two plain sentences on everybody met so far, never on anybody earlier (`Who.java`, `data/hunter_campaign/who/people.json`). Lead's choice, because the owner does not follow today's story.
+- [~] **X14. Fair fights and finished late chapters:** in work on `claude/campaign-fights` and `claude/campaign-late`.

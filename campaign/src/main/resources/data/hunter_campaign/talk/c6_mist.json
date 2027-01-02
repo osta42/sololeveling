@@ -4,9 +4,9 @@
   "nodes": {
     "start": {
       "say": [
-        {"if": "e.ivo=home", "say": "Ivo'll lift his head tonight, at home. And not get up. I want him to have one night off."},
-        {"if": "e.ivo=stays", "say": "He's sitting on the other side of that, stirring. He won't leave until it's open. So let's go and open it."},
-        {"if": "e.ivo=asked", "say": "He's walking them home. All of them. He said one of us should see what it was."}
+        {"if": "e.ivo=home", "say": "Ivo's at home, in bed. Tonight he'll hear it again, and he won't get up. Let's find out who's ringing, so that he can sleep."},
+        {"if": "e.ivo=stays", "say": "Ivo's back there, stirring soup for forty people who can't go home while it rings. So let's go and make it stop."},
+        {"if": "e.ivo=asked", "say": "Ivo's walking them home, all of them. He says one of us should go and see who's ringing. That's us."}
       ],
       "answers": [
         {"say": "You don't have to come.", "to": "have"},
@@ -20,7 +20,7 @@
     "shroud": {"say": ["I came in on your sleeve. I'd like it noted that I've let go of it again.", "There's a road. Roads go to roofs."], "answers": [{"say": "Noted."}]}
   },
   "passing": {
-    "known": ["It doesn't know you yet. Go and get known. I'll be here, looking at fog."],
+    "known": ["It won't let you in yet. You have to be stronger first. Win a few more gates and come back. I'll be here, looking at fog."],
     "far": ["...That's a long way to go to complain about a noise."]
   }
 }

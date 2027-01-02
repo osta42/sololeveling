@@ -38,6 +38,7 @@ public final class CampaignClient {
          }
       });
       com.huntercampaign.Steps.goal = GoalHud::take;
+      com.huntercampaign.Who.known = known -> JournalScreen.people = known.people();
       com.huntercampaign.Steps.card = GoalHud::take;
       Talk.shown = TalkScreen::show;
       Talk.passed = TalkHud::say;

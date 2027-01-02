@@ -68,9 +68,9 @@ All four were seen mended in pictures of the pack.
 ## What collides and is not ours to mend
 
 - **"Punchy Moves: a new version is out, Update Now"** lies over the top right corner whenever a screen is open, and every talk is one. It goes with a click on "Ignore", or when that mod is updated.
-- **Six guide books** of other mods lie in the bar of every new hunter.
+- **Six guide books** of other mods lie in the bar of every new hunter. **Settled 2027-01-01:** they go into the bag once, when chapter 1 begins.
 - **"Cascades: 0"** in the top left corner: a line of the mod Particular. The minimap hides it; while the HUD is bare, in talks and in the journal it is there to read.
-- **Gates and hunts of the System open anywhere,** in the castle during a scene too ("A RANK S GATE has opened, 58 blocks south"). Nothing of the story broke on it. Open question: should they wait while a scene plays?
+- **Gates and hunts of the System open anywhere,** in the castle during a scene too ("A RANK S GATE has opened, 58 blocks south"). Nothing of the story broke on it. **Settled 2027-01-01** (lead's choice, `places/Calls`): while the story goes on none is called within 72 blocks of its places, in a talk or while the screen is bare; it comes about ten seconds after. What is open already stays open.
 - Advancements, daily quests and level-ups of the System come up during talks, at the top in the middle; they cover nothing of ours.
 - A level tag and a health bar stand over story people one looks at (Ruddock as an equal: "Lv. 14, D").
 
@@ -102,7 +102,7 @@ The server needs 8 to 20 ms for a tick in most scenes and up to 45 in the fulles
 
 ## Open
 - Nobody has looked at all this with human eyes and hands: how the combat of the pack feels in our fights, and whether the lords of the Citadel, other mods' bosses, are too quick to fall at level 95.
-- Gates and hunts during scenes (above), and the System's box after the last floor.
+- The System's box after the last floor.
 - Chapters 2 to 5 were played in the pack on flat ground only, not in their real places.
 - The ways `town` and `walk` through chapters 6 to 8 in the pack; a second player; Essential and Dynamic FPS.
 - Chapters 3 to 5 once more with the milder wounds, (the map as it is made now has been visited, not played).

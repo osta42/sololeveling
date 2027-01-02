@@ -17,7 +17,7 @@
     "room": {"say": ["No. But I've got the coat on."], "answers": [{"say": "It suits you.", "to": "whole", "do": "ending.heal"}]}
   },
   "passing": {
-    "wreath": ["That's a wreath. Somebody laid it there, once, and it took."],
+    "wreath": ["That's a funeral wreath. It was laid there for him, two hundred years ago, and it's grown."],
     "wreath2": ["Don't be sorry for it. It isn't sorry for you."],
     "stairs": ["I said I don't climb. I said it on every step. Hold still. ...There. Go."]
   }

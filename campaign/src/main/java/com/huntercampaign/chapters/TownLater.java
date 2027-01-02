@@ -228,7 +228,7 @@ public final class TownLater {
       }
       // after the last evening everybody gets up from the table some time
       if (end(hunter) && play == null) {
-         People.loaded(level).stream().filter(one -> one.told() && one.place().equals("town.")).forEach(Folk::free);
+         People.loaded(level).stream().filter(one -> one.told() && one.stance() != Stance.EAT && one.place().equals("town.")).forEach(Folk::free); // whoever still sits there: Ending8.late
       }
    }
 

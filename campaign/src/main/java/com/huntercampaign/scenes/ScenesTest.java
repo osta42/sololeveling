@@ -215,6 +215,9 @@ public final class ScenesTest {
          throw new IllegalStateException(e);
       }
       hunter.setPos(Spots.get(level, "road.cart").at());
+      for (int i = 0; i < 6; i++) { // as the whole pack gives them
+         hunter.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOOK));
+      }
       level.addNewPlayer(hunter);
       hunter.setGameMode(GameType.SURVIVAL);
       Sys.applyAttributes(hunter);
@@ -237,6 +240,30 @@ public final class ScenesTest {
 
    private static PitWatch watch;
    private static boolean watched;
+
+   /** The System's hunts and gates wait near the story and come in the open land. */
+   private static void calls() {
+      var data = Sys.data(hunter);
+      long now = level.getGameTime(), hunt = data.time("hunt.next"), gate = data.time("gate.next");
+      Vec3 was = hunter.position();
+      int ticks = hunter.tickCount;
+      hunter.tickCount = 50;
+      data.time("hunt.next", now);
+      data.time("gate.next", now);
+      com.huntercampaign.places.Calls.onTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(hunter));
+      check("no hunt and no gate is called where the story is", data.time("hunt.next") > now + 100 && data.time("gate.next") > now + 100);
+      data.time("hunt.next", now);
+      hunter.setPos(was.add(4000.0, 0.0, 4000.0));
+      if (!Talk.talking(hunter) && (Stage.of(hunter) == null || !Stage.of(hunter).bare())) {
+         com.huntercampaign.places.Calls.onTick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(hunter));
+         KEPT.put("calls far", null);
+         check("but far from it the System calls as ever", data.time("hunt.next") == now);
+      }
+      hunter.setPos(was);
+      hunter.tickCount = ticks;
+      data.time("hunt.next", hunt);
+      data.time("gate.next", gate);
+   }
 
    private static void guards() {
       if (watch == null) {
@@ -1012,6 +1039,8 @@ public final class ScenesTest {
       Story story = story();
       switch (done) {
          case "cart" -> {
+            check("other mods' six books are in the bag, the bar is free of them", hunter.getInventory().countItem(net.minecraft.world.item.Items.BOOK) == 6 && java.util.stream.IntStream.range(0, 9).noneMatch(i -> hunter.getInventory().getItem(i).is(net.minecraft.world.item.Items.BOOK)));
+            calls();
             check("the cart is gone, its light too, and the hunter stands in the ditch (" + near() + ")", !hunter.isPassenger() && hunter.position().distanceTo(Spots.get(level, "road.ditch").at()) < 3.0
             && level.getEntitiesOfClass(net.minecraft.world.entity.animal.horse.Horse.class, new AABB(hunter.blockPosition()).inflate(30.0)).isEmpty() && !story.get("past").isEmpty());
             Vec3 eyes = hunter.getEyePosition(), to = eyes.add(hunter.getLookAngle().scale(20.0));
@@ -1019,11 +1048,23 @@ public final class ScenesTest {
             check("they wake looking out of the ditch, not at its wall (" + (int)free + " blocks free)", free > 6.0);
          }
          case "tollmen" -> check("armed with the " + run.weapon + ", level " + Sys.data(hunter).level, story.get("weapon").equals(run.weapon) && !hunter.getMainHandItem().isEmpty() && thing("axe") == null);
-         case "town" -> check("the whole town is about (" + People.loaded(level).size() + ")", People.loaded(level).size() >= 12);
-         case "toll" -> check("one blow, and the hunter lies there", KEPT.containsKey("down"));
+         case "town" -> {
+            calls();
+            check("the whole town is about (" + People.loaded(level).size() + ")", People.loaded(level).size() >= 12);
+         }
+         case "toll" -> {
+            calls();
+            List<String> who = com.huntercampaign.Who.of(hunter);
+            check("the journal knows who has been met, and nobody else " + java.util.stream.IntStream.range(0, who.size() / 2).mapToObj(i -> who.get(i * 2)).toList(), who.size() == 4 && who.get(0).startsWith("Tess") && who.get(2).equals("Ruddock"));
+            check("one blow, and the hunter lies there", KEPT.containsKey("down"));
+         }
          case "roof" -> check("the bag was found", thing("bag") == null);
          case "post" -> check("the bell, and five letters", !story.get("bell.like").isEmpty() && !story.get("ivo.said").isEmpty() && !story.get("side.letters").isEmpty());
-         case "way" -> check("in by " + story.get("pit.way") + ", past him as " + story.get("foes.cold"), story.get("foes.cold").equals(run.cold));
+         case "way" -> {
+            calls();
+            check("the System was asked far from the story as well", KEPT.containsKey("calls far"));
+            check("in by " + story.get("pit.way") + ", past him as " + story.get("foes.cold"), story.get("foes.cold").equals(run.cold));
+         }
          case "pit" -> {
             check("the Pit is empty: " + story.number("pit.freed") + " freed so far, weapon " + hunter.getMainHandItem().getEnchantments().size(), story.get("pit.ledger").equals("read") && story.get("pit.marrit").equals("free"));
             if (REAL && once("cage")) {

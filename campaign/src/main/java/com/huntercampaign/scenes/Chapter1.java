@@ -123,6 +123,21 @@ final class Chapter1 {
 
    /** Nothing in the hand: a new world of the whole pack begins with other mods' guide books in it. */
    private static void empty(net.minecraft.server.level.ServerPlayer hunter) {
+      com.huntercampaign.Story story = com.huntercampaign.Story.of(hunter);
+      if (!story.get("bar.tidy").equals("yes")) { // they go into the bag, once: what the hunter puts in the bar later stays there
+         story.set("bar.tidy", "yes");
+         var bag = hunter.getInventory();
+         int to = bag.items.size() - 1;
+         for (int i = 0; i < 9; i++) {
+            while (to >= 9 && !bag.items.get(to).isEmpty()) {
+               to--;
+            }
+            if (to >= 9 && !bag.items.get(i).isEmpty()) {
+               bag.items.set(to, bag.items.get(i));
+               bag.items.set(i, ItemStack.EMPTY);
+            }
+         }
+      }
       for (int i = 0; i < 9; i++) {
          if (hunter.getInventory().getItem(i).isEmpty()) {
             hunter.getInventory().selected = i;

@@ -552,7 +552,7 @@ final class TownHouse {
             this.t.set(this.doorAt + side * a, y, this.d, this.t.log(this.beam, true));
          }
       }
-      BlockState board = Blocks.DARK_OAK_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, this.t.to(0, 1));
+      BlockState board = Blocks.BIRCH_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, this.t.to(0, 1));
       this.k.sign(this.t.x(this.doorAt + side * 2, v), this.f + 2, this.t.z(this.doorAt + side * 2, v), board, "", "SCHOOL", "from eight", "");
       for (int a = 3; a <= 4; a++) {
          int u = this.doorAt + side * a, g = this.t.g(u, v);

@@ -20,7 +20,7 @@
     }
   },
   "passing": {
-    "late": ["You're late. I've been rescuing you since Tuesday."],
+    "late": ["You're late. I've been on my way to rescue you for six days."],
     "go": ["Right! Shoes on, bags up! It won't storm itself!"],
     "door": ["It's a bad door. I'd be ashamed of that door. Go on up!"]
   }

@@ -124,7 +124,8 @@ final class Ending6 {
       s.way("ash.fire");
       s.until("by the fire", p -> p.at("ash.fire", 5.0));
       s.talk("tess", "c6_fire", "c6.after").free("tess");
-      s.stand(p -> p.list("The cup on the table", "The bill on the wall"));
+      s.aim("Look at the cup and the bill by the fire");
+      s.stand(p -> p.list("The cup", "The bill"));
       s.until("use what lies there", p -> {
          if (p.talking()) {
             return false;
@@ -142,7 +143,7 @@ final class Ending6 {
          }
          return (boxed(p, 0) && boxed(p, 1)) || !p.notes.containsKey("thing.cup");
       });
-      s.list().way().pause(50).done().add();
+      s.aim("").list().way().pause(50).done().add();
    }
 
    private static void town() {
@@ -205,7 +206,7 @@ final class Ending6 {
       }).pause(14).sky(12500L, 40, 11800L, 13300L);
       s.act(p -> { // she has sat down where one sees back over all of it
          p.bring("tess", EndingSpots.by(p.level(), p.spot("ash.foot"), -3.0, 1.2, 0.0F));
-         EndingProps.wait(p, p.spot("ash.foot"), -3.2, -0.4);
+         EndingProps.camp(p, p.spot("ash.foot"), -3.2, -0.4, 2);
       });
       s.pause(50);
       EndingFolk.talk(s, "tess", "c6_answer", "c6.said");

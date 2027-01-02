@@ -37,6 +37,12 @@ Written 1 January 2027 by the builder `ending`. About 2½ hours on the main road
 | after 10 | You're shaking. Sit. That's not a question. | I've made tea. It's terrible. Drink it. | You needn't tell me. I know what a man looks like who couldn't stop. | I would have gone to him. Once. I'd have paid. | It's quieter after that one. Did you do that? |
 | after 12 | You're wet. How are you wet? | Rust. Give it here. All of it. | … *(gives you his coat)* | You smell of snow. | You look as if you'd let somebody out. |
 
+**The floors between** (1 January, `EndingLift`, texts in `talk/c8_lift.json`): each of the twelve has a line as well, from whoever waits, about what one brings up on sleeve, boot and blade (straw, wax, ash). They never know what happened below; they only see it on you. Somebody who wins several before coming up hears about the last one alone. Seventeen lines change with what was chosen before: with Ivo, Ruddock, Greer's work, the medicine, and with what was said at the two rests.
+
+**Something to notice.** Whoever waits has brought something to pass the time with, and it is a little further on after floors 5, 12 and 18: Tess's list, Marrit's iron, Ruddock's new book, Greer's drawing, Ivo's letters. It lies on the blanket; looked at, it has a name, and used, they say one thing about it. No mark, no goal. Their place fills up too: a folded blanket, firewood, a second cup, a rug, and at the end a packed basket.
+
+**The goal line** always names the next floor of the road and what may be left out: *"Take the lift and win floor 5 (2 to 4 if you like)"*. Once it is won: *"Floor 5 is won. Come up for a rest, or go on"*.
+
 After floor 10 and after floor 18 there is a **rest:** one sits down. What you say then is kept (`c8.ten`, `c8.window`) and comes back at home.
 
 **Before floor 20** they ask you one thing, each their own, and you answer it or go. The goal line says nothing but: *Open the last door.*
@@ -101,12 +107,12 @@ Then no credits and no end screen: the goal line goes out, the card says THREESC
 ## Side stories
 | | What it is | What makes it more than an errand |
 |---|---|---|
-| **The floors between** | Twelve of them | Each pays its first reward. Whoever waits at the lift has a line for the first three you take |
+| **The floors between** | Twelve of them | Each pays its first reward. Whoever waits at the lift has a line for every one of them |
 | **What Osbert should know** | If you found the wall with the strokes in chapter 6 | Tell him, or don't. He takes his paint pot and goes to the sign at the gate **(kept back)** |
 | **The house is invited** | The bill from the Caravanserai | Somebody has answered it |
 
 ## "Where were we?"
-- On the way down: *"You go down, I sit here. Then you come up. I like the second part."*
+- On the way down: *"You go down, floor by floor, to whoever's ringing. One of us waits by the lift with a lamp. Then you come up. I like that part."*
 - After the ending: *"It stopped. …I don't know where we are. Home's that way."*
 - After the last evening: *"Here. We're here."*
 
@@ -135,13 +141,13 @@ State of 1 January 2027.
 | The long table set for this evening, with the cloth | yes | yes, with a stand-in way of changing it | looked at |
 | Somebody's post; the house numbers (chapter 7) | yes | yes (`EndingSides`), see CHAPTER-7, "Side stories" | on the field |
 | Sella behind Wat's chair; Osbert's line on Ruddock if the town judged him | yes | yes | on the field |
-| The floors between: a line for each | yes | **no** | |
+| The floors between: a line for each, a thing to notice, a goal that says what may be left out | yes | yes (`EndingLift`) | on the field: every line is there and none is never said; spoken of in two runs, skipped in the third |
 
 **After a fall** one wakes at the last fire the road went past, not in the bed at Threescore: the town lies some 30,000 blocks away. The bed there is set again when one comes home.
 
 **Stand-ins:** none are left. Wat, Hesper and Ivo have bodies of their own since chapters 2, 3 and 5 are joined, and these are used everywhere. The table `EndingFolk` keeps the old names, in case a look is ever taken out.
 
-**Choices of 1 January (change them freely):** the town sent Ruddock away with boots, a loaf and the road north, by a show of hands; Osbert says so at the table. Sella has eaten already and only stands behind her boy's chair. On this evening a chain with lanterns hangs from lamp to lamp over the table. The hunter sits down on the bench, and Tess sits across; she has nothing in her hand. Lamps stand on the stones round the table as long as the evening lasts. Osbert and Marrit wait beside the bell post, not before it. The cook stays on her feet: it is the one chair too few. When the card at the end is over, everybody is back on the ground beside the table.
+**Choices of 1 January (change them freely):** the town sent Ruddock away with boots, a loaf and the road north, by a show of hands; Osbert says so at the table. Sella has eaten already and only stands behind her boy's chair. On this evening a chain with lanterns hangs from lamp to lamp over the table. The hunter sits down on the bench, and Tess sits across; she has nothing in her hand. Lamps stand on the stones round the table as long as the evening lasts. Osbert and Marrit wait beside the bell post, not before it. The cook stays on her feet: it is the one chair too few. When the card at the end is over the supper goes on: they stay on the bench until the hunter leaves the table or three minutes have passed, then they get up and go home (`Ending8.late`; the field test walks away from the table and looks that nobody is left sitting or standing on a bench).
 
 **Who else comes to the last table** follows from the choice at the pin in chapter 4: the ploughman and the lace girl, or the sorter and the bellows boy (CHAPTER-4). The longest evening has thirteen lines at the table, about 75 seconds. So that nobody has to listen to all of them in a row, the talk with Greer, or about Greer, now comes in the middle, before the line about the cloth. Any line can be skipped like everywhere else.
 

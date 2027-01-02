@@ -205,6 +205,10 @@ public final class Play {
       this.hud = new Scenes.Hud(this.hud.aim(), this.hud.lines(), this.hud.ticked(), bare, this.hud.skip());
    }
 
+   public boolean bare() {
+      return this.hud.bare();
+   }
+
    void skippable(boolean skip) {
       this.hud = new Scenes.Hud(this.hud.aim(), this.hud.lines(), this.hud.ticked(), this.hud.bare(), skip);
    }

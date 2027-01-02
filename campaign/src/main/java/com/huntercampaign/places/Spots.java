@@ -41,6 +41,11 @@ public final class Spots extends SavedData {
       return of(level).all.get(name);
    }
 
+   /** Where anything of the story is; only to be read. */
+   static java.util.Collection<Spot> all(ServerLevel level) {
+      return of(level).all.values();
+   }
+
    /** Every spot whose name begins so, by name: "pit.guard." */
    public static Map<String, Spot> under(ServerLevel level, String begin) {
       Map<String, Spot> found = new java.util.TreeMap<>();

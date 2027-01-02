@@ -244,6 +244,9 @@ final class EndingSides {
 
    /** Somebody or something was used. True: it was one of these, and nothing else happens. */
    static boolean used(ServerPlayer hunter, Entity one) {
+      if (EndingLift.used(hunter, one)) {
+         return true;
+      }
       if (!open(hunter) || Talk.talking(hunter)) {
          return false;
       }

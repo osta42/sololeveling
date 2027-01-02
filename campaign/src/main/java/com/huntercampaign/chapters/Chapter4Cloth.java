@@ -136,6 +136,12 @@ final class Chapter4Cloth {
       this.box(end.subtract(0.0, size / 2.0, 0.0), x, y, x.cross(y), size, size, size, what, 2.0F);
    }
 
+   /** A thing that stands there, as large as one likes: a kettle, a folded blanket, a log for the fire. */
+   void thing(Vec3 foot, BlockState what, double wide, double high, double deep, double turn) {
+      Vec3 x = new Vec3(Math.cos(turn), 0.0, Math.sin(turn)), y = new Vec3(0.0, 1.0, 0.0);
+      this.box(foot.add(0.0, high / 2.0, 0.0), x, y, x.cross(y), wide, high, deep, what, 1.5F);
+   }
+
    // ---------------------------------------------------------------- into the world
 
    static int write(ServerLevel level, BlockPos zero, Chapter4Cloth cloth) {
