@@ -31,20 +31,19 @@ public final class Alone {
    private static final Map<String, Rule> RULES = Map.ofEntries(
       Map.entry("vael", new Rule(0.32F, 0.24F, 1.0F, 240.0F)),
       Map.entry("boss.0", new Rule(0.15F, 0.16F, 1.0F, 300.0F)),
-      Map.entry("boss.1", new Rule(0.18F, 0.20F
-, 1.0F, 300.0F)),
+      Map.entry("boss.1", new Rule(0.15F, 0.16F, 1.0F, 300.0F)),
       Map.entry("boss.2", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
       Map.entry("boss.3", new Rule(0.22F, 0.24F, 1.0F, 300.0F)),
-      Map.entry("boss.4", new Rule(0.18F, 0.20F, 1.0F, 300.0F)),
+      Map.entry("boss.4", new Rule(0.16F, 0.17F, 1.0F, 300.0F)),
       Map.entry("boss.5", new Rule(0.20F, 0.24F, 1.0F, 300.0F)),
       Map.entry("floor.1", new Rule(0.75F, 0.35F, 1.0F, 0.0F)),
-      Map.entry("floor.5", new Rule(0.40F, 0.26F, 1.8F, 0.0F)),
+      Map.entry("floor.5", new Rule(0.34F, 0.22F, 2.1F, 0.0F)),
       Map.entry("floor.10", new Rule(0.25F, 0.22F, 1.2F, 0.0F)),
       Map.entry("floor.12", new Rule(0.45F, 0.28F, 1.9F, 0.0F)),
       Map.entry("floor.15", new Rule(0.38F, 0.26F, 2.0F, 0.0F)),
-      Map.entry("floor.18", new Rule(0.42F, 0.28F, 2.1F, 0.0F)),
-      Map.entry("floor.19", new Rule(0.42F, 0.28F, 2.0F, 0.0F)),
-      Map.entry("floor.20", new Rule(0.22F, 0.13F, 1.6F, 0.0F)));
+      Map.entry("floor.18", new Rule(0.60F, 0.32F, 2.2F, 0.0F)),
+      Map.entry("floor.19", new Rule(0.50F, 0.30F, 2.2F, 0.0F)),
+      Map.entry("floor.20", new Rule(0.20F, 0.12F, 2.0F, 0.0F)));
 
 
    /** Another hunter this near, and it is no fight for one. */
