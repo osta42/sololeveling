@@ -467,6 +467,16 @@ case "c8_up" -> check("they stand outside", met("marrit") && !story.get("c8.stop
       boolean rung = story.holds("e.work=used");
       check("who came after Greer's bell, or from her yard, sits there as the choice at the pin was", met("plough") == rung && met("lace") == rung && met("hand.sorter") != rung && met("hand.bellows") != rung);
       check("the cook and both who speak of the cloth and of her boy are there", met("cook") && met("folk2") && met("folk4"));
+      // the supper goes on after the last word, and is over once the hunter leaves the table
+      List<Folk> eating = level.getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> one.told() && one.stance() == com.huntercampaign.people.Stance.EAT);
+      check("they sit on when the card is over (" + eating.size() + ")", eating.size() >= 5);
+      check("whoever only stands behind a chair is not told to eat", eating.stream().noneMatch(one -> one.who().equals("c5_sella")));
+      EndingScenes.tick(hunter);
+      check("nobody gets up while the hunter sits there", eating.stream().allMatch(one -> one.isAlive() && one.told()));
+      net.minecraft.world.phys.Vec3 was = hunter.position();
+      hunter.setPos(was.add(40.0, 0.0, 0.0));
+      EndingScenes.tick(hunter);
+      hunter.setPos(was);
       List<String> held = level.getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), Folk::told).stream().map(Folk::who).toList();
       List<String> bench = level.getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> !one.gone() && java.util.stream.IntStream.rangeClosed(1, 14).mapToObj(i -> Spots.get(level, "town.table." + i)).anyMatch(s -> s != null && s.at().distanceTo(one.position()) < 0.8)).stream().map(Folk::who).toList();
       check("nobody is left standing on a bench " + bench, bench.isEmpty());

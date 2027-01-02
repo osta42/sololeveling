@@ -248,7 +248,7 @@ final class Ending8 {
       });
       s.act(p -> sit(p, p.hunter, "town.table.1", -0.35));
       s.act(Ending8::seated);
-      s.way();
+      s.aim("Eat, and hear how everybody is").way();
       for (String[] one : LINES) {
          if (one[2].equals(ASKS)) { // in the middle the hunter is asked something: nobody listens to a dozen people in a row
             s.when("e.trust=yes", w -> EndingFolk.talk(w, "greer", "c8_greer", "c8.greer"));
@@ -266,7 +266,9 @@ final class Ending8 {
       s.act(p -> p.hunter.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(null, SoundSource.RECORDS)));
       s.sound(SoundEvents.WOODEN_DOOR_OPEN, "town.posthouse.door", 0.01F, 1.0F);
       s.pause(50).sound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, "", 0.35F, 1.3F).pause(14).sound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, "", 0.35F, 1.3F).pause(40);
+      s.aim("There is a knock at your door");
       EndingFolk.talk(s, "tess", "c8_door", "c8.door");
+      s.aim("");
       s.act(p -> EndingBridge.dark(p, 50, 30, 70)).pause(50);
       s.card("AND ONE", "THREESCORE").pause(110);
       s.done().add();
@@ -402,12 +404,12 @@ final class Ending8 {
       }
       // and when it is over nobody is left standing on the bench
       EndingBridge.after(p, () -> {
-         List<Vec3> seats = java.util.stream.IntStream.rangeClosed(1, 14).mapToObj(i -> "town.table." + i).filter(p::has).map(at -> p.spot(at).at()).toList();
-         for (Folk one : p.level().getEntitiesOfClass(Folk.class, p.hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> seats.stream().anyMatch(at -> at.distanceTo(one.position()) < 1.2))) {
-            Vec3 down = EndingSpots.free(p.level(), one.position().subtract(Vec3.directionFromRotation(0.0F, one.getYRot()).scale(1.6)).subtract(0.0, 0.5, 0.0), 2);
-            if (down != null) { // made anew there: whoever has no home here keeps to the place they were made at, and that was the bench
-               com.huntercampaign.people.People.make(p.level(), one.who(), new Spots.Spot(down, one.getYRot())).free();
-            }
+         if (com.huntercampaign.Steps.now(p.hunter).equals("end")) { // it was the last word, not the last bite: they sit on until late
+            List<Folk> sit = onBench(p.hunter, 0.8);
+            sit.forEach(one -> one.hold(Stance.EAT));
+            rise(p.hunter, onBench(p.hunter, 1.2).stream().filter(one -> !sit.contains(one)).toList()); // who only stands behind a chair
+         } else {
+            rise(p.hunter, onBench(p.hunter, 1.2));
          }
       });
       EndingFolk.bring(p, "cook", "town.table.7", -1.9, 0.0, 0.0F, Stance.STAND); // on her feet, she always is; and there is one chair too few
@@ -416,6 +418,39 @@ final class Ending8 {
       hands(p);
       if (!across.endsWith(".1")) {
          sit(p, tess, across, -0.95);
+      }
+   }
+
+   private static List<Folk> onBench(ServerPlayer hunter, double near) {
+      List<Vec3> seats = java.util.stream.IntStream.rangeClosed(1, 14).mapToObj(i -> Spots.get(hunter.serverLevel(), "town.table." + i)).filter(java.util.Objects::nonNull).map(Spots.Spot::at).toList();
+      return hunter.serverLevel().getEntitiesOfClass(Folk.class, hunter.getBoundingBox().inflate(60.0, 20.0, 60.0), one -> seats.stream().anyMatch(at -> at.distanceTo(one.position()) < near));
+   }
+
+   /** Up from the bench, and behind it: each then goes their own way. */
+   private static void rise(ServerPlayer hunter, List<Folk> who) {
+      for (Folk one : who) {
+         Vec3 down = EndingSpots.free(hunter.serverLevel(), one.position().subtract(Vec3.directionFromRotation(0.0F, one.getYRot()).scale(1.6)).subtract(0.0, 0.5, 0.0), 2);
+         if (down != null) { // made anew there: whoever has no home here keeps to the place they were made at, and that was the bench
+            People.make(hunter.serverLevel(), one.who(), new Spots.Spot(down, one.getYRot())).free();
+         }
+      }
+   }
+
+   private static final java.util.Map<java.util.UUID, Integer> LATE = new java.util.HashMap<>();
+
+   /** After the last evening, once a second: they get up when the hunter has left the table, or after three minutes. */
+   static void late(ServerPlayer hunter) {
+      Spots.Spot table = Spots.get(hunter.serverLevel(), "town.table.4");
+      if (table == null || com.huntercampaign.scenes.Stage.of(hunter) != null) {
+         return;
+      }
+      boolean sit = onBench(hunter, 1.2).stream().anyMatch(one -> one.told() && one.stance() == Stance.EAT);
+      int since = sit ? LATE.merge(hunter.getUUID(), 1, Integer::sum) : 0;
+      if (!sit) {
+         LATE.remove(hunter.getUUID());
+      } else if (since > 180 || hunter.position().distanceTo(table.at()) > 22.0) {
+         LATE.remove(hunter.getUUID());
+         rise(hunter, onBench(hunter, 1.2));
       }
    }
 

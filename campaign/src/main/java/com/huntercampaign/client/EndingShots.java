@@ -36,17 +36,22 @@ final class EndingShots {
 
    private static final double STAYS = -99;
    private static final List<Shot> SHOTS = java.util.stream.Stream.of(
-      new Shot("01-wall", "ash.wall", -14, 0, 0, "ash.wall", 10, 0, 0, "", "", "", 40),
+      new Shot("01-wall", "ash.wall", -70, 0, 6, "ash.wall", 10, 0, 6, "", "", "", 40),
       new Shot("02-edge", "ash.edge", -3, 2, 0, "ash.edge", 20, 0, 0, "c6_inn", "", "", 60),
       new Shot("03-inn", "ash.inn", -10, 0, 0, "ash.inn", 6, 0, 0, "", "", "", 40),
+      new Shot("03b-court", "ash.inn", 0, 0, 0.5, "ash.inn", 4, 7, 0, "", "", "", 40),
       new Shot("04-fire", "ash.fire", -1, -2, 0, "ash.fire", 1, 1, 0, "c6_night", "", "", 160),
       new Shot("05-street", "ash.street", -6, 0, 0, "ash.street", 10, 0, 0, "c6_town", "", "", 60),
       new Shot("06-tents", "ash.tents", 0, 0, 0, "ash.tents", 4, 0, 0, "", "", "", 40),
+      new Shot("06b-tents", "ash.tents", 8, 7, 0, "ash.tents", -1, -6, 0, "", "", "", 40),
+      new Shot("06c-tents", "ash.tents", 9, -4, 0, "ash.tents", 0, -1, 0, "", "", "", 40),
+      new Shot("06d-tents", "ash.tents", -3, 2.5, 0.2, "ash.tents", 6, -5, 0, "", "", "", 40),
       new Shot("07-crooked", "ash.crooked", -4, 0, 0, "ash.crooked", 6, 0, 0, "", "", "", 40),
       new Shot("08-shoal", "ash.shoal", -3, 0, 0, "ash.ray", 0, 0, 0, "c6_ray", "", "", 80),
       new Shot("09-foot", "ash.foot", 0, 0, 0, "ash.foot", -3, 0.6, 0, "c6_foot", "", "vael", 120),
       new Shot("10-pass", "vale.mouth", -3, 0, 0, "vale.mouth", 6, 0, 0, "c7_pass", "", "", 140),
-      new Shot("11-westgate", "vale.gate", -8, 0, 0, "vale.gate", 10, 0, 0, "c7_west", "", "", 60),
+      new Shot("10b-smithy", "vale.mouth", 2.5, 5.5, 0, "vale.mouth", 1, 9, 0.3, "", "", "", 60),
+      new Shot("11-westgate", "vale.gate", -30, 0, 3, "vale.gate", 10, 0, 0, "c7_west", "", "", 60),
       new Shot("12-front", "keep.front", -6, 0, 0, "keep.front", 4, 0, 0, "c7_bridge", "", "", 120),
       new Shot("13-warden", "keep.warden", -6, 0, 0, "keep.warden", 20, 0, 0, "", "", "", 40),
       new Shot("14-court", "keep.court", -4, 0, 0, "keep.door", 0, 0, 0, "c7_doors", "", "boss.0", 120),
@@ -80,7 +85,7 @@ final class EndingShots {
       new Shot("33-seats", "town.table.1", -3, 3.5, 0, "town.table.5", 1, 0, 0, "", "", "", 60),
       new Shot("33b-high", "town.table.1", -5, 4, 4, "town.table.4", 1, 0, 0, "", "", "", 60),
       new Shot("34-late", "town.table.14", -4, 2, 0, "town.table.4", 1, 0, 0, "", "", "", 1500),
-      new Shot("36-night", "town.table.14", -6, -2, 4, "town.table.4", 1, 0, 0, "", "", "", 60)).filter(one -> one.name.matches(System.getenv().getOrDefault("ENDING_SHOTS", ".*"))).toList();
+      new Shot("36-night", "town.table.14", -6, -2, 4, "town.table.4", 1, 0, 0, "", "", "", 60),
    private int titled, stood, at, t, answered, in, waited, unseen;
    private net.minecraft.client.gui.screens.Screen screen;
    private static volatile int asked, answeredBy;

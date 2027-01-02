@@ -41,8 +41,7 @@ final class EndingProps {
       wait(p, by, ahead, side);
       show(p, Blocks.GRAY_CARPET.defaultBlockState(), by, ahead - 0.45, side - 0.1, 0.75F, 1.6F); // folded, for the one who comes up cold
       show(p, Blocks.BARREL.defaultBlockState(), by, ahead - 0.3, side + 1.9, 0.62F, 0.62F);
-      show(p, Blocks.SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X), by, ahead + 1.25, side + 0.75, 0.55F, 0.16F);
-      show(p, Blocks.SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X), by, ahead + 1.45, side + 0.8, 0.5F, 0.16F);
+      show(p, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState(), by, ahead + 1.35, side + 1.0, 0.42F, 0.38F); // to sit on
       if (stage >= 2) {
          show(p, Blocks.CANDLE.defaultBlockState().setValue(net.minecraft.world.level.block.CandleBlock.CANDLES, 2).setValue(net.minecraft.world.level.block.CandleBlock.LIT, true), by, ahead - 0.3, side + 1.9, 0.62, 0.8F, 0.8F);
          show(p, Blocks.FLOWER_POT.defaultBlockState(), by, ahead + 0.75, side - 0.5, 0.5F, 0.5F); // the second cup

@@ -89,6 +89,14 @@ final class EndingScenes {
       EndingSpots.near(hunter);
       wakes(hunter);
       sides(hunter);
+      EndingTents.tick(hunter);
+      EndingTents.court(hunter);
+      if (!ours) {
+         Ending8.late(hunter);
+      }
+      if (Steps.now(hunter).startsWith("c7_") || Steps.now(hunter).startsWith("c8_")) {
+         EndingTents.smithy(hunter);
+      }
       EndingSides.tick(hunter);
       if (hunter.isAlive() && FELL.containsKey(hunter.getUUID()) && hunter.tickCount > 40) {
          String step = FELL.remove(hunter.getUUID());

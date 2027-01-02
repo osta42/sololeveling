@@ -131,6 +131,7 @@ public final class EndingView {
       Spots.Spot at = Spots.get(level, spot);
       BlockPos p = BlockPos.containing(at.at());
       boolean good = EndingSpots.free(level, at.at(), 0) != null;
+      Campaign.LOG.info("[ending land] step {}", com.huntercampaign.Steps.now(hunter));
       Campaign.LOG.info("[ending land] {} {} at {} on {}, in {}, roof {}", good ? "ok  " : "FAIL", spot, p.toShortString(), level.getBlockState(p.below()).getBlock().getName().getString(), level.getBlockState(p).getBlock().getName().getString(),
          level.canSeeSky(p.above()) ? "none" : "yes");
       for (BlockPos q : BlockPos.withinManhattan(p, 24, 8, 24)) {
@@ -153,7 +154,7 @@ public final class EndingView {
          AABB box = one.getBoundingBox();
          boolean in = !level.noCollision(one, box.deflate(0.05)), hangs = level.noCollision(one, box.move(0.0, -0.6, 0.0));
          boolean sees = EndingSpots.sees(level, at.at(), one.position());
-         Campaign.LOG.info("[ending land] {} {} by {} at {}{}{}{}", in || hangs || !sees ? "FAIL" : "ok  ", one.getName().getString(), spot, one.blockPosition().toShortString(), in ? " in a wall" : "", hangs ? " in the air" : "", sees ? "" : ", hidden from the spot");
+         Campaign.LOG.info("[ending land] {} {} by {} at {}{}{}{}", in || hangs || !sees ? "FAIL" : "ok  ", one.getName().getString(), spot, one.blockPosition().toShortString(), in ? " in a wall" : "", hangs ? " in the air" : "", (sees ? "" : ", hidden from the spot") + (one instanceof com.huntercampaign.people.Folk folk ? " [" + folk.stance() + (folk.told() ? " as told" : "") + ", " + folk.place() + "]" : ""));
       }
    }
 
